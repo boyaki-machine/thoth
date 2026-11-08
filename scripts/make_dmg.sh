@@ -38,6 +38,19 @@ DERIVED="$BUILD_DIR/DerivedData"
 SOURCE_PACKAGES="$BUILD_DIR/SourcePackages"
 INFO_PLIST="Thoth/Supporting Files/Info.plist"
 
+# 配布物に埋め込まれるパスからホームフォルダ（ユーザー名）を除くための作業場所。
+# $TMPDIR は環境によってホームフォルダ配下を指すので、macOS のユーザー用一時フォルダを直接使う
+WORK_DIR="$(mktemp -d "$(getconf DARWIN_USER_TEMP_DIR)thoth-dmg.XXXXXX")"
+trap 'rm -rf "$WORK_DIR"' EXIT
+
+# 配布物にビルドした Mac のホームフォルダのパスが残っていたら止める
+assert_no_home_path() {
+  if grep -aqF "$HOME/" "$1"; then
+    echo "エラー: ホームフォルダのパスが含まれています: $1" >&2
+    exit 1
+  fi
+}
+
 # バージョンを Info.plist（CFBundleShortVersionString）から取得
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$INFO_PLIST")"
 
@@ -81,13 +94,21 @@ echo "==> Release ビルド (Thoth v$VERSION)"
 # SwiftLint はビルド時に走るが、配布ビルドを速くするためスキップする。
 # ARCHS はコマンドラインで渡すと Swift Package のターゲットにも効く
 # （プロジェクトの ARCHS = arm64 はパッケージには引き継がれず、x86_64 も入ってしまう）
+# 依存パッケージの #file はソースの絶対パスのままバイナリへ埋め込まれ、-file-prefix-map でも
+# 置き換えられない。ホームフォルダの外へコピーしたパッケージでビルドする。
+# シンボルテーブルのデバッグ情報にもソースと .o の絶対パスが入るので、デバッグ情報だけ取り除く
+RELEASE_PACKAGES="$WORK_DIR/SourcePackages"
+cp -R "$SOURCE_PACKAGES" "$RELEASE_PACKAGES"
 SKIP_SWIFTLINT=1 xcodebuild \
   -project "$PROJECT" \
   -scheme "$SCHEME" \
   -configuration Release \
   -derivedDataPath "$DERIVED" \
-  -clonedSourcePackagesDirPath "$SOURCE_PACKAGES" \
+  -clonedSourcePackagesDirPath "$RELEASE_PACKAGES" \
   ARCHS=arm64 \
+  DEPLOYMENT_POSTPROCESSING=YES \
+  STRIP_INSTALLED_PRODUCT=YES \
+  STRIP_STYLE=debugging \
   THOTH_RELEASE_DATE="$RELEASE_DATE" \
   build
 fi
@@ -96,6 +117,7 @@ if [ ! -d "$APP_PATH" ]; then
   echo "エラー: ビルド成果物が見つかりません: $APP_PATH" >&2
   exit 1
 fi
+assert_no_home_path "$APP_PATH/Contents/MacOS/Thoth"
 
 # DMG 用のステージング（Thoth.app + /Applications へのシンボリックリンク + 背景画像）
 STAGING="$BUILD_DIR/dmg_staging"
@@ -112,7 +134,8 @@ tiffutil -cathidpicheck "$BUILD_DIR/dmg_background.png" "$BUILD_DIR/dmg_backgrou
   -out "$STAGING/.background/background.tiff" >/dev/null
 
 DMG_PATH="$BUILD_DIR/Thoth-$VERSION.dmg"
-DMG_RW="$BUILD_DIR/Thoth-$VERSION.rw.dmg"
+# Finder は背景画像の参照として、この DMG の場所を .DS_Store に記録する。ホームフォルダの外に作る
+DMG_RW="$WORK_DIR/Thoth-$VERSION.rw.dmg"
 VOLUME_NAME="Thoth $VERSION"
 rm -f "$DMG_PATH" "$DMG_RW"
 
@@ -171,6 +194,8 @@ then
   done
   if [ ! -f "$MOUNT_DIR/.DS_Store" ]; then
     echo "警告: ウィンドウの設定（.DS_Store）が書き込まれませんでした。見た目の設定なしで続けます。" >&2
+  else
+    assert_no_home_path "$MOUNT_DIR/.DS_Store"
   fi
 else
   echo "警告: Finder でウィンドウの見た目を設定できませんでした（Finder の操作が許可されていない等）。" >&2
