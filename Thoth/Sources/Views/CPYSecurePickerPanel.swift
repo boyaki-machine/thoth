@@ -8,6 +8,7 @@
 //  Copyright © 2015-2018 Clipy Project.
 //
 
+import Carbon
 import Cocoa
 
 // MARK: - CPYSecurePickerPanel
@@ -82,6 +83,8 @@ final class CPYSecurePickerPanel: NSPanel {
     var currentPage = 0
     let context: SecureSelectionContext
     var isBeingShown = false
+    /// 表示してからキー入力が届いたか（デバッグ情報に 1 回だけ残す。どのキーかは残さない）
+    private var hasReceivedKey = false
     private(set) var callerApp: NSRunningApplication?
     var subPanel: CPYSecureSubPanel?
     var isInSubPanelMode = false
@@ -104,7 +107,7 @@ final class CPYSecurePickerPanel: NSPanel {
     init(items: [SecureMenuItem], context: SecureSelectionContext) {
         self.allItems = items
         self.context  = context
-        super.init(contentRect: .zero, styleMask: [.borderless],
+        super.init(contentRect: .zero, styleMask: PickerPanelSupport.styleMask,
                    backing: .buffered, defer: false)
         isOpaque                    = false
         backgroundColor             = .clear
@@ -113,6 +116,8 @@ final class CPYSecurePickerPanel: NSPanel {
         // ウィンドウレベルで前面に出るため、その背後に隠れないよう .screenSaver
         // （.popUpMenu より上）で表示する
         level                       = .screenSaver
+        // Thoth が前面でなくても（前面化を断られても）表示し続ける
+        hidesOnDeactivate           = false
         isMovableByWindowBackground = false
         animationBehavior           = .utilityWindow
         collectionBehavior          = [.canJoinAllSpaces, .fullScreenAuxiliary]
@@ -128,7 +133,13 @@ final class CPYSecurePickerPanel: NSPanel {
 
     /// キー処理の実体は CPYSecurePickerPanel+Keyboard.swift の `handleKeyDown(_:)` に委譲する
     override func sendEvent(_ event: NSEvent) {
-        if event.type == .keyDown, handleKeyDown(event) { return }
+        if event.type == .keyDown {
+            if !hasReceivedKey {
+                hasReceivedKey = true
+                DebugLog.shared.record(.pickerFirstKeyReceived(menu: .secure, secureInput: IsSecureEventInputEnabled()))
+            }
+            if handleKeyDown(event) { return }
+        }
         super.sendEvent(event)
     }
 
@@ -162,6 +173,7 @@ final class CPYSecurePickerPanel: NSPanel {
             subPanel = nil
         }
         isInSubPanelMode = false
+        if isVisible { DebugLog.shared.record(.pickerClosed(menu: .secure)) }
         super.close()
     }
 
@@ -200,23 +212,17 @@ extension CPYSecurePickerPanel {
     /// - Parameter callerApp: 貼り付け先として覚えておくアプリ（ホットキーを押した時点の最前面）。
     ///   使えない場合（nil・Thoth 自身）は表示する時点の最前面を使う
     func show(near point: NSPoint, callerApp hotKeyApp: NSRunningApplication? = nil) {
-        DebugLog.shared.record(.securePickerShowRequested)
+        DebugLog.shared.record(.pickerShowRequested(menu: .secure))
         callerApp = CallerAppActivator.returnTarget(atHotKey: hotKeyApp, atShow: NSWorkspace.shared.frontmostApplication)
         setFrameOrigin(PickerPanelSupport.panelOrigin(near: point, panelSize: frame.size,
                                                       visible: PickerPanelSupport.visibleFrame(containing: point)))
         isBeingShown = true
-        // アプリのアクティブ化が制限される状況（他アプリの AutoFill ポップアップ表示中など）
-        // でも最低限パネルを描画するため、まず無条件に前面へ出す
+        // まず無条件に画面へ出し、キーウィンドウ化は認証ダイアログなどが閉じ終わってから行う
         orderFrontRegardless()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
             guard let self = self else { return }
-            NSApp.activate(ignoringOtherApps: true)
-            self.makeKeyAndOrderFront(nil)
-            self.makeFirstResponder(self.tableView)
-            DebugLog.shared.record(.securePickerShown(visible: self.isVisible, key: self.isKeyWindow, thothActive: NSApp.isActive))
-            DebugLog.shared.record(.securePickerState(onScreen: self.occlusionState.contains(.visible),
-                                                      level: self.level.rawValue,
-                                                      hasReturnTarget: self.callerApp != nil))
+            PickerPanelSupport.makeKey(self, focusing: self.tableView)
+            PickerPanelSupport.recordPresentation(of: self, menu: .secure, hasReturnTarget: self.callerApp != nil)
             if self.context.isWithinWindow, let parentItemID = self.context.lastParentItemID {
                 self.preselectParent(parentItemID: parentItemID, thenOpenSubWithField: self.context.lastFieldIndex)
             } else {

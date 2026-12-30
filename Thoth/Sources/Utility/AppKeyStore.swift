@@ -34,9 +34,9 @@ enum AppKeyStore {
     // MARK: - Constants
 
     /// アプリ生成鍵専用の Keychain サービス名
-    static let keychainServiceName = "io.github.boyaki-machine.Thoth.Database"
+    static let keychainServiceName = Constants.Storage.current.databaseKeychainService
     /// Clipy 時代のサービス名（改名移行用）。移行後もバックアップとしてエントリを残す
-    static let legacyKeychainServiceName = "com.clipy-app.Clipy.Database"
+    static let legacyKeychainServiceName = Constants.Storage.current.legacyDatabaseKeychainService
     /// アプリ生成鍵（AppGeneratedKeys の JSON）を集約する Keychain アカウント名
     static let appKeysAccount = "app-keys"
     /// 旧形式: クリップ .data ファイル暗号鍵の Keychain アカウント名。移行元として参照する

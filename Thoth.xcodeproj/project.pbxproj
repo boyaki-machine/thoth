@@ -95,6 +95,8 @@
 		AA00650200000000ABCDEF01 /* ScreenshotWatcherSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00650100000000ABCDEF01 /* ScreenshotWatcherSpec.swift */; };
 		AA00630200000000ABCDEF01 /* ConcealedPasteRestoreSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00630100000000ABCDEF01 /* ConcealedPasteRestoreSpec.swift */; };
 		AA00620200000000ABCDEF01 /* CallerAppActivatorSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00620100000000ABCDEF01 /* CallerAppActivatorSpec.swift */; };
+		AA00B20200000000ABCDEF01 /* PickerPanelPresentationSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00B20100000000ABCDEF01 /* PickerPanelPresentationSpec.swift */; };
+		AA00B10200000000ABCDEF01 /* StorageSeparationSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00B10100000000ABCDEF01 /* StorageSeparationSpec.swift */; };
 		AA00051200000000ABCDEF01 /* LibraryRecords.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00051100000000ABCDEF01 /* LibraryRecords.swift */; };
 		AA00051400000000ABCDEF01 /* LibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00051300000000ABCDEF01 /* LibraryStore.swift */; };
 		AA00051800000000ABCDEF01 /* SnippetEditorNodes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00051700000000ABCDEF01 /* SnippetEditorNodes.swift */; };
@@ -359,6 +361,8 @@
 		AA00650100000000ABCDEF01 /* ScreenshotWatcherSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotWatcherSpec.swift; sourceTree = "<group>"; };
 		AA00630100000000ABCDEF01 /* ConcealedPasteRestoreSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConcealedPasteRestoreSpec.swift; sourceTree = "<group>"; };
 		AA00620100000000ABCDEF01 /* CallerAppActivatorSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallerAppActivatorSpec.swift; sourceTree = "<group>"; };
+		AA00B20100000000ABCDEF01 /* PickerPanelPresentationSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PickerPanelPresentationSpec.swift; sourceTree = "<group>"; };
+		AA00B10100000000ABCDEF01 /* StorageSeparationSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageSeparationSpec.swift; sourceTree = "<group>"; };
 		AA00051100000000ABCDEF01 /* LibraryRecords.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LibraryRecords.swift; sourceTree = "<group>"; };
 		AA00051300000000ABCDEF01 /* LibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryStore.swift; sourceTree = "<group>"; };
 		AA00051700000000ABCDEF01 /* SnippetEditorNodes.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SnippetEditorNodes.swift; sourceTree = "<group>"; };
@@ -897,6 +901,8 @@
 				AA00630100000000ABCDEF01 /* ConcealedPasteRestoreSpec.swift */,
 				AA00600100000000ABCDEF01 /* CPYUpdatesPreferenceViewControllerSpec.swift */,
 				AA00620100000000ABCDEF01 /* CallerAppActivatorSpec.swift */,
+				AA00B20100000000ABCDEF01 /* PickerPanelPresentationSpec.swift */,
+				AA00B10100000000ABCDEF01 /* StorageSeparationSpec.swift */,
 				AA00057100000000ABCDEF01 /* LibraryUnavailableSpec.swift */,
 				AA00059100000000ABCDEF01 /* AcknowledgementsSpec.swift */,
 				AA0005A100000000ABCDEF01 /* LetsMoveBundleSpec.swift */,
@@ -1289,6 +1295,8 @@
 				AA00650200000000ABCDEF01 /* ScreenshotWatcherSpec.swift in Sources */,
 				AA00630200000000ABCDEF01 /* ConcealedPasteRestoreSpec.swift in Sources */,
 				AA00620200000000ABCDEF01 /* CallerAppActivatorSpec.swift in Sources */,
+				AA00B20200000000ABCDEF01 /* PickerPanelPresentationSpec.swift in Sources */,
+				AA00B10200000000ABCDEF01 /* StorageSeparationSpec.swift in Sources */,
 				AA00057200000000ABCDEF01 /* LibraryUnavailableSpec.swift in Sources */,
 				AA00059200000000ABCDEF01 /* AcknowledgementsSpec.swift in Sources */,
 				AA0005A200000000ABCDEF01 /* LetsMoveBundleSpec.swift in Sources */,

@@ -8,6 +8,7 @@
 //  Copyright © 2015-2018 Clipy Project.
 //
 
+import Carbon
 import Cocoa
 
 // MARK: - CPYHistoryPickerPanel
@@ -243,6 +244,8 @@ final class CPYHistoryPickerPanel: NSPanel {
     let showsFixedSections: Bool
     var rows: [Row] = []
     var isBeingShown = false
+    /// 表示してからキー入力が届いたか（デバッグ情報に 1 回だけ残す。どのキーかは残さない）
+    private var hasReceivedKey = false
     private(set) var callerApp: NSRunningApplication?
     /// 選択中グループのクリップ一覧を表示するサブパネル
     var subPanel: CPYHistorySubPanel?
@@ -271,7 +274,7 @@ final class CPYHistoryPickerPanel: NSPanel {
         self.showsFixedSections = showsFixedSections
         self.indexer  = indexer
         self.settings = settings
-        super.init(contentRect: .zero, styleMask: [.borderless],
+        super.init(contentRect: .zero, styleMask: PickerPanelSupport.styleMask,
                    backing: .buffered, defer: false)
         isOpaque                    = false
         backgroundColor             = .clear
@@ -279,6 +282,8 @@ final class CPYHistoryPickerPanel: NSPanel {
         // システムの AutoFill ポップアップ等の背後に隠れないよう .screenSaver で表示する
         // （詳細は CPYSecurePickerPanel の同箇所を参照）
         level                       = .screenSaver
+        // Thoth が前面でなくても（前面化を断られても）表示し続ける
+        hidesOnDeactivate           = false
         isMovableByWindowBackground = false
         animationBehavior           = .utilityWindow
         collectionBehavior          = [.canJoinAllSpaces, .fullScreenAuxiliary]
@@ -294,7 +299,13 @@ final class CPYHistoryPickerPanel: NSPanel {
 
     /// キー処理の実体は CPYHistoryPickerPanel+TableView.swift の `handleKeyDown(_:)` に委譲する
     override func sendEvent(_ event: NSEvent) {
-        if event.type == .keyDown, handleKeyDown(event) { return }
+        if event.type == .keyDown {
+            if !hasReceivedKey {
+                hasReceivedKey = true
+                DebugLog.shared.record(.pickerFirstKeyReceived(menu: debugMenu, secureInput: IsSecureEventInputEnabled()))
+            }
+            if handleKeyDown(event) { return }
+        }
         super.sendEvent(event)
     }
 
@@ -331,6 +342,7 @@ final class CPYHistoryPickerPanel: NSPanel {
         // 平文索引はパネルの生存期間のみ保持する（プライバシー配慮）
         indexer.cancel()
         fullText = [:]
+        if isVisible { DebugLog.shared.record(.pickerClosed(menu: debugMenu)) }
         super.close()
     }
 
@@ -385,21 +397,26 @@ extension CPYHistoryPickerPanel.DisplaySettings {
 // MARK: - Show
 
 extension CPYHistoryPickerPanel {
+    /// デバッグ情報での呼び名（⌘⇧V のコピーメニューか、履歴だけのウィンドウか）
+    var debugMenu: DebugEvent.Menu { showsFixedSections ? .copy : .history }
+
     func show(near point: NSPoint) {
+        DebugLog.shared.record(.pickerShowRequested(menu: debugMenu))
         callerApp = NSWorkspace.shared.frontmostApplication
         setFrameOrigin(PickerPanelSupport.panelOrigin(near: point, panelSize: frame.size,
                                                       visible: PickerPanelSupport.visibleFrame(containing: point)))
         isBeingShown = true
         // メニューが閉じた直後の空白を作らないよう、まず即座に表示だけ行う
-        // （キーウィンドウ化はアクティベーションが落ち着いてから行う）
+        // （キーウィンドウ化は、直前のメニューが閉じ終わってから行う）
         orderFrontRegardless()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
             guard let self = self else { return }
-            NSApp.activate(ignoringOtherApps: true)
-            self.makeKeyAndOrderFront(nil)
             // セキュアアイテム選択パネルと同じく初期フォーカスはリスト側に置く
             // （j/k で即移動でき、"/" キーで検索ボックスへ移る）
-            self.makeFirstResponder(self.tableView)
+            PickerPanelSupport.makeKey(self, focusing: self.tableView)
+            // Thoth 自身のウィンドウから開いたときは、戻す先は無い
+            let hasReturnTarget = CallerAppActivator.returnTarget(atHotKey: nil, atShow: self.callerApp) != nil
+            PickerPanelSupport.recordPresentation(of: self, menu: self.debugMenu, hasReturnTarget: hasReturnTarget)
             self.updateSubPanel()
             self.isBeingShown = false
             // パネル起動時のクリック（ステータスバー等）を誤検知しないよう、

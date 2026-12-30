@@ -188,13 +188,14 @@ Success is indicated by `** TEST SUCCEEDED **` at the end (or **Product → Test
 | TOTP | `TOTPServiceSpec`, `TOTPRegistrationFlowSpec`, `PasteServiceTOTPSpec` |
 | Encryption | `CryptoServiceSpec`, `ClipDataStoreSpec`, `CryptoPasswordQRCodecSpec` (fingerprint-password QR sharing) |
 | Dependencies | `AcknowledgementsSpec` (the bundled license list matches `Package.resolved`, is identical to `NOTICE`, and includes the notices of Clipy / ClipMenu), `LetsMoveBundleSpec` (LetsMove reads its translations from the module bundle) |
+| Picker presentation / storage | `PickerPanelPresentationSpec` (the panels can be shown and take key input without bringing Thoth to the front), `StorageSeparationSpec` (the Debug build never touches the data of the Release build, and the Release storage names do not change) |
 | Others | `DebugLogSpec` (debug information is recorded only when turned on, only as string-free events; permissions; deletion), `HotKeyServiceSpec`, `PasswordGenerateServiceSpec`, `LoginItemServiceSpec` (login item sync decision) |
 
 To run a single spec, use e.g. `-only-testing:ThothTests/CryptoServiceSpec`.
 
 ### Investigating on a user's machine (debug information)
 
-Bringing the target app back to the front, sending ⌘V, and showing the secure menu (hotkey → authentication → panel) are flows whose bugs tend to be hard to reproduce locally. `Diagnostics` (`Thoth/Sources/Utility/Diagnostics.swift`) records those steps to `~/Library/Logs/Thoth/debug.log`, **only while the user has turned on Preferences > Beta > "Save debug information"**. To investigate, ask the user to turn it on, reproduce the problem, and share the file (the "Show" button in Preferences reveals it in Finder).
+Bringing the target app back to the front, sending ⌘V, and showing the menus (hotkey → authentication → panel) are flows whose bugs tend to be hard to reproduce locally. `DebugLog` (`Thoth/Sources/Utility/DebugLog.swift`) records those steps to `~/Library/Logs/Thoth/debug.log`, **only while the user has turned on Preferences > Beta > "Save debug information"**. To investigate, ask the user to turn it on, reproduce the problem, and share the file (the "Show" button in Preferences reveals it in Finder).
 
 As an open-source app that handles secure information, Thoth never records what the user does without them knowing:
 
@@ -338,6 +339,24 @@ cp -R build/DerivedData/Build/Products/Release/Thoth.app /Applications/
 ```
 
 > **Why delete the old app first:** `cp -R` does not replace an existing `Thoth.app`; it merges into it. A `Thoth.app` from v1.5.0 or earlier (CocoaPods) has frameworks in `Contents/Frameworks/` that are no longer used, and leaving them there breaks the app's signature. Deleting the app does not delete history, snippets or secure items (`~/Library/Application Support/` and the keychain).
+
+#### Running a Debug build next to the Thoth you use every day
+
+The Debug build never touches the data of the Release build. Everything is stored separately (the keychain and log names come from `Constants.Storage`; the rest follows the bundle ID).
+
+| Storage | Release | Debug |
+|---|---|---|
+| Preferences (UserDefaults) | `io.github.boyaki-machine.Thoth` | `io.github.boyaki-machine.Thoth.debug` |
+| History and snippets (`~/Library/Application Support/`) | `io.github.boyaki-machine.Thoth`, `Thoth` | `io.github.boyaki-machine.Thoth.debug`, `ThothDEBUG` |
+| Secure items and encryption keys (keychain service) | `io.github.boyaki-machine.Thoth.SecureMenu`, `.Database` | `io.github.boyaki-machine.Thoth.debug.SecureMenu`, `.Database` |
+| Debug information (`~/Library/Logs/`) | `Thoth` | `ThothDEBUG` |
+
+These are still shared:
+
+- **The clipboard and the hotkeys.** While both are running, copied content goes into both histories and both react to the same hotkey. Quit the Release version while trying the Debug build.
+- **The signing certificate "Thoth Local Signing".** The same one is reused. Keychain items are protected by "bundle ID + certificate", so the Debug build does not gain unprompted access to the items of the Release version.
+
+The Debug build needs its own Accessibility permission.
 
 ### 4-4. Building a Distribution DMG (for yourself / family)
 

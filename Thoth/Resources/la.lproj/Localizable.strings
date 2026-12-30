@@ -248,7 +248,7 @@
 "Beta Language Restart Message" = "Mutatio linguae post Thoth renovatum valebit.";
 "Beta Language Restart Now" = "Nunc renovare";
 "Beta Debug Log" = "Informationes emendationis servare";
-"Beta Debug Log Note" = "Tantum gradus inserendi et menu tuti cum tempore in ~/Library/Logs/Thoth/debug.log servantur. Contenta copiata, res tutae et nomina applicationum numquam servantur. Si deligitur, tabula deletur.";
+"Beta Debug Log Note" = "Tantum gradus inserendi et menus ostendendi cum tempore in ~/Library/Logs/Thoth/debug.log servantur. Contenta copiata, res tutae et nomina applicationum numquam servantur. Si deligitur, tabula deletur.";
 "Beta Debug Log Show" = "Monstrare";
 "Beta Debug Log Empty" = "Nullae informationes emendationis adhuc servatae sunt.";
 

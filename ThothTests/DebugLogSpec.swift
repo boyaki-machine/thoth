@@ -11,15 +11,21 @@ class DebugLogSpec: QuickSpec {
 
     /// すべての出来事の例（ケースを足したらここにも足す）
     static let allEventSamples: [DebugEvent] = [
+        .hotKeyReceived(menu: .copy, secureInput: true),
+        .pickerShowRequested(menu: .history),
+        .pickerShown(menu: .copy, onScreen: true, key: true, thothActive: false),
+        .pickerState(menu: .secure, secureInput: true, hasReturnTarget: true),
+        .pickerFirstKeyReceived(menu: .snippet, secureInput: true),
+        .pickerClosed(menu: .secure),
         .pasteNoReturnTarget(delay: 0.15),
         .pasteActivationRequested(requested: true, accessibilityTrusted: true),
         .pasteReady(ready: true, elapsed: 0.21, frontmostIsTarget: true, keyboardFocus: .unknown),
         .pasteCommandDisabled,
         .pasteAccessibilityMissing,
         .pastePosted(keyCode: 9, thothActive: false),
+        .pasteTyped(thothActive: false),
         .pasteSettled(thothActive: false, frontmostIsTarget: true),
         .preferencesFocusRestored,
-        .secureHotKeyReceived(secureInput: true),
         .secureInfoWindowVisible,
         .securePickerAlreadyVisible,
         .secureStaleFlagReset,
@@ -28,10 +34,7 @@ class DebugLogSpec: QuickSpec {
         .secureAuthenticationUnavailable(code: -6),
         .secureAuthenticationRequested,
         .secureAuthenticationError(isLocalAuthenticationError: true, code: -2),
-        .secureAuthenticationFinished(success: true),
-        .securePickerShowRequested,
-        .securePickerShown(visible: true, key: false, thothActive: false),
-        .securePickerState(onScreen: true, level: 1000, hasReturnTarget: true)
+        .secureAuthenticationFinished(success: true)
     ]
 
     override class func spec() {
@@ -54,10 +57,23 @@ class DebugLogSpec: QuickSpec {
 
             it("どの出来事も、分類と 1 行の説明を持つ") {
                 for event in allEventSamples {
-                    expect(["Paste", "SecureMenu"]).to(contain(event.category))
+                    expect(["Paste", "CopyMenu", "HistoryMenu", "SnippetMenu", "SecureMenu"]).to(contain(event.category))
                     expect(event.message.isEmpty) == false
                     expect(event.message.contains("\n")) == false
                 }
+            }
+
+            it("メニューの出来事は、そのメニューの分類で書く（コピーメニューの記録がセキュアメニューに混ざらない）") {
+                func categories(_ menu: DebugEvent.Menu) -> Set<String> {
+                    let events: [DebugEvent] = [
+                        .hotKeyReceived(menu: menu, secureInput: true), .pickerShowRequested(menu: menu),
+                        .pickerShown(menu: menu, onScreen: true, key: true, thothActive: true),
+                        .pickerState(menu: menu, secureInput: true, hasReturnTarget: true),
+                        .pickerFirstKeyReceived(menu: menu, secureInput: true), .pickerClosed(menu: menu)
+                    ]
+                    return Set(events.map { $0.category })
+                }
+                expect(DebugEvent.Menu.allCases.map(categories)) == [["CopyMenu"], ["HistoryMenu"], ["SnippetMenu"], ["SecureMenu"]]
             }
 
             it("貼り付け先の判定はアプリの識別子ではなく、真偽値とフォーカスの区分で書く") {
@@ -92,7 +108,7 @@ class DebugLogSpec: QuickSpec {
 
             it("オンのときは時刻・分類・説明を 1 行ずつ追記する") {
                 enabled = true
-                log.record(.secureHotKeyReceived(secureInput: true))
+                log.record(.hotKeyReceived(menu: .secure, secureInput: true))
                 log.record(.secureAuthenticationFinished(success: false))
                 log.waitUntilIdle()
                 let lines = (try? String(contentsOf: log.fileURL, encoding: .utf8))?.split(separator: "\n") ?? []
@@ -113,7 +129,7 @@ class DebugLogSpec: QuickSpec {
 
             it("上限を超えたら 1 世代だけ残して新しく始める（際限なく大きくならない）") {
                 enabled = true
-                for _ in 0..<40 { log.record(.securePickerShowRequested) }
+                for _ in 0..<40 { log.record(.pickerShowRequested(menu: .copy)) }
                 log.waitUntilIdle()
                 let size = (try? FileManager.default.attributesOfItem(atPath: log.fileURL.path))?[.size] as? Int ?? 0
                 expect(size) <= 400 + 100
@@ -124,7 +140,7 @@ class DebugLogSpec: QuickSpec {
 
             it("消すと、世代を含めて保存済みのファイルが無くなる") {
                 enabled = true
-                for _ in 0..<40 { log.record(.securePickerShowRequested) }
+                for _ in 0..<40 { log.record(.pickerShowRequested(menu: .copy)) }
                 log.deleteAll()
                 log.waitUntilIdle()
                 expect(FileManager.default.fileExists(atPath: log.fileURL.path)) == false

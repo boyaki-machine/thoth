@@ -31,9 +31,9 @@ final class SecureMenuService {
 
     // MARK: - Constants
 
-    private static let defaultKeychainService = "io.github.boyaki-machine.Thoth.SecureMenu"
+    private static let defaultKeychainService = Constants.Storage.current.secureMenuKeychainService
     /// Clipy 時代のサービス名（改名移行用）。移行後もバックアップとしてエントリを残す
-    private static let legacyKeychainService = "com.clipy-app.Clipy.SecureMenu"
+    private static let legacyKeychainService = Constants.Storage.current.legacySecureMenuKeychainService
     /// ユーザー由来の機微情報（セキュアアイテム + 指紋パスワード）を
     /// SecureUserData としてひとつにまとめた Keychain エントリのキー。
     /// 1エントリ = 1回の "Allow" ダイアログで済む。

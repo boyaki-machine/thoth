@@ -73,12 +73,13 @@ final class CPYHistorySubPanel: NSPanel {
 
     init() {
         super.init(contentRect: NSRect(x: 0, y: 0, width: Layout.minWidth, height: Layout.rowH + Layout.vPad * 2),
-                   styleMask: [.borderless], backing: .buffered, defer: false)
+                   styleMask: PickerPanelSupport.styleMask, backing: .buffered, defer: false)
         isOpaque           = false
         backgroundColor    = .clear
         hasShadow          = true
         // メインパネル（.screenSaver）の上に重ねるため同レベルにする
         level              = .screenSaver
+        hidesOnDeactivate  = false
         animationBehavior  = .utilityWindow
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         buildViews()

@@ -256,7 +256,7 @@
 "Beta Language Restart Message" = "𓌃𓂧𓅱𓀁 𓆣 𓅓𓐍𓏏 𓋹𓆣 𓍹𓆓𓎛𓅱𓏏𓇋𓍺.";
 "Beta Language Restart Now" = "𓋹𓆣";
 "Beta Debug Log" = "𓆣 Save debug information";
-"Beta Debug Log Note" = "Records only the steps of pasting and the secure menu, with times, to ~/Library/Logs/Thoth/debug.log. Copied content, secure items and app names are never saved. Turning this off deletes the file.";
+"Beta Debug Log Note" = "Records only the steps of pasting and showing menus, with times, to ~/Library/Logs/Thoth/debug.log. Copied content, secure items and app names are never saved. Turning this off deletes the file.";
 "Beta Debug Log Show" = "𓁹";
 "Beta Debug Log Empty" = "No debug information has been saved yet.";
 

@@ -279,6 +279,7 @@ extension PasteService {
     func typeString(_ string: String) {
         guard !string.isEmpty else { return }
         guard AppEnvironment.current.accessibilityService.isAccessibilityEnabled(isPrompt: false) else {
+            DebugLog.shared.record(.pasteAccessibilityMissing)
             DispatchQueue.main.async {
                 AppEnvironment.current.accessibilityService.showAccessibilityAuthenticationAlert()
             }
@@ -300,6 +301,7 @@ extension PasteService {
                 keyDown.post(tap: .cgAnnotatedSessionEventTap)
                 keyUp.post(tap: .cgAnnotatedSessionEventTap)
             }
+            DebugLog.shared.record(.pasteTyped(thothActive: NSApp.isActive))
         }
     }
 }

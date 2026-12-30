@@ -66,6 +66,9 @@ class AppDelegate: NSObject, NSMenuItemValidation {
             NSApp.activate(ignoringOtherApps: true)
             controller.showWindow(self)
             controller.window?.makeKeyAndOrderFront(nil)
+            // 他のアプリのパスワード欄にいる間は前面化を断られ、そのままでは背後に隠れる。
+            // 見える位置には出しておく（クリックすれば操作できる）
+            controller.window?.orderFrontRegardless()
         }
     }
 
@@ -83,6 +86,7 @@ class AppDelegate: NSObject, NSMenuItemValidation {
     /// completion は常にメインスレッドで呼ばれる
     @objc func showSecureInfoWindow() {
         AppEnvironment.current.secureMenuService.authenticate(reason: L10n.secureInfoAuthenticationReason) { [weak self] success in
+            DebugLog.shared.record(.secureAuthenticationFinished(success: success))
             guard success, let self = self else { return }
             self.presentWindow(of: CPYSecureInfoWindowController.shared)
         }

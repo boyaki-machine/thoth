@@ -19,6 +19,19 @@ enum DebugEvent: Equatable {
         case target, other, unknown
     }
 
+    /// どのメニューか（利用者のデータではなく、Thoth の機能の区別）
+    enum Menu: String, Equatable, CaseIterable {
+        case copy, history, snippet, secure
+    }
+
+    // MARK: メニューの表示（ホットキー → パネル）
+    case hotKeyReceived(menu: Menu, secureInput: Bool)
+    case pickerShowRequested(menu: Menu)
+    case pickerShown(menu: Menu, onScreen: Bool, key: Bool, thothActive: Bool)
+    case pickerState(menu: Menu, secureInput: Bool, hasReturnTarget: Bool)
+    case pickerFirstKeyReceived(menu: Menu, secureInput: Bool)
+    case pickerClosed(menu: Menu)
+
     // MARK: 貼り付け（前面化と ⌘V・キー入力の送出）
     case pasteNoReturnTarget(delay: Double)
     case pasteActivationRequested(requested: Bool, accessibilityTrusted: Bool)
@@ -26,11 +39,11 @@ enum DebugEvent: Equatable {
     case pasteCommandDisabled
     case pasteAccessibilityMissing
     case pastePosted(keyCode: Int, thothActive: Bool)
+    case pasteTyped(thothActive: Bool)
     case pasteSettled(thothActive: Bool, frontmostIsTarget: Bool)
     case preferencesFocusRestored
 
     // MARK: セキュアメニュー（ホットキー → 認証 → パネル）
-    case secureHotKeyReceived(secureInput: Bool)
     case secureInfoWindowVisible
     case securePickerAlreadyVisible
     case secureStaleFlagReset
@@ -40,22 +53,47 @@ enum DebugEvent: Equatable {
     case secureAuthenticationRequested
     case secureAuthenticationError(isLocalAuthenticationError: Bool, code: Int)
     case secureAuthenticationFinished(success: Bool)
-    case securePickerShowRequested
-    case securePickerShown(visible: Bool, key: Bool, thothActive: Bool)
-    case securePickerState(onScreen: Bool, level: Int, hasReturnTarget: Bool)
 
     var category: String {
         switch self {
+        case let .hotKeyReceived(menu, _), let .pickerShowRequested(menu), let .pickerShown(menu, _, _, _),
+             let .pickerState(menu, _, _), let .pickerFirstKeyReceived(menu, _),
+             let .pickerClosed(menu):
+            return Self.category(of: menu)
         case .pasteNoReturnTarget, .pasteActivationRequested, .pasteReady, .pasteCommandDisabled,
-             .pasteAccessibilityMissing, .pastePosted, .pasteSettled, .preferencesFocusRestored:
+             .pasteAccessibilityMissing, .pastePosted, .pasteTyped, .pasteSettled, .preferencesFocusRestored:
             return "Paste"
-        default:
+        // default にしない（ケースを足したときに、分類の付け忘れがコンパイルエラーになる）
+        case .secureInfoWindowVisible, .securePickerAlreadyVisible, .secureStaleFlagReset,
+             .secureIgnoredWhileAuthenticating, .secureAuthenticationSkipped, .secureAuthenticationUnavailable,
+             .secureAuthenticationRequested, .secureAuthenticationError, .secureAuthenticationFinished:
             return "SecureMenu"
+        }
+    }
+
+    private static func category(of menu: Menu) -> String {
+        switch menu {
+        case .copy: return "CopyMenu"
+        case .history: return "HistoryMenu"
+        case .snippet: return "SnippetMenu"
+        case .secure: return "SecureMenu"
         }
     }
 
     var message: String {
         switch self {
+        case .hotKeyReceived(_, let secureInput):
+            return "hotkey received (secureInput=\(secureInput))"
+        case .pickerShowRequested:
+            return "picker show requested"
+        case let .pickerShown(_, onScreen, key, thothActive):
+            return "picker shown: onScreen=\(onScreen) key=\(key) thothActive=\(thothActive)"
+        case let .pickerState(_, secureInput, hasReturnTarget):
+            return "picker state: secureInput=\(secureInput) hasReturnTarget=\(hasReturnTarget)"
+        case .pickerFirstKeyReceived(_, let secureInput):
+            return "picker received its first key (secureInput=\(secureInput))"
+        case .pickerClosed:
+            return "picker closed"
         case .pasteNoReturnTarget(let delay):
             return "no return target; sending after \(Self.seconds(delay))"
         case let .pasteActivationRequested(requested, trusted):
@@ -68,12 +106,12 @@ enum DebugEvent: Equatable {
             return "paste: accessibility permission is missing"
         case let .pastePosted(keyCode, thothActive):
             return "paste: posted ⌘V (keyCode \(keyCode)) thothActive=\(thothActive)"
+        case .pasteTyped(let thothActive):
+            return "paste: typed the value directly; thothActive=\(thothActive)"
         case let .pasteSettled(thothActive, frontmostIsTarget):
             return "about to send: thothActive=\(thothActive) frontmostIsTarget=\(frontmostIsTarget)"
         case .preferencesFocusRestored:
             return "focus returned to the Preferences window"
-        case .secureHotKeyReceived(let secureInput):
-            return "hotkey received (secureInput=\(secureInput))"
         case .secureInfoWindowVisible:
             return "secure info window is visible; activating it instead of the picker"
         case .securePickerAlreadyVisible:
@@ -92,12 +130,6 @@ enum DebugEvent: Equatable {
             return "authentication error: localAuthentication=\(isLAError) code=\(code)"
         case .secureAuthenticationFinished(let success):
             return "authentication finished: success=\(success)"
-        case .securePickerShowRequested:
-            return "picker show requested"
-        case let .securePickerShown(visible, key, thothActive):
-            return "picker shown: visible=\(visible) key=\(key) thothActive=\(thothActive)"
-        case let .securePickerState(onScreen, level, hasReturnTarget):
-            return "picker state: onScreen=\(onScreen) level=\(level) hasReturnTarget=\(hasReturnTarget)"
         }
     }
 
@@ -107,7 +139,7 @@ enum DebugEvent: Equatable {
 }
 
 /// 利用者が環境設定（ベータ機能 >「デバッグ情報を保存する」）で有効にしたときだけ、
-/// 調査用の出来事を `~/Library/Logs/Thoth/debug.log` に追記する。
+/// 調査用の出来事を `~/Library/Logs/Thoth/debug.log`（Debug 版は `ThothDEBUG`）に追記する。
 ///
 /// セキュアな情報を扱うアプリなので、利用者が知らないうちに行動を記録しない:
 /// - **既定はオフ。オフの間は何も書かない**（ファイルにも、macOS の統合ログにも）
@@ -136,7 +168,7 @@ final class DebugLog {
     var rotatedFileURL: URL { directory.appendingPathComponent("debug.1.log") }
 
     init(directory: URL = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Logs/Thoth", isDirectory: true),
+            .appendingPathComponent("Library/Logs/\(Constants.Storage.current.logFolderName)", isDirectory: true),
          maxFileSize: Int = DebugLog.defaultMaxFileSize,
          isEnabled: @escaping () -> Bool = { AppEnvironment.current.defaults.bool(forKey: Constants.Beta.saveDebugLog) }) {
         self.directory = directory
