@@ -30,3 +30,6 @@ vendor/
 # エディタ・エージェントの設定
 .claude/
 .vscode/
+
+# mcp の設定ファイル（ユーザーごとの設定）
+.mcp.json
