@@ -107,7 +107,7 @@ enum DebugEvent: Equatable {
 }
 
 /// 利用者が環境設定（ベータ機能 >「デバッグ情報を保存する」）で有効にしたときだけ、
-/// 調査用の出来事を `~/Library/Logs/Thoth/debug.log` に追記する。
+/// 調査用の出来事を `~/Library/Logs/Thoth/debug.log`（Debug 版は `ThothDEBUG`）に追記する。
 ///
 /// セキュアな情報を扱うアプリなので、利用者が知らないうちに行動を記録しない:
 /// - **既定はオフ。オフの間は何も書かない**（ファイルにも、macOS の統合ログにも）
@@ -136,7 +136,7 @@ final class DebugLog {
     var rotatedFileURL: URL { directory.appendingPathComponent("debug.1.log") }
 
     init(directory: URL = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Logs/Thoth", isDirectory: true),
+            .appendingPathComponent("Library/Logs/\(Constants.Storage.current.logFolderName)", isDirectory: true),
          maxFileSize: Int = DebugLog.defaultMaxFileSize,
          isEnabled: @escaping () -> Bool = { AppEnvironment.current.defaults.bool(forKey: Constants.Beta.saveDebugLog) }) {
         self.directory = directory

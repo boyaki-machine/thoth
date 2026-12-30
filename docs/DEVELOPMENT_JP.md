@@ -340,6 +340,24 @@ cp -R build/DerivedData/Build/Products/Release/Thoth.app /Applications/
 
 > **古いアプリを消してから複製する理由:** `cp -R` は既存の `Thoth.app` を置き換えず、中身を混ぜ合わせます。v1.5.0 以前（CocoaPods）の `Thoth.app` には今は使わないフレームワークが `Contents/Frameworks/` に入っているため、それが残ってアプリの署名が壊れます。アプリを削除しても、履歴・スニペット・セキュアアイテム（`~/Library/Application Support/`・キーチェーン）は消えません。
 
+#### 普段使っている Thoth と並べて Debug 版を動かす
+
+Debug 版は、普段使っているリリース版のデータに触れません。保存先はすべて別です（キーチェーンとログの名前は `Constants.Storage`、ほかはバンドル ID で分かれる）。
+
+| 保存先 | リリース版 | Debug 版 |
+|---|---|---|
+| 設定（UserDefaults） | `io.github.boyaki-machine.Thoth` | `io.github.boyaki-machine.Thoth.debug` |
+| 履歴・スニペット（`~/Library/Application Support/`） | `io.github.boyaki-machine.Thoth`・`Thoth` | `io.github.boyaki-machine.Thoth.debug`・`ThothDEBUG` |
+| セキュア情報・暗号鍵（キーチェーンのサービス名） | `io.github.boyaki-machine.Thoth.SecureMenu`・`.Database` | `io.github.boyaki-machine.Thoth.debug.SecureMenu`・`.Database` |
+| デバッグ情報（`~/Library/Logs/`） | `Thoth` | `ThothDEBUG` |
+
+次のものは共有されます。
+
+- **クリップボードとホットキー**。両方を起動していると、コピーした内容は両方の履歴に残り、同じホットキーで両方が反応します。試すときはリリース版を終了しておきます。
+- **署名用の証明書「Thoth Local Signing」**。同じものを使い回します。キーチェーンの項目は「バンドル ID + 証明書」で守られるので、Debug 版からリリース版の項目を確認なしに読めるようにはなりません。
+
+アクセシビリティの許可は、Debug 版にも別に必要です。
+
 ### 4-4. 配布用 DMG の作成（自分・身内用）
 
 Release ビルドと DMG 化を 1 コマンドで行うスクリプトを用意しています。

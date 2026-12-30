@@ -32,6 +32,36 @@ struct Constants {
         static let originalRepositoryURL = URL(string: "https://github.com/Clipy/Clipy")!
     }
 
+    /// 保存先の名前。**開発中のビルド（Debug）と、普段使うリリース版（Release）で必ず分ける。**
+    ///
+    /// UserDefaults と履歴・スニペットの保存先はバンドル ID で分かれるが、キーチェーンのサービス名と
+    /// ログのフォルダは自分で付ける名前なので、ここで分けないと、Debug 版が普段使っている
+    /// セキュア情報と暗号鍵を読み書きし、リリース版のデバッグ情報を消してしまう。
+    ///
+    /// **リリース版の名前（isDebugBuild = false）は変えないこと。** 変えると保存済みのデータを読めなくなる
+    struct Storage {
+        let isDebugBuild: Bool
+
+        #if DEBUG
+        static let current = Storage(isDebugBuild: true)
+        #else
+        static let current = Storage(isDebugBuild: false)
+        #endif
+
+        private var prefix: String { isDebugBuild ? "io.github.boyaki-machine.Thoth.debug" : "io.github.boyaki-machine.Thoth" }
+        /// Clipy 時代の名前（移行元）
+        private var legacyPrefix: String { isDebugBuild ? "com.clipy-app.Clipy.debug" : "com.clipy-app.Clipy" }
+
+        /// セキュア情報（ユーザー設定情報）のキーチェーンのサービス名
+        var secureMenuKeychainService: String { "\(prefix).SecureMenu" }
+        var legacySecureMenuKeychainService: String { "\(legacyPrefix).SecureMenu" }
+        /// 暗号鍵（アプリ生成情報）のキーチェーンのサービス名
+        var databaseKeychainService: String { "\(prefix).Database" }
+        var legacyDatabaseKeychainService: String { "\(legacyPrefix).Database" }
+        /// ~/Library/Logs の下のフォルダ名
+        var logFolderName: String { isDebugBuild ? "ThothDEBUG" : "Thoth" }
+    }
+
     struct Menu {
         static let clip = "ClipMenu"
         static let history = "HistoryMenu"

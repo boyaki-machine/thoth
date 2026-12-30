@@ -339,6 +339,24 @@ cp -R build/DerivedData/Build/Products/Release/Thoth.app /Applications/
 
 > **Why delete the old app first:** `cp -R` does not replace an existing `Thoth.app`; it merges into it. A `Thoth.app` from v1.5.0 or earlier (CocoaPods) has frameworks in `Contents/Frameworks/` that are no longer used, and leaving them there breaks the app's signature. Deleting the app does not delete history, snippets or secure items (`~/Library/Application Support/` and the keychain).
 
+#### Running a Debug build next to the Thoth you use every day
+
+The Debug build never touches the data of the Release build. Everything is stored separately (the keychain and log names come from `Constants.Storage`; the rest follows the bundle ID).
+
+| Storage | Release | Debug |
+|---|---|---|
+| Preferences (UserDefaults) | `io.github.boyaki-machine.Thoth` | `io.github.boyaki-machine.Thoth.debug` |
+| History and snippets (`~/Library/Application Support/`) | `io.github.boyaki-machine.Thoth`, `Thoth` | `io.github.boyaki-machine.Thoth.debug`, `ThothDEBUG` |
+| Secure items and encryption keys (keychain service) | `io.github.boyaki-machine.Thoth.SecureMenu`, `.Database` | `io.github.boyaki-machine.Thoth.debug.SecureMenu`, `.Database` |
+| Debug information (`~/Library/Logs/`) | `Thoth` | `ThothDEBUG` |
+
+These are still shared:
+
+- **The clipboard and the hotkeys.** While both are running, copied content goes into both histories and both react to the same hotkey. Quit the Release version while trying the Debug build.
+- **The signing certificate "Thoth Local Signing".** The same one is reused. Keychain items are protected by "bundle ID + certificate", so the Debug build does not gain unprompted access to the items of the Release version.
+
+The Debug build needs its own Accessibility permission.
+
 ### 4-4. Building a Distribution DMG (for yourself / family)
 
 A script builds the Release app and packages a DMG in one command.
