@@ -188,13 +188,14 @@ SKIP_SWIFTLINT=1 xcodebuild -project Thoth.xcodeproj -scheme Thoth \
 | TOTP | `TOTPServiceSpec`、`TOTPRegistrationFlowSpec`、`PasteServiceTOTPSpec` |
 | 暗号化 | `CryptoServiceSpec`、`ClipDataStoreSpec`、`CryptoPasswordQRCodecSpec`（指紋パスワードの QR 共有） |
 | 依存ライブラリ | `AcknowledgementsSpec`（同梱するライセンス一覧が `Package.resolved` と食い違っていないこと・`NOTICE` と同じであること・Clipy / ClipMenu の表示を含むこと）、`LetsMoveBundleSpec`（LetsMove が翻訳をモジュール用のバンドルから読むこと） |
+| 選択パネルの出し方・保存先 | `PickerPanelPresentationSpec`（パネルは Thoth を前面にせずに表示でき、キー入力を受け取れること）、`StorageSeparationSpec`（Debug 版がリリース版のデータに触れないこと・リリース版の保存先の名前が変わらないこと） |
 | その他 | `DebugLogSpec`（デバッグ情報はオンのときだけ・文字列を持たない出来事だけを記録する・権限・削除）、`HotKeyServiceSpec`、`PasswordGenerateServiceSpec`、`LoginItemServiceSpec`（ログイン項目の同期判定） |
 
 特定スペックだけ実行する場合は `-only-testing:ThothTests/CryptoServiceSpec` のように指定できます。
 
 ### 利用者の環境での調査（デバッグ情報）
 
-貼り付け先への前面化・⌘V の送出・セキュアメニューの表示（ホットキー → 認証 → パネル）は、手元では再現しにくい不具合が出やすい流れです。その各段階を、**利用者が環境設定 > ベータ機能 >「デバッグ情報を保存する」をオンにしたときだけ** `DebugLog`（`Thoth/Sources/Utility/DebugLog.swift`）が `~/Library/Logs/Thoth/debug.log` に記録します。調べるときは、利用者にこれをオンにして再現してもらい、ファイルを見せてもらいます（設定画面の「表示」で Finder に出ます）。
+貼り付け先への前面化・⌘V の送出・メニューの表示（ホットキー → 認証 → パネル）は、手元では再現しにくい不具合が出やすい流れです。その各段階を、**利用者が環境設定 > ベータ機能 >「デバッグ情報を保存する」をオンにしたときだけ** `DebugLog`（`Thoth/Sources/Utility/DebugLog.swift`）が `~/Library/Logs/Thoth/debug.log` に記録します。調べるときは、利用者にこれをオンにして再現してもらい、ファイルを見せてもらいます（設定画面の「表示」で Finder に出ます）。
 
 セキュアな情報を扱う OSS として、利用者が知らないうちに行動を記録しないための約束です。
 

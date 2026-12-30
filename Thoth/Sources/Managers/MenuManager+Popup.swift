@@ -8,6 +8,7 @@
 //  Copyright © 2015-2018 Clipy Project.
 //
 
+import Carbon
 import Cocoa
 
 // MARK: - Popup Menu
@@ -63,9 +64,12 @@ extension MenuManager {
 
     /// 環境設定ウィンドウが表示中なら、フォーカスを設定ウィンドウへ戻す。
     /// 設定ウィンドウを開いたままショートカットでパネルを表示 → 選択せずに閉じた場合に、
-    /// フォーカスが他アプリへ移ってしまわないようにする
+    /// フォーカスが他アプリへ移ってしまわないようにする。
+    /// パネルは Thoth を前面にしないので、他アプリで作業中に開いて閉じたときは何もしない
+    /// （設定ウィンドウを開いたままにしているだけで、作業中のアプリから前面を奪わない）
     func restorePreferencesFocusIfNeeded() {
-        guard let window = CPYPreferencesWindowController.sharedController.window,
+        guard NSApp.isActive,
+              let window = CPYPreferencesWindowController.sharedController.window,
               window.isVisible else { return }
         DebugLog.shared.record(.preferencesFocusRestored)
         NSApp.activate(ignoringOtherApps: true)
@@ -108,8 +112,7 @@ extension MenuManager {
 
         let panel = CPYHistoryPickerPanel(clips: clips, showsFixedSections: showsFixedSections)
         panel.onSelect = { [weak self, weak panel] dataHash in
-            // NSApp.activate で Thoth がアクティブになっているため、
-            // パネルを閉じる前にペースト先アプリを取得しておく
+            // ペースト先アプリはパネルが覚えているので、閉じる前に取得しておく
             let callerApp = panel?.callerApp
             self?.dismissHistoryPicker()
             // ペースト先アプリを前面へ戻し、前面に来たのを確かめてから貼り付ける
@@ -179,6 +182,15 @@ extension MenuManager {
         return isPanelVisible ? .reactivatePanel : .resetStaleState
     }
 
+    /// セキュア情報確認ウィンドウが表示中のとき、選択パネルの代わりにそちらを前面に出すか
+    /// （純粋関数のためユニットテスト可能）。
+    ///
+    /// 他のアプリのパスワード欄にいる間は、macOS が Thoth の前面化を断る。そこで確認ウィンドウを
+    /// 前面に出そうとしても何も起きないので、選択パネルを出す
+    static func prefersSecureInfoWindow(isWindowVisible: Bool, isThothActive: Bool, isSecureInputEnabled: Bool) -> Bool {
+        return isWindowVisible && (isThothActive || !isSecureInputEnabled)
+    }
+
     func popUpSecureMenu() {
         // コピー選択メニュー・履歴検索パネルとは排他表示: 表示中のものを閉じる
         dismissClipMenus()
@@ -190,10 +202,13 @@ extension MenuManager {
         // ここで `CPYSecureInfoWindowController.shared` を参照するとシングルトンが
         // 生成され、一度も開いていないウィンドウまで組み立ててしまう。
         // 表示中のウィンドウを実際に走査して、生成せずに判定する
-        if let visibleWindow = NSApp.windows.first(where: { window in
+        let secureInfoWindow = NSApp.windows.first { window in
             guard window.isVisible else { return false }
             return window.contentViewController is CPYSecureInfoSplitViewController
-        }) {
+        }
+        if let visibleWindow = secureInfoWindow,
+           Self.prefersSecureInfoWindow(isWindowVisible: true, isThothActive: NSApp.isActive,
+                                        isSecureInputEnabled: IsSecureEventInputEnabled()) {
             DebugLog.shared.record(.secureInfoWindowVisible)
             NSApp.activate(ignoringOtherApps: true)
             visibleWindow.makeKeyAndOrderFront(nil)
@@ -208,7 +223,6 @@ extension MenuManager {
             return
         case .reactivatePanel:
             DebugLog.shared.record(.securePickerAlreadyVisible)
-            NSApp.activate(ignoringOtherApps: true)
             securePickerPanel?.makeKeyAndOrderFront(nil)
             return
         case .resetStaleState:
@@ -240,8 +254,7 @@ extension MenuManager {
             let panel   = CPYSecurePickerPanel(items: items, context: context)
 
             panel.onSelect = { [weak self, weak panel] selection in
-                // NSApp.activate でClipyがアクティブになっているため、
-                // パネルを閉じる前にペースト先アプリを取得しておく
+                // ペースト先アプリはパネルが覚えているので、閉じる前に取得しておく
                 let callerApp = panel?.callerApp
                 // 閉じる前に willClose の監視を外す（dismissSecurePicker）。外さないと
                 // 「選択なしで閉じた」扱いで設定ウィンドウへフォーカスを戻してしまい

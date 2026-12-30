@@ -252,7 +252,7 @@
 "Beta Language Restart Message" = "Il cambio di lingua avrà effetto dopo il riavvio di Thoth.";
 "Beta Language Restart Now" = "Riavvia ora";
 "Beta Debug Log" = "Salva informazioni di debug";
-"Beta Debug Log Note" = "Registra solo i passaggi di incolla e del menu sicuro, con l'orario, in ~/Library/Logs/Thoth/debug.log. Contenuti copiati, elementi sicuri e nomi delle app non vengono mai salvati. Disattivandolo il file viene eliminato.";
+"Beta Debug Log Note" = "Registra solo i passaggi di incolla e di apertura dei menu, con l'orario, in ~/Library/Logs/Thoth/debug.log. Contenuti copiati, elementi sicuri e nomi delle app non vengono mai salvati. Disattivandolo il file viene eliminato.";
 "Beta Debug Log Show" = "Mostra";
 "Beta Debug Log Empty" = "Nessuna informazione di debug è stata ancora salvata.";
 

@@ -188,13 +188,14 @@ Success is indicated by `** TEST SUCCEEDED **` at the end (or **Product → Test
 | TOTP | `TOTPServiceSpec`, `TOTPRegistrationFlowSpec`, `PasteServiceTOTPSpec` |
 | Encryption | `CryptoServiceSpec`, `ClipDataStoreSpec`, `CryptoPasswordQRCodecSpec` (fingerprint-password QR sharing) |
 | Dependencies | `AcknowledgementsSpec` (the bundled license list matches `Package.resolved`, is identical to `NOTICE`, and includes the notices of Clipy / ClipMenu), `LetsMoveBundleSpec` (LetsMove reads its translations from the module bundle) |
+| Picker presentation / storage | `PickerPanelPresentationSpec` (the panels can be shown and take key input without bringing Thoth to the front), `StorageSeparationSpec` (the Debug build never touches the data of the Release build, and the Release storage names do not change) |
 | Others | `DebugLogSpec` (debug information is recorded only when turned on, only as string-free events; permissions; deletion), `HotKeyServiceSpec`, `PasswordGenerateServiceSpec`, `LoginItemServiceSpec` (login item sync decision) |
 
 To run a single spec, use e.g. `-only-testing:ThothTests/CryptoServiceSpec`.
 
 ### Investigating on a user's machine (debug information)
 
-Bringing the target app back to the front, sending ⌘V, and showing the secure menu (hotkey → authentication → panel) are flows whose bugs tend to be hard to reproduce locally. `Diagnostics` (`Thoth/Sources/Utility/Diagnostics.swift`) records those steps to `~/Library/Logs/Thoth/debug.log`, **only while the user has turned on Preferences > Beta > "Save debug information"**. To investigate, ask the user to turn it on, reproduce the problem, and share the file (the "Show" button in Preferences reveals it in Finder).
+Bringing the target app back to the front, sending ⌘V, and showing the menus (hotkey → authentication → panel) are flows whose bugs tend to be hard to reproduce locally. `DebugLog` (`Thoth/Sources/Utility/DebugLog.swift`) records those steps to `~/Library/Logs/Thoth/debug.log`, **only while the user has turned on Preferences > Beta > "Save debug information"**. To investigate, ask the user to turn it on, reproduce the problem, and share the file (the "Show" button in Preferences reveals it in Finder).
 
 As an open-source app that handles secure information, Thoth never records what the user does without them knowing:
 

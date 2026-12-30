@@ -66,6 +66,9 @@ class AppDelegate: NSObject, NSMenuItemValidation {
             NSApp.activate(ignoringOtherApps: true)
             controller.showWindow(self)
             controller.window?.makeKeyAndOrderFront(nil)
+            // 他のアプリのパスワード欄にいる間は前面化を断られ、そのままでは背後に隠れる。
+            // 見える位置には出しておく（クリックすれば操作できる）
+            controller.window?.orderFrontRegardless()
         }
     }
 

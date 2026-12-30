@@ -5,6 +5,7 @@
 //  GitHub: https://github.com/boyaki-machine/Thoth
 //
 
+import Carbon
 import Cocoa
 
 /// 履歴・セキュアアイテムの選択パネルが共有する、配置の計算と部品。
@@ -22,6 +23,46 @@ enum PickerPanelSupport {
         /// メインパネルの左側に置いたか（← → / h l の操作方向の入れ替えに使う）
         let isOnLeft: Bool
     }
+
+    // MARK: - Presentation
+
+    /// 選択パネル（メイン・サブ）のスタイル。**Thoth を前面にしないまま、表示してキー入力を受け取る。**
+    ///
+    /// ログイン画面のパスワード欄にいる間、そのアプリは入力の保護（Secure Input）をオンにしていて、
+    /// macOS は他のアプリの前面化（`NSApp.activate`）を断る。前面化を前提にすると、そこでパネルが出ない。
+    /// `.nonactivatingPanel` は後から付けても効かないので、必ず init で渡すこと
+    static let styleMask: NSWindow.StyleMask = [.borderless, .nonactivatingPanel]
+
+    /// パネルを出してから、表示できたかを記録するまでの時間。直後の値は画面の状態とずれる
+    static let presentationCheckDelay: TimeInterval = 0.3
+
+    /// 表示中のパネルにキー入力が届くようにする。前面のアプリは変えない
+    static func makeKey(_ panel: NSPanel, focusing view: NSView) {
+        panel.makeKeyAndOrderFront(nil)
+        panel.makeFirstResponder(view)
+    }
+
+    /// パネルが実際に画面に出て、キー入力を受け取れる状態かを記録する（デバッグ情報がオンのときだけ書かれる）
+    static func recordPresentation(of panel: NSPanel, menu: DebugEvent.Menu, hasReturnTarget: Bool) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + presentationCheckDelay) { [weak panel] in
+            // 確かめる前に選び終えた・閉じたときは、出なかったのと区別がつかないので書かない
+            guard let panel = panel, panel.isVisible else { return }
+            DebugLog.shared.record(.pickerShown(menu: menu, onScreen: isOnScreen(panel), key: panel.isKeyWindow,
+                                                thothActive: NSApp.isActive))
+            DebugLog.shared.record(.pickerState(menu: menu, secureInput: IsSecureEventInputEnabled(),
+                                                hasReturnTarget: hasReturnTarget))
+        }
+    }
+
+    /// ウィンドウが実際に画面に出ているか。`isVisible` は、前面でないために隠されているときも true を返す
+    static func isOnScreen(_ window: NSWindow) -> Bool {
+        guard window.windowNumber > 0,
+              let list = CGWindowListCopyWindowInfo([.optionIncludingWindow], CGWindowID(window.windowNumber)) as? [[String: Any]]
+        else { return false }
+        return list.first?[kCGWindowIsOnscreen as String] as? Bool ?? false
+    }
+
+    // MARK: - Geometry
 
     /// 指定位置を含む画面の作業領域（画面が 1 枚も無いときは空の矩形）
     static func visibleFrame(containing point: NSPoint) -> NSRect {
