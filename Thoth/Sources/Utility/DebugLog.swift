@@ -31,13 +31,17 @@ enum DebugEvent: Equatable {
     case pickerState(menu: Menu, secureInput: Bool, hasReturnTarget: Bool)
     case pickerFirstKeyReceived(menu: Menu, secureInput: Bool)
     case pickerClosed(menu: Menu)
+    /// h/j/k/l でメニューを動かすためのキー入力の監視を作れたか
+    case snippetKeyTap(created: Bool)
 
     // MARK: 貼り付け（前面化と ⌘V・キー入力の送出）
     case pasteNoReturnTarget(delay: Double)
     case pasteActivationRequested(requested: Bool, accessibilityTrusted: Bool)
     case pasteReady(ready: Bool, elapsed: Double, frontmostIsTarget: Bool, keyboardFocus: KeyboardFocus)
     case pasteCommandDisabled
+    case pastePermissionChecked(trusted: Bool, allApplications: Bool, target: Bool)
     case pasteAccessibilityMissing
+    case pasteTargetNotAllowed
     case pastePosted(keyCode: Int, thothActive: Bool)
     case pasteTyped(thothActive: Bool)
     case pasteSettled(thothActive: Bool, frontmostIsTarget: Bool)
@@ -60,8 +64,10 @@ enum DebugEvent: Equatable {
              let .pickerState(menu, _, _), let .pickerFirstKeyReceived(menu, _),
              let .pickerClosed(menu):
             return Self.category(of: menu)
+        case .snippetKeyTap:
+            return Self.category(of: .snippet)
         case .pasteNoReturnTarget, .pasteActivationRequested, .pasteReady, .pasteCommandDisabled,
-             .pasteAccessibilityMissing, .pastePosted, .pasteTyped, .pasteSettled, .preferencesFocusRestored:
+             .pastePermissionChecked, .pasteAccessibilityMissing, .pasteTargetNotAllowed, .pastePosted, .pasteTyped, .pasteSettled, .preferencesFocusRestored:
             return "Paste"
         // default にしない（ケースを足したときに、分類の付け忘れがコンパイルエラーになる）
         case .secureInfoWindowVisible, .securePickerAlreadyVisible, .secureStaleFlagReset,
@@ -94,6 +100,8 @@ enum DebugEvent: Equatable {
             return "picker received its first key (secureInput=\(secureInput))"
         case .pickerClosed:
             return "picker closed"
+        case .snippetKeyTap(let created):
+            return "h/j/k/l key tap: created=\(created)"
         case .pasteNoReturnTarget(let delay):
             return "no return target; sending after \(Self.seconds(delay))"
         case let .pasteActivationRequested(requested, trusted):
@@ -102,8 +110,12 @@ enum DebugEvent: Equatable {
             return "ready=\(ready) after \(Self.seconds(elapsed)) frontmostIsTarget=\(frontmostIsTarget) keyboardFocus=\(focus.rawValue)"
         case .pasteCommandDisabled:
             return "paste: ⌘V input is turned off in Preferences"
+        case let .pastePermissionChecked(trusted, allApplications, target):
+            return "paste permission: trusted=\(trusted) allApplications=\(allApplications) target=\(target)"
         case .pasteAccessibilityMissing:
             return "paste: accessibility permission is missing"
+        case .pasteTargetNotAllowed:
+            return "paste: this target app is not allowed"
         case let .pastePosted(keyCode, thothActive):
             return "paste: posted ⌘V (keyCode \(keyCode)) thothActive=\(thothActive)"
         case .pasteTyped(let thothActive):

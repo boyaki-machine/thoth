@@ -49,12 +49,6 @@
 
 "Please fill in the contents of the snippet" = "Bitte geben Sie den Inhalt des Snippets ein";
 
-"Please allow Accessibility" = "Bitte erlauben Sie den Zugriff auf die Bedienungshilfen.";
-
-"To do this action please allow Accessibility in Security Privacy preferences located in System Preferences" = "Um diese Aktion auszuführen, erlauben Sie Thoth bitte den Zugriff auf die Bedienungshilfen in den Systemeinstellungen unter „Sicherheit & Datenschutz“.";
-
-"Open System Preferences" = "Systemeinstellungen öffnen";
-
 "Secure Items" = "Sichere Einträge";
 
 "Secure Menu Authentication Reason" = "Zugriff auf das sichere Menü";
@@ -270,3 +264,28 @@
 "Snippets Unavailable Message" = "Thoth konnte seinen Verschlüsselungsschlüssel nicht lesen. In dieser Sitzung können Snippets weder angezeigt noch bearbeitet werden. Es wurde nichts gelöscht. Entsperren Sie Ihren Anmeldeschlüsselbund (oder erlauben Sie den Zugriff) und starten Sie Thoth erneut.";
 "Encryption Key Missing Message" = "Der Kopierverlauf kann nicht aufgezeichnet werden, da kein Verschlüsselungsschlüssel vorhanden ist. Thoth wird neu gestartet, um den Schlüssel zu erzeugen.";
 "Encryption Key Missing Restart" = "Neu starten";
+
+"Permission Guide Title" = "Einfügen einrichten";
+"Permission Guide Purpose" = "Thoth fügt ausgewählte Verlaufseinträge, Snippets und Passwörter in die App ein, die du gerade verwendest. Dafür ist deine Erlaubnis in macOS nötig.";
+"Permission Guide Paste Blocked Title" = "Einfügen nicht möglich: Erlaubnis fehlt";
+"Permission Guide Manual Paste" = "Der ausgewählte Wert liegt in der Zwischenablage. Du kannst ihn jetzt selbst mit ⌘V einfügen (sichere Einträge werden nach etwa 30 Sekunden gelöscht).";
+"Permission Guide Step Open" = "Klicke unten auf „Systemeinstellungen öffnen“. „Umgehen von Schutzfunktionen für System und Apps“ wird geöffnet.";
+"Permission Guide Step Add" = "Klicke unter der Liste auf „+“ und wähle %1$@. (Steht %1$@ bereits in der Liste, entferne den Eintrag zuerst mit „−“.)";
+"Permission Guide Step Override" = "Klicke auf „Schutzfunktionen des Systems umgehen“ (empfohlen). Thoth kann dann in jede App einfügen.";
+"Permission Guide Step Confirm" = "Klicke bei jedem Punkt auf „OK“ und dann auf „Umgehen der Schutzfunktionen für System und Apps erlauben“. Gib bei Aufforderung dein Passwort ein.";
+"Permission Guide Note Warning" = "Warum macOS deutlich warnt: Diese Erlaubnis umfasst die Steuerung des gesamten Mac. Thoth nutzt sie nur, um ⌘V und Tastatureingaben zu senden, die Ziel-App zu prüfen und für die Tasten h/j/k/l im Snippet-Menü.";
+"Permission Guide Note Choose Apps" = "So begrenzt du die Ziel-Apps: Klicke in Schritt 3 stattdessen auf „Apps“ und füge die Apps hinzu, die du verwendest. In andere Apps kann Thoth nicht einfügen.";
+"Permission Guide Step Open Legacy" = "Klicke unten auf „Systemeinstellungen öffnen“ und öffne „Datenschutz & Sicherheit“ > „Bedienungshilfen“.";
+"Permission Guide Step Turn On Legacy" = "Aktiviere %@ in der Liste. Gib bei Aufforderung dein Passwort ein.";
+"Permission Guide Unknown App" = "diese App";
+"Permission Guide Target Title" = "Einfügen in „%@“ ist noch nicht erlaubt";
+"Permission Guide Target Message" = "%@ darf nur in von dir ausgewählte Apps einfügen. Diese App gehört nicht dazu.";
+"Permission Guide Allow Target" = "„%@“ erlauben …";
+"Permission Guide Target Step Allow" = "Klicke unten auf [„%@“ erlauben …] und bestätige die Nachfrage von macOS.";
+"Permission Guide Target Note Settings" = "Falls macOS nicht nachfragt: Öffne die Systemeinstellungen, klicke neben %1$@ auf ⓘ, füge „%2$@“ hinzu und klicke auf „Fertig“.";
+"Permission Guide Target Note All Apps" = "Um nicht jede App einzeln zu erlauben: Entferne %@ in den Systemeinstellungen mit „−“, füge es mit „+“ erneut hinzu und klicke auf „Schutzfunktionen des Systems umgehen“.";
+"Permission Guide Status Waiting" = "Noch nicht erlaubt. Die Anzeige ändert sich automatisch, sobald du fertig bist.";
+"Permission Guide Status All Apps" = "✓ Fertig. Thoth kann in jede App einfügen.";
+"Permission Guide Status Chosen Apps" = "✓ Fertig. Thoth kann in die ausgewählten Apps einfügen.";
+"Permission Guide Open Settings" = "Systemeinstellungen öffnen";
+"Permission Guide Later" = "Später";

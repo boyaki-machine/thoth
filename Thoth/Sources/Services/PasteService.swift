@@ -23,7 +23,7 @@ import Sauce
 /// - **直接タイプ**: typeString。クリップボードを一切経由せず CGEvent で 1 文字ずつ送出
 ///   （TOTP コードなど、いかなる履歴にも残したくない値に使用）
 ///
-/// Cmd+V 送出と直接タイプにはアクセシビリティ権限が必要。
+/// Cmd+V 送出と直接タイプには、貼り付け先を操作する権限（AccessibilityService）が必要。
 /// 修飾キーによる動作分岐（プレーンテキストペースト・ペースト後削除）にも対応する。
 final class PasteService {
 
@@ -40,6 +40,13 @@ final class PasteService {
     }
     fileprivate var isPasteAndDeleteHistory: Bool {
         return isModifierActionActive(Constants.Beta.pasteAndDeleteHistory, modifierKey: Constants.Beta.pasteAndDeleteHistoryModifier)
+    }
+
+    /// 貼り付け先のアプリを返す（送る直前に呼ぶ。テストで差し替える）
+    private let pasteTarget: () -> PasteTarget?
+
+    init(pasteTarget: @escaping () -> PasteTarget? = PasteTarget.frontmost) {
+        self.pasteTarget = pasteTarget
     }
 
     // MARK: - Modifiers
@@ -275,16 +282,12 @@ extension PasteService {
 
     /// クリップボードを一切経由せず、CGEvent で文字列を直接タイプする。
     /// TOTP など「OS のコピー履歴・Clipy 履歴に残したくない値」の入力に使う。
-    /// `paste()` と同じくアクセシビリティ権限が必要。
-    func typeString(_ string: String) {
-        guard !string.isEmpty else { return }
-        guard AppEnvironment.current.accessibilityService.isAccessibilityEnabled(isPrompt: false) else {
-            DebugLog.shared.record(.pasteAccessibilityMissing)
-            DispatchQueue.main.async {
-                AppEnvironment.current.accessibilityService.showAccessibilityAuthenticationAlert()
-            }
-            return
-        }
+    /// `paste()` と同じく、貼り付け先を操作する権限が必要。
+    /// - Returns: 送出した（送出を予約した）場合 true。権限が無い場合 false
+    @discardableResult
+    func typeString(_ string: String) -> Bool {
+        guard !string.isEmpty else { return false }
+        guard ensurePastePermission() else { return false }
 
         DispatchQueue.main.async {
             let source = CGEventSource(stateID: .combinedSessionState)
@@ -303,11 +306,29 @@ extension PasteService {
             }
             DebugLog.shared.record(.pasteTyped(thothActive: NSApp.isActive))
         }
+        return true
     }
 }
 
 // MARK: - Paste
 extension PasteService {
+    /// 貼り付け先への送出が許可されているかを、送る直前に確かめる。許可が無ければ理由と対処を案内する。
+    ///
+    /// 許可の無いアプリへ送っても、届かないだけでエラーにならない。送れたとみなすと、
+    /// 秘匿値を消してしまい手動でも貼り付けられなくなるため、送る前に止める
+    private func ensurePastePermission() -> Bool {
+        let service = AppEnvironment.current.accessibilityService
+        let target = pasteTarget()
+        let permission = service.pastePermission(for: target)
+        DebugLog.shared.record(.pastePermissionChecked(trusted: service.isTrusted,
+                                                       allApplications: service.isTrustedForAllApplications,
+                                                       target: permission == .granted))
+        guard permission != .granted else { return true }
+        DebugLog.shared.record(permission == .missing ? .pasteAccessibilityMissing : .pasteTargetNotAllowed)
+        service.showGuide(for: permission, target: target)
+        return false
+    }
+
     /// CGEvent で Cmd+V を送出し、最前面アプリにペーストさせる。
     /// 「ペーストコマンドを入力する」設定が無効の場合は何もしない
     /// - Returns: Cmd+V を送出した（送出を予約した）場合 true。設定が無効・権限が無い場合 false
@@ -317,15 +338,7 @@ extension PasteService {
             DebugLog.shared.record(.pasteCommandDisabled)
             return false
         }
-        // Check Accessibility Permission
-        guard AppEnvironment.current.accessibilityService.isAccessibilityEnabled(isPrompt: false) else {
-            DebugLog.shared.record(.pasteAccessibilityMissing)
-            // バックグラウンドスレッドから呼ばれる場合があるため、アラート表示はメインスレッドで行う
-            DispatchQueue.main.async {
-                AppEnvironment.current.accessibilityService.showAccessibilityAuthenticationAlert()
-            }
-            return false
-        }
+        guard ensurePastePermission() else { return false }
 
         let vKeyCode = Sauce.shared.keyCode(for: .v)
         DispatchQueue.main.async {

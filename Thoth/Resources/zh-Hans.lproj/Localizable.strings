@@ -49,12 +49,6 @@
 
 "Please fill in the contents of the snippet" = "请填写代码段的内容";
 
-"Please allow Accessibility" = "请允许辅助功能访问。";
-
-"To do this action please allow Accessibility in Security Privacy preferences located in System Preferences" = "要执行此操作，请在“系统偏好设置”的“安全性与隐私”中允许 Thoth 的辅助功能访问。";
-
-"Open System Preferences" = "打开“系统偏好设置”";
-
 "Secure Items" = "安全项目";
 
 "Secure Menu Authentication Reason" = "访问安全菜单";
@@ -270,3 +264,28 @@
 "Snippets Unavailable Message" = "Thoth 无法读取其加密密钥，因此本次运行无法显示或编辑片段。没有任何内容被删除。请解锁登录钥匙串（或在提示时允许访问），然后重新启动 Thoth。";
 "Encryption Key Missing Message" = "由于没有加密密钥，无法记录复制历史。将重新启动以生成加密密钥。";
 "Encryption Key Missing Restart" = "重新启动";
+
+"Permission Guide Title" = "设置粘贴功能";
+"Permission Guide Purpose" = "Thoth 会把你选择的历史记录、片段和密码粘贴到正在使用的 App 中。为此需要你在 macOS 中授予权限。";
+"Permission Guide Paste Blocked Title" = "无法粘贴：缺少权限";
+"Permission Guide Manual Paste" = "所选内容已在剪贴板中。你现在可以自行按 ⌘V 粘贴（安全项目约 30 秒后清除）。";
+"Permission Guide Step Open" = "点按下方的“打开系统设置”，会打开“系统与App保护覆盖”。";
+"Permission Guide Step Add" = "点按列表下方的“+”，选择 %1$@。（如果列表中已有 %1$@，请先用“−”移除）";
+"Permission Guide Step Override" = "点按“覆盖系统保护”（推荐）。这样 Thoth 就能粘贴到任何 App。";
+"Permission Guide Step Confirm" = "对每一项点按“OK”，然后点按“允许系统与App保护覆盖”。如有提示，请输入密码。";
+"Permission Guide Note Warning" = "macOS 显示强烈警告的原因：此权限允许控制整台 Mac。Thoth 仅用它来发送 ⌘V 和按键、确认目标 App，以及在片段菜单中使用 h/j/k/l 键。";
+"Permission Guide Note Choose Apps" = "如需限制粘贴目标：在第 3 步改为点按“选取App”，并添加你使用的 App。Thoth 无法粘贴到未添加的 App。";
+"Permission Guide Step Open Legacy" = "点按下方的“打开系统设置”，打开“隐私与安全性”>“辅助功能”。";
+"Permission Guide Step Turn On Legacy" = "在列表中打开 %@。如有提示，请输入密码。";
+"Permission Guide Unknown App" = "此 App";
+"Permission Guide Target Title" = "尚未允许粘贴到“%@”";
+"Permission Guide Target Message" = "%@ 目前只能粘贴到你选取的 App，而此 App 不在其中。";
+"Permission Guide Allow Target" = "允许“%@”…";
+"Permission Guide Target Step Allow" = "点按下方的［允许“%@”…］，并在 macOS 询问时允许。";
+"Permission Guide Target Note Settings" = "如果 macOS 没有询问：打开系统设置，点按 %1$@ 旁的 ⓘ，添加“%2$@”，然后点按“完成”。";
+"Permission Guide Target Note All Apps" = "如不想逐个允许 App：在系统设置中用“−”移除 %@，再用“+”重新添加，然后点按“覆盖系统保护”。";
+"Permission Guide Status Waiting" = "尚未允许。设置完成后，此处会自动更新。";
+"Permission Guide Status All Apps" = "✓ 设置完成。可以粘贴到任何 App。";
+"Permission Guide Status Chosen Apps" = "✓ 设置完成。可以粘贴到所选的 App。";
+"Permission Guide Open Settings" = "打开系统设置";
+"Permission Guide Later" = "稍后";

@@ -302,7 +302,8 @@ extension MenuManager {
     /// 継続ペーストモード用の選択記録もここで行う。
     ///
     /// - TOTP: クリップボードを経由せず、その時点のコードを CGEvent で直接タイプする
-    ///   （OS のコピー履歴にも Clipy 履歴にも残らない）
+    ///   （OS のコピー履歴にも Clipy 履歴にも残らない）。権限が無く送れなかったときだけ、
+    ///   秘匿マーカー付きでクリップボードに置き、一定時間後にクリアする
     /// - それ以外: 秘匿マーカー付きでクリップボードに書き込んでペーストし、
     ///   少し後（その間に別のコピーが無ければ）書き込む前の内容へ戻す。
     ///   マーカーにより ClipService の履歴保存はスキップされる。
@@ -330,7 +331,11 @@ extension MenuManager {
                     NSSound.beep()
                     return
                 }
-                pasteService.typeString(code)
+                if !pasteService.typeString(code) {
+                    // 送れなかったときだけ、自分で貼り付けられるように秘匿マーカー付きで短時間置く
+                    pasteService.copyConcealedToPasteboard(with: code)
+                    pasteService.scheduleConcealedClear()
+                }
             }
         } else {
             let pasteboard = NSPasteboard.general

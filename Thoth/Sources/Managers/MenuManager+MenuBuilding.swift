@@ -202,8 +202,10 @@ extension MenuManager {
             },
             userInfo: nil
         ) else {
+            DebugLog.shared.record(.snippetKeyTap(created: false))
             return
         }
+        DebugLog.shared.record(.snippetKeyTap(created: true))
 
         let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
         CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
