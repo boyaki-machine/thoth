@@ -63,6 +63,19 @@ class DebugLogSpec: QuickSpec {
                 }
             }
 
+            it("メニューの出来事は、そのメニューの分類で書く（コピーメニューの記録がセキュアメニューに混ざらない）") {
+                func categories(_ menu: DebugEvent.Menu) -> Set<String> {
+                    let events: [DebugEvent] = [
+                        .hotKeyReceived(menu: menu, secureInput: true), .pickerShowRequested(menu: menu),
+                        .pickerShown(menu: menu, onScreen: true, key: true, thothActive: true),
+                        .pickerState(menu: menu, secureInput: true, hasReturnTarget: true),
+                        .pickerFirstKeyReceived(menu: menu, secureInput: true), .pickerClosed(menu: menu)
+                    ]
+                    return Set(events.map { $0.category })
+                }
+                expect(DebugEvent.Menu.allCases.map(categories)) == [["CopyMenu"], ["HistoryMenu"], ["SnippetMenu"], ["SecureMenu"]]
+            }
+
             it("貼り付け先の判定はアプリの識別子ではなく、真偽値とフォーカスの区分で書く") {
                 let message = DebugEvent.pasteReady(ready: false, elapsed: 1.0, frontmostIsTarget: false, keyboardFocus: .other).message
                 expect(message) == "ready=false after 1.000s frontmostIsTarget=false keyboardFocus=other"

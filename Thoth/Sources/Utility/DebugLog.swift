@@ -57,12 +57,16 @@ enum DebugEvent: Equatable {
     var category: String {
         switch self {
         case let .hotKeyReceived(menu, _), let .pickerShowRequested(menu), let .pickerShown(menu, _, _, _),
-             let .pickerState(menu, _, _), let .pickerFirstKeyReceived(menu, _):
+             let .pickerState(menu, _, _), let .pickerFirstKeyReceived(menu, _),
+             let .pickerClosed(menu):
             return Self.category(of: menu)
         case .pasteNoReturnTarget, .pasteActivationRequested, .pasteReady, .pasteCommandDisabled,
              .pasteAccessibilityMissing, .pastePosted, .pasteTyped, .pasteSettled, .preferencesFocusRestored:
             return "Paste"
-        default:
+        // default にしない（ケースを足したときに、分類の付け忘れがコンパイルエラーになる）
+        case .secureInfoWindowVisible, .securePickerAlreadyVisible, .secureStaleFlagReset,
+             .secureIgnoredWhileAuthenticating, .secureAuthenticationSkipped, .secureAuthenticationUnavailable,
+             .secureAuthenticationRequested, .secureAuthenticationError, .secureAuthenticationFinished:
             return "SecureMenu"
         }
     }
