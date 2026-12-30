@@ -173,6 +173,7 @@ final class CPYSecurePickerPanel: NSPanel {
             subPanel = nil
         }
         isInSubPanelMode = false
+        if isVisible { DebugLog.shared.record(.pickerClosed(menu: .secure)) }
         super.close()
     }
 

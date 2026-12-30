@@ -86,6 +86,7 @@ class AppDelegate: NSObject, NSMenuItemValidation {
     /// completion は常にメインスレッドで呼ばれる
     @objc func showSecureInfoWindow() {
         AppEnvironment.current.secureMenuService.authenticate(reason: L10n.secureInfoAuthenticationReason) { [weak self] success in
+            DebugLog.shared.record(.secureAuthenticationFinished(success: success))
             guard success, let self = self else { return }
             self.presentWindow(of: CPYSecureInfoWindowController.shared)
         }

@@ -30,6 +30,7 @@ enum DebugEvent: Equatable {
     case pickerShown(menu: Menu, onScreen: Bool, key: Bool, thothActive: Bool)
     case pickerState(menu: Menu, secureInput: Bool, hasReturnTarget: Bool)
     case pickerFirstKeyReceived(menu: Menu, secureInput: Bool)
+    case pickerClosed(menu: Menu)
 
     // MARK: 貼り付け（前面化と ⌘V・キー入力の送出）
     case pasteNoReturnTarget(delay: Double)
@@ -38,6 +39,7 @@ enum DebugEvent: Equatable {
     case pasteCommandDisabled
     case pasteAccessibilityMissing
     case pastePosted(keyCode: Int, thothActive: Bool)
+    case pasteTyped(thothActive: Bool)
     case pasteSettled(thothActive: Bool, frontmostIsTarget: Bool)
     case preferencesFocusRestored
 
@@ -58,7 +60,7 @@ enum DebugEvent: Equatable {
              let .pickerState(menu, _, _), let .pickerFirstKeyReceived(menu, _):
             return Self.category(of: menu)
         case .pasteNoReturnTarget, .pasteActivationRequested, .pasteReady, .pasteCommandDisabled,
-             .pasteAccessibilityMissing, .pastePosted, .pasteSettled, .preferencesFocusRestored:
+             .pasteAccessibilityMissing, .pastePosted, .pasteTyped, .pasteSettled, .preferencesFocusRestored:
             return "Paste"
         default:
             return "SecureMenu"
@@ -86,6 +88,8 @@ enum DebugEvent: Equatable {
             return "picker state: secureInput=\(secureInput) hasReturnTarget=\(hasReturnTarget)"
         case .pickerFirstKeyReceived(_, let secureInput):
             return "picker received its first key (secureInput=\(secureInput))"
+        case .pickerClosed:
+            return "picker closed"
         case .pasteNoReturnTarget(let delay):
             return "no return target; sending after \(Self.seconds(delay))"
         case let .pasteActivationRequested(requested, trusted):
@@ -98,6 +102,8 @@ enum DebugEvent: Equatable {
             return "paste: accessibility permission is missing"
         case let .pastePosted(keyCode, thothActive):
             return "paste: posted ⌘V (keyCode \(keyCode)) thothActive=\(thothActive)"
+        case .pasteTyped(let thothActive):
+            return "paste: typed the value directly; thothActive=\(thothActive)"
         case let .pasteSettled(thothActive, frontmostIsTarget):
             return "about to send: thothActive=\(thothActive) frontmostIsTarget=\(frontmostIsTarget)"
         case .preferencesFocusRestored:

@@ -342,6 +342,7 @@ final class CPYHistoryPickerPanel: NSPanel {
         // 平文索引はパネルの生存期間のみ保持する（プライバシー配慮）
         indexer.cancel()
         fullText = [:]
+        if isVisible { DebugLog.shared.record(.pickerClosed(menu: debugMenu)) }
         super.close()
     }
 
@@ -413,7 +414,9 @@ extension CPYHistoryPickerPanel {
             // セキュアアイテム選択パネルと同じく初期フォーカスはリスト側に置く
             // （j/k で即移動でき、"/" キーで検索ボックスへ移る）
             PickerPanelSupport.makeKey(self, focusing: self.tableView)
-            PickerPanelSupport.recordPresentation(of: self, menu: self.debugMenu, hasReturnTarget: self.callerApp != nil)
+            // Thoth 自身のウィンドウから開いたときは、戻す先は無い
+            let hasReturnTarget = CallerAppActivator.returnTarget(atHotKey: nil, atShow: self.callerApp) != nil
+            PickerPanelSupport.recordPresentation(of: self, menu: self.debugMenu, hasReturnTarget: hasReturnTarget)
             self.updateSubPanel()
             self.isBeingShown = false
             // パネル起動時のクリック（ステータスバー等）を誤検知しないよう、
