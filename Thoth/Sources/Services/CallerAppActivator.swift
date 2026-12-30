@@ -41,6 +41,19 @@ enum CallerAppActivator {
         return !isTerminated && processIdentifier != ownProcessIdentifier
     }
 
+    /// Thoth 自身が最前面のアプリか。
+    ///
+    /// **`NSApp.isActive` では判定できない。** Thoth を前面にしない選択パネルでも、キー入力を受け取っている間は
+    /// `NSApp.isActive` が true になる（最前面のアプリは元のまま変わらない。実測）
+    static var isThothFrontmost: Bool {
+        return isThoth(processIdentifier: NSWorkspace.shared.frontmostApplication?.processIdentifier)
+    }
+
+    static func isThoth(processIdentifier: pid_t?,
+                        ownProcessIdentifier: pid_t = ProcessInfo.processInfo.processIdentifier) -> Bool {
+        return processIdentifier == ownProcessIdentifier
+    }
+
     /// 戻す先のアプリが前面に来たか
     static func isFrontmost(frontmostProcessIdentifier: pid_t?, callerProcessIdentifier: pid_t) -> Bool {
         return frontmostProcessIdentifier == callerProcessIdentifier

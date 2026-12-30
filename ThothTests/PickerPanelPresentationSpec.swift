@@ -12,6 +12,7 @@ class PickerPanelPresentationSpec: QuickSpec {
     override class func spec() {
         panelSpecs()
         secureInfoWindowSpecs()
+        preferencesFocusSpecs()
     }
 
     private static func makePickers() -> [NSPanel] {
@@ -49,27 +50,51 @@ class PickerPanelPresentationSpec: QuickSpec {
 
     private static func secureInfoWindowSpecs() {
         describe("セキュア情報確認ウィンドウを開いたままセキュアメニューを呼んだとき") {
-            func prefersWindow(visible: Bool, active: Bool, secureInput: Bool) -> Bool {
-                return MenuManager.prefersSecureInfoWindow(isWindowVisible: visible, isThothActive: active,
+            func prefersWindow(visible: Bool, frontmost: Bool, secureInput: Bool) -> Bool {
+                return MenuManager.prefersSecureInfoWindow(isWindowVisible: visible, isThothFrontmost: frontmost,
                                                            isSecureInputEnabled: secureInput)
             }
 
             it("ウィンドウが無ければ、選択パネルを出す") {
-                expect(prefersWindow(visible: false, active: true, secureInput: false)) == false
-                expect(prefersWindow(visible: false, active: false, secureInput: true)) == false
+                expect(prefersWindow(visible: false, frontmost: true, secureInput: false)) == false
+                expect(prefersWindow(visible: false, frontmost: false, secureInput: true)) == false
             }
 
             it("Thoth で作業中なら、確認ウィンドウを使う（Thoth 自身のパスワード欄にいるときも）") {
-                expect(prefersWindow(visible: true, active: true, secureInput: false)) == true
-                expect(prefersWindow(visible: true, active: true, secureInput: true)) == true
+                expect(prefersWindow(visible: true, frontmost: true, secureInput: false)) == true
+                expect(prefersWindow(visible: true, frontmost: true, secureInput: true)) == true
             }
 
             it("他のアプリの普通の欄にいるなら、確認ウィンドウを前面に出す") {
-                expect(prefersWindow(visible: true, active: false, secureInput: false)) == true
+                expect(prefersWindow(visible: true, frontmost: false, secureInput: false)) == true
             }
 
             it("他のアプリのパスワード欄にいるなら、前面化を断られるので選択パネルを出す") {
-                expect(prefersWindow(visible: true, active: false, secureInput: true)) == false
+                expect(prefersWindow(visible: true, frontmost: false, secureInput: true)) == false
+            }
+        }
+    }
+
+    private static func preferencesFocusSpecs() {
+        describe("設定ウィンドウを開いたまま、選択せずにパネルを閉じたとき") {
+            it("設定ウィンドウで作業中に開いたパネルなら、設定ウィンドウへフォーカスを戻す") {
+                expect(MenuManager.returnsFocusToPreferences(isWindowVisible: true, wasThothFrontmost: true)) == true
+            }
+
+            it("他のアプリで作業中に開いたパネルなら、前面を奪わない") {
+                expect(MenuManager.returnsFocusToPreferences(isWindowVisible: true, wasThothFrontmost: false)) == false
+            }
+
+            it("設定ウィンドウが開いていなければ、何もしない") {
+                expect(MenuManager.returnsFocusToPreferences(isWindowVisible: false, wasThothFrontmost: true)) == false
+            }
+        }
+
+        describe("Thoth が最前面かの判定") {
+            it("最前面のアプリが Thoth 自身のときだけ、最前面と判定する") {
+                expect(CallerAppActivator.isThoth(processIdentifier: 100, ownProcessIdentifier: 100)) == true
+                expect(CallerAppActivator.isThoth(processIdentifier: 200, ownProcessIdentifier: 100)) == false
+                expect(CallerAppActivator.isThoth(processIdentifier: nil, ownProcessIdentifier: 100)) == false
             }
         }
     }

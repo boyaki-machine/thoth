@@ -67,13 +67,19 @@ extension MenuManager {
     /// フォーカスが他アプリへ移ってしまわないようにする。
     /// パネルは Thoth を前面にしないので、他アプリで作業中に開いて閉じたときは何もしない
     /// （設定ウィンドウを開いたままにしているだけで、作業中のアプリから前面を奪わない）
-    func restorePreferencesFocusIfNeeded() {
-        guard NSApp.isActive,
-              let window = CPYPreferencesWindowController.sharedController.window,
-              window.isVisible else { return }
+    /// - Parameter wasThothFrontmost: パネルを出す前に、Thoth が最前面だったか
+    func restorePreferencesFocusIfNeeded(wasThothFrontmost: Bool) {
+        guard let window = CPYPreferencesWindowController.sharedController.window,
+              Self.returnsFocusToPreferences(isWindowVisible: window.isVisible,
+                                             wasThothFrontmost: wasThothFrontmost) else { return }
         DebugLog.shared.record(.preferencesFocusRestored)
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
+    }
+
+    /// 選択せずにパネルを閉じたとき、設定ウィンドウへフォーカスを戻すか（純粋関数のためユニットテスト可能）
+    static func returnsFocusToPreferences(isWindowVisible: Bool, wasThothFrontmost: Bool) -> Bool {
+        return isWindowVisible && wasThothFrontmost
     }
 
     /// 表示中の履歴検索パネルを閉じて状態をリセットする。
@@ -98,6 +104,7 @@ extension MenuManager {
         dismissSecurePicker()
         dismissHistoryPicker()
         guard LibraryProvider.isReady else { return }
+        let wasThothFrontmost = CallerAppActivator.isThothFrontmost
 
         let maxHistory = AppEnvironment.current.defaults.integer(forKey: Constants.UserDefaults.maxHistorySize)
         let maxTitleLength = AppEnvironment.current.defaults.integer(forKey: Constants.UserDefaults.maxMenuItemTitleLength)
@@ -157,7 +164,7 @@ extension MenuManager {
             self?.historyPickerPanel = nil
             self?.historyPickerCloseObserver = nil
             // 選択なしで閉じた場合、設定ウィンドウが開いていればフォーカスを戻す
-            self?.restorePreferencesFocusIfNeeded()
+            self?.restorePreferencesFocusIfNeeded(wasThothFrontmost: wasThothFrontmost)
         }
 
         historyPickerPanel = panel
@@ -187,8 +194,8 @@ extension MenuManager {
     ///
     /// 他のアプリのパスワード欄にいる間は、macOS が Thoth の前面化を断る。そこで確認ウィンドウを
     /// 前面に出そうとしても何も起きないので、選択パネルを出す
-    static func prefersSecureInfoWindow(isWindowVisible: Bool, isThothActive: Bool, isSecureInputEnabled: Bool) -> Bool {
-        return isWindowVisible && (isThothActive || !isSecureInputEnabled)
+    static func prefersSecureInfoWindow(isWindowVisible: Bool, isThothFrontmost: Bool, isSecureInputEnabled: Bool) -> Bool {
+        return isWindowVisible && (isThothFrontmost || !isSecureInputEnabled)
     }
 
     func popUpSecureMenu() {
@@ -207,7 +214,7 @@ extension MenuManager {
             return window.contentViewController is CPYSecureInfoSplitViewController
         }
         if let visibleWindow = secureInfoWindow,
-           Self.prefersSecureInfoWindow(isWindowVisible: true, isThothActive: NSApp.isActive,
+           Self.prefersSecureInfoWindow(isWindowVisible: true, isThothFrontmost: CallerAppActivator.isThothFrontmost,
                                         isSecureInputEnabled: IsSecureEventInputEnabled()) {
             DebugLog.shared.record(.secureInfoWindowVisible)
             NSApp.activate(ignoringOtherApps: true)
@@ -238,6 +245,7 @@ extension MenuManager {
         // 貼り付け先はホットキーを押した時点で覚えておく。認証ダイアログを挟むと、
         // パネルを出す時点の最前面は元のアプリではなくなっていることがある
         let hotKeyApp = NSWorkspace.shared.frontmostApplication
+        let wasThothFrontmost = CallerAppActivator.isThoth(processIdentifier: hotKeyApp?.processIdentifier)
         let reason = L10n.secureMenuAuthenticationReason
         AppEnvironment.current.secureMenuService.authenticate(reason: reason) { [weak self] success in
             guard let self = self else { return }
@@ -282,7 +290,7 @@ extension MenuManager {
                 self?.securePickerPanel  = nil
                 self?.secureCloseObserver = nil
                 // 選択なしで閉じた場合、設定ウィンドウが開いていればフォーカスを戻す
-                self?.restorePreferencesFocusIfNeeded()
+                self?.restorePreferencesFocusIfNeeded(wasThothFrontmost: wasThothFrontmost)
             }
 
             self.securePickerPanel = panel
