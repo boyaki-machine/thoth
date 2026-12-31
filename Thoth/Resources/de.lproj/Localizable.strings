@@ -379,7 +379,7 @@
 "Snippet Name Placeholder" = "Name";
 "Snippet Folder Shortcut" = "Kurzbefehl für diesen Ordner";
 "Snippet Folder Shortcut Note" = "Öffnet aus jeder App nur die Snippets dieses Ordners";
-"Snippet Shortcut Hint" = "Wählen Sie den Ordner „%@“, um seinen Kurzbefehl festzulegen";
+"Snippet Shortcut Hint" = "Kurzbefehl: Ordner „%@“ auswählen";
 "Crypto Output Name Placeholder" = "Wird bei der Auswahl ausgefüllt";
 "Crypto Drop Title" = "Datei oder Ordner hier ablegen";
 "Crypto Drop Note Empty" = "Jeweils ein Element";
