@@ -23,7 +23,7 @@ import Security
 /// Keychain 項目は作成したアプリの署名に紐づく。ad-hoc 署名のまま鍵を作成すると、
 /// CodeSignService による再署名後に「別アプリ」と判定され鍵が読めなくなり、
 /// 保存済みのデータを二度と読めなくなる。そのため鍵の新規作成は
-/// **安定署名（Thoth Local Signing）で実行中の場合のみ** 行う。
+/// **安定署名（Thoth Local Signing または Developer ID）で実行中の場合のみ** 行う。
 ///
 /// ## フェイルセーフ
 /// Keychain 読み出しが `errSecItemNotFound` 以外で失敗した場合、

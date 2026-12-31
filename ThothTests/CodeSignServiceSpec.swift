@@ -11,24 +11,68 @@ class CodeSignServiceSpec: QuickSpec {
     override class func spec() {
 
         describe("再署名が要るかの判定") {
-            let stableName = CodeSignService.certificateCommonName
-
             it("安定署名で Hardened Runtime 付きなら再署名しない") {
-                expect(CodeSignService.needsResign(commonName: stableName, hasHardenedRuntime: true)) == false
+                expect(CodeSignService.needsResign(signer: .localSigning, hasHardenedRuntime: true)) == false
+            }
+
+            // 自己署名で上書きすると公証が無効になり、キーチェーンからも別のアプリと見なされる
+            it("Developer ID 署名で Hardened Runtime 付きなら再署名しない") {
+                expect(CodeSignService.needsResign(signer: .developerID, hasHardenedRuntime: true)) == false
             }
 
             // v1.6.5 以前に再署名したアプリ（安定署名だが Hardened Runtime なし）
             it("安定署名でも Hardened Runtime が無ければ再署名する") {
-                expect(CodeSignService.needsResign(commonName: stableName, hasHardenedRuntime: false)) == true
+                expect(CodeSignService.needsResign(signer: .localSigning, hasHardenedRuntime: false)) == true
             }
 
-            it("ad-hoc 署名（証明書なし）なら再署名する") {
-                expect(CodeSignService.needsResign(commonName: nil, hasHardenedRuntime: true)) == true
-                expect(CodeSignService.needsResign(commonName: nil, hasHardenedRuntime: false)) == true
+            it("安定署名でなければ、Hardened Runtime の有無によらず再署名する") {
+                expect(CodeSignService.needsResign(signer: .other, hasHardenedRuntime: true)) == true
+                expect(CodeSignService.needsResign(signer: .other, hasHardenedRuntime: false)) == true
+            }
+        }
+
+        describe("署名の種類の判定") {
+            func signer(_ commonName: String?, developerID: Bool = false) -> CodeSignService.Signer {
+                return CodeSignService.signer(commonName: commonName, satisfiesDeveloperID: developerID)
             }
 
-            it("別の証明書（Clipy 時代など）なら再署名する") {
-                expect(CodeSignService.needsResign(commonName: "Clipy Local Signing", hasHardenedRuntime: true)) == true
+            it("Thoth Local Signing なら安定署名とみなす") {
+                expect(signer(CodeSignService.certificateCommonName)) == .localSigning
+                expect(CodeSignService.Signer.localSigning.isStable) == true
+            }
+
+            it("Developer ID の要件を満たせば安定署名とみなす") {
+                expect(signer("Developer ID Application: Example (ABCDE12345)", developerID: true)) == .developerID
+                expect(CodeSignService.Signer.developerID.isStable) == true
+            }
+
+            it("ad-hoc 署名（証明書なし）や別の証明書（Clipy 時代など）は安定署名とみなさない") {
+                expect(signer(nil)) == .other
+                expect(signer("")) == .other
+                expect(signer("Clipy Local Signing")) == .other
+                expect(CodeSignService.Signer.other.isStable) == false
+            }
+
+            // 証明書の名前は誰でも名乗れる
+            it("名前が Developer ID でも、要件を満たさなければ安定署名とみなさない") {
+                expect(signer("Developer ID Application: Example (ABCDE12345)")) == .other
+            }
+        }
+
+        describe("Developer ID の要件") {
+            // 要件の文字列が壊れていると常に「満たさない」になり、配布版の署名を上書きしてしまう
+            it("コード要件として解釈できる") {
+                var requirement: SecRequirement?
+                let text = CodeSignService.developerIDRequirement as CFString
+                let status = SecRequirementCreateWithString(text, [], &requirement)
+                expect(status) == errSecSuccess
+                expect(requirement) != nil
+            }
+
+            it("Developer ID 署名ではないテストホストは満たさない") {
+                var code: SecCode?
+                guard SecCodeCopySelf([], &code) == errSecSuccess, let code = code else { return fail("no code") }
+                expect(CodeSignService.satisfiesDeveloperID(code)) == false
             }
         }
 

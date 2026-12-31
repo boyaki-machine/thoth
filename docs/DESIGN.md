@@ -274,7 +274,7 @@ In addition, a self-signed certificate for code-signature stabilization (`kSecCl
 The handling of app-generated keys (DB / `.data` encryption keys) includes safeguards to prevent data loss.
 
 - If a Keychain read fails with anything **other than** `errSecItemNotFound`, the key is **not** created anew (creating a new key while an existing one is present-but-unreadable would make existing encrypted data permanently unopenable).
-- A new key is created **only while running stably-signed (Thoth Local Signing)** (creating it while ad-hoc-signed would make it unreadable after re-signing). Otherwise, copy history is not recorded (`.data` is never written in plaintext), and a dialog says so at launch and on every copy that cannot be recorded. Choosing Restart retries re-signing and key creation.
+- A new key is created **only while running stably-signed (Thoth Local Signing or Developer ID)** (creating it while ad-hoc-signed would make it unreadable after re-signing). Otherwise, copy history is not recorded (`.data` is never written in plaintext), and a dialog says so at launch and on every copy that cannot be recorded. Choosing Restart retries re-signing and key creation.
 - A newly created key is used only after being **read back and verified** to match.
 - Migration from a legacy format (separate entries) deletes the legacy entry only after a successful write and read-back verification of the new entry.
 
@@ -319,7 +319,7 @@ Menus (NSMenu) keep a fixed instance and rebuild only their content just before 
 
 ### 5-5. Code-Signature Stabilization
 
-As noted above, to cope with the macOS behavior of binding keychain ACLs to code signatures, `CodeSignService` self-re-signs with a device-specific certificate at launch. This lets you keep reading secure items across repeated local builds (see [DEVELOPMENT.md](DEVELOPMENT.md)).
+As noted above, to cope with the macOS behavior of binding keychain ACLs to code signatures, `CodeSignService` self-re-signs with a device-specific certificate at launch. This lets you keep reading secure items across repeated local builds. Distributed versions signed with a Developer ID already have a stable signature and are not re-signed (see [DEVELOPMENT.md](DEVELOPMENT.md)).
 
 ### 5-6. Secure Info Window
 

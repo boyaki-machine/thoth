@@ -102,6 +102,7 @@ GitHub Actions のアクションは `.github/dependabot.yml` により Dependab
 │   └── Supporting Files/            Info.plist など
 ├── ThothTests/                      ユニットテスト（Quick + Nimble）
 ├── Packages/LetsMove/               LetsMove を取り込んだローカルパッケージ
+├── Makefile                         make dmg（署名・公証済みの配布用 DMG の作成）
 ├── scripts/                         tool.sh（開発ツールの実行）、update-acknowledgements.swift
 │                                    （ライセンス一覧の生成）、make_dmg.sh（配布用 DMG の作成）、
 │                                    make-dmg-background.swift（DMG のウィンドウ背景の描画）
@@ -374,12 +375,13 @@ open build/DerivedData-trial/Build/Products/Debug/Thoth.app
 
 貼り付けの権限（macOS 27.3 以降は「システムとアプリの保護の上書き」、それより前は「アクセシビリティ」）は、Debug 版にも別に必要です。
 
-### 4-4. 配布用 DMG の作成（自分・身内用）
+### 4-4. 配布用 DMG の作成
 
 Release ビルドと DMG 化を 1 コマンドで行うスクリプトを用意しています。
 
 ```bash
-./scripts/make_dmg.sh
+make dmg                # 配布用: Developer ID 署名 + 公証 + Gatekeeper の判定の確認
+./scripts/make_dmg.sh   # 自分・身内用: ad-hoc 署名（証明書が要らない）
 ```
 
 **動作内容:**
@@ -399,7 +401,7 @@ Release ビルドと DMG 化を 1 コマンドで行うスクリプトを用意�
 バージョンタグ `v.<version>`（例: `v.1.5.1`）の付与日（注釈タグの tagger 日付）から自動的に決まる。
 `make_dmg.sh` がその日付を取得し、ビルド設定 `THOTH_RELEASE_DATE` として
 `Info.plist` の `ThothReleaseDate` に注入する（手動更新は不要）。そのため、
-**`develop` を `main` へマージしてタグを付けた後に** `make_dmg.sh` を実行すること。
+**`develop` を `main` へマージしてタグを付けた後に** DMG を作ること。
 タグの無い開発ビルドでは空になり、リリース日は表示されない。
 
 **実行条件:**
@@ -407,20 +409,55 @@ Release ビルドと DMG 化を 1 コマンドで行うスクリプトを用意�
 - macOS + Xcode 本体（`xcodebuild`。4-0 の準備を済ませておく）。`hdiutil`・`osascript` は macOS 標準のため追加インストール不要
 - 初回はネットワーク接続（開発ツールを `.tools/` へ、Swift Package を `build/SourcePackages` へ取得する）
 - Apple Silicon (arm64) 専用ビルド
-- 署名は ad-hoc（Developer ID 署名・公証なし）
+- 署名は、`--developer-id` を付けなければ ad-hoc（公証なし）
 
 **利用方法:** 起動中の Thoth を終了してから、生成された DMG を開き、`Thoth.app` を `Applications` へドラッグする（既に入っている場合は「置き換える」を選ぶ。Finder の置き換えは古いアプリを丸ごと入れ替えるため、`cp -R` のような混ざりは起きない）。
 
-> **注意（配布先での初回起動）:** ad-hoc 署名のため Gatekeeper にブロックされる。
+#### Developer ID 署名と公証（`make dmg`）
+
+配布先の Mac で、Gatekeeper に止められずに起動できる DMG を作ります（中身は `make_dmg.sh --developer-id`）。上の手順に、次の 3 つが加わります。
+
+- `Thoth.app` と DMG に Developer ID で署名する（Hardened Runtime とエンタイトルメントを付ける）
+- DMG を Apple に送って公証を受け、結果を DMG に添付する
+- できあがった DMG をマウントし、DMG と中のアプリの署名、および Gatekeeper の判定（`spctl`。アプリは `Notarized Developer ID` であること）を確かめる
+
+途中で失敗したときは `build/Thoth-<version>.dmg` を作りません。
+
+**事前の準備（Mac ごとに一度だけ）:**
+
+1. Apple Developer Program に登録し、Xcode の Settings > Accounts > Manage Certificates で「Developer ID Application」の証明書を作る
+2. [Apple Account](https://account.apple.com/) で App 用パスワードを作る
+3. 公証の資格情報をキーチェーンに登録する。Apple Account・App 用パスワード・Team ID は対話式で入力する（コマンドの引数に書くと、シェルの履歴に残る）
+
+   ```bash
+   xcrun notarytool store-credentials thoth-notary
+   ```
+
+**設定（既定のままなら不要）:** リポジトリ直下の `Signing.local.xcconfig`（git 管理外）に書きます。同じ名前の環境変数があれば、そちらを優先します。
+
+```
+// 他のアプリの公証で登録済みのプロファイルを使う例（同じチームなら共用できる）
+THOTH_NOTARY_PROFILE = <プロファイル名>
+```
+
+| 設定 | 用途 |
+|---|---|
+| `THOTH_SIGN_IDENTITY` | 証明書の名前か SHA-1。Developer ID Application の証明書が複数あるときだけ指定する（`security find-identity -v -p codesigning` で確認） |
+| `THOTH_NOTARY_PROFILE` | 資格情報のプロファイル名。既定は `thoth-notary` |
+
+公証だけが失敗したときなどは、`make dmg DMG_OPTIONS=--dmg-only` で、ビルドを省いて署名からやり直せます。`make dmg DMG_OPTIONS=--skip-notarize` は公証を省きます（手元での確認用。Gatekeeper にブロックされるので配布しない）。
+
+> **証明書の名前について:** 個人で登録した場合、証明書の名前には開発者の氏名が入り、配布したアプリの署名から誰でも読めます。リポジトリには書かず、スクリプトも表示しません。
+
+> **自己署名の版から切り替えるとき:** アプリの署名が変わるため、利用者は初回だけキーチェーンの許可と貼り付けの権限の付与が必要です（「5. コード署名と貼り付けの権限」参照）。
+
+> **注意（ad-hoc 署名の DMG の、配布先での初回起動）:** ad-hoc 署名のため Gatekeeper にブロックされる。
 > 配布先の Mac で、右クリック →「開く」で初回のみ許可するか、次のコマンドで
 > 検疫属性を除去する:
 >
 > ```bash
 > xattr -dr com.apple.quarantine /Applications/Thoth.app
 > ```
->
-> 一般配布（他者の Mac で警告なく動かす）には Apple Developer Program による
-> Developer ID 署名 + 公証（notarization）が別途必要。
 
 ---
 
@@ -432,11 +469,20 @@ Release ビルドと DMG 化を 1 コマンドで行うスクリプトを用意�
 
 これを避けるため、アプリは起動時に自身の署名を確認し、デバイス固有の証明書「**Thoth Local Signing**」で自動的に再署名します。
 
-1. 起動時、自身がこの証明書で、Hardened Runtime 付きで署名済みかを確認（署名済みなら何もしない）
+1. 起動時、自身がこの証明書か Developer ID で、Hardened Runtime 付きで署名済みかを確認（署名済みなら何もしない）
 2. 未署名（ad-hoc）なら、ログインキーチェーンから証明書を探す（過去に生成済みなら再利用、なければ自己署名証明書を生成して保存。デバイスごとに一度だけ）
 3. 自身の `.app` バンドルを再署名し（`--options runtime` で Hardened Runtime を付け、`--preserve-metadata=entitlements` でビルド時のエンタイトルメントを引き継ぐ）、アプリを自動で再起動
 
 同一デバイスでは常に同じ証明書で署名されるため、バージョンが変わってもキーチェーン ACL が一致します。
+
+#### Developer ID 署名の配布版
+
+`make dmg` で作った版は再署名しません。Developer ID の指定要件（識別子 + Team ID）はバージョンや証明書の更新で変わらず、自己署名で上書きすると公証が無効になるためです。判定は証明書の名前ではなくコード要件で行います（`CodeSignService.developerIDRequirement`）。
+
+自己署名の版と Developer ID の版は、キーチェーンからは別のアプリに見えます。データは消えませんが、切り替えたときに次の操作が要ります。
+
+- **自己署名 → Developer ID:** 初回に、キーチェーンの項目ごとに macOS の許可ダイアログが出ます。ログインパスワードを入力して「常に許可」を選びます。拒否した場合も項目は上書きされず、起動し直すとまた許可できます。貼り付けの権限も付け直します。
+- **Developer ID → 自己署名（旧版に戻す）:** Developer ID の版が新しく作った項目で、同じダイアログが出ます。自己署名の版が作った項目は、そのまま読めます。
 
 注意事項:
 
