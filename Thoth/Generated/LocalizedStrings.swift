@@ -626,8 +626,6 @@ internal enum L10n {
   internal static let secureFieldDefaultLabelNote = L10n.tr("Localizable", "Secure Field Default Label Note", fallback: "Memo")
   /// Password
   internal static let secureFieldDefaultLabelPassword = L10n.tr("Localizable", "Secure Field Default Label Password", fallback: "Password")
-  /// Reference Text
-  internal static let secureFieldDefaultLabelReference = L10n.tr("Localizable", "Secure Field Default Label Reference", fallback: "Reference Text")
   /// Secret Memo
   internal static let secureFieldDefaultLabelSecretNote = L10n.tr("Localizable", "Secure Field Default Label Secret Note", fallback: "Secret Memo")
   /// Text

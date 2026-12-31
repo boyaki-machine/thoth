@@ -523,7 +523,6 @@
 "Secure Attachment Password Note" = "Tutti gli allegati usano la stessa password. Thoth la ricorda, quindi di norma non serve inserirla. Se ne conservi una copia fuori da Thoth, potrai aprire gli allegati anche se perdi il portachiavi.";
 "Secure Attachment Password None" = "Thoth crea la password automaticamente quando alleghi il primo file. Tutti gli allegati usano la stessa password.";
 "Secure Attachment Password Reencrypt Format" = "%d allegati verranno cifrati di nuovo con la nuova password.";
-"Secure Field Default Label Reference" = "Testo di riferimento";
 "Secure Info Action Attach" = "Allegato";
 "Secure Info Hidden In Picker" = "Non mostrato nel menu sicuro";
 "Secure Info Settings" = "Impostazioni informazioni sicure";

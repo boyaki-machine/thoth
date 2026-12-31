@@ -523,7 +523,6 @@
 "Secure Attachment Password Note" = "Alle Anhänge verwenden dasselbe Passwort. Thoth merkt es sich, eine Eingabe ist normalerweise nicht nötig. Mit einer Kopie außerhalb von Thoth können Sie die Anhänge auch bei Verlust des Schlüsselbunds öffnen.";
 "Secure Attachment Password None" = "Thoth erzeugt das Passwort automatisch beim ersten Anhang. Alle Anhänge verwenden dasselbe Passwort.";
 "Secure Attachment Password Reencrypt Format" = "%d Anhänge werden mit dem neuen Passwort neu verschlüsselt.";
-"Secure Field Default Label Reference" = "Referenztext";
 "Secure Info Action Attach" = "Datei anhängen";
 "Secure Info Hidden In Picker" = "Wird im sicheren Menü nicht gezeigt";
 "Secure Info Settings" = "Einstellungen für sichere Infos";

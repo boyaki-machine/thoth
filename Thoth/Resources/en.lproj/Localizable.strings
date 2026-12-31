@@ -523,7 +523,6 @@
 "Secure Attachment Password Note" = "All attachments use the same password. Thoth remembers it, so you normally do not need to enter it. If you also keep a copy outside Thoth, you can open the attachments even if the keychain is lost.";
 "Secure Attachment Password None" = "Thoth creates the password automatically when you attach the first file. All attachments use the same password.";
 "Secure Attachment Password Reencrypt Format" = "%d attachment(s) will be re-encrypted with the new password.";
-"Secure Field Default Label Reference" = "Reference Text";
 "Secure Info Action Attach" = "Attach File";
 "Secure Info Hidden In Picker" = "Hidden from the Secure Menu";
 "Secure Info Settings" = "Secure Info Settings";

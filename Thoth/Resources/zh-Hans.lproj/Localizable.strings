@@ -523,7 +523,6 @@
 "Secure Attachment Password Note" = "所有附件使用同一密码。Thoth 会记住该密码，平时无需输入。如果在 Thoth 之外也保留一份，即使钥匙串丢失也能打开附件。";
 "Secure Attachment Password None" = "添加第一个附件时，Thoth 会自动生成密码。所有附件使用同一密码。";
 "Secure Attachment Password Reencrypt Format" = "将使用新密码重新加密 %d 个附件。";
-"Secure Field Default Label Reference" = "参考文本";
 "Secure Info Action Attach" = "添加附件";
 "Secure Info Hidden In Picker" = "不在安全菜单中显示";
 "Secure Info Settings" = "安全信息设置";

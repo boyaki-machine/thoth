@@ -523,7 +523,6 @@
 "Secure Attachment Password Note" = "すべての添付ファイルに同じパスワードを使います。普段は Thoth が覚えているので入力は要りませんが、控えを Thoth の外にも取っておくと、キーチェーンを失っても添付ファイルを開けます。";
 "Secure Attachment Password None" = "パスワードは、最初のファイルを添付するときに Thoth が自動で作ります。すべての添付ファイルに同じパスワードを使います。";
 "Secure Attachment Password Reencrypt Format" = "添付ファイル %d 個を、新しいパスワードで暗号化し直します。";
-"Secure Field Default Label Reference" = "参照用テキスト";
 "Secure Info Action Attach" = "ファイルの添付";
 "Secure Info Hidden In Picker" = "セキュアメニューには出ません";
 "Secure Info Settings" = "セキュア情報の設定";

@@ -126,10 +126,9 @@ An item can hold several fields, each of one of these kinds.
 | **Text** | Ordinary values such as an ID | Shown, can be pasted |
 | **Password** | Values that should be masked | Shown as `••••••••`, can be pasted |
 | **URL** | The login address | Shown with `🔗`, can be pasted. Can be opened in a browser from the Secure Info window |
-| **Memo** | Multi-line notes such as a contract number, support contact, or what the credential is for | **Not shown** (too long for the panel — Secure Info window only), but its body is still searchable |
+| **Memo** | Information you only look up and never paste, such as a contract number, support contact, or what the credential is for. Can have multiple lines | **Not shown** (too long for the panel — Secure Info window only), but its body is still searchable |
 | **Secret Memo** | Multi-line values that should be masked, such as an SSH private key or recovery codes | Shown as `••••••••`, can be pasted |
 | **TOTP** | One-time password | Current code and remaining seconds are shown; typed on selection |
-| **Reference Text** | Information you only look up and never paste. Can have multiple lines | **Not shown** (can still be found by searching) |
 
 Fields of other kinds can also be taken out of the picker panel by turning on **Hide from Secure Menu** in the row's **⋯** menu. Hidden fields have a small mark next to the label.
 
@@ -142,7 +141,7 @@ Choose **Secure Info** from the main menu (**⌘⇧V**, also launchable with the
 Pick an item in the left pane and edit its contents in the right pane.
 
 1. Click **+** at the bottom left to add an item, then enter its **title** (e.g. "GitHub", "AWS Console")
-2. Use **Add Field** at the bottom right to choose a kind (Text / Password / URL / Memo / Secret Memo / Reference Text)
+2. Use **Add Field** at the bottom right to choose a kind (Text / Password / URL / Memo / Secret Memo)
 3. Fill in the **label** (e.g. "Password") and the **value**
 4. To add TOTP, use **Add TOTP...** at the bottom of the **Add Field** menu to import an otpauth URI / QR code
 5. Use **Password Generator...** (**⌘G**) to create a password, then **Copy** it and paste it into the value field (reveal a masked field with 👁 first)
