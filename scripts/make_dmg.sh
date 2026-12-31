@@ -5,13 +5,15 @@
 # 使い方:
 #   ./scripts/make_dmg.sh              # ビルドから DMG 作成まで
 #   ./scripts/make_dmg.sh --dmg-only   # ビルド済みの Thoth.app から DMG だけ作り直す（見た目の調整用）
+#   make dmg                           # 配布用。次の行と同じ
 #   ./scripts/make_dmg.sh --developer-id
 #                                      # Developer ID で署名し、Apple の公証を受けた DMG を作る
 #   ./scripts/make_dmg.sh --developer-id --skip-notarize
 #                                      # 署名だけして公証は省く（手元での確認用。配布しないこと）
 #
-# --developer-id の設定（環境変数。証明書の名前には開発者の氏名が入るので、リポジトリには書かない）:
-#   THOTH_SIGN_IDENTITY    署名に使う証明書の SHA-1（Developer ID Application が複数あるときだけ必要）
+# --developer-id の設定。リポジトリ直下の Signing.local.xcconfig（git 管理外）に「キー = 値」で書く。
+# 同じ名前の環境変数があれば、そちらを優先する:
+#   THOTH_SIGN_IDENTITY    署名に使う証明書の名前か SHA-1（Developer ID Application が複数あるときだけ必要）
 #   THOTH_NOTARY_PROFILE   公証の資格情報のプロファイル名（既定: thoth-notary）。最初に一度だけ登録する:
 #                            xcrun notarytool store-credentials thoth-notary
 #
@@ -68,7 +70,15 @@ ENTITLEMENTS="Thoth/Supporting Files/Thoth.entitlements"
 # 配布物に埋め込まれるパスからホームフォルダ（ユーザー名）を除くための作業場所。
 # $TMPDIR は環境によってホームフォルダ配下を指すので、macOS のユーザー用一時フォルダを直接使う
 WORK_DIR="$(mktemp -d "$(getconf DARWIN_USER_TEMP_DIR)thoth-dmg.XXXXXX")"
-trap 'rm -rf "$WORK_DIR"' EXIT
+VERIFY_MOUNT=""
+# 確認用にマウントした DMG を取り外してから、作業場所を消す
+cleanup() {
+  if [ -n "$VERIFY_MOUNT" ]; then
+    hdiutil detach "$VERIFY_MOUNT" -force -quiet || true
+  fi
+  rm -rf "$WORK_DIR"
+}
+trap cleanup EXIT
 
 # 配布物にビルドした Mac のホームフォルダのパスが残っていたら止める
 assert_no_home_path() {
@@ -78,7 +88,28 @@ assert_no_home_path() {
   fi
 }
 
-# 署名に使う Developer ID Application 証明書の SHA-1 を返す。
+# Signing.local.xcconfig を読む。行頭の // は注釈。環境変数で指定済みのものは上書きしない。
+# 綴りの間違いに気づけるよう、知らない行があれば止める
+SIGNING_SETTINGS="Signing.local.xcconfig"
+load_signing_settings() {
+  [ -f "$SIGNING_SETTINGS" ] || return 0
+  local line number=0 pattern='^[[:space:]]*(THOTH_SIGN_IDENTITY|THOTH_NOTARY_PROFILE)[[:space:]]*=[[:space:]]*(.*)$'
+  while IFS= read -r line || [ -n "$line" ]; do
+    number=$((number + 1))
+    line="${line%"${line##*[![:space:]]}"}"
+    [[ "$line" =~ ^[[:space:]]*(//.*)?$ ]] && continue
+    if ! [[ "$line" =~ $pattern ]]; then
+      # 行の内容には氏名が入り得るので表示しない
+      echo "エラー: $SIGNING_SETTINGS の $number 行目を読めません（「キー = 値」の形で、THOTH_SIGN_IDENTITY か THOTH_NOTARY_PROFILE を書いてください）" >&2
+      return 1
+    fi
+    if [ -z "${!BASH_REMATCH[1]:-}" ]; then
+      printf -v "${BASH_REMATCH[1]}" '%s' "${BASH_REMATCH[2]}"
+    fi
+  done < "$SIGNING_SETTINGS"
+}
+
+# 署名に使う Developer ID Application 証明書の SHA-1（設定で名前を指定した場合は名前）を返す。
 # 証明書の名前（開発者の氏名が入る）は画面にも出さない
 find_developer_id() {
   if [ -n "${THOTH_SIGN_IDENTITY:-}" ]; then
@@ -119,11 +150,54 @@ notarize_dmg() {
     return 1
   fi
   xcrun stapler staple "$dmg"
-  xcrun stapler validate "$dmg"
+}
+
+# 署名に、Developer ID の要件・Apple のタイムスタンプがあるかを確かめる
+assert_developer_id() {
+  local requirement='anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] and certificate leaf[field.1.2.840.113635.100.6.1.13]'
+  local display
+  codesign --verify --strict --deep -R="$requirement" "$1"
+  display="$(codesign -dvv "$1" 2>&1)"
+  if ! grep -q '^Timestamp=' <<<"$display"; then
+    echo "エラー: 署名に Apple のタイムスタンプがありません: $1" >&2
+    return 1
+  fi
+}
+
+# できあがった DMG を、利用者が受け取るものとして確かめる。
+# 公証を受けたときは、DMG も中のアプリも Gatekeeper が「公証済み」として通すことまで見る
+verify_dmg() {
+  local dmg="$1" mount="$WORK_DIR/verify" app display assessment
+  hdiutil verify -quiet "$dmg"
+  assert_developer_id "$dmg"
+  mkdir -p "$mount"
+  hdiutil attach "$dmg" -readonly -nobrowse -noautoopen -mountpoint "$mount" >/dev/null
+  VERIFY_MOUNT="$mount"
+  app="$mount/$APP_NAME"
+  assert_developer_id "$app"
+  display="$(codesign -dvv "$app" 2>&1)"
+  if ! grep -qE '^CodeDirectory .*flags=[^ ]*\(([^)]*,)?runtime[,)]' <<<"$display"; then
+    echo "エラー: Thoth.app に Hardened Runtime が付いていません" >&2
+    return 1
+  fi
+  if [ "$NOTARIZE" = 1 ]; then
+    xcrun stapler validate "$dmg"
+    spctl --assess --type open --context context:primary-signature "$dmg"
+    assessment="$(spctl --assess --type execute -vv "$app" 2>&1 || true)"
+    if ! grep -q '^source=Notarized Developer ID$' <<<"$assessment"; then
+      # origin= の行には開発者の氏名が入るので表示しない
+      echo "エラー: Gatekeeper が Thoth.app を公証済みと判定しません:" >&2
+      grep -v '^origin=' <<<"$assessment" >&2 || true
+      return 1
+    fi
+  fi
+  hdiutil detach "$mount" -quiet
+  VERIFY_MOUNT=""
 }
 
 # 時間の掛かるビルドの前に、署名と公証の準備ができているかを確かめる
 if [ "$DEVELOPER_ID" = 1 ]; then
+  load_signing_settings
   SIGN_IDENTITY="$(find_developer_id)"
 fi
 if [ "$NOTARIZE" = 1 ]; then
@@ -131,6 +205,7 @@ if [ "$NOTARIZE" = 1 ]; then
   if ! xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null; then
     echo "エラー: 公証の資格情報（プロファイル: ${NOTARY_PROFILE}）を使えません。次のコマンドで登録してください:" >&2
     echo "        xcrun notarytool store-credentials $NOTARY_PROFILE" >&2
+    echo "        登録済みの別のプロファイルを使う場合は、$SIGNING_SETTINGS に THOTH_NOTARY_PROFILE = <名前> と書いてください" >&2
     exit 1
   fi
 fi
@@ -220,7 +295,6 @@ if [ "$DEVELOPER_ID" = 1 ]; then
   fi
   codesign --force --options runtime --timestamp --entitlements "$ENTITLEMENTS" \
     --sign "$SIGN_IDENTITY" "$STAGING/$APP_NAME"
-  codesign --verify --strict --deep "$STAGING/$APP_NAME"
 fi
 
 echo "==> 背景画像を作成 (scripts/make-dmg-background.swift)"
@@ -317,9 +391,10 @@ fi
 if [ "$NOTARIZE" = 1 ]; then
   echo "==> Apple の公証を受ける（DMG を Apple へ送り、結果を待つ。数分かかることがある）"
   notarize_dmg "$DMG_FINAL"
-  echo "==> Gatekeeper の判定を確認"
-  spctl --assess --type open --context context:primary-signature "$DMG_FINAL"
-  spctl --assess --type execute "$STAGING/$APP_NAME"
+fi
+if [ "$DEVELOPER_ID" = 1 ]; then
+  echo "==> できあがった DMG の署名と、Gatekeeper の判定を確認"
+  verify_dmg "$DMG_FINAL"
 fi
 mv "$DMG_FINAL" "$DMG_PATH"
 
@@ -330,7 +405,7 @@ echo ""
 echo "==> 完成: $DMG_PATH"
 echo "    DMG を開き、Thoth.app を Applications へドラッグしてください。"
 if [ "$NOTARIZE" = 1 ]; then
-  echo "    Developer ID 署名・公証済みです。"
+  echo "    Developer ID 署名・公証済みで、Gatekeeper の判定も確認しました。"
 elif [ "$DEVELOPER_ID" = 1 ]; then
   echo "    Developer ID で署名しましたが、公証は受けていません。手元での確認用です（配布しないでください）。"
 else

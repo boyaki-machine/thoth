@@ -14,7 +14,7 @@ import Security
 
 /// アプリ自身の署名をデバイス固有の自己署名証明書で安定化させるサービス。
 ///
-/// Developer ID で署名された配布版（`scripts/make_dmg.sh --developer-id`）では何もしない。
+/// Developer ID で署名された配布版（`make dmg`）では何もしない。
 /// 署名はもともとバージョンをまたいで変わらず、上書きすると Apple の公証も無効になるため。
 ///
 /// セキュアアイテムの Keychain ACL は「作成したアプリのコード署名」に紐付くため、

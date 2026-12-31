@@ -102,6 +102,7 @@ GitHub Actions のアクションは `.github/dependabot.yml` により Dependab
 │   └── Supporting Files/            Info.plist など
 ├── ThothTests/                      ユニットテスト（Quick + Nimble）
 ├── Packages/LetsMove/               LetsMove を取り込んだローカルパッケージ
+├── Makefile                         make dmg（署名・公証済みの配布用 DMG の作成）
 ├── scripts/                         tool.sh（開発ツールの実行）、update-acknowledgements.swift
 │                                    （ライセンス一覧の生成）、make_dmg.sh（配布用 DMG の作成）、
 │                                    make-dmg-background.swift（DMG のウィンドウ背景の描画）
@@ -379,8 +380,8 @@ open build/DerivedData-trial/Build/Products/Debug/Thoth.app
 Release ビルドと DMG 化を 1 コマンドで行うスクリプトを用意しています。
 
 ```bash
-./scripts/make_dmg.sh                  # ad-hoc 署名（自分・身内用）
-./scripts/make_dmg.sh --developer-id   # Developer ID 署名 + 公証（警告なしで起動できる配布用）
+make dmg                # 配布用: Developer ID 署名 + 公証 + Gatekeeper の判定の確認
+./scripts/make_dmg.sh   # 自分・身内用: ad-hoc 署名（証明書が要らない）
 ```
 
 **動作内容:**
@@ -400,7 +401,7 @@ Release ビルドと DMG 化を 1 コマンドで行うスクリプトを用意�
 バージョンタグ `v.<version>`（例: `v.1.5.1`）の付与日（注釈タグの tagger 日付）から自動的に決まる。
 `make_dmg.sh` がその日付を取得し、ビルド設定 `THOTH_RELEASE_DATE` として
 `Info.plist` の `ThothReleaseDate` に注入する（手動更新は不要）。そのため、
-**`develop` を `main` へマージしてタグを付けた後に** `make_dmg.sh` を実行すること。
+**`develop` を `main` へマージしてタグを付けた後に** DMG を作ること。
 タグの無い開発ビルドでは空になり、リリース日は表示されない。
 
 **実行条件:**
@@ -412,12 +413,13 @@ Release ビルドと DMG 化を 1 コマンドで行うスクリプトを用意�
 
 **利用方法:** 起動中の Thoth を終了してから、生成された DMG を開き、`Thoth.app` を `Applications` へドラッグする（既に入っている場合は「置き換える」を選ぶ。Finder の置き換えは古いアプリを丸ごと入れ替えるため、`cp -R` のような混ざりは起きない）。
 
-#### Developer ID 署名と公証（`--developer-id`）
+#### Developer ID 署名と公証（`make dmg`）
 
-配布先の Mac で、警告なしに起動できる DMG を作ります。上の手順に、次の 2 つが加わります。
+配布先の Mac で、Gatekeeper に止められずに起動できる DMG を作ります（中身は `make_dmg.sh --developer-id`）。上の手順に、次の 3 つが加わります。
 
 - `Thoth.app` と DMG に Developer ID で署名する（Hardened Runtime とエンタイトルメントを付ける）
-- DMG を Apple に送って公証を受け、結果を DMG に添付し、Gatekeeper の判定（`spctl`）を確かめる
+- DMG を Apple に送って公証を受け、結果を DMG に添付する
+- できあがった DMG をマウントし、DMG と中のアプリの署名、および Gatekeeper の判定（`spctl`。アプリは `Notarized Developer ID` であること）を確かめる
 
 途中で失敗したときは `build/Thoth-<version>.dmg` を作りません。
 
@@ -431,13 +433,19 @@ Release ビルドと DMG 化を 1 コマンドで行うスクリプトを用意�
    xcrun notarytool store-credentials thoth-notary
    ```
 
-| 環境変数・オプション | 用途 |
-|---|---|
-| `THOTH_SIGN_IDENTITY` | 証明書の SHA-1。Developer ID Application の証明書が複数あるときだけ指定する（`security find-identity -v -p codesigning` で確認） |
-| `THOTH_NOTARY_PROFILE` | 資格情報のプロファイル名。既定は `thoth-notary` |
-| `--skip-notarize` | 署名だけして公証を省く。手元での確認用で、Gatekeeper にはブロックされるので配布しない |
+**設定（既定のままなら不要）:** リポジトリ直下の `Signing.local.xcconfig`（git 管理外）に書きます。同じ名前の環境変数があれば、そちらを優先します。
 
-`--dmg-only` と組み合わせると、ビルド済みのアプリに署名して DMG を作り直します。
+```
+// 他のアプリの公証で登録済みのプロファイルを使う例（同じチームなら共用できる）
+THOTH_NOTARY_PROFILE = <プロファイル名>
+```
+
+| 設定 | 用途 |
+|---|---|
+| `THOTH_SIGN_IDENTITY` | 証明書の名前か SHA-1。Developer ID Application の証明書が複数あるときだけ指定する（`security find-identity -v -p codesigning` で確認） |
+| `THOTH_NOTARY_PROFILE` | 資格情報のプロファイル名。既定は `thoth-notary` |
+
+公証だけが失敗したときなどは、`make dmg DMG_OPTIONS=--dmg-only` で、ビルドを省いて署名からやり直せます。`make dmg DMG_OPTIONS=--skip-notarize` は公証を省きます（手元での確認用。Gatekeeper にブロックされるので配布しない）。
 
 > **証明書の名前について:** 個人で登録した場合、証明書の名前には開発者の氏名が入り、配布したアプリの署名から誰でも読めます。リポジトリには書かず、スクリプトも表示しません。
 
@@ -469,7 +477,7 @@ Release ビルドと DMG 化を 1 コマンドで行うスクリプトを用意�
 
 #### Developer ID 署名の配布版
 
-`make_dmg.sh --developer-id` で作った版は再署名しません。Developer ID の指定要件（識別子 + Team ID）はバージョンや証明書の更新で変わらず、自己署名で上書きすると公証が無効になるためです。判定は証明書の名前ではなくコード要件で行います（`CodeSignService.developerIDRequirement`）。
+`make dmg` で作った版は再署名しません。Developer ID の指定要件（識別子 + Team ID）はバージョンや証明書の更新で変わらず、自己署名で上書きすると公証が無効になるためです。判定は証明書の名前ではなくコード要件で行います（`CodeSignService.developerIDRequirement`）。
 
 自己署名の版と Developer ID の版は、キーチェーンからは別のアプリに見えます。データは消えませんが、切り替えたときに次の操作が要ります。
 

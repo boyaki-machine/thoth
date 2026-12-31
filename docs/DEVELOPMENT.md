@@ -102,6 +102,7 @@ The GitHub Actions used by the workflows are pinned to commit SHAs and updated b
 │   └── Supporting Files/            Info.plist, etc.
 ├── ThothTests/                      Unit tests (Quick + Nimble)
 ├── Packages/LetsMove/               Local package vendoring LetsMove
+├── Makefile                         make dmg (builds the signed and notarized distribution DMG)
 ├── scripts/                         tool.sh (runs the development tools), update-acknowledgements.swift
 │                                    (generates the license list), make_dmg.sh (builds the distribution DMG),
 │                                    make-dmg-background.swift (draws the DMG window background)
@@ -378,8 +379,8 @@ The Debug build needs its own pasting permission ("System & App Protection Overr
 A script builds the Release app and packages a DMG in one command.
 
 ```bash
-./scripts/make_dmg.sh                  # ad-hoc signed (for yourself / family)
-./scripts/make_dmg.sh --developer-id   # Developer ID signed + notarized (launches without warnings)
+make dmg                # for distribution: Developer ID signature + notarization + Gatekeeper check
+./scripts/make_dmg.sh   # for yourself / family: ad-hoc signed (no certificate needed)
 ```
 
 **What it does:**
@@ -399,7 +400,7 @@ The first run asks for permission for the terminal to control Finder (System Set
 from the date the version tag `v.<version>` (e.g. `v.1.5.1`) was applied on `main` (the annotated tag's
 tagger date). `make_dmg.sh` reads that date and injects it via the `THOTH_RELEASE_DATE`
 build setting into `Info.plist`'s `ThothReleaseDate` (no manual update needed). Therefore,
-run `make_dmg.sh` **after merging `develop` into `main` and creating the tag**. A
+build the DMG **after merging `develop` into `main` and creating the tag**. A
 development build without a tag leaves it empty, and the release date is not shown.
 
 **Requirements:**
@@ -411,12 +412,13 @@ development build without a tag leaves it empty, and the release date is not sho
 
 **Usage:** quit the running Thoth, then open the produced DMG and drag `Thoth.app` into `Applications` (if it is already there, choose "Replace"; Finder's replace swaps the whole app, so nothing gets merged the way `cp -R` does).
 
-#### Developer ID Signing and Notarization (`--developer-id`)
+#### Developer ID Signing and Notarization (`make dmg`)
 
-Produces a DMG that launches on other Macs without warnings. Two things are added to the steps above:
+Produces a DMG that Gatekeeper does not block on other Macs (it runs `make_dmg.sh --developer-id`). Three things are added to the steps above:
 
 - `Thoth.app` and the DMG are signed with a Developer ID (with the Hardened Runtime and the entitlements)
-- The DMG is sent to Apple for notarization, the result is stapled to the DMG, and the Gatekeeper verdict is checked (`spctl`)
+- The DMG is sent to Apple for notarization, and the result is stapled to the DMG
+- The finished DMG is mounted, and the signatures of the DMG and the app in it are checked, along with the Gatekeeper verdict (`spctl`; the app must be `Notarized Developer ID`)
 
 If any of this fails, `build/Thoth-<version>.dmg` is not created.
 
@@ -430,13 +432,19 @@ If any of this fails, `build/Thoth-<version>.dmg` is not created.
    xcrun notarytool store-credentials thoth-notary
    ```
 
-| Environment variable / option | Purpose |
-|---|---|
-| `THOTH_SIGN_IDENTITY` | SHA-1 of the certificate. Needed only when there are several Developer ID Application certificates (see `security find-identity -v -p codesigning`) |
-| `THOTH_NOTARY_PROFILE` | Name of the credential profile. Defaults to `thoth-notary` |
-| `--skip-notarize` | Signs but skips notarization. For local checks only; Gatekeeper blocks the result, so do not distribute it |
+**Settings (not needed with the defaults):** write them in `Signing.local.xcconfig` at the repository root (ignored by git). An environment variable of the same name takes precedence.
 
-Combined with `--dmg-only`, it signs the already built app and rebuilds the DMG.
+```
+// Example: use a profile already stored for another app (it can be shared within the same team)
+THOTH_NOTARY_PROFILE = <profile name>
+```
+
+| Setting | Purpose |
+|---|---|
+| `THOTH_SIGN_IDENTITY` | Name or SHA-1 of the certificate. Needed only when there are several Developer ID Application certificates (see `security find-identity -v -p codesigning`) |
+| `THOTH_NOTARY_PROFILE` | Name of the credential profile. Defaults to `thoth-notary` |
+
+If only the notarization failed, for example, `make dmg DMG_OPTIONS=--dmg-only` skips the build and starts over from signing. `make dmg DMG_OPTIONS=--skip-notarize` skips notarization (for local checks only; Gatekeeper blocks the result, so do not distribute it).
 
 > **About the certificate name:** for an individual membership, the certificate name contains the developer's real name, and anyone can read it from the signature of the distributed app. It is not written in the repository, and the script does not print it.
 
@@ -468,7 +476,7 @@ Because the same device always signs with the same certificate, the keychain ACL
 
 #### Distributed Versions Signed with a Developer ID
 
-Versions built with `make_dmg.sh --developer-id` are not re-signed. The Developer ID designated requirement (identifier + Team ID) stays the same across versions and certificate renewals, and overwriting it with the self-signed certificate would invalidate the notarization. The check uses a code requirement, not the certificate name (`CodeSignService.developerIDRequirement`).
+Versions built with `make dmg` are not re-signed. The Developer ID designated requirement (identifier + Team ID) stays the same across versions and certificate renewals, and overwriting it with the self-signed certificate would invalidate the notarization. The check uses a code requirement, not the certificate name (`CodeSignService.developerIDRequirement`).
 
 To the keychain, the self-signed and the Developer ID versions are different apps. No data is lost, but switching between them needs the following:
 
