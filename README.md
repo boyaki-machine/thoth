@@ -72,6 +72,7 @@ Keeps a history of copied content that you can re-paste from a menu. Frequently 
 | Snippet menu | **⌘⇧B** |
 
 - The main menu and the copy history window appear as panels with a search box at the top (clicking the status bar icon also opens the main menu)
+- Right-clicking (or Control-clicking) the status bar icon opens a menu with "Preferences..." and "Quit Thoth"
 - Sections are separated by a line and a bold heading, with the hotkey that opens that menu directly shown on the right (it follows the setting in Preferences)
 - Copy history is shown in groups of 10 (`0 - 9`, `10 - 19`, ...); hovering over a group shows its items in a submenu, where the number keys `0`–`9` select an item directly
 - Press `/` to move to the search box and narrow the history down incrementally. The search covers not only titles but the **full text of the copied content**, and hits stay in their original groups
