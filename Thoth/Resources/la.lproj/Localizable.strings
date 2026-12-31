@@ -31,9 +31,8 @@
 "History Search Placeholder" = "Historiam quaerere...";
 "Section Copy History" = "Historia exscripta";
 "Section Settings" = "Optiones";
-"Preference Version Tab" = "Versio";
 "Version Release Date" = "Dies emissionis: %@";
-"Show Snippet Menu" = "Indicem snippet monstrare";
+"Show Snippet Menu" = "Index snippet";
 
 "Snippet" = "Fragmentum";
 
@@ -78,8 +77,6 @@
 "Secure Info Add Field" = "Campum addere";
 
 "Secure Info Remove Field" = "Campum tollere";
-
-"Secure Info Toggle Mask" = "Valorem tegere / detegere";
 
 "Secure Info External Change" = "In alia fenestra mutatum est.";
 
@@ -147,43 +144,37 @@
 
 "Tools" = "Instrumenta";
 
-"Generate New Password" = "Novum signum arcanum generare";
+"Generate New Password" = "Signum arcanum generare";
 
 "Password Generator" = "Generator signorum arcanorum";
 
-"Password Length" = "Longitudo:";
+"Password Length" = "Longitudo";
 
-"Character Types" = "Genera litterarum:";
+"Character Types" = "Litterae";
 
-"Password Letters" = "Litterae (a-z)";
+"Password Letters" = "Litterae";
 
-"Password Digits" = "Numeri (0-9)";
+"Password Digits" = "Numeri";
 
 "Password Symbols" = "Signa";
 
-"Password Distinguish Case" = "Maiusculas et minusculas distinguere";
+"Password Distinguish Case" = "Maiusculas et minusculas miscere";
 
-"Easy To Type Password" = "Signum arcanum facile scribendum";
+"Easy To Type Password" = "Ad scribendum facile disponere";
 
 "Value History" = "Historia valorum";
-
-"Generate Password" = "Generare";
 
 "Copy Password" = "Exscribere";
 
 "Close" = "Claudere";
 
-"Encrypt Decrypt" = "Plicam occultare / revelare";
+"Encrypt Decrypt" = "Occultare / Revelare";
 
-"Crypto Target" = "Obiectum:";
+"Crypto Choose" = "Eligere…";
 
-"Crypto Target Placeholder" = "Plicam aut thecam elige";
+"Crypto Output Name" = "Nomen";
 
-"Crypto Choose" = "Eligere...";
-
-"Crypto Output Name" = "Nomen exitus:";
-
-"Crypto Key" = "Signum arcanum:";
+"Crypto Key" = "Signum arcanum";
 
 "Crypto Key Placeholder" = "Signum arcanum occultationis";
 
@@ -191,13 +182,13 @@
 
 "Crypto Decrypt" = "Revelare";
 
-"Crypto Encrypting" = "Occultatur...";
+"Crypto Encrypting" = "Occultatur…";
 
-"Crypto Decrypting" = "Revelatur...";
+"Crypto Decrypting" = "Revelatur…";
 
 "Crypto Error Empty Password" = "Quaeso signum arcanum scribe.";
 
-"Crypto Error Empty Output Name" = "Quaeso nomen plicae exitus scribe.";
+"Crypto Error Empty Output Name" = "Scribe nomen plicae sine «/».";
 
 "Crypto Error Input Not Found" = "Quaeso plicam aut thecam elige.";
 
@@ -215,7 +206,7 @@
 
 "Crypto No Fingerprint Password" = "Nullum signum arcanum digiti registratum. In administratione registra.";
 
-"Crypto Manage Fingerprint Password" = "Signum arcanum digiti administrare...";
+"Crypto Manage Fingerprint Password" = "Signum arcanum digiti administrare…";
 
 "Crypto Register Update" = "Registrare / Renovare";
 
@@ -234,13 +225,10 @@
 "TOTP Default Field Label" = "Signum arcanum unius temporis (TOTP)";
 "TOTP Registered At Format" = "Registratum %@";
 
-"Crypto Encrypted With Command" = "Occultatum. Sine Thoth quoque hoc mandato openssl revelari potest:";
-"Crypto Copy Command" = "Mandatum exscribere";
+"Crypto Copy Command" = "Exscribere";
 
-"Crypto QR Caption" = "Codicem QR telephono photographa ut signum secretum transferas.";
-"Crypto Read QR Camera" = "Codicem QR legere";
-"Crypto QR Scanned" = "Signum secretum ex codice QR lectum est. Preme «Registrare / Renovare» ut serves.";
-"Camera QR Title" = "Codicem QR ante cameram tene";
+"Crypto QR Scanned" = "Acceptum. Preme «Registrare / Renovare» ut in hoc Mac serves.";
+"Camera QR Title" = "Ab alio Mac accipere";
 "Camera QR Guide" = "Codex QR quaeritur…";
 "Camera QR No Camera" = "Camera in hoc Mac non adest.";
 "Camera QR Permission Denied" = "Accessus ad cameram negatus est. Permitte Thoth in Systematis Optionibus > Secretum et Securitas > Camera.";
@@ -249,7 +237,6 @@
 
 "Copied" = "Exscriptum";
 
-"Beta Language" = "Lingua:";
 "Beta Language System Default" = "Systematis praedefinita";
 "Beta Language Latin" = "Lingua Latina";
 "Beta Language Hieroglyphs" = "𓂀 Hieroglyphica";
@@ -262,9 +249,7 @@
 
 "Updates Respect Message" = "Haec applicatio est propago Clipy, extensionis tabulae affixae fontis aperti pro macOS. Summa reverentia et gratia debentur creatoribus Clipy originalis atque naotaka, auctori praecursoris ClipMenu. Hoc opus in magnis eorum operibus stat.";
 
-"Updates Original Repository Link" = "Nexus ad repositorium Clipy originale";
 "Third Party Licenses" = "Licentiae Tertiarum Partium";
-"Updates Third Party Licenses Button" = "Licentiae Tertiarum Partium";
 "Third Party Licenses Load Failed" = "Index licentiarum tertiarum partium legi non potuit.";
 "Library Legacy Data Not Migrated Title" = "Data priora non translata sunt";
 "Library Legacy Data Not Migrated Message" = "Historia et fragmenta ex v1.4.x vel antea nondum translata sunt, et haec versio ea legere iam non potest. Dum applicatio currit, nihil in discum scribitur et data vetera intacta manent. Thoth v1.6.2 semel incipe ut data transferantur, deinde ad hanc versionem iterum renova.";
@@ -298,3 +283,130 @@
 "Permission Guide Status Chosen Apps" = "✓ Perfectum est. Thoth in applicationes electas inserere potest.";
 "Permission Guide Open Settings" = "Optiones Systematis aperi";
 "Permission Guide Later" = "Postea";
+"Secure Info Always Mask" = "Valorem semper celare";
+"Secure Info More Actions" = "Actiones aliae";
+"Secure Info Autosaved" = "Sponte servatur";
+"Secure Info Key Guide" = "J / K Movere   L Singula";
+"Secure Info Reveal Note Format" = "Post %d secundas iterum celatur";
+"Secure Info Value Placeholder" = "Valorem inscribe";
+"Secure Info Copied" = "Exscriptum";
+"TOTP Remaining Format" = "%d s restant";
+"Key Guide Move" = "Movere";
+"Key Guide Open" = "Aperire";
+"Key Guide Paste" = "Glutinare";
+"Key Guide Close" = "Claudere";
+"Open Secure Info" = "Notitiam securam aperire...";
+"TOTP Code And Remaining Format" = "%@ · %d s restant";
+"Pref Window Title" = "Optiones";
+"Pref General" = "Generalia";
+"Pref Menu" = "Index";
+"Pref Shortcuts" = "Compendia";
+"Pref Exclude" = "Exclusae";
+"Pref Beta" = "Beta";
+"Pref About" = "De Thoth";
+"Pref Behavior" = "Mores";
+"Pref Launch At Login" = "In initio aperire";
+"Pref Paste After Selection" = "Post electionem statim inserere";
+"Pref Paste After Selection Note" = "Si deligitur, res tantum in tabula ponitur";
+"Pref Appearance" = "Species";
+"Pref Status Icon" = "Signum in summo indice";
+"Pref Icon Filled" = "Plenum";
+"Pref Icon Outline" = "Lineare";
+"Pref Icon None" = "Nullum";
+"Pref Storage" = "Conservatio";
+"Pref History Size" = "Numerus rerum servandarum";
+"Pref History Order" = "Ordo";
+"Pref Order Last Used" = "Ultimus usus";
+"Pref Order Created" = "Ordo copiandi";
+"Pref Duplicate" = "Cum idem iterum copiatur";
+"Pref Duplicate Move To Top" = "Ad summum movere";
+"Pref Duplicate Keep Both" = "Ambo servare";
+"Pref Duplicate Ignore" = "Non notare";
+"Pref Store Types" = "Genera servanda";
+"Pref Type Text" = "Textus";
+"Pref Type RTF" = "Textus ornatus (RTF)";
+"Pref Type RTFD" = "Textus ornatus (RTFD)";
+"Pref Type Filenames" = "Nomina plicarum";
+"Pref Type Image" = "Imagines";
+"Pref Unit Items" = "res";
+"Pref Unit Chars" = "litterae";
+"Pref List" = "Index";
+"Pref Inline Items" = "Res sine grege";
+"Pref Group Items" = "Res in grege";
+"Pref Title Length" = "Litterae monstratae";
+"Pref Numbers And Icons" = "Numeri et signa";
+"Pref Mark Numbers" = "Numeros monstrare";
+"Pref Numeric Keys" = "Numeris eligere";
+"Pref Start With Zero" = "A nihilo incipere";
+"Pref Show Icons" = "Signa monstrare";
+"Pref Preview" = "Praevisio";
+"Pref Show Image" = "Imagines monstrare";
+"Pref Show Color" = "Colores monstrare";
+"Pref Show Tool Tip" = "Indicia monstrare";
+"Pref Clear Section" = "Historiae purgatio";
+"Pref Show Clear Item" = "In indice \"Historiam purgare\" monstrare";
+"Pref Confirm Clear" = "Ante purgationem rogare";
+"Pref Key Main" = "Index primus";
+"Pref Key Secure" = "Index securus";
+"Pref Global Keys" = "Claves ubique valentes";
+"Pref Window Keys" = "Claves in fenestris (non mutandae)";
+"Pref Keys Menu" = "↑↓ Movere   → Aperire   ⏎ Inserere   / Quaerere";
+"Pref Keys Secure" = "⌘1–9 Copiare   ⌘Y Monstrare   ⌘N Addere   ⇧⌘N Campum addere   ⌘F Quaerere";
+"Pref Keys Snippet" = "⌘N Addere   ⇧⌘N Fasciculum addere   ⌘⌫ Delere";
+"Pref Keys Crypto" = "⌘F Plicam eligere   ⌘E Occultare   ⌘D Revelare   ⌘T Touch ID";
+"Pref Keys Password" = "⏎ Iterum generare   ⌘C Copiare   ⌘K Alii Mac dare";
+"Pref Keys Hint" = "⌘ premendo claves in pulsantibus videntur. Claves fasciculorum in editore fragmentorum statuuntur.";
+"Pref Exclude Note" = "Res in his applicationibus copiatae in historia non servantur.";
+"Pref Beta Note" = "Hae optiones in nova versione fortasse non servabuntur.";
+"Pref Modifier Actions" = "Clave pressa actionem mutare";
+"Pref Paste Plain" = "Sine forma inserere";
+"Pref Delete History" = "Ex historia delere";
+"Pref Paste And Delete" = "Inserere, deinde delere";
+"Pref Screenshot" = "Imagines scrinii";
+"Pref Save Screenshots" = "Imagines scrinii in historia servare";
+"Pref Language" = "Lingua";
+"Pref Display Language" = "Lingua monstrata";
+"Pref Investigation" = "Ad investigationem";
+"Pref Version Format" = "Versio %@";
+"Pref Respect" = "Gratia Clipy debita";
+"Pref Links" = "Nexus";
+"Pref Original Repository" = "Repositorium Clipy originalis";
+"Pref Exclude Remove" = "Removere";
+"Snippet Editor Title" = "Fragmenta";
+"Snippet Add" = "Fragmentum addere";
+"Snippet Add Folder" = "Fasciculum addere";
+"Snippet Import" = "Importare...";
+"Snippet Export" = "Exportare...";
+"Snippet More" = "Importare / Exportare";
+"Snippet Show In Menu" = "In indice monstrare";
+"Snippet Off" = "Non";
+"Snippet Name Placeholder" = "Nomen";
+"Snippet Folder Shortcut" = "Compendium huius fasciculi";
+"Snippet Folder Shortcut Note" = "Ex omni applicatione huius fasciculi fragmenta aperit";
+"Snippet Shortcut Hint" = "Fasciculum \"%@\" elige ut compendium statuas";
+"Crypto Output Name Placeholder" = "Post electionem sponte scribitur";
+"Crypto Drop Title" = "Plicam aut thecam huc trahe";
+"Crypto Drop Note Empty" = "Singula eliguntur";
+"Crypto Drop Note" = "Huc quoque plicam trahere potes";
+"Crypto Drop Note Folder" = "Omnia in unam plicam colliguntur";
+"Crypto Drop Note Encrypted" = "Plica occultata est; «Revelare» electum est";
+"Crypto Drop Multiple" = "Unum tantum simul elige.";
+"Crypto Done Title" = "Occultatum";
+"Crypto Reveal In Finder" = "In Finder monstrare";
+"Crypto Recovery Title" = "Mandatum ad revelandum sine Thoth";
+"Crypto Choose Next" = "Aliam plicam eligere…";
+"Password Regenerate" = "Iterum generare";
+"Transfer Title" = "Alii Mac tradere";
+"Transfer Give" = "Alii Mac tradere…";
+"Transfer Receive" = "Ab alio Mac accipere…";
+"Transfer Hide" = "Celare";
+"Transfer Step 1" = "Codicem QR telephono photographa";
+"Transfer Step 2" = "In altero Mac «Signum arcanum digiti administrare» in Thoth aperi";
+"Transfer Step 3" = "«Ab alio Mac accipere» preme et imaginem camerae ostende";
+"Transfer Warning" = "Imago signum arcanum continet. Post registrationem eam dele.";
+"Transfer Too Long" = "Signum arcanum nimis longum est codici QR.";
+"Transfer Card Title" = "Eodem signo arcano in alio Mac uti";
+"Transfer Card Note" = "Imagine codicis QR signum arcanum transfertur.";
+"Fingerprint Title" = "Signum arcanum digiti administrare";
+"Fingerprint Generate" = "Signum arcanum generare…";
+"Camera QR Description" = "Imaginem codicis QR telephono captam camerae huius Mac ostende.";

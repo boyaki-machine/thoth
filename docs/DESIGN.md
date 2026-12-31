@@ -10,7 +10,7 @@ For a user-facing overview see [../README.md](../README.md); for environment and
 
 ## 1. Export / Import File Schema
 
-Export in the Secure Info window (⚙ menu) writes the **user-configured sensitive information** (`SecureUserData`) as JSON. Import reads this file. Information the app generates automatically (encryption keys, etc.) is not included in the Export (see [4. Classification of Information](#4-classification-of-information-user-configured--app-generated)).
+Export in the Secure Info window (⋯ menu) writes the **user-configured sensitive information** (`SecureUserData`) as JSON. Import reads this file. Information the app generates automatically (encryption keys, etc.) is not included in the Export (see [4. Classification of Information](#4-classification-of-information-user-configured--app-generated)).
 
 **The JSON is never written as is; the file is encrypted with the container in [2-1](#2-1-file-encryption-container-current-version-2)** (extension `.json.enc`, flag "file"). The user sets the password on each export (12 characters or more). Because v1.6.6 and earlier exported plaintext JSON, Import checks the leading magic and accepts plaintext JSON as well.
 
@@ -301,7 +301,7 @@ Up to v1.3.0 each screen had its own implementation and the rules had drifted ap
 | Item | Treatment |
 |---|---|
 | Title, every field label | Matched |
-| Values of unmasked (🔒 off) text and URL fields | Matched — lets you find "which account was it" from a login ID or a URL's domain |
+| Values of text and URL fields that are not masked (**Always Hide the Value** is off) | Matched — lets you find "which account was it" from a login ID or a URL's domain |
 | Memo bodies | Matched — finding an account by contract number is a real use case |
 | **Masked field values** | **Not matched** |
 | **TOTP secrets** | **Not matched** |
@@ -389,13 +389,13 @@ The pasteboard carries only the `fieldID` or the row number — **never a value*
 
 **Import / export**
 
-The logic lives in `SecureItemsTransfer` (UI-independent) and is reached from the ⚙ menu at the bottom of the left pane.
+The logic lives in `SecureItemsTransfer` (UI-independent) and is reached from the ⋯ menu at the bottom of the left pane.
 
 **Neither runs when the Keychain cannot be read (`isKeychainAccessDenied`).** Import would merely be rejected by `saveAllItems`, but export would write a JSON file with zero items — inviting the user to overwrite an existing backup with an empty one.
 
 **Plaintext is never written to a file.** The JSON is encrypted in memory, without a temporary file (`CryptoService.sealData`). Before writing, it is decrypted with the same password to confirm that it comes back intact, because a backup that cannot be opened goes unnoticed until it is needed.
 
-That check lives **inside `SecureItemsTransfer.exportData(using:)`**. The caller-side gates (the ⚙ menu's enabled state, `allowsTransfer`) only consult a cached copy of the last read result, so they miss the case where the Keychain becomes unreadable while the save panel is open. The read has to be re-verified immediately before writing.
+That check lives **inside `SecureItemsTransfer.exportData(using:)`**. The caller-side gates (the ⋯ menu's enabled state, `allowsTransfer`) only consult a cached copy of the last read result, so they miss the case where the Keychain becomes unreadable while the save panel is open. The read has to be re-verified immediately before writing.
 
 Import is the least reversible operation here, so undo remains available afterwards (`reloadItems(clearsUndoHistory: false)`).
 
@@ -438,11 +438,49 @@ The generator is not opened often, so the copy-and-paste round trip is an accept
 
 The third follows from `mergeFieldHistories` taking the incoming `field.history` as its base — intentional, so that deleting an entry from the popup survives a save. On the import path it shows up as "restoring an old backup rewinds the history".
 
-**Why undo also lives in the ⚙ menu**
+**Why undo also lives in the ⋯ menu**
 
 Since the delete button only appears on hover, the fact that deletions *are* reversible has to be visible somewhere. The menu item is titled from `undoAction` (e.g. "Undo Delete Item") so it also says what will come back.
 
-### 5-7. Migration from Realm to SwiftData (v1.5–v1.6.2) and Removal of Realm (v1.6.3)
+**Keeping row values current**
+
+When an edit is committed, the row view also replaces the field it holds with the new value (v1.6.7). It used to keep the value it was created with, so copying or revealing after an edit in the same window could show the old value.
+
+### 5-7. Conventions Shared by the Windows
+
+**Key hints (badges shown only while ⌘ is held)**
+
+Apart from primary buttons, window keys are normally hidden and are overlaid on the buttons once ⌘ has been held for 0.2 seconds (`ShortcutHintController`). Showing them all the time would clutter the windows; never showing them would leave no way to learn them.
+
+The badges are drawn in a **transparent child window**. Adding views next to the buttons would disturb `NSStackView` layout or end up hidden under the next row. The child window follows its parent's `sharingType` and receives neither keys nor clicks. Badges carry key names only.
+
+Buttons marked `⏎` or `Esc` also respond while ⌘ is still held. The badges appear only while ⌘ is down, so a key that did not work as shown would look broken.
+
+The picker panels (main menu, secure menu) are driven by single-character keys, so those always show their keys.
+
+**Key handling**
+
+Each window decides keys in a pure-function enum (`CryptoKeyAction`, `SnippetEditorKeyAction`, `PreferencesKeyAction`, etc.) called from a local key monitor limited to that window. Keys are left alone while an input method is composing or a shortcut is being recorded.
+
+**Fields that take only half-width characters**
+
+Number, URL, password (masked values in Secure Info and the revealed fingerprint password) and TOTP URI fields are limited to Roman input while focused (`NSTextField.limitToRomanInput()`, which sets AppKit's `allowedInputSourceLocales`). This is how `NSSecureTextField` already behaves; the previous input source comes back when focus leaves.
+
+The limit applies only while the field is editable. If a non-editable field is limited, or `isEditable` turns false while the field is being edited, macOS does not lift the limit and Japanese cannot be typed in other fields either. Before a value is masked again, editing is ended first (`SecureFieldRowView.updateValueDisplay()`).
+
+Japanese cannot be typed in a limited field, so fields that may hold Japanese are left alone. To keep a Japanese value masked in Secure Info (such as the answer to a security question), turn off **Always Hide the Value** while typing it, or paste it.
+
+**Windows that can show a password in plaintext**
+
+The password generator, the fingerprint password manager and the TOTP import sheet also use `NSWindow.sharingType = .none`, like the Secure Info window. Revealed text and QR codes are watched by `AutoHideTimer` and removed after 30 seconds (`SecureFieldRowView.revealTimeout`) or when Thoth becomes inactive. A QR code is the password itself, so its image is created only when "Give to Another Mac..." is pressed and discarded when hidden.
+
+The generated password cannot be selected: copying a selection with ⌘C or the context menu would not carry the concealed marker and would end up in history.
+
+**One encryption target at a time**
+
+Dropping two or more items is refused with a message saying that only one can be chosen. Silently taking one of them would suggest that the rest had been encrypted too.
+
+### 5-8. Migration from Realm to SwiftData (v1.5–v1.6.2) and Removal of Realm (v1.6.3)
 
 Storage moved from Realm to SwiftData. The migration ran **once, on the first launch of v1.5.x–v1.6.2**. **v1.6.3 removed the Realm library and the migration.** Steps 1–4 below are the migration as done up to v1.6.2; today only steps 2–4 run, to create an empty store on a fresh install.
 

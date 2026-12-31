@@ -74,54 +74,57 @@ extension CPYSecurePickerPanelSpec {
         describe("サブパネルの行表示") {
             typealias SubPanel = CPYSecureSubPanel
 
-            it("通常フィールドは「ラベル: 値」で表示する") {
+            it("通常フィールドは値をそのまま表示する") {
                 let field = SecureMenuItem.Field(label: "ID", value: "alice")
-                expect(SubPanel.fieldDisplayString(for: field)) == "ID: alice"
+                expect(SubPanel.valuePreview(for: field)) == "alice"
             }
 
-            it("URL は 🔗 を頭に付けて表示する") {
+            it("種類ごとにアイコンを変え、マスク指定があれば種類より優先する") {
                 let field = SecureMenuItem.Field(label: "URL", value: "https://a.example", kind: .url)
-                expect(SubPanel.fieldDisplayString(for: field)) == "🔗 URL: https://a.example"
+                expect(SubPanel.symbolName(for: field)) == "link"
+                expect(SubPanel.symbolName(for: field.updating(isPassword: true))) == "key"
+                expect(SubPanel.symbolName(for: .init(label: "ID", value: "alice"))) == "text.alignleft"
+                expect(SubPanel.symbolName(for: .init(label: "OTP", value: "x", kind: .totp))) == "clock"
             }
 
             it("パスワードは値を出さずマスク表示にする") {
                 let field = SecureMenuItem.Field(label: "PW", value: "s3cr3t", isPassword: true)
-                expect(SubPanel.fieldDisplayString(for: field)) == "PW: ••••••••"
+                expect(SubPanel.valuePreview(for: field)) == "••••••••"
             }
 
             // URL でもマスク指定があれば値は出さない（種別より秘匿を優先する）
-            it("マスク指定の URL は 🔗 付きでもマスク表示になる") {
+            it("マスク指定の URL はマスク表示になる") {
                 let field = SecureMenuItem.Field(label: "URL", value: "https://a.example",
                                                  isPassword: true, kind: .url)
-                expect(SubPanel.fieldDisplayString(for: field)) == "🔗 URL: ••••••••"
+                expect(SubPanel.valuePreview(for: field)) == "••••••••"
             }
 
             // 境界値: 26 文字ちょうどは切り詰めず、27 文字から省略記号が付く
             it("プレビューは 26 文字までそのまま、27 文字から切り詰める") {
                 let exact = SecureMenuItem.Field(label: "L", value: String(repeating: "a", count: 26))
-                expect(SubPanel.fieldDisplayString(for: exact)) == "L: " + String(repeating: "a", count: 26)
+                expect(SubPanel.valuePreview(for: exact)) == String(repeating: "a", count: 26)
 
                 let over = SecureMenuItem.Field(label: "L", value: String(repeating: "a", count: 27))
-                expect(SubPanel.fieldDisplayString(for: over)) == "L: " + String(repeating: "a", count: 26) + "…"
+                expect(SubPanel.valuePreview(for: over)) == String(repeating: "a", count: 26) + "…"
             }
 
             // 特殊値: 改行を含む値がそのまま入ると単一行セルの描画が崩れる。
             // CRLF は .newlines で 2 つに分割されるため、素朴に連結すると空白が二重になる
             it("改行を含む値は 1 行に潰して表示する") {
                 let field = SecureMenuItem.Field(label: "L", value: "line1\nline2\r\nline3")
-                expect(SubPanel.fieldDisplayString(for: field)).toNot(contain("\n"))
-                expect(SubPanel.fieldDisplayString(for: field)) == "L: line1 line2 line3"
+                expect(SubPanel.valuePreview(for: field)).toNot(contain("\n"))
+                expect(SubPanel.valuePreview(for: field)) == "line1 line2 line3"
             }
 
             it("空行を含む値でも空白が連続しない") {
                 let field = SecureMenuItem.Field(label: "L", value: "line1\n\n\nline2")
-                expect(SubPanel.fieldDisplayString(for: field)) == "L: line1 line2"
+                expect(SubPanel.valuePreview(for: field)) == "line1 line2"
             }
 
             it("空の値やラベルでも破綻しない") {
-                expect(SubPanel.fieldDisplayString(for: SecureMenuItem.Field(label: "L", value: ""))) == "L: "
-                expect(SubPanel.fieldDisplayString(for: SecureMenuItem.Field(label: "", value: "v"))) == ": v"
-                expect(SubPanel.fieldDisplayString(for: SecureMenuItem.Field(label: "", value: ""))) == ": "
+                expect(SubPanel.valuePreview(for: SecureMenuItem.Field(label: "L", value: ""))) == ""
+                expect(SubPanel.valuePreview(for: SecureMenuItem.Field(label: "", value: "v"))) == "v"
+                expect(SubPanel.valuePreview(for: SecureMenuItem.Field(label: "", value: ""))) == ""
             }
 
             // 特殊値: 結合絵文字（ZWJ シーケンス）を切り詰めても分解されない。
@@ -129,15 +132,15 @@ extension CPYSecurePickerPanelSpec {
             it("結合絵文字を切り詰めてもシーケンスが壊れない") {
                 let family = "👨‍👩‍👧‍👦"
                 let field = SecureMenuItem.Field(label: "L", value: String(repeating: family, count: 30))
-                let displayed = SubPanel.fieldDisplayString(for: field)
+                let displayed = SubPanel.valuePreview(for: field)
                 expect(displayed).to(endWith("…"))
-                expect(displayed) == "L: " + String(repeating: family, count: 26) + "…"
+                expect(displayed) == String(repeating: family, count: 26) + "…"
             }
 
             // 特殊値: 全角文字も 1 文字として数える（バイト数ではない）
             it("全角文字は 1 文字として数える") {
                 let field = SecureMenuItem.Field(label: "L", value: String(repeating: "あ", count: 26))
-                expect(SubPanel.fieldDisplayString(for: field)).toNot(contain("…"))
+                expect(SubPanel.valuePreview(for: field)).toNot(contain("…"))
             }
         }
     }

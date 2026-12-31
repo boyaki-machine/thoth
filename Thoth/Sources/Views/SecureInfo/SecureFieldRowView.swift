@@ -10,7 +10,7 @@ import Cocoa
 /// セキュア情報確認ウィンドウの右ペインに並ぶ、フィールド 1 件分の行ビュー。
 ///
 /// ```
-/// [ ラベル ] [ 値 ..................... ] [👁] [↗] [⧉]
+/// [ ラベル ] [ 値 ..................... ] [👁] [↗] [⧉] [⋯]
 /// ```
 ///
 /// 種別ごとに値エリアとボタンの構成が変わる:
@@ -19,9 +19,12 @@ import Cocoa
 /// |---|---|---|
 /// | plain | 単一行 | コピー |
 /// | plain + マスク | 単一行（•••） | 表示切替 / コピー |
-/// | totp | 単一行（毎秒更新） | コピー（コードのみ） |
+/// | totp | コード + 残り時間の棒（毎秒更新） | コピー（コードのみ） |
 /// | url | 単一行 | 開く / コピー |
 /// | note | 複数行 | コピー |
+///
+/// たまにしか使わない操作（いつも伏せ字にする・変更履歴・並べ替え・削除）は
+/// 末尾の ⋯ にまとめる。右クリックでも同じメニューが出る（+Menu.swift）。
 ///
 /// **行ビューは使い捨て**にしている（NSTableView のようなセル再利用をしない）。
 /// 再利用すると「表示中（👁 ON）の状態が別のフィールドの行に残る」事故が起きうるため。
@@ -29,24 +32,25 @@ final class SecureFieldRowView: NSView {
 
     /// レイアウト定数（組み立ては +Layout.swift）
     enum Layout {
-        static let labelWidth: CGFloat    = 110
-        static let spacing: CGFloat       = 8
-        static let buttonSize: CGFloat    = 22
-        static let singleLineHeight: CGFloat = 24
+        static let labelWidth: CGFloat    = 104
+        static let spacing: CGFloat       = 12
+        static let buttonSize: CGFloat    = 26
+        static let buttonSpacing: CGFloat = 4
+        /// 1 行の高さ。メモと、履歴を展開した行だけがこれより高くなる
+        static let rowHeight: CGFloat     = 44
         static let noteHeight: CGFloat    = 84
-        /// コピー ⧉ と削除 🗑 のあいだに空ける幅。
-        /// 他のボタンと同じ 2pt 間隔で並べると、コピーのつもりで削除を押してしまう
-        static let deleteGap: CGFloat = 10
+        /// 行の左端からラベルまで。並べ替えの掴み手 ≡ もこの中に収める
+        static let leadingInset: CGFloat  = 18
+        static let trailingInset: CGFloat = 8
+        /// メモと履歴の上下の余白
+        static let verticalInset: CGFloat = 10
         /// 並べ替えの掴み手 ≡ の幅
-        static let handleWidth: CGFloat = 16
-        /// 掴み手とラベルの間隔
-        static let handleGap: CGFloat = 4
+        static let handleWidth: CGFloat = 14
+        static let handleLeading: CGFloat = 2
         /// ドラッグとみなす移動量。これ未満はクリックとして扱う
         static let dragThreshold: CGFloat = 3
         /// ドラッグ中に出す絵の余白
         static let dragImagePadding: CGFloat = 6
-        /// 値エリアと、その下に展開する履歴パネルの間隔
-        static let historyGap: CGFloat = 6
     }
 
     /// マスク表示に使う伏せ字
@@ -56,7 +60,10 @@ final class SecureFieldRowView: NSView {
     /// 表示したまま離席すると画面に残り続けるため、時間で必ず閉じる
     static let revealTimeout: TimeInterval = 30
 
-    let field: SecureMenuItem.Field
+    /// この行のフィールド。**編集に追従させる**（`didEditLabel` / `didEditValue`）。
+    /// 作ったときのまま持ち続けると、値を書き換えて伏せ字へ戻したあとの
+    /// 表示とコピーが、書き換える前の値になってしまう
+    private(set) var field: SecureMenuItem.Field
     /// パスワード等を一時的に平文表示しているか
     private(set) var isRevealed = false
     /// 平文表示を始めた時刻（自動解除の判定に使う）
@@ -75,13 +82,13 @@ final class SecureFieldRowView: NSView {
     var onValueEdited: ((SecureFieldRowView, String) -> Void)?
     /// 編集が終わった（フォーカスが外れた）。保存のきっかけに使う
     var onEditingEnded: ((SecureFieldRowView) -> Void)?
-    /// マスク指定（🔒）が切り替えられた
+    /// 「いつも伏せ字にする」が切り替えられた
     var onMaskToggled: ((SecureFieldRowView, Bool) -> Void)?
     /// このフィールドの削除が要求された
     var onDelete: ((SecureFieldRowView) -> Void)?
     /// 平文表示が切り替えられた（自動解除タイマーの起動に使う）
     var onRevealToggled: ((SecureFieldRowView) -> Void)?
-    /// 行を上下に動かす要求（右クリックメニュー。引数は移動量）
+    /// 行を上下に動かす要求（⋯ メニュー。引数は移動量）
     var onMove: ((SecureFieldRowView, Int) -> Void)?
     /// 履歴の値のコピー要求
     var onCopyHistoryValue: ((SecureFieldRowView, SecureMenuItem.FieldHistoryEntry) -> Void)?
@@ -99,11 +106,8 @@ final class SecureFieldRowView: NSView {
     /// 履歴パネルを差し込む基準になる値エリア（+History.swift から参照する）
     var valueContainerForHistory: NSView = NSView()
 
-    /// マウスがこの行に乗っているか（削除ボタンの表示条件）
+    /// マウスがこの行に乗っているか（掴み手 ≡ の表示条件）
     private(set) var isHovered = false
-    /// この行のラベルまたは値を編集中か（削除ボタンの表示条件）。
-    /// マウスを使わない操作でも削除ボタンへ到達できるようにするために見る
-    private(set) var hasEditingFocus = false
     private var hoverTrackingArea: NSTrackingArea?
 
     // 表示内容をユニットテストから検証できるよう internal にしている
@@ -113,13 +117,18 @@ final class SecureFieldRowView: NSView {
     let labelField = NSTextField(labelWithString: "")
     let valueField = NSTextField(labelWithString: "")
     let noteTextView = NSTextView()
-    let maskButton   = NSButton()
     let revealButton = NSButton()
     let openButton   = NSButton()
     let copyButton   = NSButton()
-    let deleteButton = NSButton()
-    /// 変更履歴の展開ボタン 🕘（表示条件と中身は +History.swift）
-    let historyButton = NSButton()
+    /// たまにしか使わない操作のメニューを開くボタン ⋯（中身は +Menu.swift）
+    let moreButton   = NSButton()
+    /// 👁 で表示中に出す「あと何秒で伏せ字に戻るか」の説明
+    let revealNoteLabel = NSTextField(labelWithString: "")
+    /// ワンタイムパスワードの残り時間
+    let totpProgressView = SecureTOTPProgressView()
+    let totpRemainingLabel = NSTextField(labelWithString: "")
+    /// 次の行との区切り線。最後の行では詳細ペインが隠す
+    let separatorLine = NSBox()
 
     /// メモ用のスクロールビュー（組み立ては +Layout.swift）
     let noteScrollView = NSScrollView()
@@ -201,33 +210,67 @@ final class SecureFieldRowView: NSView {
         return !isReadOnly
     }
 
+    /// 値の欄を英字入力に限るか（純粋関数）。URL と、伏せ字にする値（パスワード）が対象
+    static func takesRomanInputOnly(_ field: SecureMenuItem.Field) -> Bool {
+        return field.kind == .url || (field.kind.allowsPasswordToggle && field.isPassword)
+    }
+
+    /// 値の欄に入力中なら終えさせる
+    private func endValueEditing() {
+        guard valueField.currentEditor() != nil else { return }
+        window?.makeFirstResponder(nil)
+    }
+
     private func updateValueDisplay() {
-        let displayed = Self.displayedValue(for: field, isRevealed: isRevealed)
         let editable = Self.isValueEditable(field: field, isRevealed: isRevealed, isReadOnly: isReadOnly)
+        // 入力中のまま編集できるかどうかを切り替えると、macOS が英字入力の制限を解かず、
+        // ほかの欄へ移っても日本語を打てなくなる。先に入力を終えさせる
+        if valueField.isEditable != editable { endValueEditing() }
+        let displayed = Self.displayedValue(for: field, isRevealed: isRevealed)
         if field.kind.isMultiline {
             noteTextView.string = displayed
             noteTextView.isEditable = editable
         } else {
             valueField.stringValue = displayed
             valueField.isEditable = editable
-            valueField.isBordered = editable
-            valueField.drawsBackground = editable
+            valueField.limitToRomanInput(editable && Self.takesRomanInputOnly(field))
+            valueField.font = Self.valueFont(for: field, isRevealed: isRevealed)
+            revealNoteLabel.isHidden = !isRevealed
         }
         revealButton.image = NSImage(systemSymbolName: isRevealed ? "eye.slash" : "eye",
-                                     accessibilityDescription: nil)
+                                     accessibilityDescription: L10n.secureInfoRevealValue)
+        revealButton.contentTintColor = isRevealed ? .controlAccentColor : .secondaryLabelColor
+    }
+
+    /// 値の書体（純粋関数）。0 と O、1 と l を見分ける必要がある値は等幅にする
+    static func valueFont(for field: SecureMenuItem.Field, isRevealed: Bool) -> NSFont {
+        if field.isTOTP { return .monospacedSystemFont(ofSize: 18, weight: .semibold) }
+        if isRevealed { return .monospacedSystemFont(ofSize: NSFont.systemFontSize, weight: .regular) }
+        return .systemFont(ofSize: NSFont.systemFontSize)
     }
 
     /// TOTP 行の表示を更新する（1 秒ごとに呼ばれる）。
     /// コードを生成できない場合は `code` に nil を渡す
-    func updateTOTPDisplay(code: String?, remainingSeconds: Int) {
+    func updateTOTPDisplay(code: String?, remainingSeconds: Int, period: Int = 0) {
         guard field.isTOTP else { return }
-        valueField.stringValue = Self.totpDisplayString(code: code, remainingSeconds: remainingSeconds)
+        valueField.stringValue = Self.totpDisplayString(code: code)
+        let hasCode = code != nil
+        totpProgressView.isHidden = !hasCode
+        totpRemainingLabel.isHidden = !hasCode
+        totpProgressView.fraction = Self.totpRemainingFraction(remainingSeconds: remainingSeconds, period: period)
+        totpRemainingLabel.stringValue = L10n.totpRemainingFormat(remainingSeconds)
     }
 
-    /// TOTP 行の表示文字列（純粋関数）。`123 456 · 18s`
-    static func totpDisplayString(code: String?, remainingSeconds: Int) -> String {
+    /// TOTP 行の表示文字列（純粋関数）。`123 456`
+    static func totpDisplayString(code: String?) -> String {
         guard let code = code else { return "------" }
-        return "\(TOTPService.groupedCode(code)) · \(remainingSeconds)s"
+        return TOTPService.groupedCode(code)
+    }
+
+    /// 残り時間の棒の長さ（純粋関数）。0...1
+    static func totpRemainingFraction(remainingSeconds: Int, period: Int) -> CGFloat {
+        guard period > 0 else { return 0 }
+        return min(max(CGFloat(remainingSeconds) / CGFloat(period), 0), 1)
     }
 
     // MARK: - Dragging
@@ -314,24 +357,11 @@ final class SecureFieldRowView: NSView {
         return image
     }
 
-    // MARK: - Delete button
+    // MARK: - Hover
 
-    /// 削除ボタンを見せるか（純粋関数のためユニットテスト可能）。
-    ///
-    /// 既定では隠しておき、**マウスが行に乗っているとき**か
-    /// **その行を編集中のとき**だけ出す。コピー ⧉ の隣に常時置くと、
-    /// 狙いを外して不可逆な削除を押してしまう。
-    /// 編集中にも出すのは、マウスを使わない操作でも到達できるようにするため
-    /// （右クリックメニューからも削除できる）
-    static func showsDeleteButton(isReadOnly: Bool, isHovered: Bool, hasFocus: Bool) -> Bool {
-        guard !isReadOnly else { return false }
-        return isHovered || hasFocus
-    }
-
-    func updateDeleteButtonVisibility() {
-        deleteButton.isHidden = !Self.showsDeleteButton(isReadOnly: isReadOnly,
-                                                        isHovered: isHovered,
-                                                        hasFocus: hasEditingFocus)
+    /// 掴み手はマウスが乗っているときだけ見せる。常に出すと行数ぶんの ≡ が並んで騒がしい
+    private func updateHandleVisibility() {
+        dragHandle.alphaValue = isHovered ? 1 : 0
     }
 
     override func updateTrackingAreas() {
@@ -347,62 +377,24 @@ final class SecureFieldRowView: NSView {
     }
 
     override func mouseEntered(with event: NSEvent) {
-        isHovered = true
-        updateDeleteButtonVisibility()
-        updateHistoryButtonVisibility()
+        setHovered(true)
     }
 
     override func mouseExited(with event: NSEvent) {
-        isHovered = false
-        updateDeleteButtonVisibility()
-        updateHistoryButtonVisibility()
+        setHovered(false)
     }
 
-    /// テストから hover 状態を再現するための入口（実イベントを合成せずに済ませる）
+    /// テストから hover 状態を再現するための入口を兼ねる（実イベントを合成せずに済ませる）
     func setHovered(_ hovered: Bool) {
         isHovered = hovered
-        updateDeleteButtonVisibility()
-        updateHistoryButtonVisibility()
+        updateHandleVisibility()
     }
 
     // MARK: - Context menu
 
-    /// 右クリックメニュー。ホバーでしか出ない削除の導線を補い、
-    /// 並べ替え（Ctrl+j / Ctrl+k）にもマウスから届くようにする
+    /// 右クリックでも ⋯ と同じメニューを出す
     override func menu(for event: NSEvent) -> NSMenu? {
-        let menu = NSMenu()
-        // 履歴の閲覧は破壊的でないので読み取り専用でも出す。
-        // 履歴が無い行では項目ごと出さない（🕘 が現れないのと揃える。
-        // 押しても何も起きない項目を灰色で見せても案内にならない）
-        if hasValueHistory {
-            let history = NSMenuItem(title: L10n.valueHistory,
-                                     action: #selector(historyTapped), keyEquivalent: "")
-            history.target = self
-            menu.addItem(history)
-        }
-
-        if !isReadOnly {
-            if !menu.items.isEmpty { menu.addItem(NSMenuItem.separator()) }
-
-            let moveUp = NSMenuItem(title: L10n.secureInfoMoveUp, action: #selector(moveUpSelected), keyEquivalent: "")
-            moveUp.target = self
-            menu.addItem(moveUp)
-
-            let moveDown = NSMenuItem(title: L10n.secureInfoMoveDown,
-                                      action: #selector(moveDownSelected), keyEquivalent: "")
-            moveDown.target = self
-            menu.addItem(moveDown)
-
-            menu.addItem(NSMenuItem.separator())
-
-            let delete = NSMenuItem(title: L10n.secureInfoRemoveField,
-                                    action: #selector(deleteTapped), keyEquivalent: "")
-            delete.target = self
-            menu.addItem(delete)
-        }
-
-        guard !menu.items.isEmpty else { return nil }
-        return menu
+        return makeActionMenu()
     }
 }
 
@@ -422,49 +414,37 @@ extension SecureFieldRowView: NSDraggingSource {
 
 extension SecureFieldRowView: NSTextFieldDelegate, NSTextViewDelegate {
 
-    // 編集の開始・終了で削除ボタンの表示を切り替える。
-    // 行の中に first responder があるかを外から見張るより、
-    // フィールドエディタの出入りを直接受け取るほうが取りこぼしが無い
-    func controlTextDidBeginEditing(_ notification: Notification) {
-        hasEditingFocus = true
-        updateDeleteButtonVisibility()
-        updateHistoryButtonVisibility()
-    }
-
-    func textDidBeginEditing(_ notification: Notification) {
-        guard (notification.object as? NSTextView) === noteTextView else { return }
-        hasEditingFocus = true
-        updateDeleteButtonVisibility()
-        updateHistoryButtonVisibility()
-    }
-
     func controlTextDidChange(_ notification: Notification) {
         guard let control = notification.object as? NSTextField else { return }
         if control === labelField {
-            onLabelEdited?(self, labelField.stringValue)
+            didEditLabel(labelField.stringValue)
         } else if control === valueField {
             // マスク中は編集不可なので、ここへ来る値は必ず平文
-            onValueEdited?(self, valueField.stringValue)
+            didEditValue(valueField.stringValue)
         }
     }
 
     func controlTextDidEndEditing(_ notification: Notification) {
-        hasEditingFocus = false
-        updateDeleteButtonVisibility()
-        updateHistoryButtonVisibility()
         onEditingEnded?(self)
     }
 
     func textDidChange(_ notification: Notification) {
         guard (notification.object as? NSTextView) === noteTextView else { return }
-        onValueEdited?(self, noteTextView.string)
+        didEditValue(noteTextView.string)
     }
 
     func textDidEndEditing(_ notification: Notification) {
         guard (notification.object as? NSTextView) === noteTextView else { return }
-        hasEditingFocus = false
-        updateDeleteButtonVisibility()
-        updateHistoryButtonVisibility()
         onEditingEnded?(self)
+    }
+
+    private func didEditLabel(_ label: String) {
+        field = field.updating(label: label)
+        onLabelEdited?(self, label)
+    }
+
+    private func didEditValue(_ value: String) {
+        field = field.updating(value: value)
+        onValueEdited?(self, value)
     }
 }

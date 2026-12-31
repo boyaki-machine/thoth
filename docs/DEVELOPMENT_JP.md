@@ -40,7 +40,7 @@ macOS 15.0 を最低要件としているのは、Apple のセキュリティ更
 | SwiftHEXColors | HEX カラープレビュー |
 | Quick / Nimble | ユニットテスト（BDD スタイル） |
 
-開発ツール（SwiftLint / SwiftGen / BartyCrouch）はパッケージではなく、`scripts/tool.sh` が公式リリースの zip を版と SHA-256 を固定して取得し、`.tools/`（git 管理外）に置きます。用途はコード規約・コード生成（L10n / アセット）・XIB の文言の同期（BartyCrouch の設定は `.bartycrouch.toml`）です。
+開発ツール（SwiftLint / SwiftGen / BartyCrouch）はパッケージではなく、`scripts/tool.sh` が公式リリースの zip を版と SHA-256 を固定して取得し、`.tools/`（git 管理外）に置きます。用途はコード規約・コード生成（L10n / アセット）・`MainMenu.xib` の文言の同期（BartyCrouch の設定は `.bartycrouch.toml`）です。
 
 ### 依存ライブラリの管理
 
@@ -90,7 +90,7 @@ GitHub Actions のアクションは `.github/dependabot.yml` により Dependab
 │   │   │                            SecureMenuItem、SecureUserData
 │   │   ├── Preferences/             環境設定ウィンドウと各パネル
 │   │   ├── Services/                ビジネスロジック（下表参照）
-│   │   ├── Snippets/                スニペットエディタ（レガシー NIB ベース）
+│   │   ├── Snippets/                スニペットの編集画面
 │   │   ├── Utility/                 CPYUtilities / ClipDataStore / ClipThumbnail /
 │   │   │                            保存層（LibraryStore / SwiftDataLibraryStore /
 │   │   │                            FieldCipher / LibraryProvider / LibraryMigrator）
@@ -98,7 +98,7 @@ GitHub Actions のアクションは `.github/dependabot.yml` により Dependab
 │   │       │                        セキュアピッカー等）
 │   │       └── SecureInfo/          セキュア情報確認ウィンドウ（2 ペイン）
 │   ├── Resources/                   *.lproj（ローカライズ）、画像アセット
-│   ├── Generated/                   SwiftGen 生成ファイル（L10n / Asset / Colors）
+│   ├── Generated/                   SwiftGen 生成ファイル（L10n / Asset）
 │   └── Supporting Files/            Info.plist など
 ├── ThothTests/                      ユニットテスト（Quick + Nimble）
 ├── Packages/LetsMove/               LetsMove を取り込んだローカルパッケージ
@@ -182,11 +182,13 @@ SKIP_SWIFTLINT=1 xcodebuild -project Thoth.xcodeproj -scheme Thoth \
 | セキュアアイテム | `SecureMenuServiceSpec`、`SecureItemsTransferSpec`（インポート／エクスポート）、`SecureItemSearchSpec`（絞り込みの共通条件・確認ウィンドウと選択パネルの一致） |
 | セキュアアイテム選択パネル | `CPYSecurePickerPanelSpec`（絞り込み・行構成・サブパネル・ページング・`s` キーの導線） |
 | 履歴パネル | `CPYHistoryPickerPanelSpec`（行構造・設定連動・サブパネルのキー操作）、`ClipFullTextIndexerSpec`（全文検索インデックスと検索フィルタ） |
-| 環境設定ウィンドウ | `PreferencesLayoutSpec`（全タブの配置: 部品がはみ出さない・重ならない・文字が収まる。Xib の翻訳は全言語）、`CPYPreferencesWindowControllerSpec`（Esc の閉じる判定）、`CPYVersionPreferenceViewControllerSpec`（バージョンタブのレイアウト不変条件）、`CPYUpdatesPreferenceViewControllerSpec`（ライセンスボタンが全言語で見切れない） |
+| 環境設定ウィンドウ | `PreferencesLayoutSpec`（全項目・全言語の配置: 部品がはみ出さない・重ならない・文字が収まる）、`CPYPreferencesWindowControllerSpec`（キー割り当て・設定の読み書き） |
+| スニペットの編集 | `SnippetEditorSpec`（キー割り当て・入力の保存先・フォルダとスニペットの切り替え） |
+| キーの案内 | `ShortcutHintSpec`（⌘ を押している間だけ出す札の位置と出し方） |
 | 履歴からの除外 | `ClipboardConcealSpec`（秘匿マーカー）、`ExcludeAppServiceSpec`（除外アプリ判定・永続化） |
-| セキュア情報ウィンドウ | `SecureInfoEditorSpec`（一覧の絞り込み・編集状態）、`SecureInfoViewSpec`（行の表示・編集可否）、`SecureInfoCommitFlowSpec`（実 Keychain を通した保存フロー）、`SecureInfoKeyActionSpec`（キー割り当て）、`SecureInfoUndoSpec` / `SecureInfoUndoFlowSpec`（取り消し）、`SecureFieldRowInteractionSpec`（削除ボタンの分離・右クリックメニュー）、`SecureInfoDragReorderSpec`（ドラッグ&ドロップ並べ替え）、`SecureInfoActionMenuSpec`（⚙ メニュー・閉じるボタン）、`SecureInfoHistorySpec`（変更履歴の参照）、`SecureFieldRowLifecycleSpec`（捨てた行の書き戻し防止） |
+| セキュア情報ウィンドウ | `SecureInfoEditorSpec`（一覧の絞り込み・編集状態）、`SecureInfoViewSpec`（行の表示・編集可否）、`SecureInfoCommitFlowSpec`（実 Keychain を通した保存フロー）、`SecureInfoKeyActionSpec`（キー割り当て）、`SecureInfoUndoSpec` / `SecureInfoUndoFlowSpec`（取り消し）、`SecureFieldRowInteractionSpec`（削除ボタンの分離・右クリックメニュー）、`SecureInfoDragReorderSpec`（ドラッグ&ドロップ並べ替え）、`SecureInfoActionMenuSpec`（⋯ メニュー）、`SecureInfoHistorySpec`（変更履歴の参照）、`SecureFieldRowLifecycleSpec`（捨てた行の書き戻し防止） |
 | TOTP | `TOTPServiceSpec`、`TOTPRegistrationFlowSpec`、`PasteServiceTOTPSpec` |
-| 暗号化 | `CryptoServiceSpec`、`CryptoServiceDataSpec`（ファイルを介さない暗号化・反復回数の互換）、`ClipDataStoreSpec`、`CryptoPasswordQRCodecSpec`（指紋パスワードの QR 共有） |
+| 暗号化 | `CryptoServiceSpec`、`CryptoServiceDataSpec`（ファイルを介さない暗号化・反復回数の互換）、`ClipDataStoreSpec`、`CryptoPasswordQRCodecSpec`（指紋パスワードの QR 共有）、`CryptoWindowSpec`（暗号化画面の入力の規則・キー・完了の表示）、`PasswordTransferSpec`（パスワード生成・指紋パスワード管理の伏せ字と、QR コードの自動消去） |
 | 依存ライブラリ | `AcknowledgementsSpec`（同梱するライセンス一覧が `Package.resolved` と食い違っていないこと・`NOTICE` と同じであること・Clipy / ClipMenu の表示を含むこと）、`LetsMoveBundleSpec`（LetsMove が翻訳をモジュール用のバンドルから読むこと） |
 | 選択パネルの出し方・保存先 | `PickerPanelPresentationSpec`（パネルは Thoth を前面にせずに表示でき、キー入力を受け取れること）、`StorageSeparationSpec`（Debug 版がリリース版のデータに触れないこと・リリース版の保存先の名前が変わらないこと） |
 | その他 | `DebugLogSpec`（デバッグ情報はオンのときだけ・文字列を持たない出来事だけを記録する・権限・削除）、`HotKeyServiceSpec`、`PasswordGenerateServiceSpec`、`LoginItemServiceSpec`（ログイン項目の同期判定） |
@@ -237,7 +239,8 @@ SKIP_SWIFTLINT=1 xcodebuild -project Thoth.xcodeproj -scheme Thoth \
   （例: `SecureItemSearchSpec` の「画面間で条件が揃っていること」）。
 - **ファイル冒頭に、何を・どんな前提で確かめるスペックかを書く。** 共有状態（UserDefaults・キーチェーン・一時フォルダ）を使う場合は、その後始末の約束もここに書きます。
 - **新しいテストは「実装を意図的に戻すと落ちる」ことまで確認してから積む。** 何も検出しないテストが紛れ込むのを防ぎます。
-- **画面の配置は、座標の直値ではなく不変条件で確かめる。** 環境設定のタブは `PreferencesLayoutSpec` が「はみ出さない・重ならない・文字が収まる」をまとめて検査します。タブを足したら `CPYPreferencesWindowController.makeTabViewControllers()` に足すだけで対象になります。Xib の文言を訳したら、その言語で枠に収まるかもここで分かります（収まらないときは枠を広げるか、訳を短くする）。
+- **画面の配置は、座標の直値ではなく不変条件で確かめる。** 環境設定は `PreferencesLayoutSpec` が「はみ出さない・重ならない・文字が収まる」を全言語でまとめて検査します。項目は `PreferencePane` に足すだけで対象になります。訳が収まらないときは枠を広げるか、訳を短くします。
+- **ウィンドウは Xib ではなくコードと制約で組む。** 残っている Xib は `MainMenu.xib` だけです。文言は `Localizable.strings` に 7 言語そろえて足します。
 
 ---
 
@@ -299,7 +302,7 @@ scripts/tool.sh swiftlint   # プロジェクトのルートで実行
 
 ### 4-3. ビルド（デバッグ / リリース）
 
-リントはビルド時に実行されます。CLI ビルドを速くしたい場合は `SKIP_SWIFTLINT=1` を付けてスキップできます。SwiftGen（`Thoth/Generated/` の生成）と BartyCrouch（XIB の文言の同期）もビルドのたびにコンパイルより前に走ります。
+リントはビルド時に実行されます。CLI ビルドを速くしたい場合は `SKIP_SWIFTLINT=1` を付けてスキップできます。SwiftGen（`Thoth/Generated/` の生成）と BartyCrouch（`MainMenu.xib` の文言の同期）もビルドのたびにコンパイルより前に走ります。
 
 ```bash
 # クリーン（必要に応じて）

@@ -54,7 +54,8 @@ fileprivate extension CPYThirdPartyLicensesViewController {
         textView.isEditable = false
         textView.isSelectable = true
         textView.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
-        textView.textContainerInset = NSSize(width: 12, height: 12)
+        textView.textColor = .labelColor
+        textView.textContainerInset = NSSize(width: 20, height: 20)
         textView.string = Self.loadAcknowledgements()
 
         scrollView.documentView = textView

@@ -52,7 +52,11 @@ extension CPYSecureInfoSplitViewController {
         // ⌘⇧Z（やり直し）。charactersIgnoringModifiers は Shift だけは無視しないため
         // "Z" が届く。呼び出し側で小文字化済みなので "z" で判定できる
         if flags == [.command, .shift] {
-            return (character == "z" && !isEditingText) ? .redo : nil
+            switch character {
+            case "z": return isEditingText ? nil : .redo
+            case "n": return .addField
+            default:  return nil
+            }
         }
 
         if flags == .command {
@@ -67,6 +71,10 @@ extension CPYSecureInfoSplitViewController {
             // ⌘Z は入力中だと打鍵の取り消し（AppKit 標準）。横取りすると
             // 打ちかけの文字を戻せなくなるうえ、確定済みの変更まで巻き戻る
             case "z": return isEditingText ? nil : .undo
+            case "y": return .toggleReveal
+            // 入力中でも効かせる。⌘ と数字の組み合わせは標準の編集操作に無い
+            case let digit? where ("1"..."9").contains(digit) && digit.count == 1:
+                return Int(digit).map { .copyField(number: $0) }
             default:
                 // ⌘Delete はテキスト入力中だと「行頭まで削除」の標準操作。
                 // 横取りするとアイテムごと消えてしまうため、入力中は割り当てない
@@ -126,6 +134,12 @@ extension CPYSecureInfoSplitViewController {
             commitIfNeeded()
         case .generatePassword:
             presentPasswordGenerator()
+        case .addField:
+            detailViewController.openAddFieldMenu()
+        case .copyField(let number):
+            detailViewController.copyRow(number: number)
+        case .toggleReveal:
+            detailViewController.toggleRevealByShortcut()
         case .undo:
             performUndo()
         case .redo:

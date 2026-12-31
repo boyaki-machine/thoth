@@ -20,7 +20,7 @@ class SecureInfoActionMenuSpec: QuickSpec {
         menuStructureSpecs()
         menuActionSpecs()
         readOnlySpecs()
-        closeButtonSpecs()
+        bottomBarSpecs()
     }
 
     // MARK: - Titles
@@ -154,34 +154,49 @@ class SecureInfoActionMenuSpec: QuickSpec {
         }
     }
 
-    // MARK: - Close button
+    // MARK: - Bottom bar
 
-    private static func closeButtonSpecs() {
-        describe("「閉じる」ボタン") {
+    private static func bottomBarSpecs() {
+        describe("右ペイン下端の操作") {
 
-            it("右ペインの下端に置かれる") {
+            func makeDetail() -> CPYSecureInfoDetailViewController {
                 let detailViewController = CPYSecureInfoDetailViewController()
                 _ = detailViewController.view
-                expect(detailViewController.closeButton.superview) === detailViewController.view
-                expect(detailViewController.closeButton.title) == L10n.close
+                return detailViewController
             }
 
-            // アイテムを選んでいなくても閉じられる必要がある
-            it("選択が無くても隠さない") {
-                let detailViewController = CPYSecureInfoDetailViewController()
-                _ = detailViewController.view
-                detailViewController.show(item: nil)
-                expect(detailViewController.closeButton.isHidden) == false
-                // フィールド追加のほうは選択が無ければ隠れる（従来どおり）
-                expect(detailViewController.addFieldButton.isHidden) == true
+            it("追加メニューに、すべての種別とワンタイムパスワードが並ぶ") {
+                let titles = makeDetail().addFieldButton.menu?.items.map { $0.isSeparatorItem ? "-" : $0.title }
+                expect(titles) == [L10n.secureInfoAddField]
+                    + SecureInfoFieldTemplate.allCases.map { $0.menuTitle } + ["-", L10n.addTOTP]
             }
 
-            // Return は右ペインへフォーカスを移す操作に割り当て済み。
-            // 既定ボタンにすると横取りされる
-            it("既定ボタンにしない") {
-                let detailViewController = CPYSecureInfoDetailViewController()
-                _ = detailViewController.view
-                expect(detailViewController.closeButton.keyEquivalent) == ""
+            it("ワンタイムパスワードの項目で取り込みを要求する") {
+                let detail = makeDetail()
+                var requested = 0
+                detail.onAddTOTPRequested = { requested += 1 }
+                guard let item = detail.addFieldButton.menu?.items.last else { return fail("no item") }
+                _ = item.target?.perform(item.action, with: item)
+                expect(requested) == 1
+            }
+
+            it("選択が無ければ追加系のボタンと案内を隠す") {
+                let detail = makeDetail()
+                detail.show(item: nil)
+                expect(detail.addFieldButton.isHidden) == true
+                expect(detail.generatePasswordButton.isHidden) == true
+                expect(detail.guideLabel.isHidden) == true
+                detail.show(item: SecureMenuItem(title: "A"))
+                expect(detail.guideLabel.isHidden) == false
+            }
+
+            it("⌘ を押している間だけ、案内がキーの説明に変わる") {
+                let detail = makeDetail()
+                expect(detail.guideLabel.stringValue) == L10n.secureInfoAutosaved
+                detail.updateGuide(showsKeys: true)
+                expect(detail.guideLabel.stringValue) == L10n.secureInfoKeyGuide
+                detail.updateGuide(showsKeys: false)
+                expect(detail.guideLabel.stringValue) == L10n.secureInfoAutosaved
             }
         }
     }
