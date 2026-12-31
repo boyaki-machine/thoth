@@ -53,12 +53,6 @@
 
 "Please fill in the contents of the snippet" = "𓏞 𓐍𓏏𓏛 𓈖 𓋴𓈖𓊪𓏏𓏛";
 
-"Please allow Accessibility" = "𓂞 𓄿𓎡𓋴𓋴𓏛.";
-
-"To do this action please allow Accessibility in Security Privacy preferences located in System Preferences" = "𓂞 𓄿𓎡𓋴𓋴𓏛 𓅓 𓊪𓂋𓆑𓋴𓏛 𓈖 𓊃𓋴𓏏𓅓.";
-
-"Open System Preferences" = "𓃹𓈖 𓊪𓂋𓆑𓋴𓏛 𓈖 𓊃𓋴𓏏𓅓";
-
 "Secure Items" = "𓊃 𓇋𓏏𓅓𓏥";
 
 "Secure Menu Authentication Reason" = "𓂻 𓂋 𓊃 𓅓𓈖𓅱𓏛";
@@ -268,3 +262,33 @@
 "Third Party Licenses Load Failed" = "𓂋𓅱𓄿 𓇋𓏏𓈖 𓂋𓐍𓏏 𓈖 𓄋.";
 "Library Legacy Data Not Migrated Title" = "Previous Data Has Not Been Migrated";
 "Library Legacy Data Not Migrated Message" = "The clipboard history and snippets from v1.4.x or earlier have not been migrated yet, and this version can no longer read them. Nothing is written to disk while this app runs, and the old data is left as it is. Start Thoth v1.6.2 once to migrate the data, then update to this version again.";
+
+"Permission Guide Title" = "𓂞 Set up pasting";
+"Permission Guide Purpose" = "Thoth pastes the history, snippets, and passwords you choose into the app you are using. macOS needs your permission for this.";
+"Permission Guide Paste Blocked Title" = "𓂜 Could not paste: permission is needed";
+"Permission Guide Manual Paste" = "The value you chose is on the clipboard. You can paste it now by pressing ⌘V yourself (secure items are cleared after about 30 seconds).";
+"Permission Guide Step Open" = "Press “Open System Settings” below. “System & App Protection Override” opens.";
+"Permission Guide Step Add" = "Press “+” below the list and choose %1$@. (If an old %1$@ is already listed, remove it with “−” first.)";
+"Permission Guide Step Override" = "Press “Override System Protections” on the left (recommended). Thoth can then paste into any app.";
+"Permission Guide Step Confirm" = "Press “OK” for every item, then “Allow System & App Protection Override”. Enter your password if asked.";
+"Permission Guide Why Question" = "Why do I have to press “OK” for everything?";
+"Permission Guide Why Answer" = "Thoth needs it to paste into any app. macOS has no setting that allows only pasting, so the warning lists everything this permission makes possible. You cannot continue with only some of the items.";
+"Permission Guide Use Question" = "What does Thoth do with this permission?";
+"Permission Guide Use Answer" = "It sends ⌘V and keystrokes, checks which app will receive them, and uses the h/j/k/l keys while the snippet menu is open. It does not read your photos, messages, or browsing history, record your keystrokes, or send anything over the internet.";
+"Permission Guide Limit Question" = "Can I limit it to the apps I use?";
+"Permission Guide Limit Answer" = "Yes. In step 3, press “Choose Apps” and add the apps you use. For apps set to “Ask First”, macOS asks when you paste, and your permission lasts until the next day.";
+"Permission Guide Decline Question" = "What if I do not allow it?";
+"Permission Guide Decline Answer" = "The value you choose still goes to the clipboard, so you can paste it by pressing ⌘V yourself.";
+"Permission Guide Step Open Legacy" = "Press “Open System Settings” below and open Privacy & Security > Accessibility.";
+"Permission Guide Step Turn On Legacy" = "Turn on %@ in the list. Enter your password if asked.";
+"Permission Guide Unknown App" = "this app";
+"Permission Guide Target Title" = "𓂜 Pasting into “%@” is not allowed yet";
+"Permission Guide Target Message" = "%@ is set to paste only into the apps you chose, and this app is not one of them.";
+"Permission Guide Target Step Add" = "Press ⓘ next to %1$@, allow “%2$@”, and press “Done”. (Add the app if it is not in the list)";
+"Permission Guide Target Allowed Title" = "𓂞 Pasting into “%@” is now allowed";
+"Permission Guide Target Note All Apps" = "To stop choosing apps one by one: remove %@ with “−” in System Settings, add it again with “+”, and press “Override System Protections”.";
+"Permission Guide Status Waiting" = "Not allowed yet. This changes automatically when you finish.";
+"Permission Guide Status All Apps" = "✓ 𓄤 Done. Thoth can paste into any app.";
+"Permission Guide Status Chosen Apps" = "✓ 𓄤 Done. Thoth can paste into the apps you chose.";
+"Permission Guide Open Settings" = "𓂋 Open System Settings";
+"Permission Guide Later" = "Later";

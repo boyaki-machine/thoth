@@ -23,7 +23,7 @@ import RxSwift
 ///
 /// ## 構成ファイル
 /// - MenuManager.swift: 状態・バインディング・共通ヘルパー
-/// - MenuManager+MenuBuilding.swift: メニュー項目の構築・vim キー CGEvent tap
+/// - MenuManager+MenuBuilding.swift: メニュー項目の構築・メニューの開閉
 /// - MenuManager+Popup.swift: ポップアップ表示・セキュアメニュー・セキュア出力
 final class MenuManager: NSObject {
 
@@ -49,10 +49,7 @@ final class MenuManager: NSObject {
     // 保存層（履歴・スニペット）の変更通知のオブザーバー
     fileprivate var libraryObserver: NSObjectProtocol?
     // Vim key navigation
-    var vimKeyEventTap: CFMachPort?
-    var vimKeyRunLoopSource: CFRunLoopSource?
-    // メニューが開いている間だけ true にする（CGEvent tap コールバックから参照）
-    static var menuIsOpen = false
+    let menuKeyTap: MenuKeyTap
     // ネストしたメニュー（サブメニューなど）の開閉を正確に追跡するカウンター
     var openMenuCount = 0
     // 認証〜パネル表示の間の再入を防ぐフラグ
@@ -73,7 +70,8 @@ final class MenuManager: NSObject {
     }
 
     // MARK: - Initialize
-    override init() {
+    init(menuKeyTap: MenuKeyTap = MenuKeyTap()) {
+        self.menuKeyTap = menuKeyTap
         super.init()
         folderIcon.isTemplate = true
         folderIcon.size = NSSize(width: 15, height: 13)
@@ -86,7 +84,6 @@ final class MenuManager: NSObject {
     func setup() {
         snippetMenu.delegate = self
         bind()
-        setupVimKeyEventTap()
     }
 
     /// 保存層の変更通知（履歴・スニペット）の監視を開始する。

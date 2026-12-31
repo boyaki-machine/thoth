@@ -135,7 +135,7 @@ Business logic is concentrated in the services layer. Stateful services are obta
 | `HotKeyService` | Global hotkey registration |
 | `DataCleanService` | Periodic history cleanup (over-limit / orphan file deletion) |
 | `ExcludeAppService` | Management of excluded applications |
-| `AccessibilityService` | Checks and guides accessibility permission |
+| `AccessibilityService` | Checks the pasting permission and guides the user (shown by `PermissionGuidePanel`, worded by `PermissionGuide`) |
 | `LoginItemService` | Keeps the login item (launch at login) in line with the setting via `SMAppService` (does nothing when already in line; never overrides an item the user turned off in System Settings) |
 | `CodeSignService` | Self-signature stabilization at launch (see below) |
 
@@ -344,6 +344,14 @@ cp -R build/DerivedData/Build/Products/Release/Thoth.app /Applications/
 
 The Debug build never touches the data of the Release build. Everything is stored separately (the keychain and log names come from `Constants.Storage`; the rest follows the bundle ID).
 
+To launch it on its own, build with `ENABLE_DEBUG_DYLIB=NO`. Without it, the main code is split into `Thoth.debug.dylib`, and after Thoth re-signs itself on first launch, macOS refuses to load that file and the app cannot start.
+
+```bash
+SKIP_SWIFTLINT=1 xcodebuild -project Thoth.xcodeproj -scheme Thoth -configuration Debug build \
+  -derivedDataPath build/DerivedData-trial ENABLE_DEBUG_DYLIB=NO
+open build/DerivedData-trial/Build/Products/Debug/Thoth.app
+```
+
 | Storage | Release | Debug |
 |---|---|---|
 | Preferences (UserDefaults) | `io.github.boyaki-machine.Thoth` | `io.github.boyaki-machine.Thoth.debug` |
@@ -356,7 +364,7 @@ These are still shared:
 - **The clipboard and the hotkeys.** While both are running, copied content goes into both histories and both react to the same hotkey. Quit the Release version while trying the Debug build.
 - **The signing certificate "Thoth Local Signing".** The same one is reused. Keychain items are protected by "bundle ID + certificate", so the Debug build does not gain unprompted access to the items of the Release version.
 
-The Debug build needs its own Accessibility permission.
+The Debug build needs its own pasting permission ("System & App Protection Override" on macOS 27.3 and later, "Accessibility" on earlier versions).
 
 ### 4-4. Building a Distribution DMG (for yourself / family)
 
@@ -408,7 +416,7 @@ development build without a tag leaves it empty, and the release date is not sho
 
 ---
 
-## 5. Code Signing and Accessibility Permission
+## 5. Code Signing and the Pasting Permission
 
 ### Automatic Re-signing (`CodeSignService`)
 
@@ -425,16 +433,27 @@ Because the same device always signs with the same certificate, the keychain ACL
 Notes:
 
 - A macOS confirmation dialog (certificate trust, signing-key usage) may appear on the **first launch only** on a device. Choose "Always Allow".
-- Because the signature changes, you must **re-grant Accessibility permission** after the first re-signing (not needed on later version updates).
+- Because the signature changes, you must **re-grant the pasting permission** after the first re-signing (not needed on later version updates).
 - To disable re-signing, launch with the `--thoth-skip-resign` argument.
-- **Hardened Runtime (v1.6.6 and later).** Without the Hardened Runtime, any other process running as the same user can inject code into Thoth (for example with `DYLD_INSERT_LIBRARIES`), and the injected code can read the secure items from the keychain as Thoth without any prompt. The app target therefore sets `ENABLE_HARDENED_RUNTIME = YES`, and Release sets `CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO` (so `get-task-allow`, which allows a debugger to attach, is not included). The entitlements are in `Thoth/Supporting Files/Thoth.entitlements` (camera only); declare there any new capability needed under the Hardened Runtime (Apple Events, microphone, and so on). Apps re-signed by v1.6.5 or earlier get the Hardened Runtime on their next launch. The designated requirement (identifier + certificate) does not change, so keychain access and the Accessibility permission carry over.
+- **Hardened Runtime (v1.6.6 and later).** Without the Hardened Runtime, any other process running as the same user can inject code into Thoth (for example with `DYLD_INSERT_LIBRARIES`), and the injected code can read the secure items from the keychain as Thoth without any prompt. The app target therefore sets `ENABLE_HARDENED_RUNTIME = YES`, and Release sets `CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO` (so `get-task-allow`, which allows a debugger to attach, is not included). The entitlements are in `Thoth/Supporting Files/Thoth.entitlements` (camera only); declare there any new capability needed under the Hardened Runtime (Apple Events, microphone, and so on). Apps re-signed by v1.6.5 or earlier get the Hardened Runtime on their next launch. The designated requirement (identifier + certificate) does not change, so keychain access and the pasting permission carry over.
 - If any step fails, the app continues to run ad-hoc-signed (search `CodeSignService` in Console.app for logs). In that case, generation of the database / clip encryption keys is deferred until the next stably-signed launch (see [DESIGN.md](DESIGN.md)).
 
-### About Accessibility Entry Duplication
+### The Pasting Permission ("System & App Protection Override" on macOS 27.3 and Later)
 
-macOS Accessibility (TCC) identifies an app by "bundle ID + signing requirement", so repeatedly building ad-hoc-signed adds duplicate Thoth entries in System Settings.
+In macOS 27.3, "Accessibility" became "System & App Protection Override" for apps that are not assistive technologies, and users can allow either everything (Override System Protections) or individual apps (Choose Apps).
 
-This app performs the accessibility check **only after** re-signing completes (the pre-re-sign ad-hoc binary is never registered with TCC), so once you grant permission while signed with "Thoth Local Signing", the same entry is reused across later versions.
+- `AXIsProcessTrusted()` returns **true if even one app is allowed**. Before pasting, Thoth checks the actual target with `kAXTrustedCheckOptionTargetBundleIdentifier` (`AccessibilityService.pastePermission(for:)`). If it is not allowed, Thoth sends nothing and shows the guide.
+- For apps set to "Ask First", an AX query makes macOS show its own prompt. No API distinguishes this from a denied app, so Thoth checks for a window of the macOS app that shows the prompt (`universalAccessAuthWarn`) and does not show its guide on top of it.
+- Asking for access to an app that is not allowed with `kAXTrustedCheckOptionPrompt` does not make macOS show a prompt (checked on 27.3.1), so the guide gives the steps in System Settings instead.
+- This constant exists only in the macOS 27.3 SDK. It is wrapped in `#if compiler(>=6.4.4)` so that older versions of Xcode can still build Thoth, but such builds do not check each target. **Use Xcode 27.3 or later for builds you distribute.**
+- The debug information (a beta feature) records only whether permission was granted, never app names.
+- macOS 27.3 shows the use of this permission in the menu bar. A CGEvent tap counts as **"accessing" for as long as it exists, even while disabled**, so Thoth creates it only while the snippet menu is open (`MenuKeyTap`). The "accessed" history that remains afterwards is kept by macOS. It stays even after the app quits and is cleared when the screen is locked (logged as `Clearing the usage history: lock`). We have found no way for an app to clear it. To see what macOS recorded, run `log show --predicate 'process == "AXVisualSupportAgent"'` (checked on 27.3.1).
+
+### About Permission Entry Duplication
+
+macOS permission management (TCC) identifies an app by "bundle ID + signing requirement", so repeatedly building ad-hoc-signed adds duplicate Thoth entries in System Settings.
+
+This app performs the permission check **only after** re-signing completes (the pre-re-sign ad-hoc binary is never registered with TCC), so once you grant permission while signed with "Thoth Local Signing", the same entry is reused across later versions.
 
 Old entries accumulated from past builds cannot be removed automatically, so reset them once with the following, then re-grant permission to the newly launched Thoth.
 

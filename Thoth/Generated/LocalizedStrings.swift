@@ -168,8 +168,6 @@ internal enum L10n {
   internal static let libraryUnavailableTitle = L10n.tr("Localizable", "Library Unavailable Title", fallback: "Encryption key unavailable")
   /// New Item
   internal static let newSecureItemTitle = L10n.tr("Localizable", "New Secure Item Title", fallback: "New Item")
-  /// Open System Preferences
-  internal static let openSystemPreferences = L10n.tr("Localizable", "Open System Preferences", fallback: "Open System Preferences")
   /// Digits (0-9)
   internal static let passwordDigits = L10n.tr("Localizable", "Password Digits", fallback: "Digits (0-9)")
   /// Distinguish upper/lower case
@@ -182,8 +180,78 @@ internal enum L10n {
   internal static let passwordLetters = L10n.tr("Localizable", "Password Letters", fallback: "Letters (a-z)")
   /// Symbols
   internal static let passwordSymbols = L10n.tr("Localizable", "Password Symbols", fallback: "Symbols")
-  /// Please allow Accessibility.
-  internal static let pleaseAllowAccessibility = L10n.tr("Localizable", "Please allow Accessibility", fallback: "Please allow Accessibility.")
+  /// The value you choose still goes to the clipboard, so you can paste it by pressing ⌘V yourself.
+  internal static let permissionGuideDeclineAnswer = L10n.tr("Localizable", "Permission Guide Decline Answer", fallback: "The value you choose still goes to the clipboard, so you can paste it by pressing ⌘V yourself.")
+  /// What if I do not allow it?
+  internal static let permissionGuideDeclineQuestion = L10n.tr("Localizable", "Permission Guide Decline Question", fallback: "What if I do not allow it?")
+  /// Later
+  internal static let permissionGuideLater = L10n.tr("Localizable", "Permission Guide Later", fallback: "Later")
+  /// Yes. In step 3, press “Choose Apps” and add the apps you use. For apps set to “Ask First”, macOS asks when you paste, and your permission lasts until the next day.
+  internal static let permissionGuideLimitAnswer = L10n.tr("Localizable", "Permission Guide Limit Answer", fallback: "Yes. In step 3, press “Choose Apps” and add the apps you use. For apps set to “Ask First”, macOS asks when you paste, and your permission lasts until the next day.")
+  /// Can I limit it to the apps I use?
+  internal static let permissionGuideLimitQuestion = L10n.tr("Localizable", "Permission Guide Limit Question", fallback: "Can I limit it to the apps I use?")
+  /// The value you chose is on the clipboard. You can paste it now by pressing ⌘V yourself (secure items are cleared after about 30 seconds).
+  internal static let permissionGuideManualPaste = L10n.tr("Localizable", "Permission Guide Manual Paste", fallback: "The value you chose is on the clipboard. You can paste it now by pressing ⌘V yourself (secure items are cleared after about 30 seconds).")
+  /// Open System Settings
+  internal static let permissionGuideOpenSettings = L10n.tr("Localizable", "Permission Guide Open Settings", fallback: "Open System Settings")
+  /// Could not paste: permission is needed
+  internal static let permissionGuidePasteBlockedTitle = L10n.tr("Localizable", "Permission Guide Paste Blocked Title", fallback: "Could not paste: permission is needed")
+  /// Thoth pastes the history, snippets, and passwords you choose into the app you are using. macOS needs your permission for this.
+  internal static let permissionGuidePurpose = L10n.tr("Localizable", "Permission Guide Purpose", fallback: "Thoth pastes the history, snippets, and passwords you choose into the app you are using. macOS needs your permission for this.")
+  /// ✓ Done. Thoth can paste into any app.
+  internal static let permissionGuideStatusAllApps = L10n.tr("Localizable", "Permission Guide Status All Apps", fallback: "✓ Done. Thoth can paste into any app.")
+  /// ✓ Done. Thoth can paste into the apps you chose.
+  internal static let permissionGuideStatusChosenApps = L10n.tr("Localizable", "Permission Guide Status Chosen Apps", fallback: "✓ Done. Thoth can paste into the apps you chose.")
+  /// Not allowed yet. This changes automatically when you finish.
+  internal static let permissionGuideStatusWaiting = L10n.tr("Localizable", "Permission Guide Status Waiting", fallback: "Not allowed yet. This changes automatically when you finish.")
+  /// Press “+” below the list and choose %1$@. (If an old %1$@ is already listed, remove it with “−” first.)
+  internal static func permissionGuideStepAdd(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "Permission Guide Step Add", String(describing: p1), fallback: "Press “+” below the list and choose %1$@. (If an old %1$@ is already listed, remove it with “−” first.)")
+  }
+  /// Press “OK” for every item, then “Allow System & App Protection Override”. Enter your password if asked.
+  internal static let permissionGuideStepConfirm = L10n.tr("Localizable", "Permission Guide Step Confirm", fallback: "Press “OK” for every item, then “Allow System & App Protection Override”. Enter your password if asked.")
+  /// Press “Open System Settings” below. “System & App Protection Override” opens.
+  internal static let permissionGuideStepOpen = L10n.tr("Localizable", "Permission Guide Step Open", fallback: "Press “Open System Settings” below. “System & App Protection Override” opens.")
+  /// Press “Open System Settings” below and open Privacy & Security > Accessibility.
+  internal static let permissionGuideStepOpenLegacy = L10n.tr("Localizable", "Permission Guide Step Open Legacy", fallback: "Press “Open System Settings” below and open Privacy & Security > Accessibility.")
+  /// Press “Override System Protections” on the left (recommended). Thoth can then paste into any app.
+  internal static let permissionGuideStepOverride = L10n.tr("Localizable", "Permission Guide Step Override", fallback: "Press “Override System Protections” on the left (recommended). Thoth can then paste into any app.")
+  /// Turn on %@ in the list. Enter your password if asked.
+  internal static func permissionGuideStepTurnOnLegacy(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "Permission Guide Step Turn On Legacy", String(describing: p1), fallback: "Turn on %@ in the list. Enter your password if asked.")
+  }
+  /// Pasting into “%@” is now allowed
+  internal static func permissionGuideTargetAllowedTitle(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "Permission Guide Target Allowed Title", String(describing: p1), fallback: "Pasting into “%@” is now allowed")
+  }
+  /// %@ is set to paste only into the apps you chose, and this app is not one of them.
+  internal static func permissionGuideTargetMessage(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "Permission Guide Target Message", String(describing: p1), fallback: "%@ is set to paste only into the apps you chose, and this app is not one of them.")
+  }
+  /// To stop choosing apps one by one: remove %@ with “−” in System Settings, add it again with “+”, and press “Override System Protections”.
+  internal static func permissionGuideTargetNoteAllApps(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "Permission Guide Target Note All Apps", String(describing: p1), fallback: "To stop choosing apps one by one: remove %@ with “−” in System Settings, add it again with “+”, and press “Override System Protections”.")
+  }
+  /// Press ⓘ next to %1$@, allow “%2$@”, and press “Done”. (Add the app if it is not in the list)
+  internal static func permissionGuideTargetStepAdd(_ p1: Any, _ p2: Any) -> String {
+    return L10n.tr("Localizable", "Permission Guide Target Step Add", String(describing: p1), String(describing: p2), fallback: "Press ⓘ next to %1$@, allow “%2$@”, and press “Done”. (Add the app if it is not in the list)")
+  }
+  /// Pasting into “%@” is not allowed yet
+  internal static func permissionGuideTargetTitle(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "Permission Guide Target Title", String(describing: p1), fallback: "Pasting into “%@” is not allowed yet")
+  }
+  /// Set up pasting
+  internal static let permissionGuideTitle = L10n.tr("Localizable", "Permission Guide Title", fallback: "Set up pasting")
+  /// this app
+  internal static let permissionGuideUnknownApp = L10n.tr("Localizable", "Permission Guide Unknown App", fallback: "this app")
+  /// It sends ⌘V and keystrokes, checks which app will receive them, and uses the h/j/k/l keys while the snippet menu is open. It does not read your photos, messages, or browsing history, record your keystrokes, or send anything over the internet.
+  internal static let permissionGuideUseAnswer = L10n.tr("Localizable", "Permission Guide Use Answer", fallback: "It sends ⌘V and keystrokes, checks which app will receive them, and uses the h/j/k/l keys while the snippet menu is open. It does not read your photos, messages, or browsing history, record your keystrokes, or send anything over the internet.")
+  /// What does Thoth do with this permission?
+  internal static let permissionGuideUseQuestion = L10n.tr("Localizable", "Permission Guide Use Question", fallback: "What does Thoth do with this permission?")
+  /// Thoth needs it to paste into any app. macOS has no setting that allows only pasting, so the warning lists everything this permission makes possible. You cannot continue with only some of the items.
+  internal static let permissionGuideWhyAnswer = L10n.tr("Localizable", "Permission Guide Why Answer", fallback: "Thoth needs it to paste into any app. macOS has no setting that allows only pasting, so the warning lists everything this permission makes possible. You cannot continue with only some of the items.")
+  /// Why do I have to press “OK” for everything?
+  internal static let permissionGuideWhyQuestion = L10n.tr("Localizable", "Permission Guide Why Question", fallback: "Why do I have to press “OK” for everything?")
   /// Please fill in the contents of the snippet
   internal static let pleaseFillInTheContentsOfTheSnippet = L10n.tr("Localizable", "Please fill in the contents of the snippet", fallback: "Please fill in the contents of the snippet")
   /// Version
@@ -284,8 +352,6 @@ internal enum L10n {
   internal static let thirdPartyLicenses = L10n.tr("Localizable", "Third Party Licenses", fallback: "Third Party Licenses")
   /// Failed to load the third-party licenses list.
   internal static let thirdPartyLicensesLoadFailed = L10n.tr("Localizable", "Third Party Licenses Load Failed", fallback: "Failed to load the third-party licenses list.")
-  /// To do this action please allow Accessibility in Security & Privacy preferences, located in System Preferences.
-  internal static let toDoThisActionPleaseAllowAccessibilityInSecurityPrivacyPreferencesLocatedInSystemPreferences = L10n.tr("Localizable", "To do this action please allow Accessibility in Security Privacy preferences located in System Preferences", fallback: "To do this action please allow Accessibility in Security & Privacy preferences, located in System Preferences.")
   /// Tools
   internal static let tools = L10n.tr("Localizable", "Tools", fallback: "Tools")
   /// One-Time Password (TOTP)

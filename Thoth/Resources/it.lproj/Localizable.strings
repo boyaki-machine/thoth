@@ -49,12 +49,6 @@
 
 "Please fill in the contents of the snippet" = "Si prega di compilare il contenuto dello snippet";
 
-"Please allow Accessibility" = "Consenti l'accesso ad Accessibilità.";
-
-"To do this action please allow Accessibility in Security Privacy preferences located in System Preferences" = "Per eseguire questa azione, consenti a Thoth l'accesso ad Accessibilità in Preferenze di Sistema > Sicurezza e Privacy.";
-
-"Open System Preferences" = "Apri Preferenze di Sistema";
-
 "Secure Items" = "Elementi sicuri";
 
 "Secure Menu Authentication Reason" = "Accedere al menu sicuro";
@@ -270,3 +264,33 @@
 "Snippets Unavailable Message" = "Thoth non è riuscito a leggere la sua chiave di crittografia: durante questa sessione gli snippet non possono essere mostrati né modificati. Non è stato eliminato nulla. Sblocca il portachiavi di accesso (o consenti l'accesso quando richiesto) e riavvia Thoth.";
 "Encryption Key Missing Message" = "Impossibile registrare la cronologia delle copie perché manca la chiave di crittografia. Thoth verrà riavviato per generare la chiave.";
 "Encryption Key Missing Restart" = "Riavvia";
+
+"Permission Guide Title" = "Configura l’inserimento";
+"Permission Guide Purpose" = "Thoth inserisce la cronologia, gli snippet e le password che scegli nell’app che stai usando. Per farlo serve la tua autorizzazione in macOS.";
+"Permission Guide Paste Blocked Title" = "Impossibile inserire: manca l’autorizzazione";
+"Permission Guide Manual Paste" = "Il valore scelto è negli appunti. Puoi inserirlo subito premendo ⌘V (gli elementi sicuri vengono cancellati dopo circa 30 secondi).";
+"Permission Guide Step Open" = "Premi “Apri Impostazioni di Sistema” qui sotto. Si apre “Ignora protezioni di sistema e app”.";
+"Permission Guide Step Add" = "Premi “+” sotto l’elenco e scegli %1$@. (Se %1$@ è già nell’elenco, rimuovilo prima con “−”.)";
+"Permission Guide Step Override" = "Premi “Ignora protezioni di sistema” (consigliato). Thoth potrà così inserire in qualsiasi app.";
+"Permission Guide Step Confirm" = "Premi “OK” per ogni voce, poi “Consenti di ignorare le protezioni di sistema e app”. Se richiesto, inserisci la password.";
+"Permission Guide Why Question" = "Perché devo premere “OK” per ogni voce?";
+"Permission Guide Why Answer" = "Serve perché Thoth possa inserire in qualsiasi app. In macOS non si può consentire solo l’inserimento, quindi l’avviso elenca tutto ciò che questa autorizzazione rende possibile. Non si può continuare confermando solo alcune voci.";
+"Permission Guide Use Question" = "Che cosa fa Thoth con questa autorizzazione?";
+"Permission Guide Use Answer" = "Invia ⌘V e i tasti, verifica l’app di destinazione e usa i tasti h/j/k/l mentre il menu degli snippet è aperto. Non legge foto, messaggi o cronologia di navigazione, non registra ciò che digiti e non invia nulla su internet.";
+"Permission Guide Limit Question" = "Posso limitarla alle app che uso?";
+"Permission Guide Limit Answer" = "Sì. Al passaggio 3 premi “Scegli app” e aggiungi le app che usi. Per le app impostate su “Chiedi prima”, macOS chiede conferma quando inserisci e l’autorizzazione vale fino al giorno dopo.";
+"Permission Guide Decline Question" = "Che cosa succede se non la concedo?";
+"Permission Guide Decline Answer" = "Il valore scelto finisce comunque negli appunti: puoi inserirlo premendo ⌘V.";
+"Permission Guide Step Open Legacy" = "Premi “Apri Impostazioni di Sistema” qui sotto e apri Privacy e sicurezza > Accessibilità.";
+"Permission Guide Step Turn On Legacy" = "Attiva %@ nell’elenco. Se richiesto, inserisci la password.";
+"Permission Guide Unknown App" = "questa app";
+"Permission Guide Target Title" = "L’inserimento in “%@” non è ancora consentito";
+"Permission Guide Target Message" = "%@ può inserire solo nelle app che hai scelto e questa non è tra quelle.";
+"Permission Guide Target Step Add" = "Premi ⓘ accanto a %1$@, consenti “%2$@” e premi “Fine”. (Se l’app non è nell’elenco, aggiungila)";
+"Permission Guide Target Allowed Title" = "L’inserimento in “%@” ora è consentito";
+"Permission Guide Target Note All Apps" = "Per non scegliere le app una per una: in Impostazioni di Sistema rimuovi %@ con “−”, aggiungilo di nuovo con “+” e premi “Ignora protezioni di sistema”.";
+"Permission Guide Status Waiting" = "Non ancora consentito. Questo messaggio cambia automaticamente al termine.";
+"Permission Guide Status All Apps" = "✓ Fatto. Thoth può inserire in qualsiasi app.";
+"Permission Guide Status Chosen Apps" = "✓ Fatto. Thoth può inserire nelle app scelte.";
+"Permission Guide Open Settings" = "Apri Impostazioni di Sistema";
+"Permission Guide Later" = "Più tardi";

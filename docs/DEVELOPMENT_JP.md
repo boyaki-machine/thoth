@@ -135,7 +135,7 @@ GitHub Actions のアクションは `.github/dependabot.yml` により Dependab
 | `HotKeyService` | グローバルホットキーの登録 |
 | `DataCleanService` | 履歴の定期クリーンアップ（上限超過・孤児ファイル削除） |
 | `ExcludeAppService` | 除外アプリケーションの管理 |
-| `AccessibilityService` | アクセシビリティ権限の確認・誘導 |
+| `AccessibilityService` | 貼り付けの権限の確認・案内（表示は `PermissionGuidePanel`、文言は `PermissionGuide`） |
 | `LoginItemService` | ログイン項目（ログイン時の自動起動）を設定値に揃える（`SMAppService`。揃っていれば何もしない。システム設定で利用者がオフにした項目は上書きしない） |
 | `CodeSignService` | 起動時の自己署名安定化（後述） |
 
@@ -345,6 +345,14 @@ cp -R build/DerivedData/Build/Products/Release/Thoth.app /Applications/
 
 Debug 版は、普段使っているリリース版のデータに触れません。保存先はすべて別です（キーチェーンとログの名前は `Constants.Storage`、ほかはバンドル ID で分かれる）。
 
+単体で起動するときは、`ENABLE_DEBUG_DYLIB=NO` を付けてビルドします。付けないと本体が `Thoth.debug.dylib` に分かれ、初回起動時の再署名の後、macOS がその読み込みを拒んで起動できなくなります。
+
+```bash
+SKIP_SWIFTLINT=1 xcodebuild -project Thoth.xcodeproj -scheme Thoth -configuration Debug build \
+  -derivedDataPath build/DerivedData-trial ENABLE_DEBUG_DYLIB=NO
+open build/DerivedData-trial/Build/Products/Debug/Thoth.app
+```
+
 | 保存先 | リリース版 | Debug 版 |
 |---|---|---|
 | 設定（UserDefaults） | `io.github.boyaki-machine.Thoth` | `io.github.boyaki-machine.Thoth.debug` |
@@ -357,7 +365,7 @@ Debug 版は、普段使っているリリース版のデータに触れませ�
 - **クリップボードとホットキー**。両方を起動していると、コピーした内容は両方の履歴に残り、同じホットキーで両方が反応します。試すときはリリース版を終了しておきます。
 - **署名用の証明書「Thoth Local Signing」**。同じものを使い回します。キーチェーンの項目は「バンドル ID + 証明書」で守られるので、Debug 版からリリース版の項目を確認なしに読めるようにはなりません。
 
-アクセシビリティの許可は、Debug 版にも別に必要です。
+貼り付けの権限（macOS 27.3 以降は「システムとアプリの保護の上書き」、それより前は「アクセシビリティ」）は、Debug 版にも別に必要です。
 
 ### 4-4. 配布用 DMG の作成（自分・身内用）
 
@@ -409,7 +417,7 @@ Release ビルドと DMG 化を 1 コマンドで行うスクリプトを用意�
 
 ---
 
-## 5. コード署名とアクセシビリティ権限
+## 5. コード署名と貼り付けの権限
 
 ### 自動再署名（`CodeSignService`）
 
@@ -426,16 +434,27 @@ Release ビルドと DMG 化を 1 コマンドで行うスクリプトを用意�
 注意事項:
 
 - デバイスで**初回のみ** macOS の確認ダイアログ（証明書の信頼・署名鍵の使用許可）が出ることがあります。「常に許可」を選択してください。
-- 署名変更に伴い、初回の再署名後は**アクセシビリティ権限の再付与**が必要です（以後のバージョンアップでは不要）。
+- 署名変更に伴い、初回の再署名後は**貼り付けの権限の再付与**が必要です（以後のバージョンアップでは不要）。
 - 再署名を無効化するには `--thoth-skip-resign` 引数を付けて起動します。
-- **Hardened Runtime（v1.6.6〜）。** Hardened Runtime が無いと、同じユーザーの他のプロセスが `DYLD_INSERT_LIBRARIES` などで Thoth にコードを注入でき、注入されたコードは Thoth としてキーチェーンのセキュア情報を確認なしで読めてしまいます。そのためアプリのターゲットは `ENABLE_HARDENED_RUNTIME = YES`、Release は `CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO`（デバッガ接続を許す `get-task-allow` を入れない）にしています。エンタイトルメントは `Thoth/Supporting Files/Thoth.entitlements`（カメラだけ）。Hardened Runtime の下で新たに使う機能（Apple Events・マイクなど）を足すときは、ここに宣言を足します。v1.6.5 以前に再署名したアプリも、次の起動で付け直します。指定要件（識別子 + 証明書）は変わらないため、キーチェーンとアクセシビリティの許可はそのまま引き継がれます。
+- **Hardened Runtime（v1.6.6〜）。** Hardened Runtime が無いと、同じユーザーの他のプロセスが `DYLD_INSERT_LIBRARIES` などで Thoth にコードを注入でき、注入されたコードは Thoth としてキーチェーンのセキュア情報を確認なしで読めてしまいます。そのためアプリのターゲットは `ENABLE_HARDENED_RUNTIME = YES`、Release は `CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO`（デバッガ接続を許す `get-task-allow` を入れない）にしています。エンタイトルメントは `Thoth/Supporting Files/Thoth.entitlements`（カメラだけ）。Hardened Runtime の下で新たに使う機能（Apple Events・マイクなど）を足すときは、ここに宣言を足します。v1.6.5 以前に再署名したアプリも、次の起動で付け直します。指定要件（識別子 + 証明書）は変わらないため、キーチェーンと貼り付けの権限はそのまま引き継がれます。
 - いずれかの手順が失敗した場合は ad-hoc 署名のまま起動を続けます（ログは Console.app で `CodeSignService` を検索）。この場合、データベース・クリップの暗号化鍵の生成は次回の安定署名時まで保留されます（詳細は [DESIGN_JP.md](DESIGN_JP.md)）。
 
-### アクセシビリティ権限のエントリ増殖について
+### 貼り付けの権限（macOS 27.3 以降の「システムとアプリの保護の上書き」）
 
-macOS のアクセシビリティ（TCC）はアプリを「バンドル ID + 署名要件」で識別するため、ad-hoc 署名のままビルドを重ねると、システム設定の一覧に Thoth のエントリが増えます。
+macOS 27.3 で、支援技術以外のアプリの「アクセシビリティ」は「システムとアプリの保護の上書き」に変わり、全体の許可（システム保護を上書き）と、アプリ単位の許可（アプリを選択）を選べるようになりました。
 
-本アプリは再署名が**完了してから**アクセシビリティ確認を行うため（再署名前の ad-hoc バイナリは TCC に登録されない）、「Thoth Local Signing」で署名された状態で一度権限を許可すれば、以後のバージョンでも同じエントリが再利用されます。
+- `AXIsProcessTrusted()` は、**1 つでもアプリを許可していれば true** になります。貼り付けの前には、`kAXTrustedCheckOptionTargetBundleIdentifier` で貼り付け先を指定して調べます（`AccessibilityService.pastePermission(for:)`）。許可が無ければ送らずに案内を出します。
+- 「最初に尋ねる」のアプリでは、AX の問い合わせをきっかけに macOS が自分の確認を出します。拒否と区別する API は無いため、確認を出す OS のアプリ（`universalAccessAuthWarn`）のウィンドウの有無で判断し、出ていれば案内を重ねません。
+- 許可していないアプリの許可を `kAXTrustedCheckOptionPrompt` で求めても、macOS は確認を出しません（27.3.1 で確認）。そのため、案内では設定画面での手順を示します。
+- この定数は macOS 27.3 の SDK にしかありません。古い Xcode でもビルドできるよう `#if compiler(>=6.4.4)` で囲んでいますが、その場合は貼り付け先ごとの確認が入りません。**配布用のビルドには Xcode 27.3 以降を使ってください。**
+- 調査用のデバッグ情報（ベータ機能）には、許可の有無だけを記録します（アプリ名は記録しません）。
+- 27.3 は、この許可の利用をメニューバーに表示します。CGEvent tap は**無効にしていても、残っているだけで「アクセス中」**と数えられるため、スニペットメニューを開いている間だけ作ります（`MenuKeyTap`）。使い終わった後の「アクセスしました」という履歴は macOS が残すもので、アプリを終了しても残り、画面をロックすると消えます（記録は `Clearing the usage history: lock`）。アプリから消す方法は見つかっていません。発行元の記録は `log show --predicate 'process == "AXVisualSupportAgent"'` で見られます（27.3.1 で確認）。
+
+### 権限のエントリ増殖について
+
+macOS の権限の管理（TCC）はアプリを「バンドル ID + 署名要件」で識別するため、ad-hoc 署名のままビルドを重ねると、システム設定の一覧に Thoth のエントリが増えます。
+
+本アプリは再署名が**完了してから**権限の確認を行うため（再署名前の ad-hoc バイナリは TCC に登録されない）、「Thoth Local Signing」で署名された状態で一度権限を許可すれば、以後のバージョンでも同じエントリが再利用されます。
 
 過去のビルドで増えた古いエントリは自動では消せないため、一度だけ以下でリセットしてから、新しく起動した Thoth に権限を付与し直してください。
 

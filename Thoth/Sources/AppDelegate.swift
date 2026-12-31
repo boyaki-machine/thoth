@@ -178,10 +178,10 @@ extension AppDelegate: NSApplicationDelegate {
     //    │        └─ 失敗時は [main] で startApplication() を続行
     //    └─ (RELEASE) PFMoveToApplicationsFolder
     //   didFinishLaunching [main] → startApplication()
-    //    ├─ DI・UserDefaults・メニューバーアイコン表示・アクセシビリティ確認
+    //    ├─ DI・UserDefaults・メニューバーアイコン表示
     //    └─ [bg] LibraryProvider.prepare()           … 鍵取得 + ストアを開く（移行済みなら旧 Realm のファイルを消す）
     //         └─ [main] 保存層の差し替え → startServices():
-    //              変更通知・各サービス開始・ログイン項目アラート・.data スイープ
+    //              変更通知・各サービス開始・貼り付けの権限の案内・ログイン項目アラート・.data スイープ
     func applicationDidFinishLaunching(_ aNotification: Notification) {
         // 再署名による再起動が予約されている場合は起動処理を行わない。
         // 再署名前（ad-hoc 署名）のバイナリがアクセシビリティ確認等で TCC に登録されると、
@@ -203,8 +203,6 @@ extension AppDelegate: NSApplicationDelegate {
         CPYUtilities.registerUserDefaultKeys()
         // ステータスバーアイコンの表示（保存層には触れない）
         AppEnvironment.current.menuManager.setup()
-        // Check Accessibility Permission
-        AppEnvironment.current.accessibilityService.isAccessibilityEnabled(isPrompt: true)
 
         // ユニットテスト実行時はここまで。サービス起動（ポーリング・ホットキー・
         // modal ダイアログ等）はテストの実行を妨げるため行わない
@@ -245,6 +243,9 @@ extension AppDelegate: NSApplicationDelegate {
         DispatchQueue.global(qos: .utility).async {
             ClipDataStore.shared.encryptPlaintextFiles(inDirectory: CPYUtilities.applicationSupportFolder())
         }
+
+        // 貼り付けの権限が無ければ、用途と設定方法を案内する（modal ではないので後続を止めない）
+        AppEnvironment.current.accessibilityService.showGuideIfMissing()
 
         // Show Login Item（modal ダイアログのため、起動処理がすべて終わった後に表示する）
         let defaults = AppEnvironment.current.defaults

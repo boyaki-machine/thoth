@@ -79,7 +79,7 @@ Keeps a history of copied content that you can re-paste from a menu. Frequently 
 
 ### 2-2. Secure Items
 
-Paste passwords, TOTP, and other sensitive values directly into any app **without leaving them in the copy history** (TOTP never touches the clipboard at all; other values are on the clipboard only for the moment of pasting, and the previous content is put back right after). Items are stored encrypted in the macOS Keychain and protected by Touch ID / password authentication every time the menu is opened.
+Paste passwords, TOTP, and other sensitive values directly into any app **without leaving them in the copy history** (TOTP does not go through the clipboard at all, unless it cannot be typed because permission is missing; other values are on the clipboard only for the moment of pasting, and the previous content is put back right after). Items are stored encrypted in the macOS Keychain and protected by Touch ID / password authentication every time the menu is opened.
 
 **How to use:**
 
@@ -151,8 +151,8 @@ Export / Import live in the **⚙** menu at the bottom of the left pane, togethe
 
 - Values are read from Keychain only at the moment of authentication
 - Pasting a regular field temporarily uses the clipboard, but with a marker that keeps it out of history (`org.nspasteboard.ConcealedType`), and **about 2 seconds after the paste the clipboard is restored to its previous content** (so the pasted value cannot be pasted again with ⌘V; if you copy something else in the meantime, that is kept)
-- When Thoth cannot paste for you (the “Input "⌘ + V" after menu item selection” preference is off, or Accessibility permission is missing), the value is left on the clipboard so you can paste it yourself, and cleared after 30 seconds
-- TOTP never touches the clipboard; it is typed as keystrokes directly
+- When Thoth cannot paste for you (the “Input "⌘ + V" after menu item selection” preference is off, or the pasting permission is missing), the value is left on the clipboard so you can paste it yourself, and cleared after 30 seconds
+- TOTP does not go through the clipboard; it is typed as keystrokes directly. Only when it cannot be typed because the pasting permission is missing is the code put on the clipboard, with the same marker, and cleared after 30 seconds
 - The Secure Info window shows values in plaintext, so it is protected as follows:
   - Touch ID / password authentication is required before it opens
   - Passwords are always masked. 👁 reveals a value temporarily, but it is **re-masked automatically after 30 seconds**, and immediately when the window becomes inactive
@@ -266,15 +266,38 @@ No pre-built binary is provided; build from source. See [docs/DEVELOPMENT.md](do
 
 - The app is not notarized by Apple, so copying it to another Mac and launching it triggers a Gatekeeper block ("cannot verify the developer", etc.). See "Handling the Gatekeeper alert on first launch" below to allow it (first launch only).
 - On launch, the app re-signs itself with a device-specific certificate and then relaunches (so that secure items remain readable across versions). A macOS confirmation dialog may appear on the first launch only — choose "Always Allow".
-- After re-signing, you must grant **Accessibility permission** (required for the paste feature; no need to re-grant on later version updates).
-- See "Code Signing and Accessibility Permission" in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for details.
+- After re-signing, you must grant **the pasting permission** (no need to re-grant on later version updates). Thoth shows the steps; follow them (see "Setting up the pasting permission" below).
+- See "Code Signing and the Pasting Permission" in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for details.
 
 **Permissions the app requests:**
 
 | Permission | Required? | Purpose |
 |---|---|---|
-| Accessibility | Required | Used for pasting (sending ⌘V / typing keystrokes) |
+| **System & App Protection Override** (macOS 27.3 and later)<br>Accessibility (earlier) | Required | Used for pasting (sending ⌘V / typing keystrokes), checking which app will receive the paste, and the `hjkl` keys in the snippet menu |
 | **Desktop folder** | **Optional** | Requested only when the "Save screenshots in history" beta feature is enabled. Needed to read files added to the screenshot location (the Desktop by default). Not requested if you save screenshots somewhere other than the Desktop, Documents, or Downloads (e.g. `~/Pictures`) |
+
+**Setting up the pasting permission (macOS 27.3 and later):**
+
+1. Open System Settings > Privacy & Security > **System & App Protection Override** ("Open System Settings" in Thoth's guide also opens it)
+2. Press "+" below the list and choose Thoth (if it is already listed, remove it with "−" first)
+3. Press "**Override System Protections**" (recommended)
+4. Press "OK" for every item, then "Allow System & App Protection Override"
+
+| Choice in step 3 | What it allows |
+|---|---|
+| **Override System Protections** (recommended) | Thoth can paste into any app. macOS shows a strong warning because this permission covers control of the whole Mac |
+| Choose Apps | Thoth can paste only into the apps you choose, and you need to add each new app you use. If you paste into an app that is not allowed, Thoth shows the reason and what to do, and leaves the value on the clipboard |
+
+In step 4, macOS gives a strong warning that it can no longer protect your data.
+
+- **Why every item needs "OK":** Thoth needs it to paste into any app. macOS has no setting that allows only pasting, so the warning lists everything this permission makes possible.
+- **What Thoth does:** it uses the permission only for the purposes in the table above. It does not read your photos, messages, or browsing history, record your keystrokes, or send anything over the internet.
+- **How to limit it:** press "Choose Apps" and add only the apps you use. For apps set to "Ask First", macOS asks when you paste, and your permission lasts until the next day.
+- **If you do not allow it:** the value you choose still goes to the clipboard, so you can paste it by pressing ⌘V yourself.
+
+On macOS earlier than 27.3, turn on Thoth in Privacy & Security > Accessibility. If you granted the permission before updating to 27.3, it stays in effect.
+
+> **About the access indicator in the menu bar:** macOS 27.3 and later shows apps that have used this permission in the menu bar. For Thoth, it appears when you paste and when you open the snippet menu (for the `hjkl` keys). macOS keeps these entries as a history, so they stay after Thoth has finished, and even after you quit Thoth. They are cleared when you lock the screen.
 
 > Desktop folder access is requested **only if you enable the "Save screenshots in history" feature** (disabled by default). If you don't use it, you can deny the request — clipboard history, snippets, secure items, encryption, password generation, and all other features work unaffected.
 
