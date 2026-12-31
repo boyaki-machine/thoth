@@ -55,19 +55,29 @@ final class CPYClipData: NSObject {
             hash ^= image.hash
         }
         if !fileNames.isEmpty {
-            fileNames.forEach { hash ^= $0.hash }
+            fileNames.forEach { hash ^= Self.textHash(of: $0) }
         } else if !self.URLs.isEmpty {
-            URLs.forEach { hash ^= $0.hash }
+            URLs.forEach { hash ^= Self.textHash(of: $0) }
         } else if let pdf = PDF {
             hash ^= Self.contentHash(of: pdf)
         } else if !stringValue.isEmpty {
-            hash ^= stringValue.hash
+            hash ^= Self.textHash(of: stringValue)
         }
         if let data = RTFData {
             hash ^= Self.contentHash(of: data)
         }
         cachedHash = hash
         return hash
+    }
+
+    /// `NSString.hash` が全体を見る長さの上限（UTF-16）。これより長いと、先頭・中央・末尾の 32 文字ずつしか見ない
+    private static let fullyHashedLength = 96
+
+    /// 文字列のハッシュ。長い文字列は中身全体から求める。`NSString.hash` のままだと、
+    /// 途中だけが違う長い文字列が同じ値になり、別の履歴を上書きして消してしまう。
+    /// 短い文字列は、保存済みの履歴と同じ内容だと分かるように、従来の値を変えない
+    private static func textHash(of text: String) -> Int {
+        return text.utf16.count > fullyHashedLength ? contentHash(of: Data(text.utf8)) : text.hash
     }
 
     /// 起動をまたいでも同じ値になる、中身全体のハッシュ（`Data.hashValue` は起動ごとに変わる）
