@@ -73,6 +73,7 @@
 		AA0000E400000000ABCDEF01 /* SecureInfoKeyAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000E300000000ABCDEF01 /* SecureInfoKeyAction.swift */; };
 		AA0000E600000000ABCDEF01 /* SecureInfoKeyActionSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000E500000000ABCDEF01 /* SecureInfoKeyActionSpec.swift */; };
 		AA00A00700000000ABCDEF01 /* ShortcutHintSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A00600000000ABCDEF01 /* ShortcutHintSpec.swift */; };
+		AA00B0F700000000ABCDEF01 /* StatusItemMenuSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00B0F600000000ABCDEF01 /* StatusItemMenuSpec.swift */; };
 		AA0000E800000000ABCDEF01 /* CPYSecureInfoSplitViewController+Keyboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000E700000000ABCDEF01 /* CPYSecureInfoSplitViewController+Keyboard.swift */; };
 		AA0000EA00000000ABCDEF01 /* SecureInfoCommitFlowSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000E900000000ABCDEF01 /* SecureInfoCommitFlowSpec.swift */; };
 		AA0000EE00000000ABCDEF01 /* SecureInfoUndoStack.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000ED00000000ABCDEF01 /* SecureInfoUndoStack.swift */; };
@@ -354,6 +355,7 @@
 		AA0000E300000000ABCDEF01 /* SecureInfoKeyAction.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoKeyAction.swift; sourceTree = "<group>"; };
 		AA0000E500000000ABCDEF01 /* SecureInfoKeyActionSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoKeyActionSpec.swift; sourceTree = "<group>"; };
 		AA00A00600000000ABCDEF01 /* ShortcutHintSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShortcutHintSpec.swift; sourceTree = "<group>"; };
+		AA00B0F600000000ABCDEF01 /* StatusItemMenuSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StatusItemMenuSpec.swift; sourceTree = "<group>"; };
 		AA0000E700000000ABCDEF01 /* CPYSecureInfoSplitViewController+Keyboard.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CPYSecureInfoSplitViewController+Keyboard.swift"; sourceTree = "<group>"; };
 		AA0000E900000000ABCDEF01 /* SecureInfoCommitFlowSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoCommitFlowSpec.swift; sourceTree = "<group>"; };
 		AA0000ED00000000ABCDEF01 /* SecureInfoUndoStack.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoUndoStack.swift; sourceTree = "<group>"; };
@@ -1017,6 +1019,7 @@
 				AA0000E900000000ABCDEF01 /* SecureInfoCommitFlowSpec.swift */,
 				AA0000E500000000ABCDEF01 /* SecureInfoKeyActionSpec.swift */,
 				AA00A00600000000ABCDEF01 /* ShortcutHintSpec.swift */,
+				AA00B0F600000000ABCDEF01 /* StatusItemMenuSpec.swift */,
 				AA00011900000000ABCDEF01 /* ExcludeAppServiceSpec.swift */,
 				AA00011500000000ABCDEF01 /* SecureFieldRowLifecycleSpec.swift */,
 				AA0000DF00000000ABCDEF01 /* SecureInfoViewSpec.swift */,
@@ -1457,6 +1460,7 @@
 				AA0000EA00000000ABCDEF01 /* SecureInfoCommitFlowSpec.swift in Sources */,
 				AA0000E600000000ABCDEF01 /* SecureInfoKeyActionSpec.swift in Sources */,
 				AA00A00700000000ABCDEF01 /* ShortcutHintSpec.swift in Sources */,
+				AA00B0F700000000ABCDEF01 /* StatusItemMenuSpec.swift in Sources */,
 				AA00012000000000ABCDEF01 /* ExcludeAppServiceSpec.swift in Sources */,
 				AA00011600000000ABCDEF01 /* SecureFieldRowLifecycleSpec.swift in Sources */,
 				AA0000E000000000ABCDEF01 /* SecureInfoViewSpec.swift in Sources */,
