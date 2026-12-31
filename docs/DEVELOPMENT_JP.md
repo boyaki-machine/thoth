@@ -125,7 +125,7 @@ GitHub Actions のアクションは `.github/dependabot.yml` により Dependab
 | `ScreenshotWatcher` | ベータ機能「スクリーンショットを履歴に保存」。保存先フォルダを FSEvents で見張り、拡張属性 `kMDItemIsScreenCapture` でスクリーンショットを判定する（Spotlight を使わない） |
 | `SecureMenuService` | セキュアアイテム・指紋パスワードのキーチェーン管理と生体認証 |
 | `SecureItemSearch` | セキュアアイテムの絞り込み（確認ウィンドウと選択パネルで共通の検索条件） |
-| `SecureItemsTransfer` | セキュアアイテムの JSON インポート／エクスポート |
+| `SecureItemsTransfer` | セキュアアイテムのインポート／エクスポート（パスワードで暗号化した JSON） |
 | `ClipFullTextIndexer` | 履歴の全文検索インデックスと検索フィルタ |
 | `CryptoPasswordQRCodec` | 指紋パスワードの QR エンコード／デコード |
 | `CryptoService` | ファイル・フォルダの暗号化 / 復号（インプロセス実装） |
@@ -186,7 +186,7 @@ SKIP_SWIFTLINT=1 xcodebuild -project Thoth.xcodeproj -scheme Thoth \
 | 履歴からの除外 | `ClipboardConcealSpec`（秘匿マーカー）、`ExcludeAppServiceSpec`（除外アプリ判定・永続化） |
 | セキュア情報ウィンドウ | `SecureInfoEditorSpec`（一覧の絞り込み・編集状態）、`SecureInfoViewSpec`（行の表示・編集可否）、`SecureInfoCommitFlowSpec`（実 Keychain を通した保存フロー）、`SecureInfoKeyActionSpec`（キー割り当て）、`SecureInfoUndoSpec` / `SecureInfoUndoFlowSpec`（取り消し）、`SecureFieldRowInteractionSpec`（削除ボタンの分離・右クリックメニュー）、`SecureInfoDragReorderSpec`（ドラッグ&ドロップ並べ替え）、`SecureInfoActionMenuSpec`（⚙ メニュー・閉じるボタン）、`SecureInfoHistorySpec`（変更履歴の参照）、`SecureFieldRowLifecycleSpec`（捨てた行の書き戻し防止） |
 | TOTP | `TOTPServiceSpec`、`TOTPRegistrationFlowSpec`、`PasteServiceTOTPSpec` |
-| 暗号化 | `CryptoServiceSpec`、`ClipDataStoreSpec`、`CryptoPasswordQRCodecSpec`（指紋パスワードの QR 共有） |
+| 暗号化 | `CryptoServiceSpec`、`CryptoServiceDataSpec`（ファイルを介さない暗号化・反復回数の互換）、`ClipDataStoreSpec`、`CryptoPasswordQRCodecSpec`（指紋パスワードの QR 共有） |
 | 依存ライブラリ | `AcknowledgementsSpec`（同梱するライセンス一覧が `Package.resolved` と食い違っていないこと・`NOTICE` と同じであること・Clipy / ClipMenu の表示を含むこと）、`LetsMoveBundleSpec`（LetsMove が翻訳をモジュール用のバンドルから読むこと） |
 | 選択パネルの出し方・保存先 | `PickerPanelPresentationSpec`（パネルは Thoth を前面にせずに表示でき、キー入力を受け取れること）、`StorageSeparationSpec`（Debug 版がリリース版のデータに触れないこと・リリース版の保存先の名前が変わらないこと） |
 | その他 | `DebugLogSpec`（デバッグ情報はオンのときだけ・文字列を持たない出来事だけを記録する・権限・削除）、`HotKeyServiceSpec`、`PasswordGenerateServiceSpec`、`LoginItemServiceSpec`（ログイン項目の同期判定） |

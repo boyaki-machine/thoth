@@ -10,9 +10,9 @@ For a user-facing overview see [../README.md](../README.md); for environment and
 
 ## 1. Export / Import File Schema
 
-The JSON produced by Export in the Secure Info window (⚙ menu) is the **user-configured sensitive information** (`SecureUserData`). Import reads this file. Information the app generates automatically (encryption keys, etc.) is not included in the Export (see [4. Classification of Information](#4-classification-of-information-user-configured--app-generated)).
+Export in the Secure Info window (⚙ menu) writes the **user-configured sensitive information** (`SecureUserData`) as JSON. Import reads this file. Information the app generates automatically (encryption keys, etc.) is not included in the Export (see [4. Classification of Information](#4-classification-of-information-user-configured--app-generated)).
 
-> **Note:** The Export file is plaintext JSON. Handle it with care.
+**The JSON is never written as is; the file is encrypted with the container in [2-1](#2-1-file-encryption-container-current-version-2)** (extension `.json.enc`, flag "file"). The user sets the password on each export (12 characters or more). Because v1.6.6 and earlier exported plaintext JSON, Import checks the leading magic and accepts plaintext JSON as well.
 
 ### `SecureUserData` (Export/Import root)
 
@@ -93,7 +93,7 @@ If the Keychain read succeeds but the contents cannot be decoded (corruption, fo
 | 0 | 7 | Magic `"CLPYENC"` (ASCII) |
 | 7 | 1 | Version `0x02` |
 | 8 | 1 | Flags (bit0: folder-derived → untar after decryption) |
-| 9 | 4 | PBKDF2 iteration count (UInt32 big-endian, default 200000) |
+| 9 | 4 | PBKDF2 iteration count (UInt32 big-endian, default 600000; 200000 in v1.6.6 and earlier) |
 | 13 | 32 | HMAC-SHA256 tag (authenticates the first 13 bytes + the entire body) |
 | 45 | variable | Body = fully `openssl enc`-compatible:<br>`"Salted__"(8B) + salt(8B) + AES-256-CBC ciphertext (PKCS7 padding)` |
 
@@ -111,10 +111,12 @@ The first 48 bytes (encryption key + IV) match the key derivation of `openssl en
 
 ```sh
 # Strip the 45-byte header before passing to openssl enc
-tail -c +46 file.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+tail -c +46 file.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 \
   -pass pass:PASSWORD -out restored
 # If folder-derived (bit0 of the flag at offset 8 is 1), untar with tar -xf restored
 ```
+
+The iteration count follows the OWASP recommendation (600,000 for PBKDF2-HMAC-SHA256). Decryption uses the value in the header, so changing the default keeps past files readable, and older versions can open new files (accepted range: 10,000 to 10,000,000). When decrypting with openssl, pass the same count as the header to `-iter`.
 
 ### 2-2. Formats Supported for Decryption Only
 
@@ -186,7 +188,7 @@ If you later implement an app on another OS (e.g. Windows) that interoperates wi
 | Target | Format | Notes |
 |---|---|---|
 | **Encrypted files** (`.enc`) | The container format in 2-1 | Built only from standard primitives (PBKDF2-HMAC-SHA256 + AES-256-CBC + HMAC-SHA256). Re-implementable with any language's standard library. Encrypt on Mac → decrypt elsewhere is possible |
-| **Secure info Export/Import** | The `SecureUserData` JSON in 1 | Plain JSON. The `version` field accommodates future format changes. Shareable across machines via a file |
+| **Secure info Export/Import** | The `SecureUserData` JSON in 1, encrypted with the container in 2-1 | Plain JSON once decrypted. The `version` field accommodates future format changes. Shareable across machines via a file |
 | **TOTP** | RFC 6238 + otpauth URI | Fully standard-compliant |
 
 ### Implementation Guidance
@@ -391,6 +393,8 @@ The logic lives in `SecureItemsTransfer` (UI-independent) and is reached from th
 
 **Neither runs when the Keychain cannot be read (`isKeychainAccessDenied`).** Import would merely be rejected by `saveAllItems`, but export would write a JSON file with zero items — inviting the user to overwrite an existing backup with an empty one.
 
+**Plaintext is never written to a file.** The JSON is encrypted in memory, without a temporary file (`CryptoService.sealData`). Before writing, it is decrypted with the same password to confirm that it comes back intact, because a backup that cannot be opened goes unnoticed until it is needed.
+
 That check lives **inside `SecureItemsTransfer.exportData(using:)`**. The caller-side gates (the ⚙ menu's enabled state, `allowsTransfer`) only consult a cached copy of the last read result, so they miss the case where the Keychain becomes unreadable while the save panel is open. The read has to be re-verified immediately before writing.
 
 Import is the least reversible operation here, so undo remains available afterwards (`reloadItems(clearsUndoHistory: false)`).
@@ -428,7 +432,7 @@ The generator is not opened often, so the copy-and-paste round trip is an accept
 
 | Path | Behavior |
 |---|---|
-| Export | History **is included** (past passwords land in the JSON in cleartext) |
+| Export | History **is included** (past passwords are in the JSON too; the file is encrypted) |
 | Import | History **is read back** |
 | Re-import over an existing item | The current history is **replaced by the file's** (plus one entry if the value differs) |
 

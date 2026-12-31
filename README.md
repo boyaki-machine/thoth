@@ -95,7 +95,7 @@ Paste passwords, TOTP, and other sensitive values directly into any app **withou
 
 | Feature | Detail |
 |---|---|
-| **Keychain storage** | All values are stored with `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` — never synced to iCloud |
+| **Keychain storage** | All values are stored encrypted in the macOS login keychain and never synced to iCloud. The login keychain is protected by your login password, so choose one that is hard to guess |
 | **Biometric lock** | Touch ID (or login password) is required before the menu appears. Within 30 seconds of a successful authentication, re-authentication is skipped so you can pick ID / password / TOTP in a row |
 | **Two-level menu** | Select a parent item (e.g. "GitHub"), then a specific field (e.g. "Password") |
 | **Direct paste** | The selected value is pasted straight into the app you were using when you pressed the hotkey. It stays out of Thoth's copy history, and once the paste is done the clipboard goes back to what it held before. TOTP is typed as keystrokes directly, leaving no trace in any history |
@@ -216,13 +216,19 @@ This feature hands the fingerprint password (the fixed password recalled via Tou
 An encrypted file is a 45-byte custom header followed by a standard `openssl enc` body. **Strip the 45-byte header first** before passing it to openssl (passing it directly causes a `bad magic number` error).
 
 ```sh
-# Decrypt a file (default iteration count is 200000)
-tail -c +46 secret.txt.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+# Decrypt a file (use -iter 200000 for files encrypted with v1.6.6 or earlier)
+tail -c +46 secret.txt.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 \
   -pass pass:YOUR_PASSWORD -out secret.txt
 
 # For a folder, the output is a tar archive
-tail -c +46 myfolder.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+tail -c +46 myfolder.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 \
   -pass pass:YOUR_PASSWORD -out myfolder.tar && tar -xf myfolder.tar
+```
+
+The iteration count for `-iter` is stored in the file. If you do not know which version encrypted it, check with:
+
+```sh
+printf '%d\n' 0x$(xxd -s 9 -l 4 -p secret.txt.enc)
 ```
 
 #### Decrypting an openssl-encrypted file in this app
@@ -351,7 +357,11 @@ The Preferences window (menu bar icon → "Preferences") lets you adjust:
 
 - **Excluded apps**: register apps whose content you don't want in history (e.g. password managers). Also, copies carrying a concealed marker such as `org.nspasteboard.ConcealedType` (e.g. copies from other password managers) are automatically kept out of history regardless of the exclude list.
 - **Save debug information (beta)**: turn this on only when helping to investigate a problem (off by default). While it is on, the steps of pasting and of showing the menus (such as "hotkey received", "authentication succeeded" or "the target app came to the front") are saved with timestamps to `~/Library/Logs/Thoth/debug.log`. **Copied content, secure item values or names, and the names of the apps you use are never saved.** "Show" lets you check the contents at any time, and turning it off deletes the file. Nothing is recorded while it is off.
-- **Secure item Export / Import**: from the **⚙** menu in the Secure Info window, you can export/import secure items and the fingerprint password as a JSON file. This is useful for using the same information across multiple machines (**the exported file is plaintext — handle with care**). The exported file schema is described in [docs/DESIGN.md](docs/DESIGN.md).
+- **Secure item Export / Import**: from the **⚙** menu in the Secure Info window, you can export/import secure items and the fingerprint password as a file. This is useful for backups and for using the same information across multiple machines.
+  - The exported file (`.json.enc`) is encrypted with a password you set at that moment (12 characters or more). **If you forget the password, nobody can open the file.** Keep it outside Thoth as well, for example in a password manager.
+  - The format is the same as for file encryption, so you can turn it back into JSON with the [openssl command](#decrypting-with-openssl-recovery-without-thoth) even without Thoth. The JSON schema is described in [docs/DESIGN.md](docs/DESIGN.md).
+  - Plaintext JSON files exported by v1.6.6 or earlier can still be imported. Delete plaintext files you no longer need.
+  - To import into Thoth v1.6.6 or earlier, decrypt the file in the Encrypt / Decrypt window first.
 
 ---
 
