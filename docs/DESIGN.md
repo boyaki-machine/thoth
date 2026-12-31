@@ -450,6 +450,8 @@ Apart from primary buttons, window keys are normally hidden and are overlaid on 
 
 The badges are drawn in a **transparent child window**. Adding views next to the buttons would disturb `NSStackView` layout or end up hidden under the next row. The child window follows its parent's `sharingType` and receives neither keys nor clicks. Badges carry key names only.
 
+Buttons marked `⏎` or `Esc` also respond while ⌘ is still held. The badges appear only while ⌘ is down, so a key that did not work as shown would look broken.
+
 The picker panels (main menu, secure menu) are driven by single-character keys, so those always show their keys.
 
 **Key handling**

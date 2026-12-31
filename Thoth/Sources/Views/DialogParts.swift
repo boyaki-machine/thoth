@@ -51,6 +51,16 @@ final class PrimaryActionButton: NSButton {
         needsDisplay = true
     }
 
+    /// `⏎` のボタンは、⌘ を押したまま ⏎ を押しても効く（⌘ を押すと、ほかのボタンのキーが出るため）
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if keyEquivalent == "\r", isEnabled, !isHiddenOrHasHiddenAncestor, event.type == .keyDown,
+           ShortcutHintController.commandedKey(keyCode: event.keyCode, modifiers: event.modifierFlags) == "⏎" {
+            performClick(nil)
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
+    }
+
     private var text: NSAttributedString {
         let color: NSColor = isEnabled ? .alternateSelectedControlTextColor : .disabledControlTextColor
         let text = NSMutableAttributedString(string: actionTitle, attributes: [

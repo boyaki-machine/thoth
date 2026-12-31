@@ -14,6 +14,7 @@ class ShortcutHintSpec: QuickSpec {
         holdingSpecs()
         frameSpecs()
         badgeSpecs()
+        commandedKeySpecs()
         secureInfoSpecs()
     }
 
@@ -92,6 +93,69 @@ class ShortcutHintSpec: QuickSpec {
                     for: [ShortcutHint(shown, "⌘N"), ShortcutHint(hidden, "⌘G")],
                     in: CGRect(origin: .zero, size: window.frame.size))
                 expect(badges.map { $0.key }) == ["⌘N"]
+            }
+        }
+    }
+
+    // MARK: - Commanded key
+
+    private final class ClickCounter: NSObject {
+        var count = 0
+
+        @objc func click() { count += 1 }
+    }
+
+    private static func commandedKeySpecs() {
+        describe("⌘ を押したまま、札のキーを押す") {
+
+            it("⌘⏎・⌘Esc だけを、⏎・Esc の札として読む") {
+                expect(ShortcutHintController.commandedKey(keyCode: 36, modifiers: .command)) == "⏎"
+                expect(ShortcutHintController.commandedKey(keyCode: 76, modifiers: .command)) == "⏎"
+                expect(ShortcutHintController.commandedKey(keyCode: 53, modifiers: .command)) == "Esc"
+                expect(ShortcutHintController.commandedKey(keyCode: 36, modifiers: [])) == nil
+                expect(ShortcutHintController.commandedKey(keyCode: 36, modifiers: [.command, .shift])) == nil
+                expect(ShortcutHintController.commandedKey(keyCode: 45, modifiers: .command)) == nil
+            }
+
+            it("札のあるボタンが押される。使えない・隠れているボタンは押さない") {
+                let counter = ClickCounter()
+                let button = NSButton(title: "", target: counter, action: #selector(ClickCounter.click))
+                let hints = ShortcutHintController { [ShortcutHint(button, "⏎")] }
+                expect(hints.performCommandedKey(keyCode: 36, modifiers: .command)) == true
+                expect(counter.count) == 1
+                expect(hints.performCommandedKey(keyCode: 53, modifiers: .command)) == false
+                button.isEnabled = false
+                expect(hints.performCommandedKey(keyCode: 36, modifiers: .command)) == false
+                button.isEnabled = true
+                button.isHidden = true
+                expect(hints.performCommandedKey(keyCode: 36, modifiers: .command)) == false
+                expect(counter.count) == 1
+            }
+
+            it("⏎ の主ボタン → ⌘⏎ でも押される。使えないときは押されない") {
+                let counter = ClickCounter()
+                let button = PrimaryActionButton()
+                button.keyEquivalent = "\r"
+                button.target = counter
+                button.action = #selector(ClickCounter.click)
+                guard let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command, timestamp: 0,
+                                                   windowNumber: 0, context: nil, characters: "\r",
+                                                   charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36)
+                else { return fail("キー入力を作れない") }
+                expect(button.performKeyEquivalent(with: event)) == true
+                expect(counter.count) == 1
+                button.isEnabled = false
+                _ = button.performKeyEquivalent(with: event)
+                expect(counter.count) == 1
+            }
+
+            it("パスワード生成で ⌘⏎ → 作り直される") {
+                let controller = CPYPasswordGeneratorViewController()
+                _ = controller.view
+                controller.passwordField.stringValue = "before"
+                let hints = ShortcutHintController { controller.shortcutHints }
+                expect(hints.performCommandedKey(keyCode: 36, modifiers: .command)) == true
+                expect(controller.passwordField.stringValue).toEventuallyNot(equal("before"))
             }
         }
     }

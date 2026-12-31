@@ -142,6 +142,29 @@ final class ShortcutHintController {
         detach()
     }
 
+    // MARK: - Command Key
+
+    /// ⌘ を押したまま、`⏎`・`Esc` と書いた札のキーを押したか。
+    /// 札は ⌘ を押している間に出るので、そのまま押しても効くようにする
+    static func commandedKey(keyCode: UInt16, modifiers: NSEvent.ModifierFlags) -> String? {
+        guard modifiers.intersection([.command, .shift, .option, .control]) == .command else { return nil }
+        switch keyCode {
+        case 36, 76: return "⏎"
+        case 53:     return "Esc"
+        default:     return nil
+        }
+    }
+
+    /// 札を付けたボタンのうち、押されたキーに当たるものを押す
+    /// - Returns: 押せるボタンがあったか
+    func performCommandedKey(keyCode: UInt16, modifiers: NSEvent.ModifierFlags) -> Bool {
+        guard let key = Self.commandedKey(keyCode: keyCode, modifiers: modifiers) else { return false }
+        let buttons = hints().filter { $0.key == key }.compactMap { $0.view as? NSButton }
+        guard let button = buttons.first(where: { $0.isEnabled && !$0.isHiddenOrHasHiddenAncestor }) else { return false }
+        button.performClick(nil)
+        return true
+    }
+
     // MARK: - Attach
 
     /// ウィンドウが画面に出たら呼ぶ（`viewDidAppear`）
@@ -149,7 +172,10 @@ final class ShortcutHintController {
         guard let window = window, eventMonitor == nil else { return }
         self.window = window
         eventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.flagsChanged, .keyDown]) { [weak self] event in
-            self?.handle(event)
+            guard let self = self else { return event }
+            if event.type == .keyDown, event.window === self.window,
+               self.performCommandedKey(keyCode: event.keyCode, modifiers: event.modifierFlags) { return nil }
+            self.handle(event)
             return event
         }
         // ⌘Tab で離れると、⌘ を離した通知はこのアプリに届かない
