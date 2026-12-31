@@ -36,12 +36,9 @@ extension MenuManager {
         }
         // 表示直前に必要なメニューだけ再構築する
         rebuildMenuIfNeeded(type)
-        // アクセシビリティ権限が後から付与された場合に備えてリトライ
-        setupVimKeyEventTap()
-        // popUp() はメニューが閉じるまでブロックするため、前後でフラグを制御する
-        MenuManager.menuIsOpen = true
+        // popUp() はメニューが閉じるまでブロックする
         menu?.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
-        MenuManager.menuIsOpen = false
+        menuTrackingDidEnd()
     }
 
     /// 表示中のセキュアアイテム選択パネルを閉じてフラグをリセットする。
@@ -375,10 +372,7 @@ extension MenuManager {
                 folderMenu.addItem(subMenuItem)
                 index += 1
             }
-        // アクセシビリティ権限が後から付与された場合に備えてリトライ
-        setupVimKeyEventTap()
-        MenuManager.menuIsOpen = true
         folderMenu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
-        MenuManager.menuIsOpen = false
+        menuTrackingDidEnd()
     }
 }

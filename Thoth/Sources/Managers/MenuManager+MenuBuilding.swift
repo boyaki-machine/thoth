@@ -136,81 +136,19 @@ extension MenuManager: NSMenuDelegate {
     }
 
     func menuWillOpen(_ menu: NSMenu) {
-        MenuManager.menuIsOpen = true
         openMenuCount += 1
-        if openMenuCount == 1, let tap = vimKeyEventTap {
-            CGEvent.tapEnable(tap: tap, enable: true)
-        }
+        menuKeyTap.open()
     }
 
     func menuDidClose(_ menu: NSMenu) {
         openMenuCount = max(0, openMenuCount - 1)
-        if openMenuCount == 0 {
-            MenuManager.menuIsOpen = false
-            if let tap = vimKeyEventTap {
-                CGEvent.tapEnable(tap: tap, enable: false)
-            }
-        }
+        if openMenuCount == 0 { menuKeyTap.close() }
     }
-}
 
-// MARK: - Vim key navigation (CGEvent tap)
-extension MenuManager {
-    /// アプリ起動時に一度だけ CGEvent tap を設定する。
-    /// NSMenu は NSEventTrackingRunLoopMode で独自イベントループを持つため
-    /// ローカルイベントモニタは機能しない。CGEvent tap は HID レベルでインターセプトし
-    /// run loop mode に依存しないため確実に動作する。
-    /// menuIsOpen フラグが true のときのみ h/j/k/l → 矢印キーに変換する。
-    /// アクセシビリティ権限がない場合は tap の作成が失敗し、何もしない。
-    func setupVimKeyEventTap() {
-        guard vimKeyEventTap == nil else { return }
-
-        let eventMask = CGEventMask(1 << CGEventType.keyDown.rawValue)
-        guard let tap = CGEvent.tapCreate(
-            tap: .cghidEventTap,
-            place: .headInsertEventTap,
-            options: .defaultTap,
-            eventsOfInterest: eventMask,
-            callback: { _, type, event, _ -> Unmanaged<CGEvent>? in
-                // 受け取ったイベントをそのまま返すときは所有権を増やさない（passRetained だと毎回リークする）
-                guard type == .keyDown else { return Unmanaged.passUnretained(event) }
-                guard MenuManager.menuIsOpen else { return Unmanaged.passUnretained(event) }
-                let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
-                let flags = event.flags
-                // Cmd / Alt / Ctrl が押されている場合は hjkl リマッピング不要。
-                // Shift は HJKL をサポートするため修飾キーとして扱わない。
-                let hasModifiers = !flags.isDisjoint(with: [.maskCommand, .maskAlternate, .maskControl])
-                guard !hasModifiers else { return Unmanaged.passUnretained(event) }
-                // h=4, j=38, k=40, l=37 / H=4+Shift, J=38+Shift, K=40+Shift, L=37+Shift
-                // NSMenu は characters フィールドでナビゲーションを判断するため
-                // keyCode・unicode 文字列・フラグの 3 つを矢印キーに変換する必要がある
-                let arrowKeyCode: Int64
-                let arrowCharacter: UniChar
-                switch keyCode {
-                case 4:  arrowKeyCode = 123; arrowCharacter = 0xF702  // h/H → Left
-                case 38: arrowKeyCode = 125; arrowCharacter = 0xF701  // j/J → Down
-                case 40: arrowKeyCode = 126; arrowCharacter = 0xF700  // k/K → Up
-                case 37: arrowKeyCode = 124; arrowCharacter = 0xF703  // l/L → Right
-                default: return Unmanaged.passUnretained(event)
-                }
-                event.setIntegerValueField(.keyboardEventKeycode, value: arrowKeyCode)
-                // Shift フラグを除去して純粋な矢印キーとして送出する
-                event.flags = flags.subtracting(.maskShift)
-                var chars: [UniChar] = [arrowCharacter]
-                event.keyboardSetUnicodeString(stringLength: 1, unicodeString: &chars)
-                return Unmanaged.passUnretained(event)
-            },
-            userInfo: nil
-        ) else {
-            DebugLog.shared.record(.snippetKeyTap(created: false))
-            return
-        }
-        DebugLog.shared.record(.snippetKeyTap(created: true))
-
-        let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
-        CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
-        CGEvent.tapEnable(tap: tap, enable: false)  // メニューが開いた時だけ有効化する
-        vimKeyEventTap = tap
-        vimKeyRunLoopSource = source
+    /// popUp() から戻った（メニューがすべて閉じた）ときに呼ぶ。
+    /// 閉じた通知を取りこぼしても、キー入力を受け取ったままにしない
+    func menuTrackingDidEnd() {
+        openMenuCount = 0
+        menuKeyTap.close()
     }
 }

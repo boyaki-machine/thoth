@@ -344,6 +344,14 @@ cp -R build/DerivedData/Build/Products/Release/Thoth.app /Applications/
 
 The Debug build never touches the data of the Release build. Everything is stored separately (the keychain and log names come from `Constants.Storage`; the rest follows the bundle ID).
 
+To launch it on its own, build with `ENABLE_DEBUG_DYLIB=NO`. Without it, the main code is split into `Thoth.debug.dylib`, and after Thoth re-signs itself on first launch, macOS refuses to load that file and the app cannot start.
+
+```bash
+SKIP_SWIFTLINT=1 xcodebuild -project Thoth.xcodeproj -scheme Thoth -configuration Debug build \
+  -derivedDataPath build/DerivedData-trial ENABLE_DEBUG_DYLIB=NO
+open build/DerivedData-trial/Build/Products/Debug/Thoth.app
+```
+
 | Storage | Release | Debug |
 |---|---|---|
 | Preferences (UserDefaults) | `io.github.boyaki-machine.Thoth` | `io.github.boyaki-machine.Thoth.debug` |
@@ -437,6 +445,7 @@ In macOS 27.3, "Accessibility" became "System & App Protection Override" for app
 - `AXIsProcessTrusted()` returns **true if even one app is allowed**. Before pasting, Thoth checks the actual target with `kAXTrustedCheckOptionTargetBundleIdentifier` (`AccessibilityService.pastePermission(for:)`). If it is not allowed, Thoth sends nothing and shows the guide.
 - This constant exists only in the macOS 27.3 SDK. It is wrapped in `#if compiler(>=6.4.4)` so that older versions of Xcode can still build Thoth, but such builds do not check each target. **Use Xcode 27.3 or later for builds you distribute.**
 - The debug information (a beta feature) records only whether permission was granted, never app names.
+- macOS 27.3 shows the use of this permission in the menu bar. A CGEvent tap counts as **"accessing" for as long as it exists, even while disabled**, so Thoth creates it only while the snippet menu is open (`MenuKeyTap`). The "accessed" history that remains afterwards is kept by macOS, and an app cannot remove it. To see what macOS recorded, run `log show --predicate 'process == "AXVisualSupportAgent"'` (checked on 27.3.1).
 
 ### About Permission Entry Duplication
 
