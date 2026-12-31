@@ -40,7 +40,7 @@ macOS 15.0 is the minimum requirement so that the app only runs on macOS version
 | SwiftHEXColors | HEX color preview |
 | Quick / Nimble | Unit testing (BDD style) |
 
-The development tools (SwiftLint / SwiftGen / BartyCrouch) are not packages: `scripts/tool.sh` downloads the official release zips, pinned by version and SHA-256, into `.tools/` (not tracked by git). They handle code style, code generation (L10n / assets) and syncing XIB strings (BartyCrouch is configured in `.bartycrouch.toml`).
+The development tools (SwiftLint / SwiftGen / BartyCrouch) are not packages: `scripts/tool.sh` downloads the official release zips, pinned by version and SHA-256, into `.tools/` (not tracked by git). They handle code style, code generation (L10n / assets) and syncing the strings of `MainMenu.xib` (BartyCrouch is configured in `.bartycrouch.toml`).
 
 ### Managing Dependencies
 
@@ -90,7 +90,7 @@ The GitHub Actions used by the workflows are pinned to commit SHAs and updated b
 │   │   │                            SecureMenuItem, SecureUserData
 │   │   ├── Preferences/             Preferences window and its panels
 │   │   ├── Services/                Business logic (see table below)
-│   │   ├── Snippets/                Snippet editor (legacy NIB-based)
+│   │   ├── Snippets/                Snippet editor
 │   │   ├── Utility/                 CPYUtilities / ClipDataStore / ClipThumbnail /
 │   │   │                            storage layer (LibraryStore / SwiftDataLibraryStore /
 │   │   │                            FieldCipher / LibraryProvider / LibraryMigrator)
@@ -98,7 +98,7 @@ The GitHub Actions used by the workflows are pinned to commit SHAs and updated b
 │   │       │                        generation, secure picker, etc.)
 │   │       └── SecureInfo/          Secure Info window (two-pane)
 │   ├── Resources/                   *.lproj (localization), image assets
-│   ├── Generated/                   SwiftGen output (L10n / Asset / Colors)
+│   ├── Generated/                   SwiftGen output (L10n / Asset)
 │   └── Supporting Files/            Info.plist, etc.
 ├── ThothTests/                      Unit tests (Quick + Nimble)
 ├── Packages/LetsMove/               Local package vendoring LetsMove
@@ -182,11 +182,13 @@ Success is indicated by `** TEST SUCCEEDED **` at the end (or **Product → Test
 | Secure items | `SecureMenuServiceSpec`, `SecureItemsTransferSpec` (import / export), `SecureItemSearchSpec` (shared filtering rules; both screens agree) |
 | Secure picker panel | `CPYSecurePickerPanelSpec` (filtering, row composition, sub-panel, paging, the `s` shortcut) |
 | History panel | `CPYHistoryPickerPanelSpec` (row structure / settings / sub-panel key handling), `ClipFullTextIndexerSpec` (full-text index and search filter) |
-| Preferences window | `PreferencesLayoutSpec` (layout of every tab: nothing sticks out, nothing overlaps, text fits; Xib translations in every language), `CPYPreferencesWindowControllerSpec` (Esc close decision), `CPYVersionPreferenceViewControllerSpec` (version tab layout invariants), `CPYUpdatesPreferenceViewControllerSpec` (the license button fits its title in every language) |
+| Preferences window | `PreferencesLayoutSpec` (layout of every section in every language: nothing sticks out, nothing overlaps, text fits), `CPYPreferencesWindowControllerSpec` (key mapping, reading and writing settings) |
+| Snippet editor | `SnippetEditorSpec` (key mapping, where edits are saved, switching between folders and snippets) |
+| Key hints | `ShortcutHintSpec` (position and visibility of the badges shown while ⌘ is held) |
 | History exclusion | `ClipboardConcealSpec` (concealed markers), `ExcludeAppServiceSpec` (excluded-app detection / persistence) |
-| Secure Info window | `SecureInfoEditorSpec` (list filtering / editing state), `SecureInfoViewSpec` (row rendering / editability), `SecureInfoCommitFlowSpec` (save flow through the real Keychain), `SecureInfoKeyActionSpec` (key mapping), `SecureInfoUndoSpec` / `SecureInfoUndoFlowSpec` (undo), `SecureFieldRowInteractionSpec` (delete-button separation / context menu), `SecureInfoDragReorderSpec` (drag-and-drop reordering), `SecureInfoActionMenuSpec` (⚙ menu / close button), `SecureInfoHistorySpec` (value history), `SecureFieldRowLifecycleSpec` (stale-row write-back guard) |
+| Secure Info window | `SecureInfoEditorSpec` (list filtering / editing state), `SecureInfoViewSpec` (row rendering / editability), `SecureInfoCommitFlowSpec` (save flow through the real Keychain), `SecureInfoKeyActionSpec` (key mapping), `SecureInfoUndoSpec` / `SecureInfoUndoFlowSpec` (undo), `SecureFieldRowInteractionSpec` (delete-button separation / context menu), `SecureInfoDragReorderSpec` (drag-and-drop reordering), `SecureInfoActionMenuSpec` (⋯ menu), `SecureInfoHistorySpec` (value history), `SecureFieldRowLifecycleSpec` (stale-row write-back guard) |
 | TOTP | `TOTPServiceSpec`, `TOTPRegistrationFlowSpec`, `PasteServiceTOTPSpec` |
-| Encryption | `CryptoServiceSpec`, `ClipDataStoreSpec`, `CryptoPasswordQRCodecSpec` (fingerprint-password QR sharing) |
+| Encryption | `CryptoServiceSpec`, `ClipDataStoreSpec`, `CryptoPasswordQRCodecSpec` (fingerprint-password QR sharing), `CryptoWindowSpec` (input rules, keys and completion of the encryption window), `PasswordTransferSpec` (masking in the password generator / fingerprint password manager, and automatic removal of the QR code) |
 | Dependencies | `AcknowledgementsSpec` (the bundled license list matches `Package.resolved`, is identical to `NOTICE`, and includes the notices of Clipy / ClipMenu), `LetsMoveBundleSpec` (LetsMove reads its translations from the module bundle) |
 | Picker presentation / storage | `PickerPanelPresentationSpec` (the panels can be shown and take key input without bringing Thoth to the front), `StorageSeparationSpec` (the Debug build never touches the data of the Release build, and the Release storage names do not change) |
 | Others | `DebugLogSpec` (debug information is recorded only when turned on, only as string-free events; permissions; deletion), `HotKeyServiceSpec`, `PasswordGenerateServiceSpec`, `LoginItemServiceSpec` (login item sync decision) |
@@ -236,7 +238,8 @@ How useful the output above is comes down almost entirely to how the spec is wri
 - **Inside loops, pass `description:`** so the failing input is named (see "画面間で条件が揃っていること" in `SecureItemSearchSpec`).
 - **Put a header comment on every spec file**: what it pins down and under what assumptions. If it touches shared state (UserDefaults, keychain, temporary folders), state the cleanup contract there too.
 - **Before committing a new test, revert the implementation and confirm it fails.** This is what keeps tests that detect nothing out of the suite.
-- **Check screen layout with invariants, not literal coordinates.** For the Preferences tabs, `PreferencesLayoutSpec` checks "nothing sticks out, nothing overlaps, text fits" all at once. A new tab is covered as soon as it is added to `CPYPreferencesWindowController.makeTabViewControllers()`. After translating Xib text, this also tells you whether it fits in that language (if not, widen the frame or shorten the translation).
+- **Check screen layout with invariants, not literal coordinates.** For the Preferences window, `PreferencesLayoutSpec` checks "nothing sticks out, nothing overlaps, text fits" in every language at once. A new section is covered as soon as it is added to `PreferencePane`. If a translation does not fit, widen the frame or shorten the translation.
+- **Build windows in code with constraints, not in Xibs.** `MainMenu.xib` is the only one left. Add strings to `Localizable.strings` in all 7 languages.
 
 ---
 
@@ -298,7 +301,7 @@ Key style values (`.swiftlint.yml`):
 
 ### 4-3. Build (Debug / Release)
 
-Linting runs during the build; add `SKIP_SWIFTLINT=1` to skip it for faster CLI builds. SwiftGen (generating `Thoth/Generated/`) and BartyCrouch (syncing XIB strings) also run on every build, before compilation.
+Linting runs during the build; add `SKIP_SWIFTLINT=1` to skip it for faster CLI builds. SwiftGen (generating `Thoth/Generated/`) and BartyCrouch (syncing the strings of `MainMenu.xib`) also run on every build, before compilation.
 
 ```bash
 # Clean (as needed)
