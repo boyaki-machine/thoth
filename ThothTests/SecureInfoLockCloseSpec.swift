@@ -175,6 +175,19 @@ class SecureInfoLockCloseSpec: QuickSpec {
                 lockAndExpectClosed()
                 expect(harness.service.loadAllItems().first?.fields.first?.value) == "bob"
             }
+
+            it("保存に失敗したら、編集内容を失わないように、理由を出してウィンドウを残す") {
+                controller.editor.updateField(fieldID: "t", value: "bob")
+                controller.presentPasswordGenerator()
+                // 読めないデータに置き換わると、上書きを防ぐために保存が拒否される
+                let query = [kSecClass: kSecClassGenericPassword, kSecAttrService: "io.github.boyaki-machine.ThothTests.Attachment"] as CFDictionary
+                expect(SecItemUpdate(query, [kSecValueData: Data("broken".utf8)] as CFDictionary)) == errSecSuccess
+                controller.closeForSecurity()
+                expect(window.isVisible) == true
+                expect(controller.presentedViewControllers ?? []).to(beEmpty())
+                expect(window.attachedSheet) != nil
+                expect(controller.editor.draft?.fields.first?.value) == "bob"
+            }
         }
     }
 }

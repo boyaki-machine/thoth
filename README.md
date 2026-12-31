@@ -201,7 +201,7 @@ Thoth stores the files encrypted. **Settings...** in the **☰** menu (`⌘,`) l
   - Passwords are always masked. 👁 reveals a value temporarily, but it is **re-masked automatically after 30 seconds**, and immediately when the window becomes inactive
   - TOTP secrets are never shown — only the current code is
   - The window is **excluded from screen sharing and screen recording** (so it cannot leak into a shared screen; as a trade-off it does not appear in screenshots either)
-  - Screen lock and sleep close the window automatically, and its in-memory contents are discarded on close
+  - Screen lock and sleep close the window automatically (even with a dialog open), and its in-memory contents are discarded on close
   - Copying a value also uses the history-excluding marker and clears the clipboard after a short delay
 
 #### Secure Enclave protection (optional)
