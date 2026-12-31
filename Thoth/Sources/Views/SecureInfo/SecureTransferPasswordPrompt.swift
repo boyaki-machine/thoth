@@ -37,6 +37,8 @@ final class SecureTransferPasswordPrompt: NSObject, NSTextFieldDelegate {
     let passwordField = NSSecureTextField()
     let confirmationField = NSSecureTextField()
     let problemLabel = NSTextField(wrappingLabelWithString: "")
+    /// 書き出しのパスワードを、パスワード生成の画面で作る
+    let generateButton = NSButton()
     let automaticButton = NSButton(radioButtonWithTitle: L10n.secureAttachmentPasswordAutomatic, target: nil, action: nil)
     let manualButton = NSButton(radioButtonWithTitle: L10n.secureAttachmentPasswordManual, target: nil, action: nil)
 
@@ -70,6 +72,11 @@ final class SecureTransferPasswordPrompt: NSObject, NSTextFieldDelegate {
 
     var chosenPassword: String {
         return isAutomatic ? SecureMenuService.makeAttachmentPassword() : passwordField.stringValue
+    }
+
+    /// 生成した値は入力欄へ自動では入れない。控えを取らないまま書き出すと、開けないバックアップになるため
+    @objc private func generateTapped() {
+        CPYPasswordGeneratorViewController().beginSheet(on: alert.window)
     }
 
     @objc private func choiceChanged() {
@@ -139,6 +146,18 @@ final class SecureTransferPasswordPrompt: NSObject, NSTextFieldDelegate {
             problemLabel.textColor = .secondaryLabelColor
             problemLabel.widthAnchor.constraint(equalToConstant: Self.fieldWidth).isActive = true
             views += [confirmationField, problemLabel]
+        }
+        if purpose == .export {
+            generateButton.title = "\(L10n.passwordGenerator)..."
+            generateButton.image = NSImage(systemSymbolName: "key", accessibilityDescription: nil)
+            generateButton.imagePosition = .imageLeading
+            generateButton.bezelStyle = .rounded
+            generateButton.toolTip = "⌘G"
+            generateButton.keyEquivalent = "g"
+            generateButton.keyEquivalentModifierMask = .command
+            generateButton.target = self
+            generateButton.action = #selector(generateTapped)
+            views.append(generateButton)
         }
 
         if case .attachments(let count) = purpose {

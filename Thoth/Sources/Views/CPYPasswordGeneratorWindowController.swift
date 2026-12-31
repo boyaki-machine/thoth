@@ -85,6 +85,22 @@ final class CPYPasswordGeneratorViewController: NSViewController {
 
     private lazy var hintController = ShortcutHintController { [weak self] in self?.shortcutHints ?? [] }
     private var keyEventMonitor: Any?
+    /// ビューコントローラを持たないウィンドウ（NSAlert）のシートとして出したときの閉じ方
+    private(set) var closeSheet: (() -> Void)?
+
+    /// 指定したウィンドウのシートとして出す。NSAlert には `presentAsSheet` を使えないため
+    func beginSheet(on parent: NSWindow) {
+        let sheet = NSWindow(contentViewController: self)
+        sheet.styleMask = [.titled]
+        closeSheet = { [weak parent, weak sheet] in
+            guard let sheet = sheet else { return }
+            parent?.endSheet(sheet)
+        }
+        parent.beginSheet(sheet) { [weak self] _ in
+            sheet.orderOut(nil)
+            self?.closeSheet = nil
+        }
+    }
 
     override func loadView() {
         view = NSView()
@@ -96,7 +112,7 @@ final class CPYPasswordGeneratorViewController: NSViewController {
         // パスワードを平文で出すので、画面共有・収録には載せない
         view.window?.sharingType = .none
         // シートには閉じるボタンも題名もないので、画面の中に置く
-        let isSheet = presentingViewController != nil
+        let isSheet = presentingViewController != nil || closeSheet != nil
         [titleLabel, closeButton].forEach { $0.isHidden = !isSheet }
     }
 
@@ -131,7 +147,9 @@ final class CPYPasswordGeneratorViewController: NSViewController {
 
     /// シート（presentAsSheet）の場合は dismiss、独立ウィンドウの場合は close する
     @objc private func closeSelf() {
-        if presentingViewController != nil {
+        if let closeSheet = closeSheet {
+            closeSheet()
+        } else if presentingViewController != nil {
             presentingViewController?.dismiss(self)
         } else {
             view.window?.performClose(self)

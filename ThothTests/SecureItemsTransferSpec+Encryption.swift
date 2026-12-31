@@ -121,12 +121,32 @@ extension SecureItemsTransferSpec {
                 expect(second.alert.informativeText) == L10n.secureItemsImportPasswordFailed
             }
 
+            it("パスワード生成のボタンは書き出しにだけ出て、生成の画面をシートに重ねる") {
+                let prompt = SecureTransferPasswordPrompt(purpose: .export)
+                let window = prompt.alert.window
+                expect(prompt.generateButton.isDescendant(of: prompt.alert.accessoryView ?? NSView())) == true
+                expect(SecureTransferPasswordPrompt(purpose: .import(failedBefore: false)).generateButton.superview) == nil
+
+                // 表示していないウィンドウには、シートが重ならない
+                prompt.alert.layout()
+                window.orderFront(nil)
+                defer { window.orderOut(nil) }
+                prompt.generateButton.performClick(nil)
+                expect(window.sheets.count).toEventually(equal(1))
+                let generator = window.sheets.first?.contentViewController as? CPYPasswordGeneratorViewController
+                expect(generator?.passwordField.stringValue).toEventuallyNot(beEmpty())
+                // 閉じると元のシートに戻り、入力欄は変えない
+                generator?.cancelOperation(nil)
+                expect(window.sheets).toEventually(beEmpty())
+                expect(prompt.passwordField.stringValue) == ""
+            }
+
             it("入力欄と説明がシートの幅に収まる") {
                 let prompt = SecureTransferPasswordPrompt(purpose: .export)
                 prompt.alert.layout()
                 guard let accessory = prompt.alert.accessoryView else { return fail("accessory view missing") }
                 accessory.layoutSubtreeIfNeeded()
-                for view in [prompt.passwordField, prompt.confirmationField, prompt.problemLabel] {
+                for view in [prompt.passwordField, prompt.confirmationField, prompt.problemLabel, prompt.generateButton] {
                     expect(view.frame.height) > 0
                     // ラベルの frame には描画用の余白が含まれるので、配置に使う枠で比べる
                     let frame = view.alignmentRect(forFrame: view.frame)
