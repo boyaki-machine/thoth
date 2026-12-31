@@ -12,7 +12,7 @@ import Cocoa
 
 // MARK: - Window Controller
 
-/// パスワード生成ダイアログウィンドウのコントローラ。
+/// パスワード生成ウィンドウのコントローラ。
 /// アプリ起動中に一度だけ生成されるシングルトン。表示のたびに新しいパスワードを生成する。
 final class CPYPasswordGeneratorWindowController: NSWindowController {
 
@@ -33,50 +33,95 @@ final class CPYPasswordGeneratorWindowController: NSWindowController {
     }
 }
 
+// MARK: - Key Action
+
+/// パスワード生成のキー操作の判定（純粋関数）
+enum PasswordGeneratorKeyAction: Equatable {
+    case copy
+    case transfer
+
+    static func action(character: String?, modifiers: NSEvent.ModifierFlags) -> PasswordGeneratorKeyAction? {
+        guard modifiers.intersection([.command, .shift, .option, .control]) == .command else { return nil }
+        switch character {
+        case "c": return .copy
+        case "k": return .transfer
+        default:  return nil
+        }
+    }
+}
+
 // MARK: - View Controller
 
-/// パスワード生成ダイアログ。
+/// パスワード生成の画面。独立したウィンドウと、指紋パスワード管理・セキュア情報のシートの両方で使う。
 ///
-/// ## レイアウト
-/// ```
-/// [ 生成されたパスワード（選択・コピー可能） ]
-///              [ QR コード ]
-/// 文字数: [ 16 ] --------o------ (スライダー)
-/// 文字種: [x] 半角英字  [x] 数字
-///         [ ] 記号      [x] 大文字小文字を区別
-///         [ ] 入力しやすいパスワード
-///        [パスワード生成] [コピー] [閉じる]
-/// ```
+/// 上に生成したパスワードと小さな「作り直す」、その下に条件を置く。
+/// QR コードは「ほかの Mac に渡す…」を押したときだけ出す。
 final class CPYPasswordGeneratorViewController: NSViewController {
 
-    private let service = PasswordGenerateService()
-
-    private let passwordField = NSTextField(labelWithString: "")
-    /// 生成したパスワードの QR 表示（指紋パスワード管理と同じ thoth-cpw 形式。
-    /// スマートフォンでの持ち出しや、別端末のカメラ読み取りによる取り込みに使える）
-    private let qrImageView    = NSImageView()
-    private let lengthField    = NSTextField()
-    private let lengthSlider   = NSSlider()
-    private lazy var lettersCheckbox = NSButton(checkboxWithTitle: L10n.passwordLetters, target: self, action: #selector(lettersCheckboxChanged))
-    private lazy var digitsCheckbox  = NSButton(checkboxWithTitle: L10n.passwordDigits, target: nil, action: nil)
-    private lazy var symbolsCheckbox = NSButton(checkboxWithTitle: L10n.passwordSymbols, target: nil, action: nil)
-    private lazy var caseCheckbox    = NSButton(checkboxWithTitle: L10n.passwordDistinguishCase, target: nil, action: nil)
-    private lazy var easyToTypeCheckbox = NSButton(checkboxWithTitle: L10n.easyToTypePassword, target: nil, action: nil)
-    private let generateButton = NSButton()
-    private let copyButton     = NSButton()
-    private let closeButton    = NSButton()
+    private enum Layout {
+        static let width: CGFloat = 440
+        static let labelWidth: CGFloat = 72
+    }
 
     private static let defaultLength = 16
 
+    private let service = PasswordGenerateService()
+
+    // 選択してコピーすると秘匿マーカーが付かず履歴に残るため、選べない表示にする
+    let passwordField = NSTextField(labelWithString: "")
+    let transferView = PasswordTransferView()
+    private let titleLabel = NSTextField(labelWithString: L10n.passwordGenerator)
+    private let lengthField = NSTextField()
+    private let lengthSlider = NSSlider()
+    private lazy var lettersCheckbox = NSButton(checkboxWithTitle: L10n.passwordLetters, target: self, action: #selector(lettersCheckboxChanged))
+    private lazy var digitsCheckbox = NSButton(checkboxWithTitle: L10n.passwordDigits, target: nil, action: nil)
+    private lazy var symbolsCheckbox = NSButton(checkboxWithTitle: L10n.passwordSymbols, target: nil, action: nil)
+    private lazy var caseCheckbox = NSButton(checkboxWithTitle: L10n.passwordDistinguishCase, target: nil, action: nil)
+    private lazy var easyToTypeCheckbox = NSButton(checkboxWithTitle: L10n.easyToTypePassword, target: nil, action: nil)
+    private let regenerateButton = NSButton()
+    let transferButton = NSButton()
+    let copyButton = PrimaryActionButton()
+    private let closeButton = NSButton()
+
+    private lazy var hintController = ShortcutHintController { [weak self] in self?.shortcutHints ?? [] }
+    private var keyEventMonitor: Any?
+
     override func loadView() {
-        view = NSView(frame: NSRect(x: 0, y: 0, width: 440, height: 425))
+        view = NSView()
         setupUI()
+    }
+
+    override func viewWillAppear() {
+        super.viewWillAppear()
+        // パスワードを平文で出すので、画面共有・収録には載せない
+        view.window?.sharingType = .none
+        // シートには閉じるボタンも題名もないので、画面の中に置く
+        let isSheet = presentingViewController != nil
+        [titleLabel, closeButton].forEach { $0.isHidden = !isSheet }
     }
 
     override func viewDidAppear() {
         super.viewDidAppear()
+        resizeWindowToFitContent()
+        hintController.attach(to: view.window)
+        if keyEventMonitor == nil {
+            keyEventMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+                guard let self = self, event.window === self.view.window else { return event }
+                return self.handleKey(event) ? nil : event
+            }
+        }
         // 表示のたびに条件に基づいた新しいパスワードを生成する
         generateAction()
+    }
+
+    override func viewWillDisappear() {
+        super.viewWillDisappear()
+        hintController.detach()
+        if let monitor = keyEventMonitor { NSEvent.removeMonitor(monitor) }
+        keyEventMonitor = nil
+        transferView.close()
+        // シングルトンのウィンドウなので、閉じたあとまでパスワードを持ち越さない
+        passwordField.stringValue = ""
     }
 
     /// Esc キーで閉じる
@@ -85,12 +130,31 @@ final class CPYPasswordGeneratorViewController: NSViewController {
     }
 
     /// シート（presentAsSheet）の場合は dismiss、独立ウィンドウの場合は close する
-    private func closeSelf() {
+    @objc private func closeSelf() {
         if presentingViewController != nil {
             presentingViewController?.dismiss(self)
         } else {
             view.window?.performClose(self)
         }
+    }
+
+    // MARK: - Keys
+
+    var shortcutHints: [ShortcutHint] {
+        return [ShortcutHint(regenerateButton, "⏎"),
+                ShortcutHint(transferButton, PasswordTransferView.key),
+                ShortcutHint(transferView.closeButton, PasswordTransferView.key),
+                ShortcutHint(closeButton, "Esc")]
+    }
+
+    private func handleKey(_ event: NSEvent) -> Bool {
+        guard let action = PasswordGeneratorKeyAction.action(character: event.charactersIgnoringModifiers?.lowercased(),
+                                                             modifiers: event.modifierFlags) else { return false }
+        switch action {
+        case .copy:     copyAction()
+        case .transfer: toggleTransfer()
+        }
+        return true
     }
 
     // MARK: - Actions
@@ -102,25 +166,29 @@ final class CPYPasswordGeneratorViewController: NSViewController {
             NSSound.beep()
             return
         }
-        generateButton.isEnabled = false
+        regenerateButton.isEnabled = false
         service.generate(conditions: conditions) { [weak self] password in
             guard let self = self else { return }
-            self.generateButton.isEnabled = true
+            self.regenerateButton.isEnabled = true
             guard let password = password else {
                 NSSound.beep()
                 return
             }
             self.passwordField.stringValue = password
-            self.updateQRCode()
+            // 出している QR コードと、表示中のパスワードを食い違わせない
+            if self.transferView.isShowingCode, !self.transferView.show(password) { self.transferView.close() }
         }
     }
 
-    /// 表示中のパスワードから QR 表示を更新する（空・生成失敗時は非表示）
-    private func updateQRCode() {
-        let password = passwordField.stringValue
-        let image = password.isEmpty ? nil : CryptoPasswordQRCodec.generateQRImage(for: password)
-        qrImageView.image = image
-        qrImageView.isHidden = (image == nil)
+    /// 「ほかの Mac に渡す」の QR コードを出し入れする
+    @objc func toggleTransfer() {
+        guard !transferView.isShowingCode else { return transferView.close() }
+        guard transferView.show(passwordField.stringValue) else {
+            NSSound.beep()
+            return
+        }
+        transferButton.isHidden = true
+        resizeWindowToFitContent()
     }
 
     /// 現在表示中のパスワードをクリップボードにコピーする。
@@ -134,10 +202,10 @@ final class CPYPasswordGeneratorViewController: NSViewController {
         }
         AppEnvironment.current.pasteService.copyConcealedToPasteboard(with: password)
         AppEnvironment.current.pasteService.scheduleConcealedClear()
-    }
-
-    @objc private func closeWindow() {
-        closeSelf()
+        copyButton.configure(title: L10n.copied, key: "")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+            self?.copyButton.configure(title: L10n.copyPassword, key: "⌘C")
+        }
     }
 
     @objc private func lettersCheckboxChanged() {
@@ -172,34 +240,55 @@ final class CPYPasswordGeneratorViewController: NSViewController {
 fileprivate extension CPYPasswordGeneratorViewController {
 
     func setupUI() {
-        // 生成されたパスワード（1行目・大きめの文字・選択コピー可能）
-        passwordField.font = NSFont(name: "Menlo", size: 18) ?? NSFont.systemFont(ofSize: 18)
+        titleLabel.font = .systemFont(ofSize: NSFont.systemFontSize, weight: .semibold)
+        titleLabel.isHidden = true
+        transferView.onClose = { [weak self] in
+            self?.transferButton.isHidden = false
+            self?.resizeWindowToFitContent()
+        }
+        lettersCheckbox.state = .on
+        digitsCheckbox.state = .on
+        symbolsCheckbox.state = .off
+        caseCheckbox.state = .on
+        easyToTypeCheckbox.state = .off
+
+        let types = DialogLayout.row([lettersCheckbox, digitsCheckbox, symbolsCheckbox], spacing: 18)
+        let options = DialogLayout.column([types, caseCheckbox, easyToTypeCheckbox], spacing: 8)
+        let typesRow = DialogLayout.labeledRow(L10n.characterTypes, [options], labelWidth: Layout.labelWidth)
+        typesRow.alignment = .firstBaseline
+        DialogLayout.fill(view, with: [titleLabel, makePasswordCard(), makeLengthRow(), typesRow, transferView, makeFooter()],
+                          width: Layout.width)
+    }
+
+    private func makePasswordCard() -> NSView {
+        passwordField.font = NSFont(name: "Menlo", size: 20) ?? .systemFont(ofSize: 20)
         passwordField.alignment = .center
-        passwordField.isSelectable = true
+        passwordField.isSelectable = false
         passwordField.lineBreakMode = .byTruncatingMiddle
-        passwordField.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(passwordField)
+        passwordField.setContentHuggingPriority(.init(1), for: .horizontal)
+        passwordField.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        regenerateButton.image = NSImage(systemSymbolName: "arrow.clockwise", accessibilityDescription: L10n.passwordRegenerate)
+        regenerateButton.isBordered = false
+        regenerateButton.contentTintColor = .controlAccentColor
+        regenerateButton.toolTip = ShortcutHint.toolTip(L10n.passwordRegenerate, "⏎")
+        regenerateButton.keyEquivalent = "\r"
+        regenerateButton.target = self
+        regenerateButton.action = #selector(generateAction)
+        NSLayoutConstraint.activate([
+            regenerateButton.widthAnchor.constraint(equalToConstant: 28),
+            regenerateButton.heightAnchor.constraint(equalToConstant: 28)
+        ])
+        let card = FramedView(insets: NSEdgeInsets(top: 12, left: 12, bottom: 12, right: 8))
+        card.embed(DialogLayout.row([passwordField, regenerateButton], spacing: 4))
+        return card
+    }
 
-        // パスワードの QR 表示（ドット境界が滲まないよう最近傍補間で拡大する）
-        qrImageView.imageScaling = .scaleProportionallyUpOrDown
-        qrImageView.wantsLayer = true
-        qrImageView.layer?.magnificationFilter = .nearest
-        qrImageView.isHidden = true
-        qrImageView.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(qrImageView)
-
-        // 文字数
-        let lengthLabel = NSTextField(labelWithString: L10n.passwordLength)
-        lengthLabel.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(lengthLabel)
-
+    private func makeLengthRow() -> NSView {
         lengthField.integerValue = Self.defaultLength
         lengthField.alignment = .right
         lengthField.target = self
         lengthField.action = #selector(lengthFieldChanged)
-        lengthField.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(lengthField)
-
+        lengthField.widthAnchor.constraint(equalToConstant: 52).isActive = true
         // 最小〜最大文字数までシームレスに変更できるスライダー
         lengthSlider.minValue = Double(PasswordGenerateService.minimumLength)
         lengthSlider.maxValue = Double(PasswordGenerateService.maximumLength)
@@ -208,82 +297,22 @@ fileprivate extension CPYPasswordGeneratorViewController {
         lengthSlider.isContinuous = true
         lengthSlider.target = self
         lengthSlider.action = #selector(lengthSliderChanged)
-        lengthSlider.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(lengthSlider)
+        return DialogLayout.labeledRow(L10n.passwordLength, [lengthSlider, lengthField], labelWidth: Layout.labelWidth)
+    }
 
-        // 文字種（チェックボックス 2x2）
-        let typesLabel = NSTextField(labelWithString: L10n.characterTypes)
-        typesLabel.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(typesLabel)
-
-        lettersCheckbox.state = .on
-        digitsCheckbox.state = .on
-        symbolsCheckbox.state = .off
-        caseCheckbox.state = .on
-        easyToTypeCheckbox.state = .off
-        [lettersCheckbox, digitsCheckbox, symbolsCheckbox, caseCheckbox, easyToTypeCheckbox].forEach { checkbox in
-            checkbox.translatesAutoresizingMaskIntoConstraints = false
-            view.addSubview(checkbox)
-        }
-
-        // ボタン（パスワード生成・コピー・閉じる）
-        generateButton.title = L10n.generatePassword
-        generateButton.keyEquivalent = "\r"
-        generateButton.target = self
-        generateButton.action = #selector(generateAction)
-
-        copyButton.title = L10n.copyPassword
-        copyButton.target = self
-        copyButton.action = #selector(copyAction)
-
+    private func makeFooter() -> NSView {
+        transferButton.title = L10n.transferGive
+        transferButton.image = NSImage(systemSymbolName: "qrcode", accessibilityDescription: nil)
+        transferButton.imagePosition = .imageLeading
+        transferButton.toolTip = PasswordTransferView.key
+        transferButton.action = #selector(toggleTransfer)
         closeButton.title = L10n.close
-        closeButton.target = self
-        closeButton.action = #selector(closeWindow)
-
-        [generateButton, copyButton, closeButton].forEach { button in
-            button.bezelStyle = .rounded
-            button.translatesAutoresizingMaskIntoConstraints = false
-            view.addSubview(button)
-        }
-
-        NSLayoutConstraint.activate([
-            passwordField.topAnchor.constraint(equalTo: view.topAnchor, constant: 16),
-            passwordField.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            passwordField.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-
-            qrImageView.topAnchor.constraint(equalTo: passwordField.bottomAnchor, constant: 12),
-            qrImageView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            qrImageView.widthAnchor.constraint(equalToConstant: 160),
-            qrImageView.heightAnchor.constraint(equalToConstant: 160),
-
-            lengthLabel.topAnchor.constraint(equalTo: qrImageView.bottomAnchor, constant: 16),
-            lengthLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            lengthField.centerYAnchor.constraint(equalTo: lengthLabel.centerYAnchor),
-            lengthField.leadingAnchor.constraint(equalTo: lengthLabel.trailingAnchor, constant: 8),
-            lengthField.widthAnchor.constraint(equalToConstant: 56),
-            lengthSlider.centerYAnchor.constraint(equalTo: lengthLabel.centerYAnchor),
-            lengthSlider.leadingAnchor.constraint(equalTo: lengthField.trailingAnchor, constant: 12),
-            lengthSlider.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-
-            typesLabel.topAnchor.constraint(equalTo: lengthLabel.bottomAnchor, constant: 16),
-            typesLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            lettersCheckbox.centerYAnchor.constraint(equalTo: typesLabel.centerYAnchor),
-            lettersCheckbox.leadingAnchor.constraint(equalTo: typesLabel.trailingAnchor, constant: 8),
-            digitsCheckbox.centerYAnchor.constraint(equalTo: typesLabel.centerYAnchor),
-            digitsCheckbox.leadingAnchor.constraint(equalTo: lettersCheckbox.trailingAnchor, constant: 16),
-            symbolsCheckbox.topAnchor.constraint(equalTo: lettersCheckbox.bottomAnchor, constant: 8),
-            symbolsCheckbox.leadingAnchor.constraint(equalTo: lettersCheckbox.leadingAnchor),
-            caseCheckbox.centerYAnchor.constraint(equalTo: symbolsCheckbox.centerYAnchor),
-            caseCheckbox.leadingAnchor.constraint(equalTo: digitsCheckbox.leadingAnchor),
-            easyToTypeCheckbox.topAnchor.constraint(equalTo: symbolsCheckbox.bottomAnchor, constant: 8),
-            easyToTypeCheckbox.leadingAnchor.constraint(equalTo: lettersCheckbox.leadingAnchor),
-
-            closeButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            closeButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -16),
-            copyButton.trailingAnchor.constraint(equalTo: closeButton.leadingAnchor, constant: -8),
-            copyButton.bottomAnchor.constraint(equalTo: closeButton.bottomAnchor),
-            generateButton.trailingAnchor.constraint(equalTo: copyButton.leadingAnchor, constant: -8),
-            generateButton.bottomAnchor.constraint(equalTo: closeButton.bottomAnchor)
-        ])
+        closeButton.isHidden = true
+        closeButton.action = #selector(closeSelf)
+        copyButton.configure(title: L10n.copyPassword, key: "⌘C")
+        copyButton.action = #selector(copyAction)
+        [transferButton, closeButton].forEach { $0.bezelStyle = .rounded }
+        [transferButton, closeButton, copyButton].forEach { $0.target = self }
+        return DialogLayout.footer([transferButton, DialogLayout.spacer(), closeButton, copyButton])
     }
 }

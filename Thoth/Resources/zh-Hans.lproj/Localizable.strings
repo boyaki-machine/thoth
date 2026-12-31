@@ -138,23 +138,21 @@
 
 "Password Generator" = "密码生成器";
 
-"Password Length" = "长度：";
+"Password Length" = "长度";
 
-"Character Types" = "字符类型：";
+"Character Types" = "字符类型";
 
-"Password Letters" = "字母 (a-z)";
+"Password Letters" = "字母";
 
-"Password Digits" = "数字 (0-9)";
+"Password Digits" = "数字";
 
 "Password Symbols" = "符号";
 
-"Password Distinguish Case" = "区分大小写";
+"Password Distinguish Case" = "混合大小写";
 
-"Easy To Type Password" = "易于输入的密码";
+"Easy To Type Password" = "排列得便于输入";
 
 "Value History" = "值的历史记录";
-
-"Generate Password" = "生成";
 
 "Copy Password" = "拷贝";
 
@@ -219,10 +217,8 @@
 
 "Crypto Copy Command" = "拷贝";
 
-"Crypto QR Caption" = "用智能手机拍摄二维码即可携带此密码";
-"Crypto Read QR Camera" = "读取二维码";
-"Crypto QR Scanned" = "已从二维码读取密码。请按「注册 / 更新」保存。";
-"Camera QR Title" = "请将二维码对准相机";
+"Crypto QR Scanned" = "已接收。点按“注册/更新”即可存储到这台 Mac。";
+"Camera QR Title" = "从另一台 Mac 接收";
 "Camera QR Guide" = "正在寻找二维码…";
 "Camera QR No Camera" = "这台 Mac 上没有可用的相机。";
 "Camera QR Permission Denied" = "相机访问被拒绝。请在 系统设置 > 隐私与安全性 > 相机 中允许 Thoth。";
@@ -395,3 +391,18 @@
 "Crypto Reveal In Finder" = "在访达中显示";
 "Crypto Recovery Title" = "无需 Thoth 即可解密的命令";
 "Crypto Choose Next" = "选择另一个文件…";
+"Password Regenerate" = "重新生成";
+"Transfer Title" = "传给另一台 Mac";
+"Transfer Give" = "传给另一台 Mac…";
+"Transfer Receive" = "从另一台 Mac 接收…";
+"Transfer Hide" = "隐藏";
+"Transfer Step 1" = "用智能手机给二维码拍照";
+"Transfer Step 2" = "在另一台 Mac 上打开 Thoth 的“管理指纹密码”";
+"Transfer Step 3" = "点按“从另一台 Mac 接收”，将照片对准 Mac 的摄像头";
+"Transfer Warning" = "照片中包含密码。登记完成后请删除。";
+"Transfer Too Long" = "密码太长，无法放入二维码。";
+"Transfer Card Title" = "在另一台 Mac 上使用相同密码";
+"Transfer Card Note" = "使用二维码照片来转移密码。";
+"Fingerprint Title" = "管理指纹密码";
+"Fingerprint Generate" = "生成密码…";
+"Camera QR Description" = "请将用智能手机拍摄的二维码照片对准这台 Mac 的摄像头。";

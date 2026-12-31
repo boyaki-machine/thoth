@@ -138,23 +138,21 @@
 
 "Password Generator" = "Generatore di password";
 
-"Password Length" = "Lunghezza:";
+"Password Length" = "Lunghezza";
 
-"Character Types" = "Tipi di caratteri:";
+"Character Types" = "Caratteri";
 
-"Password Letters" = "Lettere (a-z)";
+"Password Letters" = "Lettere";
 
-"Password Digits" = "Cifre (0-9)";
+"Password Digits" = "Numeri";
 
 "Password Symbols" = "Simboli";
 
-"Password Distinguish Case" = "Distingui maiuscole/minuscole";
+"Password Distinguish Case" = "Mescola maiuscole e minuscole";
 
-"Easy To Type Password" = "Password facile da digitare";
+"Easy To Type Password" = "Disponi per una digitazione facile";
 
 "Value History" = "Cronologia dei valori";
-
-"Generate Password" = "Genera";
 
 "Copy Password" = "Copia";
 
@@ -219,10 +217,8 @@
 
 "Crypto Copy Command" = "Copia";
 
-"Crypto QR Caption" = "Scansiona con lo smartphone per portare con te questa password.";
-"Crypto Read QR Camera" = "Leggi codice QR";
-"Crypto QR Scanned" = "Password letta dal QR. Premi «Registra / Aggiorna» per salvarla.";
-"Camera QR Title" = "Inquadra il codice QR con la fotocamera";
+"Crypto QR Scanned" = "Ricevuta. Premi \"Registra / Aggiorna\" per salvarla su questo Mac.";
+"Camera QR Title" = "Ricevi da un altro Mac";
 "Camera QR Guide" = "Ricerca di un codice QR…";
 "Camera QR No Camera" = "Nessuna fotocamera disponibile su questo Mac.";
 "Camera QR Permission Denied" = "Accesso alla fotocamera negato. Consenti Thoth in Impostazioni di Sistema > Privacy e sicurezza > Fotocamera.";
@@ -395,3 +391,18 @@
 "Crypto Reveal In Finder" = "Mostra nel Finder";
 "Crypto Recovery Title" = "Comando per decifrare senza Thoth";
 "Crypto Choose Next" = "Scegli un altro file…";
+"Password Regenerate" = "Rigenera";
+"Transfer Title" = "Passa a un altro Mac";
+"Transfer Give" = "Passa a un altro Mac…";
+"Transfer Receive" = "Ricevi da un altro Mac…";
+"Transfer Hide" = "Nascondi";
+"Transfer Step 1" = "Fotografa il codice QR con lo smartphone";
+"Transfer Step 2" = "Sull'altro Mac apri \"Gestisci password impronta\" in Thoth";
+"Transfer Step 3" = "Fai clic su \"Ricevi da un altro Mac\" e mostra la foto alla fotocamera";
+"Transfer Warning" = "La foto contiene la password. Eliminala dopo la registrazione.";
+"Transfer Too Long" = "La password è troppo lunga per un codice QR.";
+"Transfer Card Title" = "Usa la stessa password su un altro Mac";
+"Transfer Card Note" = "La password si trasferisce con la foto di un codice QR.";
+"Fingerprint Title" = "Gestisci password impronta";
+"Fingerprint Generate" = "Genera password…";
+"Camera QR Description" = "Mostra alla fotocamera di questo Mac la foto del codice QR scattata con lo smartphone.";

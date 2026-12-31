@@ -138,23 +138,21 @@
 
 "Password Generator" = "パスワード生成";
 
-"Password Length" = "文字数:";
+"Password Length" = "文字数";
 
-"Character Types" = "文字種:";
+"Character Types" = "文字種";
 
-"Password Letters" = "半角英字";
+"Password Letters" = "英字";
 
 "Password Digits" = "数字";
 
 "Password Symbols" = "記号";
 
-"Password Distinguish Case" = "大文字小文字を区別";
+"Password Distinguish Case" = "大文字と小文字を混ぜる";
 
-"Easy To Type Password" = "入力しやすいパスワード";
+"Easy To Type Password" = "入力しやすい並びにする";
 
 "Value History" = "変更履歴を見る";
-
-"Generate Password" = "パスワード生成";
 
 "Copy Password" = "コピー";
 
@@ -219,15 +217,13 @@
 
 "Crypto Copy Command" = "コピー";
 
-"Crypto QR Caption" = "スマートフォンで撮影してパスワードを持ち運べます";
-"Crypto Read QR Camera" = "QRコード読取り";
-"Crypto QR Scanned" = "QRからパスワードを読み取りました。「登録・更新」で保存してください。";
-"Camera QR Title" = "QRコードをカメラにかざしてください";
-"Camera QR Guide" = "QRコードを探しています…";
+"Crypto QR Scanned" = "受け取りました。「登録・更新」を押すと、この Mac に保存します。";
+"Camera QR Title" = "ほかの Mac から受け取る";
+"Camera QR Guide" = "QR コードを探しています…";
 "Camera QR No Camera" = "このMacで利用できるカメラがありません。";
 "Camera QR Permission Denied" = "カメラへのアクセスが拒否されています。システム設定 > プライバシーとセキュリティ > カメラ で Thoth を許可してください。";
 "Camera QR Open Settings" = "システム設定を開く";
-"Camera QR Wrong Payload" = "このQRコードはThothのパスワードQRではありません。";
+"Camera QR Wrong Payload" = "この QR コードは、Thoth のパスワードではありません。";
 
 "Copied" = "コピーしました";
 
@@ -395,3 +391,18 @@
 "Crypto Reveal In Finder" = "Finder で表示";
 "Crypto Recovery Title" = "Thoth がなくても復号できるコマンド";
 "Crypto Choose Next" = "続けて別のファイルを選ぶ";
+"Password Regenerate" = "作り直す";
+"Transfer Title" = "ほかの Mac に渡す";
+"Transfer Give" = "ほかの Mac に渡す…";
+"Transfer Receive" = "ほかの Mac から受け取る…";
+"Transfer Hide" = "隠す";
+"Transfer Step 1" = "QR コードを、スマートフォンのカメラで写真に撮る";
+"Transfer Step 2" = "渡す先の Mac で、Thoth の「指紋パスワード管理」を開く";
+"Transfer Step 3" = "「ほかの Mac から受け取る」を押し、撮った写真を Mac のカメラに見せる";
+"Transfer Warning" = "写真にはパスワードが入っています。登録が済んだら削除してください。";
+"Transfer Too Long" = "パスワードが長すぎて、QR コードに入りません。";
+"Transfer Card Title" = "ほかの Mac でも同じパスワードを使う";
+"Transfer Card Note" = "QR コードの写真を使って、パスワードを移します。";
+"Fingerprint Title" = "指紋パスワード管理";
+"Fingerprint Generate" = "パスワードを生成…";
+"Camera QR Description" = "スマートフォンで撮った QR コードの写真を、この Mac のカメラに見せてください。";

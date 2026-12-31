@@ -83,20 +83,12 @@ extension CPYCryptoViewController {
         return row
     }
 
-    private func makeFooter(_ views: [NSView]) -> NSView {
-        let line = DialogLayout.separator()
-        let row = DialogLayout.row(views)
-        let stack = DialogLayout.column([line, row], spacing: 14)
-        NSLayoutConstraint.activate([line, row].map { $0.widthAnchor.constraint(equalTo: stack.widthAnchor) })
-        return stack
-    }
-
     private func makeFormFooter() -> NSView {
         configure(manageButton, title: L10n.cryptoManageFingerprintPassword,
                   action: #selector(openFingerprintPasswordManager))
         runButton.target = self
         runButton.action = #selector(runAction)
-        return makeFooter([manageButton, DialogLayout.spacer(), runButton])
+        return DialogLayout.footer([manageButton, DialogLayout.spacer(), runButton])
     }
 
     // MARK: - Result
@@ -138,6 +130,6 @@ extension CPYCryptoViewController {
     private func makeResultFooter() -> NSView {
         configure(nextButton, title: L10n.cryptoChooseNext, action: #selector(chooseNextInput))
         nextButton.toolTip = "⌘F"
-        return makeFooter([DialogLayout.spacer(), nextButton])
+        return DialogLayout.footer([DialogLayout.spacer(), nextButton])
     }
 }

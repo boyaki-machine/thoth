@@ -40,6 +40,8 @@ internal enum L10n {
   internal static let betaLanguageRestartNow = L10n.tr("Localizable", "Beta Language Restart Now", fallback: "Restart Now")
   /// System Default
   internal static let betaLanguageSystemDefault = L10n.tr("Localizable", "Beta Language System Default", fallback: "System Default")
+  /// Show the photo of the QR code you took with your smartphone to this Mac's camera.
+  internal static let cameraQRDescription = L10n.tr("Localizable", "Camera QR Description", fallback: "Show the photo of the QR code you took with your smartphone to this Mac's camera.")
   /// Looking for a QR code…
   internal static let cameraQRGuide = L10n.tr("Localizable", "Camera QR Guide", fallback: "Looking for a QR code…")
   /// No camera is available on this Mac.
@@ -48,14 +50,14 @@ internal enum L10n {
   internal static let cameraQROpenSettings = L10n.tr("Localizable", "Camera QR Open Settings", fallback: "Open System Settings")
   /// Camera access is denied. Allow Thoth in System Settings > Privacy & Security > Camera.
   internal static let cameraQRPermissionDenied = L10n.tr("Localizable", "Camera QR Permission Denied", fallback: "Camera access is denied. Allow Thoth in System Settings > Privacy & Security > Camera.")
-  /// Hold the QR code up to the camera
-  internal static let cameraQRTitle = L10n.tr("Localizable", "Camera QR Title", fallback: "Hold the QR code up to the camera")
+  /// Receive from Another Mac
+  internal static let cameraQRTitle = L10n.tr("Localizable", "Camera QR Title", fallback: "Receive from Another Mac")
   /// This QR code is not a Thoth password QR.
   internal static let cameraQRWrongPayload = L10n.tr("Localizable", "Camera QR Wrong Payload", fallback: "This QR code is not a Thoth password QR.")
   /// Cancel
   internal static let cancel = L10n.tr("Localizable", "Cancel", fallback: "Cancel")
-  /// Character Types:
-  internal static let characterTypes = L10n.tr("Localizable", "Character Types", fallback: "Character Types:")
+  /// Characters
+  internal static let characterTypes = L10n.tr("Localizable", "Character Types", fallback: "Characters")
   /// Clear History
   internal static let clearHistory = L10n.tr("Localizable", "Clear History", fallback: "Clear History")
   /// Close
@@ -122,12 +124,8 @@ internal enum L10n {
   internal static let cryptoOutputName = L10n.tr("Localizable", "Crypto Output Name", fallback: "Save as")
   /// Filled in when you choose a file
   internal static let cryptoOutputNamePlaceholder = L10n.tr("Localizable", "Crypto Output Name Placeholder", fallback: "Filled in when you choose a file")
-  /// Scan with your smartphone to carry this password.
-  internal static let cryptoQRCaption = L10n.tr("Localizable", "Crypto QR Caption", fallback: "Scan with your smartphone to carry this password.")
-  /// Password read from QR. Press Register / Update to save it.
-  internal static let cryptoQRScanned = L10n.tr("Localizable", "Crypto QR Scanned", fallback: "Password read from QR. Press Register / Update to save it.")
-  /// Read QR Code
-  internal static let cryptoReadQRCamera = L10n.tr("Localizable", "Crypto Read QR Camera", fallback: "Read QR Code")
+  /// Received. Press “Register / Update” to save it on this Mac.
+  internal static let cryptoQRScanned = L10n.tr("Localizable", "Crypto QR Scanned", fallback: "Received. Press “Register / Update” to save it on this Mac.")
   /// Command to decrypt without Thoth
   internal static let cryptoRecoveryTitle = L10n.tr("Localizable", "Crypto Recovery Title", fallback: "Command to decrypt without Thoth")
   /// Register / Update
@@ -140,8 +138,8 @@ internal enum L10n {
   internal static let deleteSecureItem = L10n.tr("Localizable", "Delete Secure Item", fallback: "Delete Item")
   /// Don't Launch
   internal static let donTLaunch = L10n.tr("Localizable", "Don't Launch", fallback: "Don't Launch")
-  /// Easy-to-type password
-  internal static let easyToTypePassword = L10n.tr("Localizable", "Easy To Type Password", fallback: "Easy-to-type password")
+  /// Arrange for easy typing
+  internal static let easyToTypePassword = L10n.tr("Localizable", "Easy To Type Password", fallback: "Arrange for easy typing")
   /// Edit Snippets...
   internal static let editSnippets = L10n.tr("Localizable", "Edit Snippets", fallback: "Edit Snippets...")
   /// Encrypt / Decrypt
@@ -152,10 +150,12 @@ internal enum L10n {
   internal static let encryptionKeyMissingRestart = L10n.tr("Localizable", "Encryption Key Missing Restart", fallback: "Restart")
   /// Export...
   internal static let exportSecureItems = L10n.tr("Localizable", "Export Secure Items", fallback: "Export...")
+  /// Generate Password…
+  internal static let fingerprintGenerate = L10n.tr("Localizable", "Fingerprint Generate", fallback: "Generate Password…")
+  /// Manage Fingerprint Password
+  internal static let fingerprintTitle = L10n.tr("Localizable", "Fingerprint Title", fallback: "Manage Fingerprint Password")
   /// Generate Password
   internal static let generateNewPassword = L10n.tr("Localizable", "Generate New Password", fallback: "Generate Password")
-  /// Generate
-  internal static let generatePassword = L10n.tr("Localizable", "Generate Password", fallback: "Generate")
   /// History
   internal static let history = L10n.tr("Localizable", "History", fallback: "History")
   /// Search...
@@ -192,16 +192,18 @@ internal enum L10n {
   internal static let newSecureItemTitle = L10n.tr("Localizable", "New Secure Item Title", fallback: "New Item")
   /// Open Secure Info...
   internal static let openSecureInfo = L10n.tr("Localizable", "Open Secure Info", fallback: "Open Secure Info...")
-  /// Digits (0-9)
-  internal static let passwordDigits = L10n.tr("Localizable", "Password Digits", fallback: "Digits (0-9)")
-  /// Distinguish upper/lower case
-  internal static let passwordDistinguishCase = L10n.tr("Localizable", "Password Distinguish Case", fallback: "Distinguish upper/lower case")
+  /// Digits
+  internal static let passwordDigits = L10n.tr("Localizable", "Password Digits", fallback: "Digits")
+  /// Mix upper and lower case
+  internal static let passwordDistinguishCase = L10n.tr("Localizable", "Password Distinguish Case", fallback: "Mix upper and lower case")
   /// Password Generator
   internal static let passwordGenerator = L10n.tr("Localizable", "Password Generator", fallback: "Password Generator")
-  /// Length:
-  internal static let passwordLength = L10n.tr("Localizable", "Password Length", fallback: "Length:")
-  /// Letters (a-z)
-  internal static let passwordLetters = L10n.tr("Localizable", "Password Letters", fallback: "Letters (a-z)")
+  /// Length
+  internal static let passwordLength = L10n.tr("Localizable", "Password Length", fallback: "Length")
+  /// Letters
+  internal static let passwordLetters = L10n.tr("Localizable", "Password Letters", fallback: "Letters")
+  /// Generate again
+  internal static let passwordRegenerate = L10n.tr("Localizable", "Password Regenerate", fallback: "Generate again")
   /// Symbols
   internal static let passwordSymbols = L10n.tr("Localizable", "Password Symbols", fallback: "Symbols")
   /// The value you choose still goes to the clipboard, so you can paste it by pressing ⌘V yourself.
@@ -602,6 +604,28 @@ internal enum L10n {
   internal static func totpRemainingFormat(_ p1: Int) -> String {
     return L10n.tr("Localizable", "TOTP Remaining Format", p1, fallback: "%d s left")
   }
+  /// A photo of a QR code carries the password over.
+  internal static let transferCardNote = L10n.tr("Localizable", "Transfer Card Note", fallback: "A photo of a QR code carries the password over.")
+  /// Use the same password on another Mac
+  internal static let transferCardTitle = L10n.tr("Localizable", "Transfer Card Title", fallback: "Use the same password on another Mac")
+  /// Give to Another Mac…
+  internal static let transferGive = L10n.tr("Localizable", "Transfer Give", fallback: "Give to Another Mac…")
+  /// Hide
+  internal static let transferHide = L10n.tr("Localizable", "Transfer Hide", fallback: "Hide")
+  /// Receive from Another Mac…
+  internal static let transferReceive = L10n.tr("Localizable", "Transfer Receive", fallback: "Receive from Another Mac…")
+  /// Take a photo of the QR code with your smartphone
+  internal static let transferStep1 = L10n.tr("Localizable", "Transfer Step 1", fallback: "Take a photo of the QR code with your smartphone")
+  /// On the other Mac, open “Manage Fingerprint Password” in Thoth
+  internal static let transferStep2 = L10n.tr("Localizable", "Transfer Step 2", fallback: "On the other Mac, open “Manage Fingerprint Password” in Thoth")
+  /// Click “Receive from Another Mac” and show the photo to its camera
+  internal static let transferStep3 = L10n.tr("Localizable", "Transfer Step 3", fallback: "Click “Receive from Another Mac” and show the photo to its camera")
+  /// Give to another Mac
+  internal static let transferTitle = L10n.tr("Localizable", "Transfer Title", fallback: "Give to another Mac")
+  /// This password is too long for a QR code.
+  internal static let transferTooLong = L10n.tr("Localizable", "Transfer Too Long", fallback: "This password is too long for a QR code.")
+  /// The photo contains your password. Delete it once the other Mac is set up.
+  internal static let transferWarning = L10n.tr("Localizable", "Transfer Warning", fallback: "The photo contains your password. Delete it once the other Mac is set up.")
   /// This application is a fork of Clipy, the open-source clipboard extension for macOS. Deep respect and gratitude go to the developers of the original Clipy, and to naotaka, the author of its predecessor ClipMenu. This project stands on their great work.
   internal static let updatesRespectMessage = L10n.tr("Localizable", "Updates Respect Message", fallback: "This application is a fork of Clipy, the open-source clipboard extension for macOS. Deep respect and gratitude go to the developers of the original Clipy, and to naotaka, the author of its predecessor ClipMenu. This project stands on their great work.")
   /// Value history

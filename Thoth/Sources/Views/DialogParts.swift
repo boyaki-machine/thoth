@@ -188,6 +188,15 @@ enum DialogLayout {
         return line
     }
 
+    /// 区切り線の下にボタンを並べた、画面の一番下の行
+    static func footer(_ views: [NSView]) -> NSView {
+        let line = separator()
+        let buttons = row(views)
+        let stack = column([line, buttons], spacing: 14)
+        NSLayoutConstraint.activate([line, buttons].map { $0.widthAnchor.constraint(equalTo: stack.widthAnchor) })
+        return stack
+    }
+
     static func note(_ text: String = "") -> NSTextField {
         let label = NSTextField(wrappingLabelWithString: text)
         label.isSelectable = false

@@ -134,23 +134,21 @@
 
 "Password Generator" = "Generator signorum arcanorum";
 
-"Password Length" = "Longitudo:";
+"Password Length" = "Longitudo";
 
-"Character Types" = "Genera litterarum:";
+"Character Types" = "Litterae";
 
-"Password Letters" = "Litterae (a-z)";
+"Password Letters" = "Litterae";
 
-"Password Digits" = "Numeri (0-9)";
+"Password Digits" = "Numeri";
 
 "Password Symbols" = "Signa";
 
-"Password Distinguish Case" = "Maiusculas et minusculas distinguere";
+"Password Distinguish Case" = "Maiusculas et minusculas miscere";
 
-"Easy To Type Password" = "Signum arcanum facile scribendum";
+"Easy To Type Password" = "Ad scribendum facile disponere";
 
 "Value History" = "Historia valorum";
-
-"Generate Password" = "Generare";
 
 "Copy Password" = "Exscribere";
 
@@ -215,10 +213,8 @@
 
 "Crypto Copy Command" = "Exscribere";
 
-"Crypto QR Caption" = "Codicem QR telephono photographa ut signum secretum transferas.";
-"Crypto Read QR Camera" = "Codicem QR legere";
-"Crypto QR Scanned" = "Signum secretum ex codice QR lectum est. Preme «Registrare / Renovare» ut serves.";
-"Camera QR Title" = "Codicem QR ante cameram tene";
+"Crypto QR Scanned" = "Acceptum. Preme «Registrare / Renovare» ut in hoc Mac serves.";
+"Camera QR Title" = "Ab alio Mac accipere";
 "Camera QR Guide" = "Codex QR quaeritur…";
 "Camera QR No Camera" = "Camera in hoc Mac non adest.";
 "Camera QR Permission Denied" = "Accessus ad cameram negatus est. Permitte Thoth in Systematis Optionibus > Secretum et Securitas > Camera.";
@@ -385,3 +381,18 @@
 "Crypto Reveal In Finder" = "In Finder monstrare";
 "Crypto Recovery Title" = "Mandatum ad revelandum sine Thoth";
 "Crypto Choose Next" = "Aliam plicam eligere…";
+"Password Regenerate" = "Iterum generare";
+"Transfer Title" = "Alii Mac tradere";
+"Transfer Give" = "Alii Mac tradere…";
+"Transfer Receive" = "Ab alio Mac accipere…";
+"Transfer Hide" = "Celare";
+"Transfer Step 1" = "Codicem QR telephono photographa";
+"Transfer Step 2" = "In altero Mac «Signum arcanum digiti administrare» in Thoth aperi";
+"Transfer Step 3" = "«Ab alio Mac accipere» preme et imaginem camerae ostende";
+"Transfer Warning" = "Imago signum arcanum continet. Post registrationem eam dele.";
+"Transfer Too Long" = "Signum arcanum nimis longum est codici QR.";
+"Transfer Card Title" = "Eodem signo arcano in alio Mac uti";
+"Transfer Card Note" = "Imagine codicis QR signum arcanum transfertur.";
+"Fingerprint Title" = "Signum arcanum digiti administrare";
+"Fingerprint Generate" = "Signum arcanum generare…";
+"Camera QR Description" = "Imaginem codicis QR telephono captam camerae huius Mac ostende.";
