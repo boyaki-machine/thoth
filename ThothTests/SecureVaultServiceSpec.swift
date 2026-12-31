@@ -6,11 +6,11 @@ import Quick
 /// 強化した保護をオンにしたときの、キーチェーンの読み書き。テスト専用のサービス名を使う
 class SecureVaultServiceSpec: QuickSpec {
 
-    private typealias Storage = SecureMenuServiceSpec
+    typealias Storage = SecureMenuServiceSpec
 
-    private static var macKeys: SoftwareMacKeys!
-    private static var service: SecureMenuService!
-    private static let sample = SecureVaultSpec.sample
+    static var macKeys: SoftwareMacKeys!
+    static var service: SecureMenuService!
+    static let sample = SecureVaultSpec.sample
 
     override class func spec() {
         beforeEach {
@@ -30,6 +30,7 @@ class SecureVaultServiceSpec: QuickSpec {
         turnOffSpecs()
         recoverySpecs()
         pickerSpecs()
+        windowSpecs()
     }
 
     private static func removeEntries() {
@@ -44,16 +45,16 @@ class SecureVaultServiceSpec: QuickSpec {
     private static var raw: Data? { Storage.rawEntryData(account: "user-data") }
 
     /// 認証した直後の状態にする
-    private static func authenticate(_ target: SecureMenuService? = nil) {
+    static func authenticate(_ target: SecureMenuService? = nil) {
         (target ?? service).lastAuthenticatedDate = Date()
     }
 
-    private static func expire(_ target: SecureMenuService) {
+    static func expire(_ target: SecureMenuService) {
         target.lastAuthenticatedDate = Date(timeIntervalSinceNow: -SecureMenuService.authenticationGracePeriod - 1)
     }
 
     @discardableResult
-    private static func turnOn(_ key: RecoveryKey = RecoveryKey()) -> RecoveryKey {
+    static func turnOn(_ key: RecoveryKey = RecoveryKey()) -> RecoveryKey {
         authenticate()
         expect { try service.enableVault(recoveryKey: key) } == true
         return key
@@ -159,6 +160,14 @@ class SecureVaultServiceSpec: QuickSpec {
                 expect(relaunched.save(SecureMenuItem(title: "new"))) == false
                 expect(relaunched.saveCryptoPassword("new")) == false
                 expect(relaunched.deleteAllItems()) == false
+                expect(raw) == before
+            }
+
+            // 手前の確認をすり抜けても平文で上書きしない、最後の歯止め
+            it("鍵が開いていなければ、書き込みの処理を直接呼んでも、平文で上書きしない") {
+                turnOn()
+                let before = raw
+                expect(makeService().writeUserData(sample)) == false
                 expect(raw) == before
             }
         }
@@ -298,51 +307,6 @@ class SecureVaultServiceSpec: QuickSpec {
                 expect(service.isCurrentRecoveryKey(old)) == false
                 expect(service.isCurrentRecoveryKey(new)) == true
                 expect(service.loadAllItems()) == sample.items
-            }
-        }
-    }
-
-    // MARK: - Picker
-
-    private static func pickerSpecs() {
-        describe("選択パネル") {
-
-            func makePanel(_ opener: SecureValueOpener) -> CPYSecurePickerPanel {
-                return CPYSecurePickerPanel(items: service.loadItems(opensValues: false),
-                                            context: SecureSelectionContext(), valueOpener: opener)
-            }
-
-            func select(_ fieldID: String, in panel: CPYSecurePickerPanel) -> [SecureFieldSelection] {
-                var selections = [SecureFieldSelection]()
-                panel.onSelect = { selections.append($0) }
-                panel.selectFirstSelectable()
-                let sub = CPYSecureSubPanel(valueOpener: panel.valueOpener)
-                let fields = panel.allItems[0].pickerFields
-                sub.setFields(fields)
-                panel.subPanel = sub
-                panel.confirmField(at: fields.firstIndex { $0.fieldID == fieldID } ?? -1)
-                panel.close()
-                return selections
-            }
-
-            it("暗号文のまま受け取り、選んだ値だけを開いて渡す") {
-                turnOn()
-                let panel = makePanel(SecureValueOpener(session: service.holdVaultSession()))
-                let fields = panel.allItems[0].fields
-                expect(fields.filter { SecureVaultSession.isSealed($0.value) }.map(\.fieldID)) == ["f-pw", "f-totp"]
-                expect(select("f-pw", in: panel).map(\.fieldValue)) == ["masked-value-1"]
-                expect(select("f-totp", in: panel).map(\.fieldValue)) == [SecureVaultSpec.totpSecret]
-            }
-
-            it("開けない値は渡さない（暗号文を貼り付けない）") {
-                turnOn()
-                let other = SecureVaultSpec.makeVault()?.session
-                expect(select("f-pw", in: makePanel(SecureValueOpener(session: other)))).to(beEmpty())
-            }
-
-            it("保護がオフなら、これまでどおり渡す") {
-                let panel = makePanel(SecureValueOpener(session: service.holdVaultSession()))
-                expect(select("f-pw", in: panel).map(\.fieldValue)) == ["masked-value-1"]
             }
         }
     }
