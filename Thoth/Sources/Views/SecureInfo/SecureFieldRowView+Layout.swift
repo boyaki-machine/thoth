@@ -27,6 +27,7 @@ extension SecureFieldRowView {
         labelField.delegate = self
         labelField.translatesAutoresizingMaskIntoConstraints = false
         addSubview(labelField)
+        setupHiddenMark()
 
         let valueContainer = makeValueContainer()
         let buttonStack = makeButtonStack()
@@ -43,9 +44,9 @@ extension SecureFieldRowView {
 
         NSLayoutConstraint.activate([
             labelField.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Layout.leadingInset),
-            labelField.widthAnchor.constraint(equalToConstant: Layout.labelWidth),
+            labelField.widthAnchor.constraint(equalToConstant: Layout.labelWidth - (isMarkedHidden ? Layout.hiddenMarkWidth : 0)),
 
-            valueContainer.leadingAnchor.constraint(equalTo: labelField.trailingAnchor, constant: Layout.spacing),
+            valueContainer.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Layout.leadingInset + Layout.labelWidth + Layout.spacing),
             valueContainer.topAnchor.constraint(equalTo: topAnchor, constant: bottomInset),
             collapsedBottomConstraint!,
             valueContainer.trailingAnchor.constraint(equalTo: buttonStack.leadingAnchor, constant: -Layout.spacing),
@@ -55,6 +56,23 @@ extension SecureFieldRowView {
             // メモや履歴で行が高くなっても、ラベルとボタンは 1 行目にそろえたままにする
             labelField.centerYAnchor.constraint(equalTo: topAnchor, constant: Layout.rowHeight / 2),
             buttonStack.centerYAnchor.constraint(equalTo: topAnchor, constant: Layout.rowHeight / 2)
+        ])
+    }
+
+    /// もともと出ない種別（メモ）には付けない
+    private var isMarkedHidden: Bool { field.isHiddenInPicker && field.kind.isVisibleInPicker }
+
+    private func setupHiddenMark() {
+        hiddenMark.isHidden = !isMarkedHidden
+        hiddenMark.image = NSImage(systemSymbolName: "rectangle.slash", accessibilityDescription: L10n.secureInfoHiddenInPicker)
+        hiddenMark.symbolConfiguration = .init(pointSize: 10, weight: .regular)
+        hiddenMark.contentTintColor = .tertiaryLabelColor
+        hiddenMark.toolTip = L10n.secureInfoHiddenInPicker
+        hiddenMark.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(hiddenMark)
+        NSLayoutConstraint.activate([
+            hiddenMark.leadingAnchor.constraint(equalTo: labelField.trailingAnchor, constant: 2),
+            hiddenMark.centerYAnchor.constraint(equalTo: labelField.centerYAnchor)
         ])
     }
 

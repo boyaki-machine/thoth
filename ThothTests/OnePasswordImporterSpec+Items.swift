@@ -79,10 +79,11 @@ extension OnePasswordImporterSpec {
                                          item("B", uuid: "2", details: details, extra: file)],
                                         files: ["files/doc1___Passport.png": Data([1, 2, 3]), "files/doc2___a.pdf": Data([4]),
                                                 "files/doc3___b.txt": Data([5])])
-                expect(result?.attachments.map(\.outputName)) == ["A - Passport.png", "B - a.pdf", "B - b.txt"]
+                expect(result?.attachments.map(\.fileName)) == ["Passport.png", "a.pdf", "b.txt"]
                 expect(result?.attachments.map(\.itemID)) == [result?.items[0].itemID, result?.items[1].itemID, result?.items[1].itemID]
-                expect(result?.items[0].fields.first?.value).to(beginWith("Passport.png ("))
-                expect(result?.items[0].fields.first?.isHiddenInPicker) == true
+                // 本体があるものは添付欄に入るので、名前だけのフィールドは作らない
+                expect(result?.items[0].fields.map(\.label)) == [L10n.onePasswordCategory]
+                expect(Set(result?.attachments.map(\.fieldID) ?? []).count) == 3
                 expect(result?.missingAttachmentCount) == 0
             }
 
@@ -97,8 +98,9 @@ extension OnePasswordImporterSpec {
                 let result = try? parse([item(overview: ["icons": "icon1"])],
                                         files: ["files/lost___memo.txt": Data([1]), "files/icon1___x.png": Data([2]),
                                                 "files/vaulticon.png": Data([3]), "files/profile.png": Data([4])])
-                expect(result?.attachments.map(\.outputName)) == ["memo.txt"]
-                expect(result?.attachments.first?.itemID) == nil
+                expect(result?.attachments.map(\.fileName)) == ["memo.txt"]
+                expect(result?.items.last?.title) == L10n.onePasswordAttachmentsFolder
+                expect(result?.attachments.first?.itemID) == result?.items.last?.itemID
             }
         }
     }

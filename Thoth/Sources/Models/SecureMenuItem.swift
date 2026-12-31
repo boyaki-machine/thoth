@@ -44,6 +44,7 @@ struct SecureMenuItem: Codable, Equatable {
         /// - `.url`: ログイン先などの URL。ブラウザで開ける
         /// - `.note`: 契約番号・連絡先といった複数行のメモ
         /// - `.secretNote`: SSH の秘密鍵や回復コードのような、伏せ字にする複数行の値
+        /// - `.attachment`: 添付ファイル。`value` に `SecureAttachment` を保持する
         ///
         /// 種別ごとの振る舞いは Bool の直判定ではなく、下部の capability
         /// （`retainsValueHistory` など）を通して分岐すること。capability は
@@ -55,6 +56,7 @@ struct SecureMenuItem: Codable, Equatable {
             case url
             case note
             case secretNote
+            case attachment
         }
 
         /// 検索窓の絞り込みで値を対象にする条件（種別ごとの割り当ては `Kind.valueSearchability`）
@@ -153,7 +155,7 @@ struct SecureMenuItem: Codable, Equatable {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             fieldID = try container.decodeIfPresent(String.self, forKey: .fieldID) ?? UUID().uuidString
             label = try container.decode(String.self, forKey: .label)
-            value = try container.decode(String.self, forKey: .value)
+            let rawValue = try container.decode(String.self, forKey: .value)
             isPassword = try container.decode(Bool.self, forKey: .isPassword)
             // 種別は enum ではなく String として読む。enum で直接デコードすると
             // 未知の raw 値（将来の版が書いた種別）で decodeIfPresent が throw し、
@@ -161,9 +163,14 @@ struct SecureMenuItem: Codable, Equatable {
             // SecureMenuService が保存を拒否するため、アプリが編集不能に陥る
             let rawKind = try container.decodeIfPresent(String.self, forKey: .kind)
             let rawContentKind = try container.decodeIfPresent(String.self, forKey: .contentKind)
-            kind = rawContentKind.flatMap(Kind.init(rawValue:))
+            let decodedKind = rawContentKind.flatMap(Kind.init(rawValue:))
                 ?? rawKind.flatMap(Kind.init(rawValue:))
                 ?? .plain
+            // 旧版で保存し直すと contentKind が消える。添付ファイルは値の形で見分けられるので、元に戻す
+            let attachment = SecureAttachment(value: rawValue)
+            kind = decodedKind == .plain && attachment != nil ? .attachment : decodedKind
+            // 保存した内容を読み直して比べるので、書き方の違い（キーの順など）をここでそろえる
+            value = kind == .attachment ? attachment?.value ?? rawValue : rawValue
             isHiddenInPicker = try container.decodeIfPresent(Bool.self, forKey: .isHiddenInPicker) ?? false
             history = try container.decodeIfPresent([FieldHistoryEntry].self, forKey: .history) ?? []
             createdAt = try container.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
@@ -209,7 +216,7 @@ extension SecureMenuItem.Field.Kind {
     var retainsValueHistory: Bool {
         switch self {
         case .plain, .url: return true
-        case .totp, .note, .secretNote: return false
+        case .totp, .note, .secretNote, .attachment: return false
         }
     }
 
@@ -220,7 +227,7 @@ extension SecureMenuItem.Field.Kind {
     var allowsSingleLineEditing: Bool {
         switch self {
         case .plain, .url: return true
-        case .totp, .note, .secretNote: return false
+        case .totp, .note, .secretNote, .attachment: return false
         }
     }
 
@@ -230,7 +237,7 @@ extension SecureMenuItem.Field.Kind {
     var allowsPasswordToggle: Bool {
         switch self {
         case .plain, .url, .secretNote: return true
-        case .totp, .note: return false
+        case .totp, .note, .attachment: return false
         }
     }
 
@@ -239,7 +246,7 @@ extension SecureMenuItem.Field.Kind {
     var isVisibleInPicker: Bool {
         switch self {
         case .plain, .totp, .url, .secretNote: return true
-        case .note: return false
+        case .note, .attachment: return false
         }
     }
 
@@ -256,7 +263,8 @@ extension SecureMenuItem.Field.Kind {
         switch self {
         case .plain, .url, .secretNote: return .unlessMasked
         case .note: return .always
-        case .totp: return .never
+        // 添付ファイルはメモだけを探せる（`Field.searchableValue`）
+        case .totp, .attachment: return .never
         }
     }
 
@@ -264,7 +272,7 @@ extension SecureMenuItem.Field.Kind {
     var isMultiline: Bool {
         switch self {
         case .note, .secretNote: return true
-        case .plain, .totp, .url: return false
+        case .plain, .totp, .url, .attachment: return false
         }
     }
 
@@ -273,7 +281,7 @@ extension SecureMenuItem.Field.Kind {
     var displaysRawValue: Bool {
         switch self {
         case .plain, .url, .note, .secretNote: return true
-        case .totp: return false
+        case .totp, .attachment: return false
         }
     }
 
@@ -281,7 +289,7 @@ extension SecureMenuItem.Field.Kind {
     /// 拡張種別は旧バージョンから見ると「ただのテキスト」になる
     var legacyCompatibleKind: SecureMenuItem.Field.Kind {
         switch self {
-        case .plain, .url, .note, .secretNote: return .plain
+        case .plain, .url, .note, .secretNote, .attachment: return .plain
         case .totp: return .totp
         }
     }

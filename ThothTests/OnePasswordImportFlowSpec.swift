@@ -7,12 +7,10 @@ import Quick
 
 class OnePasswordImportFlowSpec: QuickSpec {
 
-    private typealias Store = OnePasswordAttachmentStore
     private typealias Fixture = OnePasswordImporterSpec
 
     override class func spec() {
-        storeSpecs()
-        nameSpecs()
+        attachmentSpecs()
         summarySpecs()
         saveSpecs()
         windowSpecs()
@@ -20,78 +18,44 @@ class OnePasswordImportFlowSpec: QuickSpec {
 
     // MARK: - Attachments
 
-    private static func storeSpecs() {
+    private static func attachmentSpecs() {
         describe("添付ファイルの保存") {
 
-            let password = "correct horse battery"
-            var parent: URL!
+            let harness = AttachmentHarness()
+            beforeEach { harness.setUp() }
+            afterEach { harness.tearDown() }
 
-            beforeEach {
-                parent = FileManager.default.temporaryDirectory.appendingPathComponent("thoth-1p-\(UUID().uuidString)", isDirectory: true)
-                try? FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
-            }
-            afterEach { try? FileManager.default.removeItem(at: parent) }
+            let source: [String: Any] = ["documentAttributes": ["fileName": "a.txt", "documentId": "a", "decryptedSize": 2]]
 
-            func contents(of folder: URL) -> [String] {
-                return ((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []).sorted()
-            }
-
-            it("暗号化して本人だけが読める権限で保存し、同じパスワードで元に戻る") {
-                let plain = Data("plain attachment content".utf8)
-                guard let archive = try? Fixture.archive(vaults: [], files: ["files/a___a.txt": plain]),
-                      let attachments = try? OnePasswordImporter.parse(archive).attachments,
-                      let folder = try? Store.save(attachments, from: archive, into: parent, folderName: "Files", password: password) else {
-                    return fail("save failed")
-                }
-                expect(contents(of: folder)) == ["a.txt.enc"]
-                let url = folder.appendingPathComponent("a.txt.enc")
-                guard let sealed = try? Data(contentsOf: url) else { return fail("no file") }
-                expect(sealed.range(of: plain)) == nil
-                expect(try CryptoService().openData(sealed, password: password)) == plain
-                expect((try? FileManager.default.attributesOfItem(atPath: url.path))?[.posixPermissions] as? Int) == 0o600
+            func plan() throws -> OnePasswordImportFlow.Plan {
+                let archive = try Fixture.archive(vaults: [Fixture.vault([Fixture.item("Doc", category: "006", details: source)])],
+                                                  files: ["files/a___a.txt": Data("hi".utf8)])
+                let result = try OnePasswordImporter.parse(archive)
+                return .init(archive: archive, result: result, items: result.items)
             }
 
-            it("同じ名前のフォルダがあれば、混ぜずに別のフォルダを作る") {
-                guard let archive = try? Fixture.archive(vaults: []) else { return fail("zip failed") }
-                let folders = (0..<2).map { _ in try? Store.save([], from: archive, into: parent, folderName: "Files", password: password) }
-                expect(folders.map { $0?.lastPathComponent }) == ["Files", "Files 2"]
+            it("アイテムの添付欄に入り、取り込み直してもメモを残して重複しない") {
+                guard let plan = try? plan(),
+                      let saved = try? OnePasswordImportFlow.save(plan.attachments(notIn: harness.store), from: plan.archive,
+                                                                  to: harness.store, password: "dummy-password") else { return fail("save failed") }
+                var items = OnePasswordImporter.attaching(saved, to: plan.items)
+                expect(items[0].attachmentFields.map(\.label)) == ["a.txt"]
+                expect(try items[0].attachmentFields[0].attachment.map(harness.store.open)) == Data("hi".utf8)
+
+                guard let index = items[0].fields.firstIndex(where: { $0.kind == .attachment }),
+                      var attachment = items[0].fields[index].attachment else { return fail("no attachment") }
+                attachment.note = "memo"
+                items[0].fields[index] = items[0].fields[index].updating(value: attachment.value)
+                let again = OnePasswordImporter.attaching(saved, to: items)
+                expect(again[0].attachmentFields.count) == 1
+                expect(again[0].attachmentFields[0].attachment?.note) == "memo"
             }
 
-            it("途中で失敗したら、作ったフォルダを残さない") {
-                guard let archive = try? Fixture.archive(vaults: [], files: ["files/a___a.txt": Data([1])]),
-                      let attachments = try? OnePasswordImporter.parse(archive).attachments,
-                      let other = try? Fixture.archive(vaults: []) else { return fail("zip failed") }
-                // 別の ZIP を渡して、読み取りに失敗させる
-                expect { try Store.save(attachments + attachments, from: other, into: parent, folderName: "Files", password: password) }
+            it("途中で失敗したら、書いたファイルを残さない") {
+                guard let plan = try? plan(), let other = try? Fixture.archive(vaults: []) else { return fail("zip failed") }
+                expect { try OnePasswordImportFlow.save(plan.result.attachments, from: other, to: harness.store, password: "dummy-password") }
                     .to(throwError())
-                expect(contents(of: parent)).to(beEmpty())
-            }
-        }
-    }
-
-    private static func nameSpecs() {
-        describe("添付ファイルの保存名") {
-
-            it("別の場所を指す名前や使えない文字を無くす") {
-                var used = Set<String>()
-                expect(Store.uniqueName(for: "../../etc/passwd", used: &used)) == "_.._etc_passwd.enc"
-                expect(Store.uniqueName(for: ".hidden", used: &used)) == "hidden.enc"
-                expect(Store.uniqueName(for: "a:b\n.txt", used: &used)) == "a_b_.txt.enc"
-                expect(Store.uniqueName(for: "..", used: &used)) == "attachment.enc"
-            }
-
-            it("大文字と小文字だけが違う名前にも番号を付ける") {
-                var used = Set<String>()
-                expect(["a.png", "A.png", "a.png"].map { Store.uniqueName(for: $0, used: &used) })
-                    == ["a.png.enc", "A 2.png.enc", "a 3.png.enc"]
-            }
-
-            it("長い名前は、拡張子を残して文字の途中で切らずに縮める") {
-                var used = Set<String>()
-                let name = Store.uniqueName(for: String(repeating: "あ👨‍👩‍👧", count: 100) + ".png", used: &used)
-                expect(name.utf8.count) <= 180
-                expect(name).to(endWith(".png.enc"))
-                expect(name).toNot(contain("\u{FFFD}"))
+                expect(harness.fileNames).to(beEmpty())
             }
         }
     }
@@ -119,11 +83,12 @@ class OnePasswordImportFlowSpec: QuickSpec {
                 expect(text).to(contain(L10n.onePasswordDeleteExportFile))
             }
 
-            it("添付ファイルを保存しなかったときは、そのことを伝える") {
-                guard var plan = try? plan(files: ["files/a___a.txt": Data([1])]) else { return fail("no plan") }
-                expect(OnePasswordImportFlow.summary(of: plan, saved: true)).to(contain(L10n.onePasswordSkippedAttachmentsFormat(1)))
-                plan.savedAttachments = (1, URL(fileURLWithPath: "/dummy/Files"))
-                expect(OnePasswordImportFlow.summary(of: plan, saved: true)).to(contain(L10n.onePasswordSavedAttachmentsFormat(1, "Files")))
+            it("保存した添付ファイルの数と、パスキーが含まれないことを伝える") {
+                guard var plan = try? plan() else { return fail("no plan") }
+                plan.savedAttachmentCount = 4
+                let text = OnePasswordImportFlow.summary(of: plan, saved: true)
+                expect(text).to(contain(L10n.onePasswordSavedAttachmentsFormat(4)))
+                expect(text).to(contain(L10n.onePasswordPasskeysNotIncluded))
             }
 
             it("保存に失敗したときは、元のファイルを消すように案内しない") {

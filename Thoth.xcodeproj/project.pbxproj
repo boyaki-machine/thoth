@@ -23,8 +23,10 @@
 		6FCC01A1B2C3D4E5F607080B /* NSAlert+Thoth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FCC01A1B2C3D4E5F607080C /* NSAlert+Thoth.swift */; };
 		7D77EBDB30A3E0F6D1D09963 /* CPYThirdPartyLicensesWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 026AB29B431D59F603D1F87A /* CPYThirdPartyLicensesWindowController.swift */; };
 		AA00002100000000ABCDEF01 /* SecureMenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00001100000000ABCDEF01 /* SecureMenuItem.swift */; };
+		AA0910F000000000ABCDEF01 /* SecureAttachment.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0910EF00000000ABCDEF01 /* SecureAttachment.swift */; };
 		AA00760200000000ABCDEF01 /* SecureUserData.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00760100000000ABCDEF01 /* SecureUserData.swift */; };
 		AA00002200000000ABCDEF01 /* SecureMenuService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00001200000000ABCDEF01 /* SecureMenuService.swift */; };
+		AA0912F000000000ABCDEF01 /* SecureMenuService+Attachments.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0912EF00000000ABCDEF01 /* SecureMenuService+Attachments.swift */; };
 		AA00750200000000ABCDEF01 /* SecureMenuService+Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00750100000000ABCDEF01 /* SecureMenuService+Keychain.swift */; };
 		AA00002400000000ABCDEF01 /* CPYSecurePickerPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00001400000000ABCDEF01 /* CPYSecurePickerPanel.swift */; };
 		AA00A00D00000000ABCDEF01 /* CPYSecurePickerPanel+Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A00C00000000ABCDEF01 /* CPYSecurePickerPanel+Layout.swift */; };
@@ -34,6 +36,7 @@
 		AA00004500000000ABCDEF01 /* CPYSecurePickerPanel+Keyboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00003500000000ABCDEF01 /* CPYSecurePickerPanel+Keyboard.swift */; };
 		AA00004600000000ABCDEF01 /* CPYSecurePickerPanel+TableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00003600000000ABCDEF01 /* CPYSecurePickerPanel+TableView.swift */; };
 		AA00004700000000ABCDEF01 /* CPYSecureSubPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00003700000000ABCDEF01 /* CPYSecureSubPanel.swift */; };
+		AA0913F000000000ABCDEF01 /* ProgressSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0913EF00000000ABCDEF01 /* ProgressSheet.swift */; };
 		AA00004800000000ABCDEF01 /* CodeSignService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00003800000000ABCDEF01 /* CodeSignService.swift */; };
 		AA00004900000000ABCDEF01 /* SecureMenuItemSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00003900000000ABCDEF01 /* SecureMenuItemSpec.swift */; };
 		AA00004A00000000ABCDEF01 /* SecureMenuServiceSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00003A00000000ABCDEF01 /* SecureMenuServiceSpec.swift */; };
@@ -61,6 +64,11 @@
 		AA0000DE00000000ABCDEF01 /* SecureFieldRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000DD00000000ABCDEF01 /* SecureFieldRowView.swift */; };
 		AA0000E000000000ABCDEF01 /* SecureInfoViewSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000DF00000000ABCDEF01 /* SecureInfoViewSpec.swift */; };
 		AA0000E200000000ABCDEF01 /* SecureInfoFieldTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000E100000000ABCDEF01 /* SecureInfoFieldTemplate.swift */; };
+		AA0918F000000000ABCDEF01 /* SecureInfoSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0918EF00000000ABCDEF01 /* SecureInfoSettingsViewController.swift */; };
+		AA0917F000000000ABCDEF01 /* SecureInfoToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0917EF00000000ABCDEF01 /* SecureInfoToolbar.swift */; };
+		AA0916F000000000ABCDEF01 /* SecureAttachmentSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0916EF00000000ABCDEF01 /* SecureAttachmentSectionView.swift */; };
+		AA0915F000000000ABCDEF01 /* SecureAttachmentRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0915EF00000000ABCDEF01 /* SecureAttachmentRowView.swift */; };
+		AA0914F000000000ABCDEF01 /* CPYSecureInfoSplitViewController+Attachments.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0914EF00000000ABCDEF01 /* CPYSecureInfoSplitViewController+Attachments.swift */; };
 		AA0000E400000000ABCDEF01 /* SecureInfoKeyAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000E300000000ABCDEF01 /* SecureInfoKeyAction.swift */; };
 		AA0000E600000000ABCDEF01 /* SecureInfoKeyActionSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000E500000000ABCDEF01 /* SecureInfoKeyActionSpec.swift */; };
 		AA00A00700000000ABCDEF01 /* ShortcutHintSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A00600000000ABCDEF01 /* ShortcutHintSpec.swift */; };
@@ -79,9 +87,9 @@
 		AA0806EE00000000ABCDEF01 /* MacKeyProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0806ED00000000ABCDEF01 /* MacKeyProvider.swift */; };
 		AA0805EE00000000ABCDEF01 /* RecoveryKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0805ED00000000ABCDEF01 /* RecoveryKey.swift */; };
 		AA0804EE00000000ABCDEF01 /* SecureVault.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0804ED00000000ABCDEF01 /* SecureVault.swift */; };
-		AA0904EE00000000ABCDEF01 /* OnePasswordAttachmentStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0904ED00000000ABCDEF01 /* OnePasswordAttachmentStore.swift */; };
 		AA0903EE00000000ABCDEF01 /* OnePasswordItemBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0903ED00000000ABCDEF01 /* OnePasswordItemBuilder.swift */; };
 		AA0902EE00000000ABCDEF01 /* OnePasswordImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0902ED00000000ABCDEF01 /* OnePasswordImporter.swift */; };
+		AA0911F000000000ABCDEF01 /* SecureAttachmentStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0911EF00000000ABCDEF01 /* SecureAttachmentStore.swift */; };
 		AA0901EE00000000ABCDEF01 /* ZipArchiveReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0901ED00000000ABCDEF01 /* ZipArchiveReader.swift */; };
 		AA0000EE80000000ABCDEF01 /* CPYSecureInfoSplitViewController+Transfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000ED80000000ABCDEF01 /* CPYSecureInfoSplitViewController+Transfer.swift */; };
 		AA0000EE90000000ABCDEF01 /* SecureHistoryEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000ED90000000ABCDEF01 /* SecureHistoryEntryView.swift */; };
@@ -106,6 +114,9 @@
 		AA0813EE00000000ABCDEF01 /* RecoveryKeyPromptSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0813ED00000000ABCDEF01 /* RecoveryKeyPromptSpec.swift */; };
 		AA0810EE00000000ABCDEF01 /* SecureVaultSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0810ED00000000ABCDEF01 /* SecureVaultSpec.swift */; };
 		AA0000FF10000000ABCDEF01 /* SecureInfoActionMenuSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000FF00000000ABCDEF01 /* SecureInfoActionMenuSpec.swift */; };
+		AA0921F000000000ABCDEF01 /* SecureAttachmentFlowSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0921EF00000000ABCDEF01 /* SecureAttachmentFlowSpec.swift */; };
+		AA0920F000000000ABCDEF01 /* SecureAttachmentStoreSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0920EF00000000ABCDEF01 /* SecureAttachmentStoreSpec.swift */; };
+		AA0919F000000000ABCDEF01 /* SecureAttachmentSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0919EF00000000ABCDEF01 /* SecureAttachmentSpec.swift */; };
 		AA0000FF30000000ABCDEF01 /* SecureInfoHistorySpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000FF20000000ABCDEF01 /* SecureInfoHistorySpec.swift */; };
 		AA00010200000000ABCDEF01 /* CPYSecureInfoDetailViewController+BottomBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00010100000000ABCDEF01 /* CPYSecureInfoDetailViewController+BottomBar.swift */; };
 		AA00010600000000ABCDEF01 /* TabCapturingButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00010500000000ABCDEF01 /* TabCapturingButton.swift */; };
@@ -292,8 +303,10 @@
 		6FCC01A1B2C3D4E5F607080C /* NSAlert+Thoth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSAlert+Thoth.swift"; sourceTree = "<group>"; };
 		8460049F1FD5511A00BA733E /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
 		AA00001100000000ABCDEF01 /* SecureMenuItem.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureMenuItem.swift; sourceTree = "<group>"; };
+		AA0910EF00000000ABCDEF01 /* SecureAttachment.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureAttachment.swift; sourceTree = "<group>"; };
 		AA00760100000000ABCDEF01 /* SecureUserData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecureUserData.swift; sourceTree = "<group>"; };
 		AA00001200000000ABCDEF01 /* SecureMenuService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureMenuService.swift; sourceTree = "<group>"; };
+		AA0912EF00000000ABCDEF01 /* SecureMenuService+Attachments.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "SecureMenuService+Attachments.swift"; sourceTree = "<group>"; };
 		AA00750100000000ABCDEF01 /* SecureMenuService+Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SecureMenuService+Keychain.swift"; sourceTree = "<group>"; };
 		AA00001400000000ABCDEF01 /* CPYSecurePickerPanel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYSecurePickerPanel.swift; sourceTree = "<group>"; };
 		AA00A00C00000000ABCDEF01 /* CPYSecurePickerPanel+Layout.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CPYSecurePickerPanel+Layout.swift"; sourceTree = "<group>"; };
@@ -303,6 +316,7 @@
 		AA00003500000000ABCDEF01 /* CPYSecurePickerPanel+Keyboard.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CPYSecurePickerPanel+Keyboard.swift"; sourceTree = "<group>"; };
 		AA00003600000000ABCDEF01 /* CPYSecurePickerPanel+TableView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CPYSecurePickerPanel+TableView.swift"; sourceTree = "<group>"; };
 		AA00003700000000ABCDEF01 /* CPYSecureSubPanel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYSecureSubPanel.swift; sourceTree = "<group>"; };
+		AA0913EF00000000ABCDEF01 /* ProgressSheet.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ProgressSheet.swift; sourceTree = "<group>"; };
 		AA00003800000000ABCDEF01 /* CodeSignService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CodeSignService.swift; sourceTree = "<group>"; };
 		AA00003900000000ABCDEF01 /* SecureMenuItemSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureMenuItemSpec.swift; sourceTree = "<group>"; };
 		AA00003A00000000ABCDEF01 /* SecureMenuServiceSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureMenuServiceSpec.swift; sourceTree = "<group>"; };
@@ -330,6 +344,11 @@
 		AA0000DD00000000ABCDEF01 /* SecureFieldRowView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureFieldRowView.swift; sourceTree = "<group>"; };
 		AA0000DF00000000ABCDEF01 /* SecureInfoViewSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoViewSpec.swift; sourceTree = "<group>"; };
 		AA0000E100000000ABCDEF01 /* SecureInfoFieldTemplate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoFieldTemplate.swift; sourceTree = "<group>"; };
+		AA0918EF00000000ABCDEF01 /* SecureInfoSettingsViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoSettingsViewController.swift; sourceTree = "<group>"; };
+		AA0917EF00000000ABCDEF01 /* SecureInfoToolbar.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoToolbar.swift; sourceTree = "<group>"; };
+		AA0916EF00000000ABCDEF01 /* SecureAttachmentSectionView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureAttachmentSectionView.swift; sourceTree = "<group>"; };
+		AA0915EF00000000ABCDEF01 /* SecureAttachmentRowView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureAttachmentRowView.swift; sourceTree = "<group>"; };
+		AA0914EF00000000ABCDEF01 /* CPYSecureInfoSplitViewController+Attachments.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CPYSecureInfoSplitViewController+Attachments.swift"; sourceTree = "<group>"; };
 		AA0000E300000000ABCDEF01 /* SecureInfoKeyAction.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoKeyAction.swift; sourceTree = "<group>"; };
 		AA0000E500000000ABCDEF01 /* SecureInfoKeyActionSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoKeyActionSpec.swift; sourceTree = "<group>"; };
 		AA00A00600000000ABCDEF01 /* ShortcutHintSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShortcutHintSpec.swift; sourceTree = "<group>"; };
@@ -348,9 +367,9 @@
 		AA0806ED00000000ABCDEF01 /* MacKeyProvider.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MacKeyProvider.swift; sourceTree = "<group>"; };
 		AA0805ED00000000ABCDEF01 /* RecoveryKey.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RecoveryKey.swift; sourceTree = "<group>"; };
 		AA0804ED00000000ABCDEF01 /* SecureVault.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureVault.swift; sourceTree = "<group>"; };
-		AA0904ED00000000ABCDEF01 /* OnePasswordAttachmentStore.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OnePasswordAttachmentStore.swift; sourceTree = "<group>"; };
 		AA0903ED00000000ABCDEF01 /* OnePasswordItemBuilder.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OnePasswordItemBuilder.swift; sourceTree = "<group>"; };
 		AA0902ED00000000ABCDEF01 /* OnePasswordImporter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OnePasswordImporter.swift; sourceTree = "<group>"; };
+		AA0911EF00000000ABCDEF01 /* SecureAttachmentStore.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureAttachmentStore.swift; sourceTree = "<group>"; };
 		AA0901ED00000000ABCDEF01 /* ZipArchiveReader.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ZipArchiveReader.swift; sourceTree = "<group>"; };
 		AA0000ED80000000ABCDEF01 /* CPYSecureInfoSplitViewController+Transfer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CPYSecureInfoSplitViewController+Transfer.swift"; sourceTree = "<group>"; };
 		AA0000ED90000000ABCDEF01 /* SecureHistoryEntryView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureHistoryEntryView.swift; sourceTree = "<group>"; };
@@ -375,6 +394,9 @@
 		AA0813ED00000000ABCDEF01 /* RecoveryKeyPromptSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RecoveryKeyPromptSpec.swift; sourceTree = "<group>"; };
 		AA0810ED00000000ABCDEF01 /* SecureVaultSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureVaultSpec.swift; sourceTree = "<group>"; };
 		AA0000FF00000000ABCDEF01 /* SecureInfoActionMenuSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoActionMenuSpec.swift; sourceTree = "<group>"; };
+		AA0921EF00000000ABCDEF01 /* SecureAttachmentFlowSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureAttachmentFlowSpec.swift; sourceTree = "<group>"; };
+		AA0920EF00000000ABCDEF01 /* SecureAttachmentStoreSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureAttachmentStoreSpec.swift; sourceTree = "<group>"; };
+		AA0919EF00000000ABCDEF01 /* SecureAttachmentSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureAttachmentSpec.swift; sourceTree = "<group>"; };
 		AA0000FF20000000ABCDEF01 /* SecureInfoHistorySpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoHistorySpec.swift; sourceTree = "<group>"; };
 		AA00010100000000ABCDEF01 /* CPYSecureInfoDetailViewController+BottomBar.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CPYSecureInfoDetailViewController+BottomBar.swift"; sourceTree = "<group>"; };
 		AA00010500000000ABCDEF01 /* TabCapturingButton.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TabCapturingButton.swift; sourceTree = "<group>"; };
@@ -591,6 +613,11 @@
 				AA0000E700000000ABCDEF01 /* CPYSecureInfoSplitViewController+Keyboard.swift */,
 				AA0000E300000000ABCDEF01 /* SecureInfoKeyAction.swift */,
 				AA0000E100000000ABCDEF01 /* SecureInfoFieldTemplate.swift */,
+				AA0918EF00000000ABCDEF01 /* SecureInfoSettingsViewController.swift */,
+				AA0917EF00000000ABCDEF01 /* SecureInfoToolbar.swift */,
+				AA0916EF00000000ABCDEF01 /* SecureAttachmentSectionView.swift */,
+				AA0915EF00000000ABCDEF01 /* SecureAttachmentRowView.swift */,
+				AA0914EF00000000ABCDEF01 /* CPYSecureInfoSplitViewController+Attachments.swift */,
 				AA0000DD00000000ABCDEF01 /* SecureFieldRowView.swift */,
 				AA0000D300000000ABCDEF01 /* CPYSecureInfoListViewController.swift */,
 				AA0000D500000000ABCDEF01 /* CPYSecureInfoDetailViewController.swift */,
@@ -625,6 +652,7 @@
 				FAA4BCCB2163DC9100FF5D18 /* AccessibilityService.swift */,
 				AA00050100000000ABCDEF01 /* LoginItemService.swift */,
 				AA00001200000000ABCDEF01 /* SecureMenuService.swift */,
+				AA0912EF00000000ABCDEF01 /* SecureMenuService+Attachments.swift */,
 				AA00750100000000ABCDEF01 /* SecureMenuService+Keychain.swift */,
 				AA0000ED70000000ABCDEF01 /* SecureItemsTransfer.swift */,
 				AA0807ED00000000ABCDEF01 /* SecureMenuService+Vault.swift */,
@@ -632,9 +660,9 @@
 				AA0806ED00000000ABCDEF01 /* MacKeyProvider.swift */,
 				AA0805ED00000000ABCDEF01 /* RecoveryKey.swift */,
 				AA0804ED00000000ABCDEF01 /* SecureVault.swift */,
-				AA0904ED00000000ABCDEF01 /* OnePasswordAttachmentStore.swift */,
 				AA0903ED00000000ABCDEF01 /* OnePasswordItemBuilder.swift */,
 				AA0902ED00000000ABCDEF01 /* OnePasswordImporter.swift */,
+				AA0911EF00000000ABCDEF01 /* SecureAttachmentStore.swift */,
 				AA0901ED00000000ABCDEF01 /* ZipArchiveReader.swift */,
 				AA0001A100000000ABCDEF01 /* SecureItemSearch.swift */,
 				AA00003800000000ABCDEF01 /* CodeSignService.swift */,
@@ -735,6 +763,7 @@
 				FA1DB4CE1DDCB479007F95C8 /* CPYClipData.swift */,
 				FA1DB4CF1DDCB479007F95C8 /* CPYDraggedData.swift */,
 				AA00001100000000ABCDEF01 /* SecureMenuItem.swift */,
+				AA0910EF00000000ABCDEF01 /* SecureAttachment.swift */,
 				AA00760100000000ABCDEF01 /* SecureUserData.swift */,
 			);
 			path = Models;
@@ -772,6 +801,7 @@
 				AA00003500000000ABCDEF01 /* CPYSecurePickerPanel+Keyboard.swift */,
 				AA00003600000000ABCDEF01 /* CPYSecurePickerPanel+TableView.swift */,
 				AA00003700000000ABCDEF01 /* CPYSecureSubPanel.swift */,
+				AA0913EF00000000ABCDEF01 /* ProgressSheet.swift */,
 				AA00090200000000ABCDEF01 /* PickerPanelSupport.swift */,
 				AA00A00A00000000ABCDEF01 /* PickerPanelParts.swift */,
 				AA00003C00000000ABCDEF01 /* CPYPasswordGeneratorWindowController.swift */,
@@ -977,6 +1007,9 @@
 				AA00052300000000ABCDEF01 /* FieldCipherSpec.swift */,
 				AA00051900000000ABCDEF01 /* DataCleanServiceSpec.swift */,
 				AA0000FF00000000ABCDEF01 /* SecureInfoActionMenuSpec.swift */,
+				AA0921EF00000000ABCDEF01 /* SecureAttachmentFlowSpec.swift */,
+				AA0920EF00000000ABCDEF01 /* SecureAttachmentStoreSpec.swift */,
+				AA0919EF00000000ABCDEF01 /* SecureAttachmentSpec.swift */,
 				AA0000FF20000000ABCDEF01 /* SecureInfoHistorySpec.swift */,
 				AA0000E900000000ABCDEF01 /* SecureInfoCommitFlowSpec.swift */,
 				AA0000E500000000ABCDEF01 /* SecureInfoKeyActionSpec.swift */,
@@ -1257,8 +1290,10 @@
 				FA1DB4D21DDCB479007F95C8 /* CPYAppInfo.swift in Sources */,
 				FAE911B91DE045E2008A4BEC /* HotKeyService.swift in Sources */,
 				AA00002100000000ABCDEF01 /* SecureMenuItem.swift in Sources */,
+				AA0910F000000000ABCDEF01 /* SecureAttachment.swift in Sources */,
 				AA00760200000000ABCDEF01 /* SecureUserData.swift in Sources */,
 				AA00002200000000ABCDEF01 /* SecureMenuService.swift in Sources */,
+				AA0912F000000000ABCDEF01 /* SecureMenuService+Attachments.swift in Sources */,
 				AA00750200000000ABCDEF01 /* SecureMenuService+Keychain.swift in Sources */,
 				AA0000EE70000000ABCDEF01 /* SecureItemsTransfer.swift in Sources */,
 				AA0807EE00000000ABCDEF01 /* SecureMenuService+Vault.swift in Sources */,
@@ -1266,9 +1301,9 @@
 				AA0806EE00000000ABCDEF01 /* MacKeyProvider.swift in Sources */,
 				AA0805EE00000000ABCDEF01 /* RecoveryKey.swift in Sources */,
 				AA0804EE00000000ABCDEF01 /* SecureVault.swift in Sources */,
-				AA0904EE00000000ABCDEF01 /* OnePasswordAttachmentStore.swift in Sources */,
 				AA0903EE00000000ABCDEF01 /* OnePasswordItemBuilder.swift in Sources */,
 				AA0902EE00000000ABCDEF01 /* OnePasswordImporter.swift in Sources */,
+				AA0911F000000000ABCDEF01 /* SecureAttachmentStore.swift in Sources */,
 				AA0901EE00000000ABCDEF01 /* ZipArchiveReader.swift in Sources */,
 				AA0001A200000000ABCDEF01 /* SecureItemSearch.swift in Sources */,
 				AA00004800000000ABCDEF01 /* CodeSignService.swift in Sources */,
@@ -1282,6 +1317,7 @@
 				AA00004500000000ABCDEF01 /* CPYSecurePickerPanel+Keyboard.swift in Sources */,
 				AA00004600000000ABCDEF01 /* CPYSecurePickerPanel+TableView.swift in Sources */,
 				AA00004700000000ABCDEF01 /* CPYSecureSubPanel.swift in Sources */,
+				AA0913F000000000ABCDEF01 /* ProgressSheet.swift in Sources */,
 				AA00090100000000ABCDEF01 /* PickerPanelSupport.swift in Sources */,
 				AA00A00B00000000ABCDEF01 /* PickerPanelParts.swift in Sources */,
 				AA0000D200000000ABCDEF01 /* SecureInfoEditor.swift in Sources */,
@@ -1308,6 +1344,11 @@
 				AA0000E800000000ABCDEF01 /* CPYSecureInfoSplitViewController+Keyboard.swift in Sources */,
 				AA0000E400000000ABCDEF01 /* SecureInfoKeyAction.swift in Sources */,
 				AA0000E200000000ABCDEF01 /* SecureInfoFieldTemplate.swift in Sources */,
+				AA0918F000000000ABCDEF01 /* SecureInfoSettingsViewController.swift in Sources */,
+				AA0917F000000000ABCDEF01 /* SecureInfoToolbar.swift in Sources */,
+				AA0916F000000000ABCDEF01 /* SecureAttachmentSectionView.swift in Sources */,
+				AA0915F000000000ABCDEF01 /* SecureAttachmentRowView.swift in Sources */,
+				AA0914F000000000ABCDEF01 /* CPYSecureInfoSplitViewController+Attachments.swift in Sources */,
 				AA0000DE00000000ABCDEF01 /* SecureFieldRowView.swift in Sources */,
 				AA0000D400000000ABCDEF01 /* CPYSecureInfoListViewController.swift in Sources */,
 				AA0000D600000000ABCDEF01 /* CPYSecureInfoDetailViewController.swift in Sources */,
@@ -1405,6 +1446,9 @@
 				AA00052400000000ABCDEF01 /* FieldCipherSpec.swift in Sources */,
 				AA00051A00000000ABCDEF01 /* DataCleanServiceSpec.swift in Sources */,
 				AA0000FF10000000ABCDEF01 /* SecureInfoActionMenuSpec.swift in Sources */,
+				AA0921F000000000ABCDEF01 /* SecureAttachmentFlowSpec.swift in Sources */,
+				AA0920F000000000ABCDEF01 /* SecureAttachmentStoreSpec.swift in Sources */,
+				AA0919F000000000ABCDEF01 /* SecureAttachmentSpec.swift in Sources */,
 				AA0000FF30000000ABCDEF01 /* SecureInfoHistorySpec.swift in Sources */,
 				AA0000EA00000000ABCDEF01 /* SecureInfoCommitFlowSpec.swift in Sources */,
 				AA0000E600000000ABCDEF01 /* SecureInfoKeyActionSpec.swift in Sources */,

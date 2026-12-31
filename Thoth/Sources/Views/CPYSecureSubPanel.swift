@@ -270,7 +270,7 @@ final class CPYSecureSubPanel: NSPanel {
         if field.isPassword { return "key" }
         switch field.kind {
         case .url: return "link"
-        case .plain, .note, .secretNote, .totp: return "text.alignleft"
+        case .plain, .note, .secretNote, .totp, .attachment: return "text.alignleft"
         }
     }
 

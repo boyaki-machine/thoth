@@ -18,10 +18,18 @@ import UniformTypeIdentifiers
 // 作ってしまい、ユーザーが既存のバックアップを空で上書きする事故につながる。
 extension CPYSecureInfoSplitViewController {
 
-    /// ⋯ メニューの入出力を、それぞれの処理につなぐ
-    func connectTransferActions() {
-        listViewController.onImportRequested = { [weak self] in self?.presentImport() }
-        listViewController.onExportRequested = { [weak self] in self?.presentExport() }
+    /// 上部のボタンを、それぞれの処理につなぐ
+    func connectToolbar() {
+        toolbar.onAddItem = { [weak self] in self?.addItem() }
+        toolbar.onUndo = { [weak self] in self?.performUndo() }
+        toolbar.onRedo = { [weak self] in self?.performRedo() }
+        toolbar.onImport = { [weak self] in self?.presentImport() }
+        toolbar.onExport = { [weak self] in self?.presentExport() }
+        toolbar.onSettings = { [weak self] in self?.presentSettings() }
+    }
+
+    func updateToolbar() {
+        toolbar.update(undo: undoStack.undoAction, redo: undoStack.redoAction, isReadOnly: editor.isReadOnly)
     }
 
     /// 入出力を受け付けられる状態か
@@ -163,7 +171,7 @@ extension CPYSecureInfoSplitViewController {
     // MARK: - Helpers
 
     /// 閉じられていないウィンドウ。閉じた後にシートを出すと、認証なしで画面が戻るおそれがある
-    private var openWindow: NSWindow? {
+    var openWindow: NSWindow? {
         guard let window = view.window, window.isVisible || window.isMiniaturized else { return nil }
         return window
     }

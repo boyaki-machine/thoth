@@ -35,13 +35,18 @@ final class OnePasswordImportFlow {
         let archive: ZipArchiveReader
         let result: OnePasswordImporter.Result
         var items: [SecureMenuItem]
-        /// 保存した添付ファイルの数と場所。保存しなかったら nil
-        var savedAttachments: (count: Int, folder: URL)?
+        /// 保存した添付ファイルの数
+        var savedAttachmentCount = 0
 
-        /// 取り込むアイテムに付いているもの。取り込み済みとして飛ばすアイテムのファイルは保存しない
-        var attachments: [OnePasswordImporter.Attachment] {
-            let itemIDs = Set(items.map(\.itemID))
-            return result.attachments.filter { attachment in attachment.itemID.map(itemIDs.contains) ?? true }
+        /// これから保存する添付ファイル。取り込み済みとして飛ばすアイテムのものと、
+        /// 既に添付欄に入っていて本体もあるものは、保存し直さない
+        func attachments(notIn store: SecureAttachmentStore) -> [OnePasswordImporter.Attachment] {
+            let fields = Dictionary(items.map { ($0.itemID, $0.fields) }, uniquingKeysWith: { first, _ in first })
+            return result.attachments.filter { attachment in
+                guard let fields = fields[attachment.itemID] else { return false }
+                let current = fields.first { $0.fieldID == attachment.fieldID }?.attachment
+                return current.map { !store.contains($0.fileID) } ?? true
+            }
         }
     }
 
@@ -73,15 +78,16 @@ final class OnePasswordImportFlow {
         }
         let existing = Dictionary(saved.map { ($0.itemID, $0) }, uniquingKeysWith: { first, _ in first })
         let count = plan.items.filter { existing[$0.itemID] != nil }.count
-        guard count > 0 else { return askAttachments(plan) }
+        guard count > 0 else { return saveAttachments(plan) }
 
         let alert = makeAlert(L10n.onePasswordExistingItemsFormat(count),
                               buttons: [L10n.onePasswordAddNewOnly, L10n.onePasswordUpdateExisting, L10n.cancel])
         alert.beginSheetModal(for: window) { [weak self] response in
-            guard response != .alertThirdButtonReturn else { return }
+            // ボタン以外で閉じたとき（画面ロックなど）に、取り込みを始めない
+            guard [.alertFirstButtonReturn, .alertSecondButtonReturn].contains(response) else { return }
             var plan = plan
             plan.items = Self.items(plan.items, existing: existing, updatesExisting: response == .alertSecondButtonReturn)
-            self?.askAttachments(plan)
+            self?.saveAttachments(plan)
         }
     }
 
@@ -94,61 +100,54 @@ final class OnePasswordImportFlow {
         }
     }
 
-    private func askAttachments(_ plan: Plan) {
+    /// 添付ファイルを暗号化して保存し、アイテムの添付欄に入れる
+    private func saveAttachments(_ plan: Plan) {
         guard let window = window() else { return }
-        guard !plan.attachments.isEmpty else { return finish(plan) }
-        let alert = makeAlert(L10n.onePasswordAttachmentsFoundFormat(plan.attachments.count),
-                              buttons: [L10n.onePasswordChooseFolder, L10n.onePasswordNamesOnly, L10n.cancel])
-        alert.beginSheetModal(for: window) { [weak self] response in
-            switch response {
-            case .alertFirstButtonReturn:  self?.askPassword(plan)
-            case .alertSecondButtonReturn: self?.finish(plan)
-            default: break
-            }
+        let store = SecureAttachmentStore.current
+        let attachments = plan.attachments(notIn: store)
+        guard !attachments.isEmpty else { return finish(plan, on: store) }
+        guard let password = AppEnvironment.current.secureMenuService.ensureAttachmentPassword() else {
+            return showNotice(L10n.secureInfoSaveFailed, style: .warning)
         }
-    }
-
-    private func askPassword(_ plan: Plan) {
-        guard let window = window() else { return }
-        SecureTransferPasswordPrompt(purpose: .attachments).present(for: window) { [weak self] password in
-            self?.chooseFolder(plan, password: password)
-        }
-    }
-
-    private func chooseFolder(_ plan: Plan, password: String) {
-        guard let window = window() else { return }
-        let panel = NSOpenPanel()
-        panel.canChooseFiles = false
-        panel.canChooseDirectories = true
-        panel.canCreateDirectories = true
-        panel.beginSheetModal(for: window) { [weak self] response in
-            guard response == .OK, let parent = panel.url else { return }
-            self?.saveAttachments(plan, into: parent, password: password)
-        }
-    }
-
-    private func saveAttachments(_ plan: Plan, into parent: URL, password: String) {
-        guard let window = window() else { return }
-        let attachments = plan.attachments
         progress.show(L10n.onePasswordSavingAttachments, on: window)
         SecureExportFlow.runInBackground({
-            try OnePasswordAttachmentStore.save(attachments, from: plan.archive, into: parent,
-                                                folderName: L10n.onePasswordAttachmentsFolder, password: password)
+            try Self.save(attachments, from: plan.archive, to: store, password: password)
         }, completion: { [weak self] outcome in
             self?.progress.hide()
             switch outcome {
-            case .success(let folder):
-                var plan = plan
-                plan.savedAttachments = (attachments.count, folder)
-                self?.finish(plan)
-            case .failure(let error):
-                self?.showError(error)
+            case .success(let saved): self?.finish(plan, saved: saved, on: store)
+            case .failure(let error): self?.showError(error)
             }
         })
     }
 
-    private func finish(_ plan: Plan) {
+    typealias SavedAttachment = (source: OnePasswordImporter.Attachment, file: SecureAttachment)
+
+    /// すべて保存する。1 つでも失敗したら、書いたファイルを消して失敗を返す
+    static func save(_ attachments: [OnePasswordImporter.Attachment], from archive: ZipArchiveReader,
+                     to store: SecureAttachmentStore, password: String) throws -> [SavedAttachment] {
+        var saved: [SavedAttachment] = []
+        do {
+            for attachment in attachments {
+                try autoreleasepool {
+                    saved.append((attachment, try store.save(archive.read(attachment.entry), password: password)))
+                }
+            }
+        } catch {
+            store.delete(Set(saved.map(\.file.fileID)))
+            throw error
+        }
+        return saved
+    }
+
+    private func finish(_ plan: Plan, saved files: [SavedAttachment] = [], on store: SecureAttachmentStore) {
+        var plan = plan
+        plan.items = OnePasswordImporter.attaching(files, to: plan.items)
+        plan.savedAttachmentCount = files.count
+        // ウィンドウが閉じられていたら apply は失敗する。どのアイテムにも付かないファイルは残さない
         let saved = plan.items.isEmpty || apply(plan.items)
+        // 保存を確かめられなかっただけで、使われているおそれもあるので、完全には消さない
+        if !saved { store.moveToTrash(Set(files.map(\.file.fileID))) }
         showNotice(Self.summary(of: plan, saved: saved), style: saved ? .informational : .warning)
     }
 
@@ -157,10 +156,8 @@ final class OnePasswordImportFlow {
     /// 結果の文面（純粋関数）。取り込めなかったものがあれば、必ず数を伝える
     static func summary(of plan: Plan, saved: Bool) -> String {
         var lines = [saved ? L10n.importedSecureItemsFormat(plan.items.count) : L10n.secureInfoSaveFailed]
-        if let attachments = plan.savedAttachments {
-            lines.append(L10n.onePasswordSavedAttachmentsFormat(attachments.count, attachments.folder.lastPathComponent))
-        } else if !plan.attachments.isEmpty {
-            lines.append(L10n.onePasswordSkippedAttachmentsFormat(plan.attachments.count))
+        if saved, plan.savedAttachmentCount > 0 {
+            lines.append(L10n.onePasswordSavedAttachmentsFormat(plan.savedAttachmentCount))
         }
         if plan.result.missingAttachmentCount > 0 {
             lines.append(L10n.onePasswordMissingAttachmentsFormat(plan.result.missingAttachmentCount))
@@ -168,7 +165,7 @@ final class OnePasswordImportFlow {
         if plan.result.unreadableItemCount > 0 {
             lines.append(L10n.onePasswordUnreadableItemsFormat(plan.result.unreadableItemCount))
         }
-        if saved { lines.append(L10n.onePasswordDeleteExportFile) }
+        if saved { lines += [L10n.onePasswordPasskeysNotIncluded, L10n.onePasswordDeleteExportFile] }
         return lines.joined(separator: "\n\n")
     }
 
@@ -191,36 +188,5 @@ final class OnePasswordImportFlow {
     private func showError(_ error: Error) {
         let error = error is ZipArchiveReader.ZipError ? OnePasswordImporter.ImportError.invalidFile : error
         showNotice(error.localizedDescription, style: .warning)
-    }
-}
-
-// MARK: - ProgressSheet
-
-/// 時間のかかる処理の間に出すシート。終わるまでウィンドウを操作させず、打ちかけの内容との食い違いを防ぐ
-private final class ProgressSheet {
-
-    private var panel: NSPanel?
-
-    func show(_ message: String, on window: NSWindow) {
-        let indicator = NSProgressIndicator()
-        indicator.style = .spinning
-        indicator.controlSize = .small
-        indicator.startAnimation(nil)
-        let stack = NSStackView(views: [indicator, NSTextField(labelWithString: message)])
-        stack.spacing = 10
-        stack.edgeInsets = NSEdgeInsets(top: 20, left: 24, bottom: 20, right: 24)
-
-        let panel = NSPanel(contentRect: NSRect(origin: .zero, size: stack.fittingSize), styleMask: [.titled],
-                            backing: .buffered, defer: false)
-        panel.contentView = stack
-        self.panel = panel
-        window.beginSheet(panel)
-    }
-
-    func hide() {
-        guard let panel = panel else { return }
-        panel.sheetParent?.endSheet(panel)
-        panel.orderOut(nil)
-        self.panel = nil
     }
 }

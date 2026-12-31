@@ -55,6 +55,7 @@ extension CPYSecureInfoSplitViewController {
             switch character {
             case "z": return isEditingText ? nil : .redo
             case "n": return .addField
+            case "a": return .attachFile
             default:  return nil
             }
         }
@@ -65,6 +66,7 @@ extension CPYSecureInfoSplitViewController {
             case "s": return .save
             case "n": return .addItem
             case "w": return .close
+            case ",": return .openSettings
             // 入力中でも効かせる。パスワード欄を編集している最中こそ使いたい操作で、
             // ⌘G は AppKit の標準編集操作と衝突しない
             case "g": return .generatePassword
@@ -136,6 +138,10 @@ extension CPYSecureInfoSplitViewController {
             presentPasswordGenerator()
         case .addField:
             detailViewController.openAddFieldMenu()
+        case .attachFile:
+            presentAttachPanel()
+        case .openSettings:
+            presentSettings()
         case .copyField(let number):
             detailViewController.copyRow(number: number)
         case .toggleReveal:
@@ -159,5 +165,28 @@ extension CPYSecureInfoSplitViewController {
         } else {
             moveSelectedItem(by: offset)
         }
+    }
+}
+
+// MARK: - Move
+
+extension CPYSecureInfoSplitViewController {
+
+    /// フォーカスのあるフィールド行を上下に動かす（Ctrl+j / Ctrl+k）
+    func moveFocusedField(by offset: Int) {
+        guard let row = detailViewController.focusedRow else { NSSound.beep(); return }
+        guard let index = detailViewController.fieldRows.firstIndex(where: { $0 === row }) else { return }
+        moveField(fieldID: row.field.fieldID, toIndex: index + offset)
+    }
+
+    /// 選択中アイテムを一覧内で上下に動かす（Ctrl+j / Ctrl+k）。
+    /// 絞り込み中は見えている順と保存順が一致しないため行わない
+    func moveSelectedItem(by offset: Int) {
+        guard let item = editor.selectedItem,
+              let index = editor.items.firstIndex(where: { $0.itemID == item.itemID }) else {
+            NSSound.beep()
+            return
+        }
+        reorderItem(itemID: item.itemID, toIndex: index + offset)
     }
 }

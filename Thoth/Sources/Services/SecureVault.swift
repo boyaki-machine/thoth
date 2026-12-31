@@ -158,6 +158,7 @@ final class SecureVaultSession {
         var sealed = userData
         sealed.items = try userData.items.map { try mapValues(of: $0, needsMapping: { needsSealing($0, in: $1) }, transform: seal) }
         if let password = userData.cryptoPassword { sealed.cryptoPassword = try seal(password, context: Self.cryptoPasswordContext) }
+        sealed.attachmentPassword = try userData.attachmentPassword.map { try seal($0, context: Self.attachmentPasswordContext) }
         let box = try AES.GCM.seal(JSONEncoder().encode(sealed), using: bodyKey,
                                    authenticating: header(hasCryptoPassword: userData.hasCryptoPassword))
         return try box.combined.unwrapped()
@@ -176,6 +177,7 @@ final class SecureVaultSession {
         var userData = try openBody(vault)
         userData.items = try userData.items.map { try mapValues(of: $0, needsMapping: { value, _ in Self.isSealed(value) }, transform: open) }
         userData.cryptoPassword = try userData.cryptoPassword.map { try open($0, context: Self.cryptoPasswordContext) }
+        userData.attachmentPassword = try userData.attachmentPassword.map { try open($0, context: Self.attachmentPasswordContext) }
         return userData
     }
 
@@ -187,6 +189,7 @@ final class SecureVaultSession {
     // MARK: - Values
 
     private static let cryptoPasswordContext = "crypto-password"
+    private static let attachmentPasswordContext = "attachment-password"
 
     static func isSealed(_ value: String) -> Bool { value.hasPrefix(sealedPrefix) }
 
@@ -206,6 +209,12 @@ final class SecureVaultSession {
         var mapped = item
         mapped.fields = try item.fields.map { field in
             func map(_ value: String) throws -> String {
+                // 添付ファイルはパスワードだけを包む。メモは、開かずに絞り込めるように残す
+                if field.kind == .attachment, var attachment = SecureAttachment(value: value) {
+                    guard needsMapping(attachment.password, field) else { return value }
+                    attachment.password = try transform(attachment.password, field.fieldID)
+                    return attachment.value
+                }
                 return needsMapping(value, field) ? try transform(value, field.fieldID) : value
             }
             let history = try field.history.map {

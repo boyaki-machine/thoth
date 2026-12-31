@@ -67,13 +67,16 @@ final class SecureExportFlow {
         // パネルを開いている間に読めなくなった場合に備え、exportData 側で読めたことを確かめる
         do {
             let data = try SecureItemsTransfer.exportData(using: service)
+            let attachmentCount = service.loadAllItems().attachments.count
             Self.runInBackground({
                 try SecureItemsTransfer.writeOwnerOnly(SecureItemsTransfer.seal(data, password: password), to: url)
             }, completion: { [weak self] result in
                 switch result {
                 case .success:
                     if let completion = completion { return completion() }
-                    NSAlert.showNotice(message: L10n.exportSecureItems, informative: L10n.exportedSecureItems,
+                    var message = L10n.exportedSecureItems
+                    if attachmentCount > 0 { message += "\n\n" + L10n.secureAttachmentsNotExportedFormat(attachmentCount) }
+                    NSAlert.showNotice(message: L10n.exportSecureItems, informative: message,
                                        style: .informational, for: self?.openWindow)
                 case .failure(let error):
                     self?.showError(error)

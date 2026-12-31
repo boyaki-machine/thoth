@@ -180,7 +180,7 @@ class SecureMenuItemSpec: QuickSpec {
             // 将来 contentKind に未知の値が入っても、kind の解釈にフォールバックする
             it("Falls back to the kind key when contentKind is unknown") {
                 let json = """
-                [{"label":"X","value":"v","isPassword":false,"kind":"totp","contentKind":"attachment"}]
+                [{"label":"X","value":"v","isPassword":false,"kind":"totp","contentKind":"kind-from-the-future"}]
                 """
                 let decoded = try? JSONDecoder().decode([SecureMenuItem.Field].self, from: Data(json.utf8))
                 expect(decoded?.first?.kind) == SecureMenuItem.Field.Kind.totp

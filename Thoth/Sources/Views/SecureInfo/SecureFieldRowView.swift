@@ -33,6 +33,9 @@ final class SecureFieldRowView: NSView {
 
     /// レイアウト定数（組み立ては +Layout.swift）
     enum Layout {
+        /// 「セキュアメニューに出さない」の印の幅
+        static let hiddenMarkWidth: CGFloat = 18
+
         static let labelWidth: CGFloat    = 104
         static let spacing: CGFloat       = 12
         static let buttonSize: CGFloat    = 26
@@ -118,6 +121,8 @@ final class SecureFieldRowView: NSView {
     /// 行全体を掴めるようにすると、値欄のテキスト選択ドラッグと衝突する
     let dragHandle = NSImageView()
     let labelField = NSTextField(labelWithString: "")
+    /// セキュアメニューに出さない設定だと分かる印
+    let hiddenMark = NSImageView()
     let valueField = NSTextField(labelWithString: "")
     let noteTextView = NSTextView()
     let revealButton = NSButton()

@@ -129,7 +129,9 @@ An item can hold several fields, each of one of these kinds.
 | **Memo** | Multi-line notes such as a contract number, support contact, or what the credential is for | **Not shown** (too long for the panel — Secure Info window only), but its body is still searchable |
 | **Secret Memo** | Multi-line values that should be masked, such as an SSH private key or recovery codes | Shown as `••••••••`, can be pasted |
 | **TOTP** | One-time password | Current code and remaining seconds are shown; typed on selection |
-For information you only look up and never paste, turn on **Hide from Secure Menu** in the row's **⋯** menu. The field stays in the Secure Info window and can still be found by searching.
+| **Reference Text** | Information you only look up and never paste | **Not shown** (can still be found by searching) |
+
+Fields of other kinds can also be taken out of the picker panel by turning on **Hide from Secure Menu** in the row's **⋯** menu. Hidden fields have a small mark next to the label.
 
 **Step 1 — Register your credentials**
 
@@ -137,14 +139,14 @@ Choose **Secure Info** from the main menu (**⌘⇧V**, also launchable with the
 
 Pick an item in the left pane and edit its contents in the right pane.
 
-1. Click **+** at the bottom left to add an item, then enter its **title** (e.g. "GitHub", "AWS Console")
-2. Use **Add Field** at the bottom right to choose a kind (Text / Password / URL / Memo / Secret Memo)
+1. Click **+ Item** at the top to add an item, then enter its **title** (e.g. "GitHub", "AWS Console")
+2. Use **Add Field** at the bottom right to choose a kind (Text / Password / URL / Memo / Secret Memo / Reference Text)
 3. Fill in the **label** (e.g. "Password") and the **value**
 4. To add TOTP, use **Add TOTP...** at the bottom of the **Add Field** menu to import an otpauth URI / QR code
 5. Use **Password Generator...** (**⌘G**) to create a password, then **Copy** it and paste it into the value field (reveal a masked field with 👁 first)
 6. Edits are saved automatically (**⌘S** saves explicitly)
 
-Export / Import live in the **⋯** menu at the bottom of the left pane, together with undo / redo.
+Undo / redo, **Import / Export** and **Settings** are at the top of the window.
 
 | Action | Key |
 |---|---|
@@ -156,13 +158,29 @@ Export / Import live in the **⋯** menu at the bottom of the left pane, togethe
 | Copy the 1st–9th value from the top | `⌘1`–`⌘9` |
 | Show / hide a value | `⌘Y` |
 | Add a field | `⇧⌘N` |
+| Attach files | `⇧⌘A` |
 | Generate a password | `⌘G` |
 | Undo / redo | `⌘Z` / `⌘⇧Z` |
+| Secure Info settings | `⌘,` |
 | Save / close the window | `⌘S` / `⌘W`, `Esc` |
 
 **Hold ⌘ to see the keys available in the current window on its buttons.** This works in Secure Info as well as in the Preferences, snippet editor, encryption and password generation windows.
 
 The **⋯** on each row holds reordering, value history, deletion, and **Always Hide the Value** (which masks a text or URL value the same way as a password).
+
+**Attach files**
+
+Files such as contracts or key files can be added to **Attachments** at the bottom of an item. Click **Attach Files...** or drag files onto the window. Attachments do not appear in the secure menu.
+
+- **Download**: click ⬇, or drag the row to the Finder. Downloaded files are not encrypted. The original files you attached also stay where they were
+- Each file can have a **memo**. The date it was attached is recorded automatically
+- Use the row's **⋯** to replace, rename or delete a file. `⌘Z` undoes a mistake. Stored files that are no longer used are moved (still encrypted) to the macOS Trash when you close the window
+- Up to 200 MB per file. Combine a folder into a single file, such as a ZIP archive, before attaching it
+
+Thoth stores the files encrypted. **Settings** at the top (`⌘,`) lets you change the following.
+
+- **Location**: the default is `~/Library/Application Support/Thoth/Attachments`. If you choose another place, a `Thoth Attachments` folder is created in it and the stored files are moved
+- **Password**: all attachments use the same one. It is created automatically when you attach the first file, so you normally never enter it. **If you also keep a copy outside Thoth, you can open the attachments even if the keychain is lost** (in the Encrypt / Decrypt window or with `openssl`). Changing it re-encrypts every file
 
 **Step 2 — Paste a credential**
 
@@ -409,14 +427,16 @@ Pick a section in the list on the left, or press `⌘1`–`⌘8`.
 
 - **Excluded apps**: register apps whose content you don't want in history (e.g. password managers). Also, copies carrying a concealed marker such as `org.nspasteboard.ConcealedType` (e.g. copies from other password managers) are automatically kept out of history regardless of the exclude list.
 - **Save debug information (beta)**: turn this on only when helping to investigate a problem (off by default). While it is on, the steps of pasting and of showing the menus (such as "hotkey received", "authentication succeeded" or "the target app came to the front") are saved with timestamps to `~/Library/Logs/Thoth/debug.log`. **Copied content, secure item values or names, and the names of the apps you use are never saved.** "Show" lets you check the contents at any time, and turning it off deletes the file. Nothing is recorded while it is off.
-- **Secure item Export / Import**: from the **⋯** menu in the Secure Info window, you can export/import secure items and the fingerprint password as a file. This is useful for backups and for using the same information across multiple machines.
+- **Secure item Export / Import**: from **Import / Export** in the Secure Info window, you can export/import secure items and the fingerprint password as a file. This is useful for backups and for using the same information across multiple machines.
   - The exported file (`.json.enc`) is encrypted with a password you set at that moment (12 characters or more). **If you forget the password, nobody can open the file.** Keep it outside Thoth as well, for example in a password manager.
   - The format is the same as for file encryption, so you can turn it back into JSON with the [openssl command](#decrypting-with-openssl-recovery-without-thoth) even without Thoth. The JSON schema is described in [docs/DESIGN.md](docs/DESIGN.md).
+  - **Attached files are not included.** When moving to another Mac, copy the attachment folder too, and choose it in **Settings** on the new Mac.
   - Plaintext JSON files exported by v1.6.6 or earlier can still be imported. Delete plaintext files you no longer need.
   - To import into Thoth v1.6.6 or earlier, decrypt the file in the Encrypt / Decrypt window first.
 - **Importing from 1Password**: the same **Import...** also reads a 1Password export file (`.1pux`). In 1Password, choose **File → Export** and pick the 1PUX format (CSV is not supported).
   - Items of every category are imported. Information you do not paste, such as tags, dates and leftover web form fields, is imported as hidden from the secure menu.
-  - Attachments are encrypted with a password you set at that moment and saved to a folder you choose. Turn them back into the original files in the Encrypt / Decrypt window or with `openssl`.
+  - Attachments are encrypted and added to **Attachments** of each item.
+  - **Passkeys are not included in the export file.** Before you cancel 1Password, register new passkeys elsewhere, such as in the Passwords app, on the sites that use them.
   - When you import the same file again, you can add only the new items or also update the ones already imported.
   - **A `.1pux` file is not encrypted.** Delete it after checking the imported items.
 

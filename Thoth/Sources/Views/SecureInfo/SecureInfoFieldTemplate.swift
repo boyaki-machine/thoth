@@ -17,11 +17,13 @@ enum SecureInfoFieldTemplate: String, CaseIterable {
     case url
     case note
     case secretNote
+    /// 貼り付けずに見るだけの情報。セキュアメニューに出さない設定で追加する
+    case reference
 
     /// 追加されるフィールドの種別
     var kind: SecureMenuItem.Field.Kind {
         switch self {
-        case .text, .password: return .plain
+        case .text, .password, .reference: return .plain
         case .url:  return .url
         case .note: return .note
         case .secretNote: return .secretNote
@@ -32,9 +34,12 @@ enum SecureInfoFieldTemplate: String, CaseIterable {
     var isPassword: Bool {
         switch self {
         case .password, .secretNote: return true
-        case .text, .url, .note: return false
+        case .text, .url, .note, .reference: return false
         }
     }
+
+    /// 追加直後からセキュアメニューに出さないか
+    var isHiddenInPicker: Bool { self == .reference }
 
     /// 追加されるフィールドの初期ラベル。
     /// 空ラベルのままだと「ラベルも値も空のフィールドは保存しない」規則で
@@ -46,6 +51,7 @@ enum SecureInfoFieldTemplate: String, CaseIterable {
         case .url:      return L10n.secureFieldDefaultLabelURL
         case .note:     return L10n.secureFieldDefaultLabelNote
         case .secretNote: return L10n.secureFieldDefaultLabelSecretNote
+        case .reference: return L10n.secureFieldDefaultLabelReference
         }
     }
 

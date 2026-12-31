@@ -21,11 +21,16 @@ struct SecureUserData: Codable {
     var items: [SecureMenuItem]
     /// ファイル暗号化の指紋パスワード（未登録なら nil）
     var cryptoPassword: String?
+    /// 添付ファイルに共通のパスワード（まだ使っていなければ nil）。旧版で保存し直すと消えるので、
+    /// 読むときは `currentAttachmentPassword` を使うこと
+    var attachmentPassword: String?
 
-    init(version: Int = SecureUserData.currentVersion, items: [SecureMenuItem] = [], cryptoPassword: String? = nil) {
+    init(version: Int = SecureUserData.currentVersion, items: [SecureMenuItem] = [], cryptoPassword: String? = nil,
+         attachmentPassword: String? = nil) {
         self.version = version
         self.items = items
         self.cryptoPassword = cryptoPassword
+        self.attachmentPassword = attachmentPassword
     }
 
     /// 現在のスキーマバージョン
@@ -37,5 +42,6 @@ struct SecureUserData: Codable {
         version = try container.decodeIfPresent(Int.self, forKey: .version) ?? SecureUserData.currentVersion
         items = try container.decodeIfPresent([SecureMenuItem].self, forKey: .items) ?? []
         cryptoPassword = try container.decodeIfPresent(String.self, forKey: .cryptoPassword)
+        attachmentPassword = try container.decodeIfPresent(String.self, forKey: .attachmentPassword)
     }
 }

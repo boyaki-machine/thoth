@@ -127,7 +127,8 @@ Business logic is concentrated in the services layer. Stateful services are obta
 | `SecureItemSearch` | Filtering of secure items (search rules shared by the Secure Info window and the picker panel) |
 | `SecureVault` / `SecureEnclaveKeyProvider` / `RecoveryKey` | Storage format, Mac key and recovery key of the Secure Enclave protection (switching lives in `SecureMenuService+Vault.swift`) |
 | `SecureItemsTransfer` | Import / export of secure items (JSON encrypted with a password) |
-| `OnePasswordImporter` / `OnePasswordItemBuilder` / `OnePasswordAttachmentStore` | Conversion of 1Password export files (1PUX) and encrypted storage of their attachments |
+| `OnePasswordImporter` / `OnePasswordItemBuilder` | Conversion of 1Password export files (1PUX) |
+| `SecureAttachmentStore` | Encrypted storage of attached files, changing their location and password |
 | `ZipArchiveReader` | ZIP reading (without extracting to disk) |
 | `ClipFullTextIndexer` | Full-text index and search filter for the clip history |
 | `CryptoPasswordQRCodec` | QR encoding / decoding of the fingerprint password |
@@ -189,7 +190,7 @@ Success is indicated by `** TEST SUCCEEDED **` at the end (or **Product → Test
 | Snippet editor | `SnippetEditorSpec` (key mapping, where edits are saved, switching between folders and snippets) |
 | Key hints | `ShortcutHintSpec` (position and visibility of the badges shown while ⌘ is held) |
 | History exclusion | `ClipboardConcealSpec` (concealed markers), `ExcludeAppServiceSpec` (excluded-app detection / persistence) |
-| Secure Info window | `SecureInfoEditorSpec` (list filtering / editing state), `SecureInfoViewSpec` (row rendering / editability), `SecureInfoCommitFlowSpec` (save flow through the real Keychain), `SecureInfoKeyActionSpec` (key mapping), `SecureInfoUndoSpec` / `SecureInfoUndoFlowSpec` (undo), `SecureFieldRowInteractionSpec` (delete-button separation / context menu), `SecureInfoDragReorderSpec` (drag-and-drop reordering), `SecureInfoActionMenuSpec` (⋯ menu), `SecureInfoHistorySpec` (value history), `SecureFieldRowLifecycleSpec` (stale-row write-back guard) |
+| Secure Info window | `SecureInfoEditorSpec` (list filtering / editing state), `SecureInfoViewSpec` (row rendering / editability), `SecureInfoCommitFlowSpec` (save flow through the real Keychain), `SecureInfoKeyActionSpec` (key mapping), `SecureInfoUndoSpec` / `SecureInfoUndoFlowSpec` (undo), `SecureFieldRowInteractionSpec` (delete-button separation / context menu), `SecureInfoDragReorderSpec` (drag-and-drop reordering), `SecureInfoActionMenuSpec` (actions at the top), `SecureAttachmentSpec` / `SecureAttachmentStoreSpec` / `SecureAttachmentFlowSpec` (attachments: format, storage, window flow and settings), `SecureInfoHistorySpec` (value history), `SecureFieldRowLifecycleSpec` (stale-row write-back guard) |
 | TOTP | `TOTPServiceSpec`, `TOTPRegistrationFlowSpec`, `PasteServiceTOTPSpec` |
 | Encryption | `CryptoServiceSpec`, `CryptoServiceDataSpec` (in-memory encryption, iteration-count compatibility), `ClipDataStoreSpec`, `CryptoPasswordQRCodecSpec` (fingerprint-password QR sharing), `CryptoWindowSpec` (input rules, keys and completion of the encryption window), `PasswordTransferSpec` (masking in the password generator / fingerprint password manager, and automatic removal of the QR code) |
 | Dependencies | `AcknowledgementsSpec` (the bundled license list matches `Package.resolved`, is identical to `NOTICE`, and includes the notices of Clipy / ClipMenu), `LetsMoveBundleSpec` (LetsMove reads its translations from the module bundle) |

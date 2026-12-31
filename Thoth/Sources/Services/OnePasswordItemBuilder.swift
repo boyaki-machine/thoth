@@ -256,11 +256,15 @@ struct OnePasswordItemBuilder {
         let displayName = name.isEmpty ? documentID : name
         // 書類アイテムは、同じファイルを 2 か所に書いていることがある
         if let entry = entry, attachments.contains(where: { $0.entry == entry }) { return }
-        let size = entry.map { " (\(ByteCountFormatter.string(fromByteCount: Int64($0.uncompressedSize), countStyle: .file)))" }
-        add(.reference, key: "attachment.\(documentID)", label: place.label, value: displayName + (size ?? ""), isHidden: true)
+        let key = "attachment.\(documentID)"
         if let entry = entry {
-            attachments.append(OnePasswordImporter.Attachment(itemID: itemID, outputName: "\(title) - \(displayName)", entry: entry))
+            let count = usedKeys[key, default: 0]
+            usedKeys[key] = count + 1
+            attachments.append(OnePasswordImporter.Attachment(
+                itemID: itemID, fieldID: OnePasswordImporter.stableID(itemID, key, String(count)),
+                fileName: displayName, entry: entry))
         } else {
+            add(.reference, key: key, label: place.label, value: displayName, isHidden: true)
             missingAttachmentCount += 1
         }
     }

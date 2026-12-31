@@ -28,10 +28,11 @@ enum OnePasswordImporter {
 
     /// アイテムに付いているファイル
     struct Attachment: Equatable {
-        /// 付いていたアイテム。どのアイテムにも結び付かないファイルは nil
-        let itemID: String?
-        /// 保存するときの名前（拡張子 .enc の手前まで）
-        let outputName: String
+        /// 付いていたアイテム
+        let itemID: String
+        /// 添付欄に入れるフィールドの ID
+        let fieldID: String
+        let fileName: String
         /// ZIP の中の項目
         let entry: ZipArchiveReader.Entry
     }
@@ -77,7 +78,11 @@ enum OnePasswordImporter {
             result.attachments += builder.attachments
             usedFiles.formUnion(builder.attachments.map(\.entry.path))
         }
-        result.attachments += unlinkedFiles(in: context.files, used: usedFiles, icons: iconNames(accounts, sources))
+        let unlinked = unlinkedFiles(in: context.files, used: usedFiles, icons: iconNames(accounts, sources))
+        if !unlinked.isEmpty {
+            result.items.append(SecureMenuItem(itemID: unlinkedItemID, title: L10n.onePasswordAttachmentsFolder))
+            result.attachments += unlinked
+        }
         return result
     }
 
@@ -151,7 +156,10 @@ enum OnePasswordImporter {
         return Set(names.filter { !$0.isEmpty })
     }
 
-    /// どのアイテムからもたどれなかったファイル。形式が変わっていても失わないように、一緒に保存する
+    /// たどれなかったファイルをまとめて付けるアイテム
+    private static let unlinkedItemID = stableID("unlinked files")
+
+    /// どのアイテムからもたどれなかったファイル。形式が変わっていても失わないように、専用のアイテムに付ける
     private static func unlinkedFiles(in files: [ZipArchiveReader.Entry], used: Set<String>,
                                       icons: Set<String>) -> [Attachment] {
         return files.filter { file in
@@ -160,7 +168,7 @@ enum OnePasswordImporter {
         }.map { file in
             let name = (file.path as NSString).lastPathComponent
             let original = name.range(of: "___").map { String(name[$0.upperBound...]) } ?? name
-            return Attachment(itemID: nil, outputName: original, entry: file)
+            return Attachment(itemID: unlinkedItemID, fieldID: stableID(unlinkedItemID, file.path), fileName: original, entry: file)
         }
     }
 
@@ -200,5 +208,22 @@ enum OnePasswordImporter {
         let importedIDs = Set(item.fields.map(\.fieldID))
         merged.fields += existing.fields.filter { !importedIDs.contains($0.fieldID) }
         return merged
+    }
+
+    /// 保存した添付ファイルを、アイテムの添付欄に入れる（純粋関数）。同じものが既にあれば置き換え、メモは残す
+    static func attaching(_ saved: [(source: Attachment, file: SecureAttachment)], to items: [SecureMenuItem]) -> [SecureMenuItem] {
+        let byItem = Dictionary(grouping: saved, by: \.source.itemID)
+        return items.map { item in
+            guard let files = byItem[item.itemID] else { return item }
+            var item = item
+            for (source, file) in files {
+                var file = file
+                let index = item.fields.firstIndex { $0.fieldID == source.fieldID }
+                if let index = index, let note = item.fields[index].attachment?.note { file.note = note }
+                let field = SecureMenuItem.Field(fieldID: source.fieldID, fileName: source.fileName, attachment: file)
+                if let index = index { item.fields[index] = field } else { item.fields.append(field) }
+            }
+            return item.withAttachmentsLast
+        }
     }
 }

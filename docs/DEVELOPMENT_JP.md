@@ -127,7 +127,8 @@ GitHub Actions のアクションは `.github/dependabot.yml` により Dependab
 | `SecureItemSearch` | セキュアアイテムの絞り込み（確認ウィンドウと選択パネルで共通の検索条件） |
 | `SecureVault` / `SecureEnclaveKeyProvider` / `RecoveryKey` | Secure Enclave での保護の保存形式・Mac の鍵・回復キー（切り替えは `SecureMenuService+Vault.swift`） |
 | `SecureItemsTransfer` | セキュアアイテムのインポート／エクスポート（パスワードで暗号化した JSON） |
-| `OnePasswordImporter` / `OnePasswordItemBuilder` / `OnePasswordAttachmentStore` | 1Password の書き出しファイル（1PUX）の読み替えと、添付ファイルの暗号化保存 |
+| `OnePasswordImporter` / `OnePasswordItemBuilder` | 1Password の書き出しファイル（1PUX）の読み替え |
+| `SecureAttachmentStore` | 添付ファイルの本体の暗号化保存・保存先の変更・パスワードの変更 |
 | `ZipArchiveReader` | ZIP の読み取り（ディスクに展開しない） |
 | `ClipFullTextIndexer` | 履歴の全文検索インデックスと検索フィルタ |
 | `CryptoPasswordQRCodec` | 指紋パスワードの QR エンコード／デコード |
@@ -189,7 +190,7 @@ SKIP_SWIFTLINT=1 xcodebuild -project Thoth.xcodeproj -scheme Thoth \
 | スニペットの編集 | `SnippetEditorSpec`（キー割り当て・入力の保存先・フォルダとスニペットの切り替え） |
 | キーの案内 | `ShortcutHintSpec`（⌘ を押している間だけ出す札の位置と出し方） |
 | 履歴からの除外 | `ClipboardConcealSpec`（秘匿マーカー）、`ExcludeAppServiceSpec`（除外アプリ判定・永続化） |
-| セキュア情報ウィンドウ | `SecureInfoEditorSpec`（一覧の絞り込み・編集状態）、`SecureInfoViewSpec`（行の表示・編集可否）、`SecureInfoCommitFlowSpec`（実 Keychain を通した保存フロー）、`SecureInfoKeyActionSpec`（キー割り当て）、`SecureInfoUndoSpec` / `SecureInfoUndoFlowSpec`（取り消し）、`SecureFieldRowInteractionSpec`（削除ボタンの分離・右クリックメニュー）、`SecureInfoDragReorderSpec`（ドラッグ&ドロップ並べ替え）、`SecureInfoActionMenuSpec`（⋯ メニュー）、`SecureInfoHistorySpec`（変更履歴の参照）、`SecureFieldRowLifecycleSpec`（捨てた行の書き戻し防止） |
+| セキュア情報ウィンドウ | `SecureInfoEditorSpec`（一覧の絞り込み・編集状態）、`SecureInfoViewSpec`（行の表示・編集可否）、`SecureInfoCommitFlowSpec`（実 Keychain を通した保存フロー）、`SecureInfoKeyActionSpec`（キー割り当て）、`SecureInfoUndoSpec` / `SecureInfoUndoFlowSpec`（取り消し）、`SecureFieldRowInteractionSpec`（削除ボタンの分離・右クリックメニュー）、`SecureInfoDragReorderSpec`（ドラッグ&ドロップ並べ替え）、`SecureInfoActionMenuSpec`（上部の操作）、`SecureAttachmentSpec` / `SecureAttachmentStoreSpec` / `SecureAttachmentFlowSpec`（添付ファイル: 保存形式・本体の置き場所・画面の流れと設定）、`SecureInfoHistorySpec`（変更履歴の参照）、`SecureFieldRowLifecycleSpec`（捨てた行の書き戻し防止） |
 | TOTP | `TOTPServiceSpec`、`TOTPRegistrationFlowSpec`、`PasteServiceTOTPSpec` |
 | 暗号化 | `CryptoServiceSpec`、`CryptoServiceDataSpec`（ファイルを介さない暗号化・反復回数の互換）、`ClipDataStoreSpec`、`CryptoPasswordQRCodecSpec`（指紋パスワードの QR 共有）、`CryptoWindowSpec`（暗号化画面の入力の規則・キー・完了の表示）、`PasswordTransferSpec`（パスワード生成・指紋パスワード管理の伏せ字と、QR コードの自動消去） |
 | 依存ライブラリ | `AcknowledgementsSpec`（同梱するライセンス一覧が `Package.resolved` と食い違っていないこと・`NOTICE` と同じであること・Clipy / ClipMenu の表示を含むこと）、`LetsMoveBundleSpec`（LetsMove が翻訳をモジュール用のバンドルから読むこと） |
