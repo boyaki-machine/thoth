@@ -56,7 +56,7 @@ extension CPYSecureInfoSplitViewController {
                 switch result {
                 case .success:
                     NSAlert.showNotice(message: L10n.exportSecureItems, informative: L10n.exportedSecureItems,
-                                       style: .informational, for: self?.view.window)
+                                       style: .informational, for: self?.openWindow)
                 case .failure(let error):
                     self?.showTransferError(error)
                 }
@@ -100,16 +100,25 @@ extension CPYSecureInfoSplitViewController {
 
     /// 暗号化されたファイルのパスワードを尋ねて開く。間違えたら、ファイルを選び直さずに入力し直せる
     private func askImportPassword(for data: Data, failedBefore: Bool) {
-        guard let window = view.window else { return }
+        guard let window = openWindow else { return }
         let prompt = SecureTransferPasswordPrompt(purpose: .import(failedBefore: failedBefore))
         prompt.present(for: window) { [weak self] password in
             self?.runTransferWork({ try SecureItemsTransfer.open(data, password: password) }, completion: { result in
                 switch result {
-                case .success(let plain): self?.importItems(from: plain)
+                case .success(let plain): self?.importDecryptedItems(from: plain)
                 case .failure:            self?.askImportPassword(for: data, failedBefore: true)
                 }
             })
         }
+    }
+
+    /// 復号を裏で行う間はシートが閉じていて、ウィンドウを操作できる。
+    /// その間に閉じられていたら取り込まず、打ちかけの内容があれば先に確定させる
+    private func importDecryptedItems(from data: Data) {
+        guard let window = openWindow, allowsTransfer else { return }
+        window.makeFirstResponder(nil)
+        guard commitIfNeeded() else { return }
+        importItems(from: data)
     }
 
     private func importItems(from data: Data) {
@@ -159,6 +168,12 @@ extension CPYSecureInfoSplitViewController {
         return UTType(filenameExtension: CryptoService.encryptedExtension) ?? .data
     }
 
+    /// 閉じられていないウィンドウ。閉じた後にシートを出すと、認証なしで画面が戻るおそれがある
+    private var openWindow: NSWindow? {
+        guard let window = view.window, window.isVisible || window.isMiniaturized else { return nil }
+        return window
+    }
+
     /// 鍵の導出と暗号化は時間がかかるので裏で行い、結果をメインスレッドへ返す
     private func runTransferWork<Output>(_ work: @escaping () throws -> Output,
                                          completion: @escaping (Result<Output, Error>) -> Void) {
@@ -171,6 +186,6 @@ extension CPYSecureInfoSplitViewController {
     private func showTransferError(_ error: Error) {
         NSAlert.showNotice(message: L10n.secureInfo,
                            informative: error.localizedDescription,
-                           for: view.window)
+                           for: openWindow)
     }
 }
