@@ -273,8 +273,14 @@
 "Permission Guide Step Add" = "Klicke unter der Liste auf „+“ und wähle %1$@. (Steht %1$@ bereits in der Liste, entferne den Eintrag zuerst mit „−“.)";
 "Permission Guide Step Override" = "Klicke auf „Schutzfunktionen des Systems umgehen“ (empfohlen). Thoth kann dann in jede App einfügen.";
 "Permission Guide Step Confirm" = "Klicke bei jedem Punkt auf „OK“ und dann auf „Umgehen der Schutzfunktionen für System und Apps erlauben“. Gib bei Aufforderung dein Passwort ein.";
-"Permission Guide Note Warning" = "Warum macOS deutlich warnt: Diese Erlaubnis umfasst die Steuerung des gesamten Mac. Thoth nutzt sie nur, um ⌘V und Tastatureingaben zu senden, die Ziel-App zu prüfen und für die Tasten h/j/k/l im Snippet-Menü.";
-"Permission Guide Note Choose Apps" = "So begrenzt du die Ziel-Apps: Klicke in Schritt 3 stattdessen auf „Apps“ und füge die Apps hinzu, die du verwendest. In andere Apps kann Thoth nicht einfügen.";
+"Permission Guide Why Question" = "Warum muss ich überall auf „OK“ klicken?";
+"Permission Guide Why Answer" = "Das ist nötig, damit Thoth in jede App einfügen kann. In macOS lässt sich nicht nur das Einfügen erlauben. Deshalb listet die Warnung alles auf, was diese Erlaubnis ermöglicht. Mit nur einem Teil der Punkte kannst du nicht fortfahren.";
+"Permission Guide Use Question" = "Was macht Thoth mit dieser Erlaubnis?";
+"Permission Guide Use Answer" = "Thoth sendet ⌘V und Tastatureingaben, prüft die Ziel-App und nutzt die Tasten h/j/k/l, solange das Snippet-Menü geöffnet ist. Thoth liest keine Fotos, Nachrichten oder Browserverläufe, zeichnet keine Tastatureingaben auf und sendet nichts ins Internet.";
+"Permission Guide Limit Question" = "Kann ich es auf bestimmte Apps begrenzen?";
+"Permission Guide Limit Answer" = "Ja. Klicke in Schritt 3 auf „Apps“ und füge die Apps hinzu, die du verwendest. Bei Apps mit „Erst fragen“ fragt macOS beim Einfügen nach. Deine Erlaubnis gilt dann bis zum nächsten Tag.";
+"Permission Guide Decline Question" = "Was passiert, wenn ich es nicht erlaube?";
+"Permission Guide Decline Answer" = "Der ausgewählte Wert liegt trotzdem in der Zwischenablage. Du kannst ihn selbst mit ⌘V einfügen.";
 "Permission Guide Step Open Legacy" = "Klicke unten auf „Systemeinstellungen öffnen“ und öffne „Datenschutz & Sicherheit“ > „Bedienungshilfen“.";
 "Permission Guide Step Turn On Legacy" = "Aktiviere %@ in der Liste. Gib bei Aufforderung dein Passwort ein.";
 "Permission Guide Unknown App" = "diese App";

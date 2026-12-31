@@ -273,8 +273,14 @@
 "Permission Guide Step Add" = "点按列表下方的“+”，选择 %1$@。（如果列表中已有 %1$@，请先用“−”移除）";
 "Permission Guide Step Override" = "点按“覆盖系统保护”（推荐）。这样 Thoth 就能粘贴到任何 App。";
 "Permission Guide Step Confirm" = "对每一项点按“OK”，然后点按“允许系统与App保护覆盖”。如有提示，请输入密码。";
-"Permission Guide Note Warning" = "macOS 显示强烈警告的原因：此权限允许控制整台 Mac。Thoth 仅用它来发送 ⌘V 和按键、确认目标 App，以及在片段菜单中使用 h/j/k/l 键。";
-"Permission Guide Note Choose Apps" = "如需限制粘贴目标：在第 3 步改为点按“选取App”，并添加你使用的 App。Thoth 无法粘贴到未添加的 App。";
+"Permission Guide Why Question" = "为什么每一项都要点按“OK”？";
+"Permission Guide Why Answer" = "这是为了能粘贴到任何 App。macOS 的设置无法只允许“粘贴”，因此警告会列出此权限可以做到的所有事情。只对部分项目点按“OK”无法继续。";
+"Permission Guide Use Question" = "Thoth 会用此权限做什么？";
+"Permission Guide Use Answer" = "仅用于发送 ⌘V 和按键、确认目标 App，以及在片段菜单打开期间使用 h/j/k/l 键。Thoth 不会读取你的照片、信息或浏览历史记录，不会记录按键，也不会向互联网发送任何内容。";
+"Permission Guide Limit Question" = "可以只限于我使用的 App 吗？";
+"Permission Guide Limit Answer" = "可以。在第 3 步点按“选取App”，并添加你使用的 App。对于设为“先请求许可”的 App，粘贴时 macOS 会询问，允许后在第二天之前有效。";
+"Permission Guide Decline Question" = "如果不允许会怎样？";
+"Permission Guide Decline Answer" = "所选内容仍会放入剪贴板，你可以自行按 ⌘V 粘贴。";
 "Permission Guide Step Open Legacy" = "点按下方的“打开系统设置”，打开“隐私与安全性”>“辅助功能”。";
 "Permission Guide Step Turn On Legacy" = "在列表中打开 %@。如有提示，请输入密码。";
 "Permission Guide Unknown App" = "此 App";

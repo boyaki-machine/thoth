@@ -271,8 +271,14 @@
 "Permission Guide Step Add" = "Press “+” below the list and choose %1$@. (If an old %1$@ is already listed, remove it with “−” first.)";
 "Permission Guide Step Override" = "Press “Override System Protections” on the left (recommended). Thoth can then paste into any app.";
 "Permission Guide Step Confirm" = "Press “OK” for every item, then “Allow System & App Protection Override”. Enter your password if asked.";
-"Permission Guide Note Warning" = "Why macOS shows a strong warning: this permission covers control of the whole Mac. Thoth uses it only to send ⌘V and keystrokes, to check which app will receive them, and for the h/j/k/l keys in the snippet menu.";
-"Permission Guide Note Choose Apps" = "To limit where Thoth can paste: in step 3, press “Choose Apps” instead and add the apps you use. Thoth cannot paste into apps you did not add.";
+"Permission Guide Why Question" = "Why do I have to press “OK” for everything?";
+"Permission Guide Why Answer" = "Thoth needs it to paste into any app. macOS has no setting that allows only pasting, so the warning lists everything this permission makes possible. You cannot continue with only some of the items.";
+"Permission Guide Use Question" = "What does Thoth do with this permission?";
+"Permission Guide Use Answer" = "It sends ⌘V and keystrokes, checks which app will receive them, and uses the h/j/k/l keys while the snippet menu is open. It does not read your photos, messages, or browsing history, record your keystrokes, or send anything over the internet.";
+"Permission Guide Limit Question" = "Can I limit it to the apps I use?";
+"Permission Guide Limit Answer" = "Yes. In step 3, press “Choose Apps” and add the apps you use. For apps set to “Ask First”, macOS asks when you paste, and your permission lasts until the next day.";
+"Permission Guide Decline Question" = "What if I do not allow it?";
+"Permission Guide Decline Answer" = "The value you choose still goes to the clipboard, so you can paste it by pressing ⌘V yourself.";
 "Permission Guide Step Open Legacy" = "Press “Open System Settings” below and open Privacy & Security > Accessibility.";
 "Permission Guide Step Turn On Legacy" = "Turn on %@ in the list. Enter your password if asked.";
 "Permission Guide Unknown App" = "this app";

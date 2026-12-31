@@ -180,14 +180,18 @@ internal enum L10n {
   internal static let passwordLetters = L10n.tr("Localizable", "Password Letters", fallback: "Letters (a-z)")
   /// Symbols
   internal static let passwordSymbols = L10n.tr("Localizable", "Password Symbols", fallback: "Symbols")
+  /// The value you choose still goes to the clipboard, so you can paste it by pressing ⌘V yourself.
+  internal static let permissionGuideDeclineAnswer = L10n.tr("Localizable", "Permission Guide Decline Answer", fallback: "The value you choose still goes to the clipboard, so you can paste it by pressing ⌘V yourself.")
+  /// What if I do not allow it?
+  internal static let permissionGuideDeclineQuestion = L10n.tr("Localizable", "Permission Guide Decline Question", fallback: "What if I do not allow it?")
   /// Later
   internal static let permissionGuideLater = L10n.tr("Localizable", "Permission Guide Later", fallback: "Later")
+  /// Yes. In step 3, press “Choose Apps” and add the apps you use. For apps set to “Ask First”, macOS asks when you paste, and your permission lasts until the next day.
+  internal static let permissionGuideLimitAnswer = L10n.tr("Localizable", "Permission Guide Limit Answer", fallback: "Yes. In step 3, press “Choose Apps” and add the apps you use. For apps set to “Ask First”, macOS asks when you paste, and your permission lasts until the next day.")
+  /// Can I limit it to the apps I use?
+  internal static let permissionGuideLimitQuestion = L10n.tr("Localizable", "Permission Guide Limit Question", fallback: "Can I limit it to the apps I use?")
   /// The value you chose is on the clipboard. You can paste it now by pressing ⌘V yourself (secure items are cleared after about 30 seconds).
   internal static let permissionGuideManualPaste = L10n.tr("Localizable", "Permission Guide Manual Paste", fallback: "The value you chose is on the clipboard. You can paste it now by pressing ⌘V yourself (secure items are cleared after about 30 seconds).")
-  /// To limit where Thoth can paste: in step 3, press “Choose Apps” instead and add the apps you use. Thoth cannot paste into apps you did not add.
-  internal static let permissionGuideNoteChooseApps = L10n.tr("Localizable", "Permission Guide Note Choose Apps", fallback: "To limit where Thoth can paste: in step 3, press “Choose Apps” instead and add the apps you use. Thoth cannot paste into apps you did not add.")
-  /// Why macOS shows a strong warning: this permission covers control of the whole Mac. Thoth uses it only to send ⌘V and keystrokes, to check which app will receive them, and for the h/j/k/l keys in the snippet menu.
-  internal static let permissionGuideNoteWarning = L10n.tr("Localizable", "Permission Guide Note Warning", fallback: "Why macOS shows a strong warning: this permission covers control of the whole Mac. Thoth uses it only to send ⌘V and keystrokes, to check which app will receive them, and for the h/j/k/l keys in the snippet menu.")
   /// Open System Settings
   internal static let permissionGuideOpenSettings = L10n.tr("Localizable", "Permission Guide Open Settings", fallback: "Open System Settings")
   /// Could not paste: permission is needed
@@ -240,6 +244,14 @@ internal enum L10n {
   internal static let permissionGuideTitle = L10n.tr("Localizable", "Permission Guide Title", fallback: "Set up pasting")
   /// this app
   internal static let permissionGuideUnknownApp = L10n.tr("Localizable", "Permission Guide Unknown App", fallback: "this app")
+  /// It sends ⌘V and keystrokes, checks which app will receive them, and uses the h/j/k/l keys while the snippet menu is open. It does not read your photos, messages, or browsing history, record your keystrokes, or send anything over the internet.
+  internal static let permissionGuideUseAnswer = L10n.tr("Localizable", "Permission Guide Use Answer", fallback: "It sends ⌘V and keystrokes, checks which app will receive them, and uses the h/j/k/l keys while the snippet menu is open. It does not read your photos, messages, or browsing history, record your keystrokes, or send anything over the internet.")
+  /// What does Thoth do with this permission?
+  internal static let permissionGuideUseQuestion = L10n.tr("Localizable", "Permission Guide Use Question", fallback: "What does Thoth do with this permission?")
+  /// Thoth needs it to paste into any app. macOS has no setting that allows only pasting, so the warning lists everything this permission makes possible. You cannot continue with only some of the items.
+  internal static let permissionGuideWhyAnswer = L10n.tr("Localizable", "Permission Guide Why Answer", fallback: "Thoth needs it to paste into any app. macOS has no setting that allows only pasting, so the warning lists everything this permission makes possible. You cannot continue with only some of the items.")
+  /// Why do I have to press “OK” for everything?
+  internal static let permissionGuideWhyQuestion = L10n.tr("Localizable", "Permission Guide Why Question", fallback: "Why do I have to press “OK” for everything?")
   /// Please fill in the contents of the snippet
   internal static let pleaseFillInTheContentsOfTheSnippet = L10n.tr("Localizable", "Please fill in the contents of the snippet", fallback: "Please fill in the contents of the snippet")
   /// Version

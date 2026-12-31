@@ -89,6 +89,14 @@ class PastePermissionSpec: QuickSpec {
                 let blocked = PermissionGuideContent(guide: .pasteBlocked, perApp: true, appName: "Thoth")
                 expect(blocked.message).to(contain(L10n.permissionGuideManualPaste))
             }
+            it("強い警告が出る設定 → 理由・Thoth がすること・絞り方を答える。起動時は許可しない場合も答える") {
+                let answers = [L10n.permissionGuideWhyAnswer, L10n.permissionGuideUseAnswer, L10n.permissionGuideLimitAnswer]
+                let blocked = PermissionGuideContent(guide: .pasteBlocked, perApp: true, appName: "Thoth")
+                expect(blocked.notes.map { $0.text }) == answers
+                let initial = PermissionGuideContent(guide: .initialSetup, perApp: true, appName: "Thoth")
+                expect(initial.notes.map { $0.text }) == answers + [L10n.permissionGuideDeclineAnswer]
+                expect(initial.notes.compactMap { $0.question }).to(haveCount(4))
+            }
             it("許可していないアプリ → そのアプリ名と、設定画面で許可する手順を出す") {
                 let content = PermissionGuideContent(guide: .targetNotAllowed(chrome), perApp: true, appName: "Thoth")
                 expect(content.title).to(contain("Chrome"))
@@ -195,20 +203,24 @@ class PastePermissionSpec: QuickSpec {
                 }
             }
             it("設定とボタンの名前が、macOS 27.3 の画面の表記と同じ") {
-                // 設定名、全体を許可するボタン、確定ボタンの順
+                // 設定名、全体を許可するボタン、確定ボタン、アプリを選ぶボタン、最初に尋ねる、の順
                 let labels: [String: [String]] = [
-                    "en": ["System & App Protection Override", "Override System Protections", "Allow System & App Protection Override"],
-                    "ja": ["システムとアプリの保護の上書き", "システム保護を上書き", "システムとアプリの保護の上書きを許可"],
+                    "en": ["System & App Protection Override", "Override System Protections", "Allow System & App Protection Override",
+                           "Choose Apps", "Ask First"],
+                    "ja": ["システムとアプリの保護の上書き", "システム保護を上書き", "システムとアプリの保護の上書きを許可",
+                           "アプリを選択", "最初に尋ねる"],
                     "de": ["Umgehen von Schutzfunktionen für System und Apps", "Schutzfunktionen des Systems umgehen",
-                           "Umgehen der Schutzfunktionen für System und Apps erlauben"],
-                    "it": ["Ignora protezioni di sistema e app", "Ignora protezioni di sistema", "Consenti di ignorare le protezioni di sistema e app"],
-                    "zh-Hans": ["系统与App保护覆盖", "覆盖系统保护", "允许系统与App保护覆盖"]
+                           "Umgehen der Schutzfunktionen für System und Apps erlauben", "Apps", "Erst fragen"],
+                    "it": ["Ignora protezioni di sistema e app", "Ignora protezioni di sistema", "Consenti di ignorare le protezioni di sistema e app",
+                           "Scegli app", "Chiedi prima"],
+                    "zh-Hans": ["系统与App保护覆盖", "覆盖系统保护", "允许系统与App保护覆盖", "选取App", "先请求许可"]
                 ]
                 for (language, label) in labels {
                     let table = strings(language)
                     expect(table["Permission Guide Step Open"]).to(contain(label[0]), description: language)
                     expect(table["Permission Guide Step Override"]).to(contain(label[1]), description: language)
                     expect(table["Permission Guide Step Confirm"]).to(contain(label[2]), description: language)
+                    expect(table["Permission Guide Limit Answer"]).to(contain(label[3], label[4]), description: language)
                 }
             }
         }

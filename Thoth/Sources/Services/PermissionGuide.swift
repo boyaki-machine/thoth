@@ -25,11 +25,18 @@ enum PermissionGuide: Equatable {
 /// **OS のボタン名は、実際の設定画面の表記に合わせる**（Apple のサポート記事には、
 /// 「システムの保護を回避」のように画面と違う訳がある）
 struct PermissionGuideContent: Equatable {
+    /// 手順の下に置く補足。問いがあれば見出しにする
+    struct Note: Equatable {
+        var question: String?
+        let text: String
+    }
+
     let title: String
     let message: String
     let steps: [String]
-    /// 補足（警告の理由、別の選び方）
-    let notes: [String]
+    /// macOS は「データを保護できなくなる」と強く警告し、全項目に［OK］を求める。その画面を前にした
+    /// 利用者の疑問に、問いと答えの形で答える。**実際にしていないことだけを「しない」と書く**
+    let notes: [Note]
     /// 設定が要るか（許可の状態と、システム設定を開くボタンを出すか）
     let needsSetup: Bool
 
@@ -55,7 +62,7 @@ struct PermissionGuideContent: Equatable {
                 // macOS 27.3.1 は確認を出さずに無視する。設定画面での手順を案内する
                 needsSetup = true
                 steps = [L10n.permissionGuideStepOpen, L10n.permissionGuideTargetStepAdd(appName, name)]
-                notes = [L10n.permissionGuideTargetNoteAllApps(appName)]
+                notes = [Note(text: L10n.permissionGuideTargetNoteAllApps(appName))]
                 return
             }
         case .targetAllowed(let target):
@@ -70,7 +77,14 @@ struct PermissionGuideContent: Equatable {
         if perApp {
             steps = [L10n.permissionGuideStepOpen, L10n.permissionGuideStepAdd(appName),
                      L10n.permissionGuideStepOverride, L10n.permissionGuideStepConfirm]
-            notes = [L10n.permissionGuideNoteWarning, L10n.permissionGuideNoteChooseApps]
+            var notes = [Note(question: L10n.permissionGuideWhyQuestion, text: L10n.permissionGuideWhyAnswer),
+                         Note(question: L10n.permissionGuideUseQuestion, text: L10n.permissionGuideUseAnswer),
+                         Note(question: L10n.permissionGuideLimitQuestion, text: L10n.permissionGuideLimitAnswer)]
+            // 貼り付けられなかったときは、手動で貼り付けられることを本文で伝えている
+            if guide == .initialSetup {
+                notes.append(Note(question: L10n.permissionGuideDeclineQuestion, text: L10n.permissionGuideDeclineAnswer))
+            }
+            self.notes = notes
         } else {
             steps = [L10n.permissionGuideStepOpenLegacy, L10n.permissionGuideStepTurnOnLegacy(appName)]
             notes = []

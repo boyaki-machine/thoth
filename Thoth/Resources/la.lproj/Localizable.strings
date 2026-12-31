@@ -263,8 +263,14 @@
 "Permission Guide Step Add" = "Preme “+” sub indice et elige %1$@. (Si %1$@ iam in indice est, prius per “−” remove.)";
 "Permission Guide Step Override" = "Preme “Override System Protections” (suadetur). Tum Thoth in omnes applicationes inserere potest.";
 "Permission Guide Step Confirm" = "Preme “OK” in omnibus rebus, deinde “Allow System & App Protection Override”. Tesseram inscribe, si rogatur.";
-"Permission Guide Note Warning" = "Cur macOS graviter moneat: haec permissio totum Mac regere sinit. Thoth ea utitur tantum ut ⌘V et claves mittat, applicationem destinatam cognoscat, et claves h/j/k/l in indice fragmentorum adhibeat.";
-"Permission Guide Note Choose Apps" = "Ut applicationes destinatas coerceas: in gradu 3 “Choose Apps” preme et applicationes quibus uteris adde. In ceteras Thoth inserere non potest.";
+"Permission Guide Why Question" = "Cur omnia “OK” premenda sunt?";
+"Permission Guide Why Answer" = "Necessarium est ut Thoth in omnes applicationes inserere possit. In macOS sola insertio permitti non potest; ideo monitum omnia enumerat quae haec permissio efficere sinit. Partem tantum confirmans pergere non potes.";
+"Permission Guide Use Question" = "Quid Thoth hac permissione facit?";
+"Permission Guide Use Answer" = "⌘V et claves mittit, applicationem destinatam cognoscit, et clavibus h/j/k/l utitur dum index fragmentorum apertus est. Imagines, nuntios, historiam navigationis non legit, claves pressas non notat, nihil in interrete mittit.";
+"Permission Guide Limit Question" = "Licetne ad applicationes meas coercere?";
+"Permission Guide Limit Answer" = "Licet. In gradu 3 “Choose Apps” preme et applicationes quibus uteris adde. In applicationibus “Ask First” notatis macOS rogat cum inseris, et permissio usque ad diem posterum valet.";
+"Permission Guide Decline Question" = "Quid si non permitto?";
+"Permission Guide Decline Answer" = "Quod elegisti tamen in tabula ponitur; ipse ⌘V premens inserere potes.";
 "Permission Guide Step Open Legacy" = "Preme “Optiones Systematis aperi” infra et aperi Privacy & Security > Accessibility.";
 "Permission Guide Step Turn On Legacy" = "%@ in indice accende. Tesseram inscribe, si rogatur.";
 "Permission Guide Unknown App" = "haec applicatio";

@@ -288,6 +288,13 @@ No pre-built binary is provided; build from source. See [docs/DEVELOPMENT.md](do
 | **Override System Protections** (recommended) | Thoth can paste into any app. macOS shows a strong warning because this permission covers control of the whole Mac |
 | Choose Apps | Thoth can paste only into the apps you choose, and you need to add each new app you use. If you paste into an app that is not allowed, Thoth shows the reason and what to do, and leaves the value on the clipboard |
 
+In step 4, macOS gives a strong warning that it can no longer protect your data.
+
+- **Why every item needs "OK":** Thoth needs it to paste into any app. macOS has no setting that allows only pasting, so the warning lists everything this permission makes possible.
+- **What Thoth does:** it uses the permission only for the purposes in the table above. It does not read your photos, messages, or browsing history, record your keystrokes, or send anything over the internet.
+- **How to limit it:** press "Choose Apps" and add only the apps you use. For apps set to "Ask First", macOS asks when you paste, and your permission lasts until the next day.
+- **If you do not allow it:** the value you choose still goes to the clipboard, so you can paste it by pressing ⌘V yourself.
+
 On macOS earlier than 27.3, turn on Thoth in Privacy & Security > Accessibility. If you granted the permission before updating to 27.3, it stays in effect.
 
 > **About the access indicator in the menu bar:** macOS 27.3 and later shows apps that have used this permission in the menu bar. For Thoth, it appears when you paste and when you open the snippet menu (for the `hjkl` keys). macOS keeps these entries as a history, so they stay after Thoth has finished, and even after you quit Thoth. They are cleared when you lock the screen.

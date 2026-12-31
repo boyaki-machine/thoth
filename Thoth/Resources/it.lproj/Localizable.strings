@@ -273,8 +273,14 @@
 "Permission Guide Step Add" = "Premi “+” sotto l’elenco e scegli %1$@. (Se %1$@ è già nell’elenco, rimuovilo prima con “−”.)";
 "Permission Guide Step Override" = "Premi “Ignora protezioni di sistema” (consigliato). Thoth potrà così inserire in qualsiasi app.";
 "Permission Guide Step Confirm" = "Premi “OK” per ogni voce, poi “Consenti di ignorare le protezioni di sistema e app”. Se richiesto, inserisci la password.";
-"Permission Guide Note Warning" = "Perché macOS mostra un avviso severo: questa autorizzazione riguarda il controllo dell’intero Mac. Thoth la usa solo per inviare ⌘V e i tasti, per verificare l’app di destinazione e per i tasti h/j/k/l nel menu degli snippet.";
-"Permission Guide Note Choose Apps" = "Per limitare le app di destinazione: al passaggio 3 premi invece “Scegli app” e aggiungi le app che usi. Thoth non può inserire nelle app non aggiunte.";
+"Permission Guide Why Question" = "Perché devo premere “OK” per ogni voce?";
+"Permission Guide Why Answer" = "Serve perché Thoth possa inserire in qualsiasi app. In macOS non si può consentire solo l’inserimento, quindi l’avviso elenca tutto ciò che questa autorizzazione rende possibile. Non si può continuare confermando solo alcune voci.";
+"Permission Guide Use Question" = "Che cosa fa Thoth con questa autorizzazione?";
+"Permission Guide Use Answer" = "Invia ⌘V e i tasti, verifica l’app di destinazione e usa i tasti h/j/k/l mentre il menu degli snippet è aperto. Non legge foto, messaggi o cronologia di navigazione, non registra ciò che digiti e non invia nulla su internet.";
+"Permission Guide Limit Question" = "Posso limitarla alle app che uso?";
+"Permission Guide Limit Answer" = "Sì. Al passaggio 3 premi “Scegli app” e aggiungi le app che usi. Per le app impostate su “Chiedi prima”, macOS chiede conferma quando inserisci e l’autorizzazione vale fino al giorno dopo.";
+"Permission Guide Decline Question" = "Che cosa succede se non la concedo?";
+"Permission Guide Decline Answer" = "Il valore scelto finisce comunque negli appunti: puoi inserirlo premendo ⌘V.";
 "Permission Guide Step Open Legacy" = "Premi “Apri Impostazioni di Sistema” qui sotto e apri Privacy e sicurezza > Accessibilità.";
 "Permission Guide Step Turn On Legacy" = "Attiva %@ nell’elenco. Se richiesto, inserisci la password.";
 "Permission Guide Unknown App" = "questa app";

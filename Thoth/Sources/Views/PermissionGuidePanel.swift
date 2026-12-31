@@ -101,7 +101,11 @@ final class PermissionGuidePanel: NSPanel {
         rows += content.steps.enumerated().map { index, step in
             stepRow(number: "\(index + 1).", text: step)
         }
-        rows += content.notes.map { label($0, font: small, color: .secondaryLabelColor) }
+        let questions = content.notes.map { note in note.question.map { label($0, font: .boldSystemFont(ofSize: NSFont.smallSystemFontSize)) } }
+        for (note, question) in zip(content.notes, questions) {
+            if let question = question { rows.append(question) }
+            rows.append(label(note.text, font: small, color: .secondaryLabelColor))
+        }
         statusLabel.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
         statusLabel.isSelectable = false
         if content.needsSetup { rows.append(statusLabel) }
@@ -111,6 +115,7 @@ final class PermissionGuidePanel: NSPanel {
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 12
+        questions.compactMap { $0 }.forEach { stack.setCustomSpacing(2, after: $0) }
         stack.edgeInsets = NSEdgeInsets(top: Self.margin, left: Self.margin, bottom: Self.margin, right: Self.margin)
         stack.translatesAutoresizingMaskIntoConstraints = false
         let container = NSView()
