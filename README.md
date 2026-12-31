@@ -185,7 +185,7 @@ The **⋯** on each row holds reordering, value history, deletion, and **Always 
 
 #### Secure Enclave protection (optional)
 
-This setting encrypts your secure info and fingerprint password with a key held in the Secure Enclave of this Mac (off by default). Turn it on from the **⋯** menu in the Secure Info window → **Protect with Secure Enclave...**. The number of authentications and the way you use Thoth stay the same.
+This setting encrypts your secure info and fingerprint password with a key held in the Secure Enclave of this Mac (off by default). Turn it on with **Protect with Secure Enclave** under Preferences → **Secure Info**. The number of authentications and the way you use Thoth stay the same.
 
 | What might happen | Off | On |
 |---|---|---|
@@ -197,7 +197,7 @@ This setting encrypts your secure info and fingerprint password with a key held 
 - Save the **recovery key** shown when you turn it on in a password manager (such as Passwords on iPhone or Google Password Manager on Android). You need it when the key becomes unusable because of a hardware failure, a new Mac, or reinstalling macOS.
 - **Without the recovery key or an [exported file](#4-settings), nobody can open your secure info.** The recovery key alone is not enough either: the encrypted secure info left in the keychain of the Mac is also needed. Export a backup as well, in case you lose the whole Mac.
 - Do not keep the password or one-time password for the place where you saved the recovery key only in Thoth.
-- From the same menu you can check that the recovery key still works, or renew it.
+- On the same screen you can check that the recovery key still works, or renew it.
 - While it is on, Thoth v1.6.6 and earlier cannot open your secure info (nothing is deleted). Turn it off before going back to an earlier version.
 - Backups made before you turned it on (such as Time Machine) still contain your secure info in the previous format.
 - When turned on under macOS 26 or later, a method that is hard to break even with a quantum computer (ML-KEM) is used as well.
@@ -399,10 +399,11 @@ The Preferences window (menu bar icon → "Preferences") lets you adjust:
 | **Menu** | Number of items listed, characters shown, numbers and icons, images / colors / tool tips, clearing history |
 | **Shortcuts** | Hotkeys that open each menu (main / history / snippet / secure menu), and a list of the keys used inside each window |
 | **Excluded Apps** | Apps whose copies are not kept in history |
+| **Secure Info** | Turning [Secure Enclave protection](#secure-enclave-protection-optional) on or off, checking and renewing the recovery key |
 | **Beta** | Actions while holding a key, saving screenshots to history, display language, debug information |
 | **About Thoth** | Version, tribute to the original Clipy with a link to its repository, third-party licenses |
 
-Pick a section in the list on the left, or press `⌘1`–`⌘7`.
+Pick a section in the list on the left, or press `⌘1`–`⌘8`.
 
 - **Excluded apps**: register apps whose content you don't want in history (e.g. password managers). Also, copies carrying a concealed marker such as `org.nspasteboard.ConcealedType` (e.g. copies from other password managers) are automatically kept out of history regardless of the exclude list.
 - **Save debug information (beta)**: turn this on only when helping to investigate a problem (off by default). While it is on, the steps of pasting and of showing the menus (such as "hotkey received", "authentication succeeded" or "the target app came to the front") are saved with timestamps to `~/Library/Logs/Thoth/debug.log`. **Copied content, secure item values or names, and the names of the apps you use are never saved.** "Show" lets you check the contents at any time, and turning it off deletes the file. Nothing is recorded while it is off.

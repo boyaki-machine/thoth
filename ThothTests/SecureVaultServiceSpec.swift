@@ -30,6 +30,7 @@ class SecureVaultServiceSpec: QuickSpec {
         turnOffSpecs()
         recoverySpecs()
         pickerSpecs()
+        preferenceSpecs()
         windowSpecs()
     }
 
@@ -42,7 +43,7 @@ class SecureVaultServiceSpec: QuickSpec {
         return SecureMenuService(keychainService: Storage.testKeychainService, macKeys: macKeys)
     }
 
-    private static var raw: Data? { Storage.rawEntryData(account: "user-data") }
+    static var raw: Data? { Storage.rawEntryData(account: "user-data") }
 
     /// 認証した直後の状態にする
     static func authenticate(_ target: SecureMenuService? = nil) {

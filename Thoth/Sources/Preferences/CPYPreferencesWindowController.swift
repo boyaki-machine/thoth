@@ -15,7 +15,7 @@ import KeyHolder
 
 /// 環境設定の画面（左側の並び順）
 enum PreferencePane: Int, CaseIterable {
-    case general, history, menu, shortcuts, exclude, beta, about
+    case general, history, menu, shortcuts, exclude, secureInfo, beta, about
 
     var title: String {
         switch self {
@@ -24,6 +24,7 @@ enum PreferencePane: Int, CaseIterable {
         case .menu:      return L10n.prefMenu
         case .shortcuts: return L10n.prefShortcuts
         case .exclude:   return L10n.prefExclude
+        case .secureInfo: return L10n.prefSecureInfo
         case .beta:      return L10n.prefBeta
         case .about:     return L10n.prefAbout
         }
@@ -36,6 +37,7 @@ enum PreferencePane: Int, CaseIterable {
         case .menu:      return "text.alignleft"
         case .shortcuts: return "keyboard"
         case .exclude:   return "nosign"
+        case .secureInfo: return "lock.shield"
         case .beta:      return "flask"
         case .about:     return "info.circle"
         }
@@ -51,6 +53,7 @@ enum PreferencePane: Int, CaseIterable {
         case .menu:      return CPYMenuPreferenceViewController()
         case .shortcuts: return CPYShortcutsPreferenceViewController()
         case .exclude:   return CPYExcludeAppPreferenceViewController()
+        case .secureInfo: return CPYSecureInfoPreferenceViewController()
         case .beta:      return CPYBetaPreferenceViewController()
         case .about:     return CPYAboutPreferenceViewController()
         }
@@ -81,7 +84,7 @@ final class CPYPreferencesWindowController: NSWindowController {
 
     let contentController = PreferencesViewController()
     /// 画面を切り替えると first responder が変わり cancelOperation がここまで届かなくなるため、
-    /// Esc と ⌘1–7 はウィンドウ限定のローカルキーモニタで処理する
+    /// Esc と ⌘1–8 はウィンドウ限定のローカルキーモニタで処理する
     private var keyMonitor: Any?
 
     // MARK: - Initialize

@@ -47,6 +47,37 @@ extension SecureMenuService {
         return status == errSecSuccess && raw.map(SecureVault.isVault) == true
     }
 
+    /// 強化した保護をかけたエントリのラベル（「キーチェーンアクセス」に出る名前）
+    static let vaultLabel = "Thoth Secure User Data (Secure Enclave)"
+
+    /// 設定の表示のために、オンかどうかをラベルだけで見る。
+    /// 中身を読まないので、認証していなくても秘密に触れず、キーチェーンの確認も出ない。
+    /// **読み書きの判断には使わないこと**（実際の形式は `isVaultEnabled` で見る）
+    var isVaultMarked: Bool {
+        return [false, true].contains { dataProtection in
+            var query = keychainQuery(account: Self.userDataKey, dataProtection: dataProtection)
+            query[kSecMatchLimit as String] = kSecMatchLimitOne
+            query[kSecReturnAttributes as String] = true
+            var result: AnyObject?
+            guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess else { return false }
+            return (result as? [String: Any])?[kSecAttrLabel as String] as? String == Self.vaultLabel
+        }
+    }
+
+    /// ラベルを実際の形式に合わせる。中身には触れない
+    func refreshVaultMark() {
+        guard let raw = readEntry(account: Self.userDataKey).data else { return }
+        let attributes = [kSecAttrLabel as String: Self.userDataLabel(for: raw)]
+        for dataProtection in [false, true] {
+            let query = keychainQuery(account: Self.userDataKey, dataProtection: dataProtection)
+            if SecItemUpdate(query as CFDictionary, attributes as CFDictionary) == errSecSuccess { return }
+        }
+    }
+
+    static func userDataLabel(for data: Data) -> String {
+        return SecureVault.isVault(data) ? vaultLabel : "Thoth Secure User Data"
+    }
+
     func currentVault() -> SecureVault? {
         guard let raw = readEntry(account: Self.userDataKey).data, SecureVault.isVault(raw) else { return nil }
         return try? SecureVault(serialized: raw)
@@ -164,7 +195,8 @@ extension SecureMenuService {
 
         let created = try SecureVault.create(userData, recoveryKey: recoveryKey, macKeys: macKeys)
         let data = try created.vault.serialized()
-        defer { _ = removeEntry(account: Self.stagedVaultKey) }
+        var keepsStaged = false
+        defer { if !keepsStaged { _ = removeEntry(account: Self.stagedVaultKey) } }
         guard writeEntry(account: Self.stagedVaultKey, label: "Thoth Secure User Data (staged)", data: data),
               let staged = readEntry(account: Self.stagedVaultKey).data else { throw VaultChangeError.verificationFailed }
         let vault = try SecureVault(serialized: staged)
@@ -175,7 +207,13 @@ extension SecureMenuService {
             guard Self.isSame(try session.openAll(vault), userData) else { throw VaultChangeError.verificationFailed }
         }
 
-        try replaceUserDataEntry(with: data, previous: previous)
+        do {
+            try replaceUserDataEntry(with: data, previous: previous)
+        } catch VaultChangeError.rollbackFailed {
+            // 元の内容を失ったおそれがある。確かめ済みの試し書きは、回復キーで開ける控えとして残す
+            keepsStaged = true
+            throw VaultChangeError.rollbackFailed
+        }
         adopt(created.session)
         needsRecoveryKey = false
         postItemsDidChange()

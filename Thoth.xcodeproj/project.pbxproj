@@ -82,7 +82,8 @@
 		AA0000EE80000000ABCDEF01 /* CPYSecureInfoSplitViewController+Transfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000ED80000000ABCDEF01 /* CPYSecureInfoSplitViewController+Transfer.swift */; };
 		AA0000EE90000000ABCDEF01 /* SecureHistoryEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000ED90000000ABCDEF01 /* SecureHistoryEntryView.swift */; };
 		AA0801EE00000000ABCDEF01 /* SecureTransferPasswordPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0801ED00000000ABCDEF01 /* SecureTransferPasswordPrompt.swift */; };
-		AA0809EE00000000ABCDEF01 /* CPYSecureInfoSplitViewController+Vault.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0809ED00000000ABCDEF01 /* CPYSecureInfoSplitViewController+Vault.swift */; };
+		AA0809EE00000000ABCDEF01 /* SecureVaultFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0809ED00000000ABCDEF01 /* SecureVaultFlow.swift */; };
+		AA0815EE00000000ABCDEF01 /* SecureExportFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0815ED00000000ABCDEF01 /* SecureExportFlow.swift */; };
 		AA0808EE00000000ABCDEF01 /* RecoveryKeyPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0808ED00000000ABCDEF01 /* RecoveryKeyPrompt.swift */; };
 		AA0000EEA0000000ABCDEF01 /* SecureFieldRowView+History.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000EDA0000000ABCDEF01 /* SecureFieldRowView+History.swift */; };
 		AA0000F600000000ABCDEF01 /* SecureInfoUndoSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000F500000000ABCDEF01 /* SecureInfoUndoSpec.swift */; };
@@ -200,6 +201,7 @@
 		AA00A01700000000ABCDEF01 /* CPYHistoryPreferenceViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A01600000000ABCDEF01 /* CPYHistoryPreferenceViewController.swift */; };
 		AA00A01500000000ABCDEF01 /* CPYGeneralPreferenceViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A01400000000ABCDEF01 /* CPYGeneralPreferenceViewController.swift */; };
 		FA1DB5151DDCB4C0007F95C8 /* CPYExcludeAppPreferenceViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1DB4F31DDCB4C0007F95C8 /* CPYExcludeAppPreferenceViewController.swift */; };
+		AA0816EE00000000ABCDEF01 /* CPYSecureInfoPreferenceViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0816ED00000000ABCDEF01 /* CPYSecureInfoPreferenceViewController.swift */; };
 		FA1DB5161DDCB4C0007F95C8 /* CPYShortcutsPreferenceViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1DB4F41DDCB4C0007F95C8 /* CPYShortcutsPreferenceViewController.swift */; };
 		FA1DB5201DDCB4C0007F95C8 /* CPYSnippetsEditorWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1DB50D1DDCB4C0007F95C8 /* CPYSnippetsEditorWindowController.swift */; };
 		FA3778931F3B691A003B5BAB /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA3778921F3B691A003B5BAB /* AppEnvironment.swift */; };
@@ -340,7 +342,8 @@
 		AA0000ED80000000ABCDEF01 /* CPYSecureInfoSplitViewController+Transfer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CPYSecureInfoSplitViewController+Transfer.swift"; sourceTree = "<group>"; };
 		AA0000ED90000000ABCDEF01 /* SecureHistoryEntryView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureHistoryEntryView.swift; sourceTree = "<group>"; };
 		AA0801ED00000000ABCDEF01 /* SecureTransferPasswordPrompt.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureTransferPasswordPrompt.swift; sourceTree = "<group>"; };
-		AA0809ED00000000ABCDEF01 /* CPYSecureInfoSplitViewController+Vault.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CPYSecureInfoSplitViewController+Vault.swift"; sourceTree = "<group>"; };
+		AA0809ED00000000ABCDEF01 /* SecureVaultFlow.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureVaultFlow.swift; sourceTree = "<group>"; };
+		AA0815ED00000000ABCDEF01 /* SecureExportFlow.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureExportFlow.swift; sourceTree = "<group>"; };
 		AA0808ED00000000ABCDEF01 /* RecoveryKeyPrompt.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RecoveryKeyPrompt.swift; sourceTree = "<group>"; };
 		AA0000EDA0000000ABCDEF01 /* SecureFieldRowView+History.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "SecureFieldRowView+History.swift"; sourceTree = "<group>"; };
 		AA0000F500000000ABCDEF01 /* SecureInfoUndoSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoUndoSpec.swift; sourceTree = "<group>"; };
@@ -469,6 +472,7 @@
 		AA00A01600000000ABCDEF01 /* CPYHistoryPreferenceViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYHistoryPreferenceViewController.swift; sourceTree = "<group>"; };
 		AA00A01400000000ABCDEF01 /* CPYGeneralPreferenceViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYGeneralPreferenceViewController.swift; sourceTree = "<group>"; };
 		FA1DB4F31DDCB4C0007F95C8 /* CPYExcludeAppPreferenceViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYExcludeAppPreferenceViewController.swift; sourceTree = "<group>"; };
+		AA0816ED00000000ABCDEF01 /* CPYSecureInfoPreferenceViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYSecureInfoPreferenceViewController.swift; sourceTree = "<group>"; };
 		FA1DB4F41DDCB4C0007F95C8 /* CPYShortcutsPreferenceViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYShortcutsPreferenceViewController.swift; sourceTree = "<group>"; };
 		FA1DB50D1DDCB4C0007F95C8 /* CPYSnippetsEditorWindowController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYSnippetsEditorWindowController.swift; sourceTree = "<group>"; };
 		FA3778921F3B691A003B5BAB /* AppEnvironment.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
@@ -550,7 +554,8 @@
 				AA0000ED40000000ABCDEF01 /* SecureFieldDropView.swift */,
 				AA0000ED90000000ABCDEF01 /* SecureHistoryEntryView.swift */,
 				AA0801ED00000000ABCDEF01 /* SecureTransferPasswordPrompt.swift */,
-				AA0809ED00000000ABCDEF01 /* CPYSecureInfoSplitViewController+Vault.swift */,
+				AA0809ED00000000ABCDEF01 /* SecureVaultFlow.swift */,
+				AA0815ED00000000ABCDEF01 /* SecureExportFlow.swift */,
 				AA0808ED00000000ABCDEF01 /* RecoveryKeyPrompt.swift */,
 				AA0000ED60000000ABCDEF01 /* SecureFieldRowView+Layout.swift */,
 				AA0000EDA0000000ABCDEF01 /* SecureFieldRowView+History.swift */,
@@ -811,6 +816,7 @@
 				AA00A01600000000ABCDEF01 /* CPYHistoryPreferenceViewController.swift */,
 				AA00A01400000000ABCDEF01 /* CPYGeneralPreferenceViewController.swift */,
 				FA1DB4F31DDCB4C0007F95C8 /* CPYExcludeAppPreferenceViewController.swift */,
+				AA0816ED00000000ABCDEF01 /* CPYSecureInfoPreferenceViewController.swift */,
 				FA1DB4F41DDCB4C0007F95C8 /* CPYShortcutsPreferenceViewController.swift */,
 			);
 			path = Panels;
@@ -1217,6 +1223,7 @@
 				6FCC01A1B2C3D4E5F607080B /* NSAlert+Thoth.swift in Sources */,
 				FA1DB4D51DDCB479007F95C8 /* CPYDraggedData.swift in Sources */,
 				FA1DB5151DDCB4C0007F95C8 /* CPYExcludeAppPreferenceViewController.swift in Sources */,
+				AA0816EE00000000ABCDEF01 /* CPYSecureInfoPreferenceViewController.swift in Sources */,
 				FA1DB5161DDCB4C0007F95C8 /* CPYShortcutsPreferenceViewController.swift in Sources */,
 				FA431F021E6718CE00ACFF56 /* Collection+Safe.swift in Sources */,
 				FA10897D20EC22E200A3FEFC /* AssetsImages.swift in Sources */,
@@ -1251,7 +1258,8 @@
 				AA0000EE40000000ABCDEF01 /* SecureFieldDropView.swift in Sources */,
 				AA0000EE90000000ABCDEF01 /* SecureHistoryEntryView.swift in Sources */,
 				AA0801EE00000000ABCDEF01 /* SecureTransferPasswordPrompt.swift in Sources */,
-				AA0809EE00000000ABCDEF01 /* CPYSecureInfoSplitViewController+Vault.swift in Sources */,
+				AA0809EE00000000ABCDEF01 /* SecureVaultFlow.swift in Sources */,
+				AA0815EE00000000ABCDEF01 /* SecureExportFlow.swift in Sources */,
 				AA0808EE00000000ABCDEF01 /* RecoveryKeyPrompt.swift in Sources */,
 				AA0000EE60000000ABCDEF01 /* SecureFieldRowView+Layout.swift in Sources */,
 				AA0000EEA0000000ABCDEF01 /* SecureFieldRowView+History.swift in Sources */,

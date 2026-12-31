@@ -151,7 +151,7 @@ class PreferencesLayoutSpec: QuickSpec {
             }
 
             it("左の一覧の項目名が、どの言語でも一覧の幅に収まる") {
-                let keys = ["Pref General", "History", "Pref Menu", "Pref Shortcuts", "Pref Exclude", "Pref Beta", "Pref About"]
+                let keys = ["Pref General", "History", "Pref Menu", "Pref Shortcuts", "Pref Exclude", "Pref Secure Info", "Pref Beta", "Pref About"]
                 // 左右の余白・アイコン・その間隔を除いた幅
                 let available = PreferencesViewController.sidebarWidth - 60
                 for language in ["en", "ja", "de", "zh-Hans", "it", "la", "egy"] {

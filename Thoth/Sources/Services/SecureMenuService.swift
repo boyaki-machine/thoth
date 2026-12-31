@@ -229,7 +229,7 @@ final class SecureMenuService {
 
     /// user-data エントリへそのまま書く
     func writeUserDataEntry(_ data: Data) -> Bool {
-        return writeEntry(account: Self.userDataKey, label: "Thoth Secure User Data", data: data)
+        return writeEntry(account: Self.userDataKey, label: Self.userDataLabel(for: data), data: data)
     }
 
     // MARK: - Keychain CRUD

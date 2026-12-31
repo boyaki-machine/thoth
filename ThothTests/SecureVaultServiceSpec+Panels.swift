@@ -51,6 +51,88 @@ extension SecureVaultServiceSpec {
         }
     }
 
+    // MARK: - Preferences
+
+    static func preferenceSpecs() {
+        describe("環境設定「セキュア情報」") {
+
+            func withPane(_ body: (CPYSecureInfoPreferenceViewController) -> Void) {
+                AppEnvironment.push(environment: Environment(secureMenuService: service))
+                defer { AppEnvironment.popLast() }
+                let pane = CPYSecureInfoPreferenceViewController()
+                _ = pane.view
+                body(pane)
+            }
+
+            it("オフのときはスイッチだけを、オンのときは回復キーの操作も使える") {
+                withPane { pane in
+                    expect(pane.protectionSwitch.state) == .off
+                    expect(pane.protectionSwitch.isEnabled) == true
+                    expect(pane.checkButton.isEnabled) == false
+                    expect(pane.renewButton.isEnabled) == false
+                    turnOn()
+                    pane.reloadControls()
+                    expect(pane.protectionSwitch.state) == .on
+                    expect(pane.checkButton.isEnabled) == true
+                    expect(pane.renewButton.isEnabled) == true
+                }
+            }
+
+            // 認証なしで開ける画面なので、表示しただけで鍵を使わない
+            it("表示しても、認証も鍵も使わない") {
+                turnOn()
+                service.invalidateAuthentication()
+                let before = macKeys.unwrapCount
+                withPane { expect($0.protectionSwitch.state) == .on }
+                expect(macKeys.unwrapCount) == before
+                expect(service.sharedVaultSession == nil) == true
+            }
+
+            it("Secure Enclave が無い Mac では、オンにできない。オンのまま使えなくなったらオフにはできる") {
+                macKeys.isAvailable = false
+                withPane { expect($0.protectionSwitch.isEnabled) == false }
+                macKeys.isAvailable = true
+                turnOn()
+                macKeys.isAvailable = false
+                withPane { pane in
+                    expect(pane.protectionSwitch.isEnabled) == true
+                    expect(pane.renewButton.isEnabled) == false
+                }
+            }
+
+            it("スイッチを押しただけでは、表示も保存内容も変わらない") {
+                withPane { pane in
+                    let before = raw
+                    pane.protectionSwitch.performClick(nil)
+                    expect(pane.protectionSwitch.state) == .off
+                    expect(raw) == before
+                }
+            }
+
+            it("目印が実際の形式と違っていたら、中身を変えずに目印だけを直す") {
+                turnOn()
+                let before = raw
+                _ = before.map { service.writeEntry(account: "user-data", label: "Thoth Secure User Data", data: $0) }
+                withPane { pane in
+                    expect(pane.protectionSwitch.state) == .off
+                    pane.protectionSwitch.performClick(nil)
+                    expect(pane.protectionSwitch.state) == .on
+                }
+                expect(raw) == before
+            }
+
+            it("表示用の目印は、オン・オフと保存に合わせて変わる") {
+                expect(service.isVaultMarked) == false
+                turnOn()
+                expect(service.isVaultMarked) == true
+                _ = service.save(SecureMenuItem(title: "new"))
+                expect(service.isVaultMarked) == true
+                expect { try service.disableVault() }.notTo(throwError())
+                expect(service.isVaultMarked) == false
+            }
+        }
+    }
+
     // MARK: - Window
 
     static func windowSpecs() {
@@ -84,7 +166,7 @@ extension SecureVaultServiceSpec {
                 }
             }
 
-            it("この Mac の鍵で開けないときは読み取り専用にし、回復の入口だけを残す") {
+            it("この Mac の鍵で開けないときは、読み取り専用にする") {
                 turnOn()
                 macKeys.replaceKey()
                 service.invalidateAuthentication()
@@ -92,13 +174,24 @@ extension SecureVaultServiceSpec {
                 withWindow { controller in
                     expect(controller.editor.isReadOnly) == true
                     expect(controller.allowsTransfer) == false
-                    expect(controller.allowsVault) == true
                 }
             }
 
-            it("Secure Enclave が無く、オフのままなら、設定を開けない") {
-                macKeys.isAvailable = false
-                withWindow { expect($0.allowsVault) == false }
+            // 開いたまま環境設定で切り替えると、古い鍵では保存できなくなる
+            it("編集の途中で保護がオンになっても、そのまま保存できる") {
+                withWindow { controller in
+                    controller.editor.beginEditing(itemID: "i1")
+                    controller.editor.updateField(fieldID: "f-pw", value: "typed-before")
+                    turnOn()
+                    controller.applyExternalChangeIfNeeded()
+                    expect(controller.vaultSession == nil) == false
+                    expect(controller.editor.isDirty) == true
+                    service.graceVaultSession = nil
+                    expire(service)
+                    expect(controller.commitIfNeeded()) == true
+                    expect(raw.map(SecureVault.isVault)) == true
+                    expect(service.loadAllItems().first?.fields.first { $0.fieldID == "f-pw" }?.value) == "typed-before"
+                }
             }
         }
     }

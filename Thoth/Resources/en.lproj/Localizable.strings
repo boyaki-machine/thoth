@@ -312,6 +312,7 @@
 "Pref Menu" = "Menu";
 "Pref Shortcuts" = "Shortcuts";
 "Pref Exclude" = "Excluded Apps";
+"Pref Secure Info" = "Secure Info";
 "Pref Beta" = "Beta";
 "Pref About" = "About Thoth";
 "Pref Behavior" = "Behavior";
@@ -422,12 +423,10 @@
 "Camera QR Description" = "Show the photo of the QR code you took with your smartphone to this Mac's camera.";
 
 /* Secure Enclave での保護（SecureVault） */
-"Vault Menu" = "Protect with Secure Enclave...";
 "Vault Title" = "Protect with Secure Enclave";
 "Vault Introduction" = "Your secure info is encrypted with a key held in the Secure Enclave of this Mac. Even if someone steals the keychain file and learns your login password, it cannot be opened on another device.\n\n• If the key of this Mac becomes unusable (hardware failure, a new Mac, reinstalling macOS), you need the recovery key shown next. Without the recovery key or an exported file, nobody can open your secure info.\n• While this is on, earlier versions of Thoth cannot open your secure info. Turning it off restores the original format.\n\nWe recommend exporting a backup first.";
 "Vault Continue" = "Continue";
 "Vault Export First" = "Export First...";
-"Vault On Description" = "Protection is on. Your secure info can be opened only with the Secure Enclave key of this Mac or with the recovery key.";
 "Vault Recovery Key" = "Recovery Key";
 "Vault Recovery Key Show" = "Save this recovery key outside Thoth, for example in a password manager. Thoth does not keep it, so it cannot be shown again.\n\nDo not keep the password or one-time password for that place only in Thoth. If Thoth cannot be opened, you would not be able to reach the recovery key either.";
 "Vault Recovery Key Confirm" = "Take the recovery key from where you saved it and enter it here. Protection is turned on after confirming that it was saved correctly.";
@@ -436,8 +435,8 @@
 "Vault Recovery Key Mistyped" = "There is a typing mistake. Check the characters.";
 "Vault Recovery Key Mismatch" = "This recovery key does not match. Check whether you have saved another one.";
 "Vault Recovery Key Matched" = "This recovery key works.";
-"Vault Check Action" = "Check Recovery Key...";
-"Vault Renew Action" = "Renew Recovery Key...";
+"Vault Check Action" = "Check...";
+"Vault Renew Action" = "Renew...";
 "Vault Turn Off Action" = "Turn Off...";
 "Vault Turn Off Warning" = "Your secure info returns to the original format, which earlier versions can read. It will be protected only by the login keychain, and the current recovery key will no longer work.";
 "Vault Turned On" = "Your secure info is now protected with the Secure Enclave key. If you have an older recovery key, it no longer works; discard it.";
@@ -446,5 +445,9 @@
 "Vault Recovered" = "Your secure info is open. A new key was created for this Mac, so you will not need the recovery key next time. Keep it, because it remains valid.";
 "Vault Recovered Unprotected" = "Your secure info is open. Because the Secure Enclave is not available on this Mac, protection was turned off and the original format was restored.";
 "Vault Failed" = "The change could not be made. Your secure info is unchanged.";
-"Vault Rollback Failed" = "The change failed partway, and it could not be confirmed that the previous state was restored. Export your secure info now, before closing this window.";
+"Vault Rollback Failed" = "The change failed partway, and it could not be confirmed that the previous state was restored. Open the Secure Info window now and check its contents. If they are there, export them right away. Also keep the recovery key you just saved.";
 "Vault Authentication Reason" = "change the Secure Enclave protection";
+"Vault Section" = "Protection";
+"Vault Note" = "Encrypts your secure info and fingerprint password with a key that works only on this Mac. The way you use Thoth and the number of authentications stay the same.";
+"Vault Unavailable" = "Not available, because this Mac has no Secure Enclave.";
+"Vault Recovery Key Note" = "Opens your secure info when the key becomes unusable, for example after a hardware failure or on a new Mac.";

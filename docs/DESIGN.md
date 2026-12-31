@@ -213,6 +213,9 @@ When turned on in the settings (off by default), the contents of the `user-data`
 - Turning protection on deletes leftover plaintext entries in older formats, including those from the Clipy era.
 - When the key of this Mac cannot open the data (`needsRecoveryKey`), the app asks for the recovery key and creates a new key. This is distinguished from an authentication failure (`LAErrorDomain`).
 - Renewing the recovery key also replaces the data key. The previous recovery key cannot open data saved after the renewal.
+- If replacing the entry fails and the previous contents cannot be restored either, the verified `user-data-staged` entry is kept, because it may be the only copy left that the recovery key can open.
+
+**The settings screen (Preferences → Secure Info):** Preferences opens without authentication, so whether protection is on is shown from the entry's label (`kSecAttrLabel`) alone, without reading the contents (`isVaultMarked`). The label is for display only; reading and writing rely on the actual format (`isVaultEnabled`). Switching, renewing the recovery key and exporting from this screen all require authentication first. The steps live in `SecureVaultFlow` and `SecureExportFlow`, shared with the Secure Info window.
 
 ---
 
