@@ -338,9 +338,10 @@ No pre-built binary is provided; build from source. See [docs/DEVELOPMENT.md](do
 
 **First-launch notes:**
 
-- The app is not notarized by Apple, so copying it to another Mac and launching it triggers a Gatekeeper block ("cannot verify the developer", etc.). See "Handling the Gatekeeper alert on first launch" below to allow it (first launch only).
-- On launch, the app re-signs itself with a device-specific certificate and then relaunches (so that secure items remain readable across versions). A macOS confirmation dialog may appear on the first launch only — choose "Always Allow".
-- After re-signing, you must grant **the pasting permission** (no need to re-grant on later version updates). Thoth shows the steps; follow them (see "Setting up the pasting permission" below).
+- An app you built yourself, or one from a DMG that is not notarized by Apple, triggers a Gatekeeper block ("cannot verify the developer", etc.) when copied to another Mac and launched. See "Handling the Gatekeeper alert on first launch" below to allow it (first launch only).
+- On launch, such an app re-signs itself with a device-specific certificate and then relaunches (so that secure items remain readable across versions). A macOS confirmation dialog may appear on the first launch only — choose "Always Allow".
+- An app from a Developer ID signed and notarized DMG (built with `scripts/make_dmg.sh --developer-id`) is neither blocked nor re-signed. However, **the first time you update from a self-signed version**, macOS asks for permission to use each keychain item. Enter your login password and choose "Always Allow" (your saved data stays as it is).
+- After the first launch (and after updating from a self-signed version), you must grant **the pasting permission** (no need to re-grant on later version updates). Thoth shows the steps; follow them (see "Setting up the pasting permission" below).
 - See "Code Signing and the Pasting Permission" in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for details.
 
 **Permissions the app requests:**
@@ -381,7 +382,7 @@ On macOS earlier than 27.3, turn on Thoth in Privacy & Security > Accessibility.
 
 ### Handling the Gatekeeper Alert on First Launch
 
-When you launch a distributed copy of Thoth for the first time on another Mac, you may see an alert such as "Thoth Not Opened" / "Apple could not verify Thoth is free of malware…" that only offers "Move to Trash" and "Done" (on recent macOS). This is the default block for un-notarized apps. Allow it once with either of the methods below and it will launch normally from then on.
+When you launch a copy of Thoth that is not notarized for the first time on another Mac, you may see an alert such as "Thoth Not Opened" / "Apple could not verify Thoth is free of malware…" that only offers "Move to Trash" and "Done" (on recent macOS). This is the default block for un-notarized apps. Allow it once with either of the methods below and it will launch normally from then on.
 
 First, dismiss the alert with **"Done"** (not "Move to Trash").
 
@@ -406,7 +407,7 @@ Then double-click `Thoth.app` to launch it normally. To check whether the attrib
 xattr -p com.apple.quarantine /Applications/Thoth.app 2>/dev/null
 ```
 
-> **Note:** These steps are needed only because the app is not notarized. Signing with a Developer ID plus notarization (via the paid Apple Developer Program) would remove the need for them.
+> **Note:** These steps are needed only because the app is not notarized. They are not needed for an app installed from a Developer ID signed and notarized DMG (see "Building a Distribution DMG" in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)).
 
 ---
 

@@ -373,12 +373,13 @@ These are still shared:
 
 The Debug build needs its own pasting permission ("System & App Protection Override" on macOS 27.3 and later, "Accessibility" on earlier versions).
 
-### 4-4. Building a Distribution DMG (for yourself / family)
+### 4-4. Building a Distribution DMG
 
 A script builds the Release app and packages a DMG in one command.
 
 ```bash
-./scripts/make_dmg.sh
+./scripts/make_dmg.sh                  # ad-hoc signed (for yourself / family)
+./scripts/make_dmg.sh --developer-id   # Developer ID signed + notarized (launches without warnings)
 ```
 
 **What it does:**
@@ -406,20 +407,48 @@ development build without a tag leaves it empty, and the release date is not sho
 - macOS + the full Xcode (`xcodebuild`; complete the setup in 4-0 first). `hdiutil` and `osascript` ship with macOS, so no extra install is needed
 - Network access the first time (to fetch the development tools into `.tools/` and the Swift packages into `build/SourcePackages`)
 - Apple Silicon (arm64)-only build
-- Ad-hoc signing (no Developer ID signature or notarization)
+- Ad-hoc signing (no notarization) unless `--developer-id` is given
 
 **Usage:** quit the running Thoth, then open the produced DMG and drag `Thoth.app` into `Applications` (if it is already there, choose "Replace"; Finder's replace swaps the whole app, so nothing gets merged the way `cp -R` does).
 
-> **Note (first launch on the target Mac):** because the build is ad-hoc-signed,
+#### Developer ID Signing and Notarization (`--developer-id`)
+
+Produces a DMG that launches on other Macs without warnings. Two things are added to the steps above:
+
+- `Thoth.app` and the DMG are signed with a Developer ID (with the Hardened Runtime and the entitlements)
+- The DMG is sent to Apple for notarization, the result is stapled to the DMG, and the Gatekeeper verdict is checked (`spctl`)
+
+If any of this fails, `build/Thoth-<version>.dmg` is not created.
+
+**Setup (once per Mac):**
+
+1. Join the Apple Developer Program and create a "Developer ID Application" certificate in Xcode (Settings > Accounts > Manage Certificates)
+2. Create an app-specific password at [Apple Account](https://account.apple.com/)
+3. Store the notarization credentials in the keychain. Enter the Apple Account, the app-specific password, and the Team ID interactively (passed as command arguments, they would stay in the shell history)
+
+   ```bash
+   xcrun notarytool store-credentials thoth-notary
+   ```
+
+| Environment variable / option | Purpose |
+|---|---|
+| `THOTH_SIGN_IDENTITY` | SHA-1 of the certificate. Needed only when there are several Developer ID Application certificates (see `security find-identity -v -p codesigning`) |
+| `THOTH_NOTARY_PROFILE` | Name of the credential profile. Defaults to `thoth-notary` |
+| `--skip-notarize` | Signs but skips notarization. For local checks only; Gatekeeper blocks the result, so do not distribute it |
+
+Combined with `--dmg-only`, it signs the already built app and rebuilds the DMG.
+
+> **About the certificate name:** for an individual membership, the certificate name contains the developer's real name, and anyone can read it from the signature of the distributed app. It is not written in the repository, and the script does not print it.
+
+> **Switching from a self-signed version:** the app's signature changes, so users have to allow keychain access and grant the pasting permission once (see "5. Code Signing and the Pasting Permission").
+
+> **Note (first launch of an ad-hoc-signed DMG on the target Mac):** because the build is ad-hoc-signed,
 > Gatekeeper blocks it. On the target Mac, either right-click → **Open** to allow it
 > once, or strip the quarantine attribute:
 >
 > ```bash
 > xattr -dr com.apple.quarantine /Applications/Thoth.app
 > ```
->
-> Distributing to other people without warnings requires a Developer ID signature
-> plus notarization via the Apple Developer Program.
 
 ---
 
@@ -431,11 +460,20 @@ Secure items are stored in the macOS login keychain, and a keychain item's ACL i
 
 To avoid this, the app checks its own signature at launch and automatically re-signs itself with a device-specific certificate named **Thoth Local Signing**.
 
-1. On launch, checks whether it is already signed with this certificate, with the Hardened Runtime (does nothing if so)
+1. On launch, checks whether it is already signed with this certificate or a Developer ID, with the Hardened Runtime (does nothing if so)
 2. If unsigned (ad-hoc), looks for the certificate in the login keychain (reuses it if generated in a past launch; otherwise generates a self-signed code-signing certificate and stores it — once per device)
 3. Re-signs its own `.app` bundle (adding the Hardened Runtime with `--options runtime` and keeping the build's entitlements with `--preserve-metadata=entitlements`) and relaunches automatically
 
 Because the same device always signs with the same certificate, the keychain ACL matches even across versions.
+
+#### Distributed Versions Signed with a Developer ID
+
+Versions built with `make_dmg.sh --developer-id` are not re-signed. The Developer ID designated requirement (identifier + Team ID) stays the same across versions and certificate renewals, and overwriting it with the self-signed certificate would invalidate the notarization. The check uses a code requirement, not the certificate name (`CodeSignService.developerIDRequirement`).
+
+To the keychain, the self-signed and the Developer ID versions are different apps. No data is lost, but switching between them needs the following:
+
+- **Self-signed → Developer ID:** on the first launch, macOS shows a permission dialog for each keychain item. Enter the login password and choose "Always Allow". If you deny it, the items are not overwritten, and you can allow access after relaunching. The pasting permission must be granted again as well.
+- **Developer ID → self-signed (going back to an older version):** the same dialog appears for items newly created by the Developer ID version. Items created by the self-signed version remain readable.
 
 Notes:
 
