@@ -351,9 +351,10 @@ static NSString *ContainingDiskImageDevice(NSString *path) {
 	[hdiutil setArguments:[NSArray arrayWithObjects:@"info", @"-plist", nil]];
 	[hdiutil setStandardOutput:[NSPipe pipe]];
 	[hdiutil launch];
-	[hdiutil waitUntilExit];
 
+	// Read before waiting: with many mounted images the output can fill the pipe and block hdiutil forever
 	NSData *data = [[[hdiutil standardOutput] fileHandleForReading] readDataToEndOfFile];
+	[hdiutil waitUntilExit];
 	NSDictionary *info = nil;
 #if MAC_OS_X_VERSION_MAX_ALLOWED > MAC_OS_X_VERSION_10_5
 	if (floor(NSAppKitVersionNumber) > NSAppKitVersionNumber10_5) {

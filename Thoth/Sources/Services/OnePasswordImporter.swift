@@ -52,9 +52,12 @@ enum OnePasswordImporter {
         return ZipArchiveReader.isArchive(data)
     }
 
+    /// アイテムの一覧（JSON）の大きさの上限。細工した小さなファイルで、メモリを使い切らせないため
+    private static let maximumDataSize = 200_000_000
+
     static func parse(_ archive: ZipArchiveReader) throws -> Result {
         guard let entry = archive.entries.first(where: { $0.path == "export.data" }),
-              let data = try? archive.read(entry),
+              let data = try? archive.read(entry, maximumSize: maximumDataSize),
               let root = try? JSONSerialization.jsonObject(with: data) as? JSON,
               let accounts = root["accounts"] as? [Any] else { throw ImportError.invalidFile }
 

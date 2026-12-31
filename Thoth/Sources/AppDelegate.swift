@@ -240,8 +240,10 @@ extension AppDelegate: NSApplicationDelegate {
 
         // 旧バージョンが平文で保存したクリップ .data ファイルを
         // バックグラウンドで暗号化形式へ変換する（冪等・失敗分は次回再試行）
+        let launchDate = Date()
         DispatchQueue.global(qos: .utility).async {
             ClipDataStore.shared.encryptPlaintextFiles(inDirectory: CPYUtilities.applicationSupportFolder())
+            CryptoService.removeStaleWorkDirectories(createdBefore: launchDate)
         }
 
         // 貼り付けの権限が無ければ、用途と設定方法を案内する（modal ではないので後続を止めない）
