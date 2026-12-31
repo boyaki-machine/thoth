@@ -215,16 +215,25 @@ final class SecureFieldRowView: NSView {
         return field.kind == .url || (field.kind.allowsPasswordToggle && field.isPassword)
     }
 
+    /// 値の欄に入力中なら終えさせる
+    private func endValueEditing() {
+        guard valueField.currentEditor() != nil else { return }
+        window?.makeFirstResponder(nil)
+    }
+
     private func updateValueDisplay() {
-        let displayed = Self.displayedValue(for: field, isRevealed: isRevealed)
         let editable = Self.isValueEditable(field: field, isRevealed: isRevealed, isReadOnly: isReadOnly)
+        // 入力中のまま編集できるかどうかを切り替えると、macOS が英字入力の制限を解かず、
+        // ほかの欄へ移っても日本語を打てなくなる。先に入力を終えさせる
+        if valueField.isEditable != editable { endValueEditing() }
+        let displayed = Self.displayedValue(for: field, isRevealed: isRevealed)
         if field.kind.isMultiline {
             noteTextView.string = displayed
             noteTextView.isEditable = editable
         } else {
             valueField.stringValue = displayed
             valueField.isEditable = editable
-            valueField.limitToRomanInput(Self.takesRomanInputOnly(field))
+            valueField.limitToRomanInput(editable && Self.takesRomanInputOnly(field))
             valueField.font = Self.valueFont(for: field, isRevealed: isRevealed)
             revealNoteLabel.isHidden = !isRevealed
         }

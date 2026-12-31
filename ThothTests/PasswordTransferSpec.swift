@@ -236,12 +236,46 @@ class PasswordTransferSpec: QuickSpec {
             it("セキュア情報の値 → URL とパスワードを制限し、テキストとメモでは日本語も打てる") {
                 func locales(_ kind: SecureMenuItem.Field.Kind, isPassword: Bool = false) -> [String]? {
                     let row = SecureFieldRowView(field: .init(label: "a", value: "b", isPassword: isPassword, kind: kind))
+                    row.toggleReveal()
                     return (row.valueField.cell as? NSTextFieldCell)?.allowedInputSourceLocales
                 }
                 expect(locales(.url)) == roman
                 expect(locales(.plain, isPassword: true)) == roman
                 expect(locales(.plain)) == nil
                 expect(SecureFieldRowView.takesRomanInputOnly(.init(label: "a", value: "b", isPassword: true, kind: .note))) == false
+            }
+
+            // 編集できない欄に制限を掛けたり、入力中のまま編集できなくしたりすると、
+            // macOS が制限を解かず、ほかの欄でも日本語を打てなくなる
+            it("伏せ字のあいだ → 制限を掛けない") {
+                let row = SecureFieldRowView(field: .init(label: "a", value: "b", isPassword: true))
+                let cell = row.valueField.cell as? NSTextFieldCell
+                expect(cell?.allowedInputSourceLocales) == nil
+                row.toggleReveal()
+                expect(cell?.allowedInputSourceLocales) == roman
+                row.hideRevealedValue()
+                expect(cell?.allowedInputSourceLocales) == nil
+            }
+
+            it("入力中に伏せ字へ戻す → 編集できるうちに入力を終え、打った値は残る") {
+                let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 460, height: 100),
+                                      styleMask: .titled, backing: .buffered, defer: true)
+                window.isReleasedWhenClosed = false
+                let row = SecureFieldRowView(field: .init(label: "a", value: "b", isPassword: true))
+                window.contentView?.addSubview(row)
+                row.toggleReveal()
+                window.makeFirstResponder(row.valueField)
+                guard let editor = row.valueField.currentEditor() as? NSTextView else { return fail("入力欄に入れない") }
+                editor.insertText("Sample-0000", replacementRange: NSRange(location: 0, length: 1))
+
+                var wasEditableAtEnd: [Bool] = []
+                row.onEditingEnded = { wasEditableAtEnd.append($0.valueField.isEditable) }
+                row.hideRevealedValue()
+
+                expect(wasEditableAtEnd) == [true]
+                expect(row.valueField.currentEditor()) == nil
+                expect(row.field.value) == "Sample-0000"
+                expect(row.valueField.stringValue) == SecureFieldRowView.maskedPlaceholder
             }
         }
     }
