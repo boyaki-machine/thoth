@@ -223,6 +223,7 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
     func addItem() {
         guard !editor.isReadOnly else { NSSound.beep(); return }
         // 直前の編集を保存できない状態で追加すると、その編集が失われる
+        view.window?.makeFirstResponder(nil)
         guard commitIfNeeded() else { return }
         let service = AppEnvironment.current.secureMenuService
         let newItem = SecureMenuItem(title: L10n.newSecureItemTitle)
@@ -260,15 +261,15 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
     /// （ウィンドウ無しでは確認シートを出せないため、ユニットテストはこちらを直接呼ぶ）
     func deleteItem(_ item: SecureMenuItem) {
         let service = AppEnvironment.current.secureMenuService
-        // 取り消し用の控えは beginEditing より前に取る（下で作業コピーを捨てるため）
         pushUndoSnapshot(action: .deleteItem)
-        // 削除するアイテムの未保存編集は捨てる（保存すると復活してしまう）
-        editor.beginEditing(itemID: nil)
         performLocalChange {
             guard service.delete(itemID: item.itemID) else {
                 showCommitFailure(informative: L10n.secureInfoSaveFailed)
                 return
             }
+            // 削除したアイテムの未保存編集は捨てる（保存すると復活してしまう）。
+            // 削除に失敗したときは、アイテムが残るので編集も残す
+            editor.beginEditing(itemID: nil)
             editor.setItems(service.loadAllItems())
             editor.selectItem(itemID: nil)
             listViewController.reload()

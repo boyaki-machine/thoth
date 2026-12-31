@@ -37,7 +37,7 @@ class ZipArchiveReaderSpec: QuickSpec {
     private static func read(_ path: String, in zip: Data?) throws -> Data? {
         guard let zip = zip else { return nil }
         let archive = try ZipArchiveReader(data: zip)
-        return try archive.entries.first { $0.path == path }.map(archive.read)
+        return try archive.entries.first { $0.path == path }.map { try archive.read($0) }
     }
 
     override class func spec() {
@@ -52,6 +52,13 @@ class ZipArchiveReaderSpec: QuickSpec {
                     let photo = archive?.entries.first { $0.path.hasPrefix("files/abc") }
                     expect(photo.flatMap { try? archive?.read($0) }) == Data([0, 1, 2, 255])
                 }
+            }
+
+            it("上限を超える大きさの項目は、展開せずに断る") {
+                guard let archive = try? makeZip(files).map({ try ZipArchiveReader(data: $0) }),
+                      let entry = archive.entries.first(where: { $0.path == "export.data" }) else { return fail("zip failed") }
+                expect(try archive.read(entry, maximumSize: text.count)) == text
+                expect { try archive.read(entry, maximumSize: text.count - 1) }.to(throwError(ZipArchiveReader.ZipError.malformed))
             }
 
             it("ZIP64 の形式でも読める") {

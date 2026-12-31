@@ -52,9 +52,12 @@ enum OnePasswordImporter {
         return ZipArchiveReader.isArchive(data)
     }
 
+    /// アイテムの一覧（JSON）の大きさの上限。細工した小さなファイルで、メモリを使い切らせないため
+    private static let maximumDataSize = 200_000_000
+
     static func parse(_ archive: ZipArchiveReader) throws -> Result {
         guard let entry = archive.entries.first(where: { $0.path == "export.data" }),
-              let data = try? archive.read(entry),
+              let data = try? archive.read(entry, maximumSize: maximumDataSize),
               let root = try? JSONSerialization.jsonObject(with: data) as? JSON,
               let accounts = root["accounts"] as? [Any] else { throw ImportError.invalidFile }
 
@@ -200,10 +203,7 @@ enum OnePasswordImporter {
         merged.fields = item.fields.map { field in
             guard let current = existing.fields.first(where: { $0.fieldID == field.fieldID }) else { return field }
             // 1Password の履歴に無い、Thoth で変えたときの旧値も残す
-            let known = Set(field.history.map(\.value))
-            let history = (field.history + current.history.filter { !known.contains($0.value) })
-                .sorted { $0.replacedAt < $1.replacedAt }
-            return field.updating(isHiddenInPicker: current.isHiddenInPicker, history: history)
+            return field.mergingHistory(of: current).updating(isHiddenInPicker: current.isHiddenInPicker)
         }
         let importedIDs = Set(item.fields.map(\.fieldID))
         merged.fields += existing.fields.filter { !importedIDs.contains($0.fieldID) }

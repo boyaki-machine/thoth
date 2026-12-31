@@ -1,5 +1,6 @@
 import Foundation
 import CryptoKit
+import SQLite3
 import Quick
 import Nimble
 @testable import Thoth
@@ -176,6 +177,29 @@ class LibraryMigrationSpec: QuickSpec {
                 expect(prepared.availability) == .ready
                 // 印の無いストアの中身（途中まで書いたもの）は使わない
                 expect(prepared.snippetStore.folders()).to(beEmpty())
+            }
+
+            it("開けないストアの一部しか退避できなければ、動かした分を戻す") {
+                let first = directory.appendingPathComponent("first")
+                let second = directory.appendingPathComponent("locked/second")
+                try? FileManager.default.createDirectory(at: second.deletingLastPathComponent(), withIntermediateDirectories: true)
+                [first, second].forEach { FileManager.default.createFile(atPath: $0.path, contents: Data()) }
+                try? FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: second.deletingLastPathComponent().path)
+                defer { try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: second.deletingLastPathComponent().path) }
+                expect(LibraryProvider.quarantine([first, second])) == false
+                expect(existingNames()) == ["first", "locked"]
+            }
+
+            it("ストアの中の表を読み出せなければ、メモリ上だけで動き、旧 Realm のファイルも消さない") {
+                _ = LibraryProvider.makePrepared(directory: directory, rootKey: rootKey)
+                placeLegacyRealmFiles()
+                var database: OpaquePointer?
+                expect(sqlite3_open(storeURL.path, &database)) == SQLITE_OK
+                expect(sqlite3_exec(database, "DROP TABLE ZSTOREDCLIP", nil, nil, nil)) == SQLITE_OK
+                sqlite3_close(database)
+                let prepared = LibraryProvider.makePrepared(directory: directory, rootKey: rootKey)
+                expect(prepared.availability) != .ready
+                expect(existingNames()).to(contain(legacyRealmNames))
             }
 
             it("完了の印があるのに開けないストアは、削除せず別名へ退避して作り直す") {

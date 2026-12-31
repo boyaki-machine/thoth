@@ -49,9 +49,12 @@ enum SecureItemsTransfer {
     /// 直近の読み込み結果を写した控えを見ているだけなので、保存パネルを開いている間に
     /// 読めなくなると 0 件のまま素通りし、ユーザーのバックアップを空で上書きしてしまう
     static func exportData(using service: SecureMenuService) throws -> Data {
-        let items = service.loadAllItems()
-        guard !service.isKeychainAccessDenied else { throw TransferError.keychainUnreadable }
-        return try encode(items: items, cryptoPassword: service.loadCryptoPassword())
+        // アイテムと指紋パスワードは 1 回で読む。分けて読むと、2 回目だけ読めなかったときに
+        // 指紋パスワードの無いバックアップが、成功として出来上がる
+        let (status, userData) = service.loadUserData()
+        guard status == errSecSuccess || status == errSecItemNotFound else { throw TransferError.keychainUnreadable }
+        return try encode(items: (userData?.items ?? []).sorted { $0.displayOrder < $1.displayOrder },
+                          cryptoPassword: userData?.cryptoPassword)
     }
 
     /// 書き出しのパスワードを確かめる（純粋関数）。使えるなら nil
@@ -147,7 +150,9 @@ enum SecureItemsTransfer {
     ///
     /// アイテムは 1 回の書き込みでまとめて保存する
     /// （1 件ずつ保存すると件数分の Keychain 往復と変更通知が発生する）。
-    /// 同じ `itemID` は上書き、それ以外は末尾に追加される
+    /// 同じ `itemID` は上書き、それ以外は末尾に追加される。
+    /// 上書きでも、ファイルに無いフィールドは残す（`restoring(_:over:)`）
+    ///
     /// **取り消し（⌘Z）が戻すのはアイテムだけで、指紋パスワードは戻らない。**
     /// 置き換えは「開けなくなる」旨の確認を通したときにしか起きないため、
     /// 取り消しが部分的になることを承知で許容している
@@ -162,7 +167,31 @@ enum SecureItemsTransfer {
         }
         // 0 件のファイルを取り込んだときは「何もしなかった」を成功として返す
         guard !items.isEmpty else { return succeeded }
-        return service.save(items) && succeeded
+        let existing = Dictionary(service.loadAllItems().map { ($0.itemID, $0) }, uniquingKeysWith: { first, _ in first })
+        return service.save(items.map { item in existing[item.itemID].map { restoring(item, over: $0) } ?? item }) && succeeded
+    }
+
+    /// 同じアイテムをファイルの内容に戻す（純粋関数）。
+    ///
+    /// ファイルに無いフィールドは末尾に残す。古いバックアップを取り込んだだけで、書き出した後に足した
+    /// TOTP などが消えると、元に戻す手段が無い。変更履歴も両方のものを残す。
+    /// `fieldID` の無い旧形式のファイルは読むたびに ID が変わるので、種別と Label が同じなら同じものとみなす。
+    /// ただし、値が違っていて旧値を履歴に残せない種別（TOTP など）は、両方を残す
+    static func restoring(_ item: SecureMenuItem, over existing: SecureMenuItem) -> SecureMenuItem {
+        let importedIDs = Set(item.fields.map(\.fieldID))
+        var remaining = existing.fields.filter { !importedIDs.contains($0.fieldID) }
+        var restored = item
+        restored.fields = item.fields.map { field in
+            if let current = existing.fields.first(where: { $0.fieldID == field.fieldID }) {
+                return field.mergingHistory(of: current)
+            }
+            guard let index = remaining.firstIndex(where: {
+                $0.kind == field.kind && $0.label == field.label && ($0.value == field.value || field.kind.retainsValueHistory)
+            }) else { return field }
+            return field.mergingHistory(of: remaining.remove(at: index))
+        }
+        restored.fields += remaining
+        return restored
     }
 
     /// 取り込んだアイテムが、すべて同じ値で保存されているか（純粋関数）

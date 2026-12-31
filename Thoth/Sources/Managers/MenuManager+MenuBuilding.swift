@@ -14,10 +14,9 @@ import RxSwift
 
 // MARK: - Snippets
 extension MenuManager {
-    func addSnippetItems(_ menu: NSMenu, separateMenu: Bool) {
+    func addSnippetItems(_ menu: NSMenu) {
         // 暗号鍵が使えないときは一覧が空に見えてしまうため、理由を示す 1 行だけを出す
         guard AppEnvironment.current.isLibraryUsable else {
-            if separateMenu { menu.addItem(NSMenuItem.separator()) }
             let item = NSMenuItem(title: L10n.snippetsUnavailable, action: nil)
             item.isEnabled = false
             menu.addItem(item)
@@ -25,41 +24,28 @@ extension MenuManager {
         }
         let folderRecords = AppEnvironment.current.snippetStore.folders()
         guard !folderRecords.isEmpty else { return }
-        if separateMenu {
-            menu.addItem(NSMenuItem.separator())
-        }
 
         // Snippet title
         let labelItem = NSMenuItem(title: L10n.snippet, action: nil)
         labelItem.isEnabled = false
         menu.addItem(labelItem)
 
-        var subMenuIndex = menu.numberOfItems - 1
-        let firstIndex = firstIndexOfMenuItems()
-        // 表示設定をループ外で一括取得
+        for folder in folderRecords where folder.enable {
+            let folderItem = makeSubmenuItem(folder.title)
+            menu.addItem(folderItem)
+            if let subMenu = folderItem.submenu { addSnippets(of: folder, to: subMenu) }
+        }
+    }
+
+    /// フォルダの中のスニペットを、番号を付けて並べる
+    func addSnippets(of folder: SnippetFolderRecord, to menu: NSMenu) {
         let defaults = AppEnvironment.current.defaults
         let isMarkWithNumber = defaults.bool(forKey: Constants.UserDefaults.menuItemsAreMarkedWithNumbers)
         let isShowIcon = defaults.bool(forKey: Constants.UserDefaults.showIconInTheMenu)
-
-        folderRecords
-            .filter { $0.enable }
-            .forEach { folder in
-                let folderTitle = folder.title
-                let subMenuItem = makeSubmenuItem(folderTitle)
-                menu.addItem(subMenuItem)
-                subMenuIndex += 1
-
-                var i = firstIndex
-                folder.snippets
-                    .filter { $0.enable }
-                    .forEach { snippet in
-                        let subMenuItem = makeSnippetMenuItem(snippet, listNumber: i, isMarkWithNumber: isMarkWithNumber, isShowIcon: isShowIcon)
-                        if let subMenu = menu.item(at: subMenuIndex)?.submenu {
-                            subMenu.addItem(subMenuItem)
-                            i += 1
-                        }
-                    }
-            }
+        for (index, snippet) in folder.snippets.filter(\.enable).enumerated() {
+            menu.addItem(makeSnippetMenuItem(snippet, listNumber: firstIndexOfMenuItems() + index,
+                                             isMarkWithNumber: isMarkWithNumber, isShowIcon: isShowIcon))
+        }
     }
 
     func makeSnippetMenuItem(_ snippet: SnippetRecord, listNumber: Int, isMarkWithNumber: Bool, isShowIcon: Bool) -> NSMenuItem {

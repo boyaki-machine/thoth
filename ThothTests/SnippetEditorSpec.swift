@@ -16,6 +16,30 @@ class SnippetEditorSpec: QuickSpec {
         keySpecs()
         editingSpecs()
         listSpecs()
+        exportSpecs()
+    }
+
+    // MARK: - Export
+
+    private static func exportSpecs() {
+        describe("スニペットの書き出し") {
+            func export(_ content: String) -> (xml: String, hasRemovedCharacters: Bool) {
+                return Editor.exportedXML(of: [SnippetFolderRecord(id: "f", index: 0, title: "a", snippets: [
+                    SnippetRecord(id: "s", index: 0, title: "b", content: content)
+                ])])
+            }
+
+            it("XML に書けない制御文字がある → 除いて知らせ、読み込める形で書き出す") {
+                let result = export("色\u{1b}[31m\u{0}<&>\t\n😀")
+                expect(result.hasRemovedCharacters) == true
+                let parsed = try? XMLDocument(xmlString: result.xml)
+                expect(parsed?.rootElement()?.stringValue).to(contain("色[31m<&>\t\n😀"))
+            }
+
+            it("ふつうの文字だけ → 何も除かない") {
+                expect(export("色\t\r\n👨‍👩‍👧").hasRemovedCharacters) == false
+            }
+        }
     }
 
     // MARK: - Helpers

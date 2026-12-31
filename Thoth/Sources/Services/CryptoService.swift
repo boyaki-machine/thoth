@@ -232,7 +232,7 @@ final class CryptoService {
         let hmacKey = derived.subdata(in: 48..<80)
 
         let ciphertext = try aesCBCEncrypt(plainData, key: encryptionKey, initialVector: initialVector)
-        let body = Self.saltHeader + salt + ciphertext
+        let bodyHeader = Self.saltHeader + salt
 
         var header = Data()
         header.append(Self.magic)
@@ -242,8 +242,15 @@ final class CryptoService {
         withUnsafeBytes(of: &iterBE) { header.append(contentsOf: $0) }
 
         // ヘッダーと本体全体を認証する（Encrypt-then-MAC）
-        let tag = HMAC<SHA256>.authenticationCode(for: header + body, using: SymmetricKey(data: hmacKey))
-        return header + Data(tag) + body
+        // 大きなファイルをつなぎ直してメモリを何倍も使わないように、分けて渡す
+        var hmac = HMAC<SHA256>(key: SymmetricKey(data: hmacKey))
+        [header, bodyHeader, ciphertext].forEach { hmac.update(data: $0) }
+        var container = Data(capacity: Self.bodyOffset + bodyHeader.count + ciphertext.count)
+        container.append(header)
+        container.append(contentsOf: hmac.finalize())
+        container.append(bodyHeader)
+        container.append(ciphertext)
+        return container
     }
 
     // MARK: - Decrypt Implementation
@@ -263,11 +270,13 @@ final class CryptoService {
             defer { try? fileManager.removeItem(at: workDirectory) }
             let tarURL = workDirectory.appendingPathComponent("archive.tar")
             try plainData.write(to: tarURL, options: .atomic)
-            try fileManager.createDirectory(at: outputURL, withIntermediateDirectories: true)
+            // 復号した平文なので、本人だけが開ける権限で作る
+            try fileManager.createDirectory(at: outputURL, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
             try runTarExtract(tarURL: tarURL, destinationURL: outputURL)
         } else {
-            try plainData.write(to: outputURL, options: .atomic)
+            try SecureItemsTransfer.writeOwnerOnly(plainData, to: outputURL)
         }
+        Self.copyQuarantine(from: inputURL, to: outputURL)
         return outputURL
     }
 
@@ -295,10 +304,11 @@ final class CryptoService {
 
         let header = data.subdata(in: 0..<Self.headerLength)
         let tag = data.subdata(in: Self.headerLength..<Self.bodyOffset)
-        let body = data.subdata(in: Self.bodyOffset..<data.count)
+        // 本体は大きいことがあるので、写さずに元のデータの一部として扱う
+        let body = data[Self.bodyOffset...]
         guard body.prefix(8) == Self.saltHeader else { throw CryptoError.decryptFailed }
-        let salt = body.subdata(in: 8..<16)
-        let ciphertext = body.subdata(in: 16..<body.count)
+        let salt = data.subdata(in: Self.bodyOffset + 8..<Self.bodyOffset + 16)
+        let ciphertext = data[(Self.bodyOffset + 16)...]
 
         let derived = try deriveKey(password: password, salt: salt,
                                     iterations: Int(iterations), length: 80)
@@ -308,10 +318,10 @@ final class CryptoService {
 
         // 復号前に HMAC を検証する（Encrypt-then-MAC）。
         // 誤パスワードは HMAC 鍵の不一致として、改竄は本体の不一致としてここで検知される
-        guard HMAC<SHA256>.isValidAuthenticationCode(tag, authenticating: header + body,
-                                                     using: SymmetricKey(data: hmacKey)) else {
-            throw CryptoError.decryptFailed
-        }
+        var hmac = HMAC<SHA256>(key: SymmetricKey(data: hmacKey))
+        [header, body].forEach { hmac.update(data: $0) }
+        // この比較は、一致した長さが処理時間に表れない（CryptoKit の仕様）
+        guard hmac.finalize() == tag else { throw CryptoError.decryptFailed }
 
         let plain = try aesCBCDecrypt(ciphertext, key: encryptionKey, initialVector: initialVector)
         return (plain, isFolder)
@@ -458,32 +468,7 @@ final class CryptoService {
         return Data(bytes)
     }
 
-    // MARK: - Command Runners
-
-    private func runTarCreate(folderURL: URL, tarURL: URL) throws {
-        // 親ディレクトリを基準にフォルダ名だけを相対パスで格納する
-        let parent = folderURL.deletingLastPathComponent().path
-        let name = folderURL.lastPathComponent
-        // "--" でオプションの終わりを示す。無いと、"-" で始まるフォルダ名（例: "--use-compress-program=…"）が
-        // tar のオプションとして解釈され、失敗したり意図しないコマンドを実行したりする
-        let result = CPYUtilities.runCommand("/usr/bin/tar", ["-cf", tarURL.path, "-C", parent, "--", name])
-        guard result.status == 0 else { throw CryptoError.tarFailed(result.output) }
-    }
-
-    private func runTarExtract(tarURL: URL, destinationURL: URL) throws {
-        let result = CPYUtilities.runCommand("/usr/bin/tar", ["-xf", tarURL.path, "-C", destinationURL.path])
-        guard result.status == 0 else { throw CryptoError.tarFailed(result.output) }
-    }
-
     // MARK: - Helpers
-
-    private func makeWorkDirectory() throws -> URL {
-        let workDirectory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("clipy-crypto-\(UUID().uuidString)", isDirectory: true)
-        try FileManager.default.createDirectory(at: workDirectory, withIntermediateDirectories: true,
-                                                attributes: [.posixPermissions: 0o700])
-        return workDirectory
-    }
 
     private func runInBackground(completion: @escaping (Result<URL, Error>) -> Void,
                                  work: @escaping () throws -> URL) {

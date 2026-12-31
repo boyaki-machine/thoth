@@ -61,7 +61,9 @@ struct ZipArchiveReader {
     // MARK: - Read
 
     /// 項目の中身を取り出し、チェックサムが合うことを確かめてから返す
-    func read(_ entry: Entry) throws -> Data {
+    /// - Parameter maximumSize: 展開後の大きさの上限。超える項目は、展開せずに断る
+    func read(_ entry: Entry, maximumSize: Int = .max) throws -> Data {
+        guard entry.uncompressedSize <= maximumSize else { throw ZipError.malformed }
         // bit0 は暗号化
         guard entry.flags & 1 == 0 else { throw ZipError.unsupported }
         guard try data.uint32(at: entry.headerOffset) == Signature.localHeader else { throw ZipError.malformed }

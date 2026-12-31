@@ -74,9 +74,10 @@ Keeps a history of copied content that you can re-paste from a menu. Frequently 
 - The main menu and the copy history window appear as panels with a search box at the top (clicking the status bar icon also opens the main menu)
 - Right-clicking (or Control-clicking) the status bar icon opens a menu with "Preferences..." and "Quit Thoth"
 - Sections are separated by a line and a bold heading, with the hotkey that opens that menu directly shown on the right (it follows the setting in Preferences)
-- Copy history is shown in groups of 10 (`0 - 9`, `10 - 19`, ...); hovering over a group shows its items in a submenu, where the number keys `0`–`9` select an item directly
+- Copy history is shown in groups of 10 (`1 - 10`, `11 - 20`, ...); hovering over a group shows its items in a submenu, where the number keys `1`–`9` and `0` (the 10th) select an item directly (numbering can also start at 0 in Preferences)
 - Press `/` to move to the search box and narrow the history down incrementally. The search covers not only titles but the **full text of the copied content**, and hits stay in their original groups
 - Inside menus you can navigate with arrow keys or vim-style `hjkl` keys
+- Hold **⌘** while choosing a history item to paste it without formatting. You can change the key or turn this off under **Beta** in Preferences
 - The maximum history size, display format, excluded apps, etc. can be adjusted in Preferences (see [4. Settings](#4-settings))
 
 **Editing snippets:**
@@ -106,12 +107,13 @@ Paste passwords, TOTP, and other sensitive values directly into any app **withou
 | Secure menu | **⌘⇧.** |
 
 - Inside the menu you can navigate with arrow keys or vim-style `hjkl` keys
-- Press `/` to move to the search box and narrow items down incrementally. The search covers titles and labels plus **the values of unmasked text / URL fields and memo bodies** (masked values and TOTP secrets are excluded). The Secure Info window's search uses the same rules
+- More than 10 items are split into pages. Press `Ctrl+l` or `Ctrl+→` for the next page, `Ctrl+h` or `Ctrl+←` for the previous one
+- Press `/` to move to the search box and narrow items down incrementally. The search covers titles and labels plus **unmasked values (text, URL and secret memo), memo bodies, and the names and memos of attachments** (masked values and TOTP secrets are excluded). The Secure Info window's search uses the same rules
 - The hotkey can be changed in **Preferences → Shortcuts → Secure menu**
 
 | Feature | Detail |
 |---|---|
-| **Keychain storage** | All values are stored encrypted in the macOS login keychain and never synced to iCloud. The login keychain is protected by your login password, so choose one that is hard to guess Turning on [Secure Enclave protection](#secure-enclave-protection-optional) adds encryption with a key that works only on this Mac |
+| **Keychain storage** | All values are stored encrypted in the macOS login keychain and never synced to iCloud. The login keychain is protected by your login password, so choose one that is hard to guess. Turning on [Secure Enclave protection](#secure-enclave-protection-optional) adds encryption with a key that works only on this Mac |
 | **Biometric lock** | Touch ID (or login password) is required before the menu appears. Within 30 seconds of a successful authentication, re-authentication is skipped so you can pick ID / password / TOTP in a row |
 | **Two-level menu** | Select a parent item (e.g. "GitHub"), then a specific field (e.g. "Password") |
 | **Direct paste** | The selected value is pasted straight into the app you were using when you pressed the hotkey. It stays out of Thoth's copy history, and once the paste is done the clipboard goes back to what it held before. TOTP is typed as keystrokes directly, leaving no trace in any history |
@@ -137,7 +139,7 @@ Multi-line fields grow with their contents. Drag the grip at the bottom to set t
 
 **Step 1 — Register your credentials**
 
-Choose **Secure Info** from the main menu (**⌘⇧V**, also launchable with the `s` key while the menu is open). After a Touch ID / password prompt, the **Secure Info window** opens. The same window also opens from **Secure Info (&s)** at the bottom of the secure item picker panel (**⌘⇧.**).
+Choose **Secure Info** from the main menu (**⌘⇧V**, also launchable with the `s` key while the menu is open). After a Touch ID / password prompt, the **Secure Info window** opens. The same window also opens from **Open Secure Info...** (`s` key) at the bottom of the secure item picker panel (**⌘⇧.**).
 
 Pick an item in the left pane and edit its contents in the right pane.
 
@@ -174,7 +176,7 @@ The **⋯** on each row holds reordering, value history, deletion, and **Always 
 
 Files such as contracts or key files can be added to **Attachments** at the bottom of an item. Click **Attach Files...** or drag files onto the window. Attachments do not appear in the secure menu.
 
-- **Download**: click ⬇, or drag the row to the Finder. Downloaded files are not encrypted. The original files you attached also stay where they were
+- **Download**: click ⬇, or drag the row to the Finder. Downloaded files are not encrypted. The original files you attached also stay where they were. **Download All...** saves all of them at once
 - Each file can have a **memo** (Return starts a new line, Tab finishes). The date it was attached is recorded automatically
 - Use the row's **⋯** to replace, rename or delete a file. `⌘Z` undoes a mistake. Stored files that are no longer used are moved (still encrypted) to the macOS Trash when you close the window
 - Up to 200 MB per file. Combine a folder into a single file, such as a ZIP archive, before attaching it
@@ -317,7 +319,7 @@ openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -salt \
 
 ## 3. Installation & Running
 
-No pre-built binary is provided; build from source. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for detailed build steps.
+Download the DMG from [Releases](https://github.com/boyaki-machine/Thoth/releases). DMGs from v1.7.0 on are signed with a Developer ID and notarized by Apple. You can also build from source.
 
 ### Requirements
 
@@ -325,12 +327,17 @@ No pre-built binary is provided; build from source. See [docs/DEVELOPMENT.md](do
 |---|---|
 | **macOS** | **15.0 (Sequoia) or later** (verified on macOS 27) |
 | **CPU** | **Apple silicon (M1 or later M-series) only.** The app is built for arm64 only, so it does not launch on Intel Macs (Rosetta 2 runs Intel apps on Apple silicon, not the other way round) |
-| **Build environment** | Xcode 27 (see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)) |
+| **Build environment** (when building from source) | Xcode 27 (see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)) |
 
 > v1.4.0 raised the minimum to macOS 15.0. v1.3.1 and earlier support macOS 11.0 or later (also Apple silicon only).
 > When updating from v1.4.x or earlier, launch any of v1.5.1–v1.6.2 once first to migrate the history and snippets (v1.6.3 and later cannot read the storage format of v1.4.x and earlier).
 
-**Outline:**
+**Install from the DMG:**
+
+1. Download `Thoth-<version>.dmg` from [Releases](https://github.com/boyaki-machine/Thoth/releases) and open it
+2. Drag `Thoth.app` to the `Applications` folder and launch it
+
+**Build from source** (see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for details)**:**
 
 1. Clone the repository
 2. Build (open `Thoth.xcodeproj` in Xcode, or use `xcodebuild` from the CLI; dependencies and development tools are fetched automatically during the build)
@@ -338,9 +345,9 @@ No pre-built binary is provided; build from source. See [docs/DEVELOPMENT.md](do
 
 **First-launch notes:**
 
-- An app you built yourself, or one from a DMG that is not notarized by Apple, triggers a Gatekeeper block ("cannot verify the developer", etc.) when copied to another Mac and launched. See "Handling the Gatekeeper alert on first launch" below to allow it (first launch only).
+- An app you built yourself, or one from a DMG that is not notarized by Apple (v1.6.6 or earlier), triggers a Gatekeeper block ("cannot verify the developer", etc.) when copied to another Mac and launched. See "Handling the Gatekeeper alert on first launch" below to allow it (first launch only).
 - On launch, such an app re-signs itself with a device-specific certificate and then relaunches (so that secure items remain readable across versions). A macOS confirmation dialog may appear on the first launch only — choose "Always Allow".
-- An app from a Developer ID signed and notarized DMG (built with `make dmg`) is neither blocked nor re-signed. However, **the first time you update from a self-signed version**, macOS asks for permission to use each keychain item. Enter your login password and choose "Always Allow" (your saved data stays as it is).
+- An app from a Developer ID signed and notarized DMG (v1.7.0 or later) is neither blocked nor re-signed. However, **the first time you update from a self-signed version**, macOS asks for permission to use each keychain item. Enter your login password and choose "Always Allow" (your saved data stays as it is).
 - After the first launch (and after updating from a self-signed version), you must grant **the pasting permission** (no need to re-grant on later version updates). Thoth shows the steps; follow them (see "Setting up the pasting permission" below).
 - See "Code Signing and the Pasting Permission" in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for details.
 
@@ -349,7 +356,7 @@ No pre-built binary is provided; build from source. See [docs/DEVELOPMENT.md](do
 | Permission | Required? | Purpose |
 |---|---|---|
 | **System & App Protection Override** (macOS 27.3 and later)<br>Accessibility (earlier) | Required | Used for pasting (sending ⌘V / typing keystrokes), checking which app will receive the paste, and the `hjkl` keys in the snippet menu |
-| **Desktop folder** | **Optional** | Requested only when the "Save screenshots in history" beta feature is enabled. Needed to read files added to the screenshot location (the Desktop by default). Not requested if you save screenshots somewhere other than the Desktop, Documents, or Downloads (e.g. `~/Pictures`) |
+| **Desktop folder** | **Optional** | Requested only when the "Save screenshots to history" beta feature is enabled. Needed to read files added to the screenshot location (the Desktop by default). Not requested if you save screenshots somewhere other than the Desktop, Documents, or Downloads (e.g. `~/Pictures`) |
 
 **Setting up the pasting permission (macOS 27.3 and later):**
 
@@ -374,9 +381,9 @@ On macOS earlier than 27.3, turn on Thoth in Privacy & Security > Accessibility.
 
 > **About the access indicator in the menu bar:** macOS 27.3 and later shows apps that have used this permission in the menu bar. For Thoth, it appears when you paste and when you open the snippet menu (for the `hjkl` keys). macOS keeps these entries as a history, so they stay after Thoth has finished, and even after you quit Thoth. They are cleared when you lock the screen.
 
-> Desktop folder access is requested **only if you enable the "Save screenshots in history" feature** (disabled by default). If you don't use it, you can deny the request — clipboard history, snippets, secure items, encryption, password generation, and all other features work unaffected.
+> Desktop folder access is requested **only if you enable the "Save screenshots to history" feature** (disabled by default). If you don't use it, you can deny the request — clipboard history, snippets, secure items, encryption, password generation, and all other features work unaffected.
 
-> **About "Save screenshots in history":** Thoth watches the screenshot folder directly (it also follows a location changed under ⌘⇧5 → Options → Save to) and adds each screenshot to the history as soon as it is saved (since v1.6.1; earlier versions waited for the Spotlight index, so screenshots appeared seconds to tens of seconds late or were missed).
+> **About "Save screenshots to history":** Thoth watches the screenshot folder directly (it also follows a location changed under ⌘⇧5 → Options → Save to) and adds each screenshot to the history as soon as it is saved (since v1.6.1; earlier versions waited for the Spotlight index, so screenshots appeared seconds to tens of seconds late or were missed).
 > While macOS's "**Show Floating Thumbnail**" is on (the default), however, macOS does not write the file until the thumbnail in the bottom-right corner goes away, so the history entry also appears about 5 seconds late. To have it added right away, turn that option off under ⌘⇧5 → Options.
 > Screenshots taken before the feature was enabled, and files moved into the folder later, are not added.
 
@@ -407,7 +414,7 @@ Then double-click `Thoth.app` to launch it normally. To check whether the attrib
 xattr -p com.apple.quarantine /Applications/Thoth.app 2>/dev/null
 ```
 
-> **Note:** These steps are needed only because the app is not notarized. They are not needed for an app installed from a Developer ID signed and notarized DMG (see "Building a Distribution DMG" in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)).
+> **Note:** These steps are needed only because the app is not notarized. They are not needed for an app installed from a Developer ID signed and notarized DMG.
 
 ---
 
@@ -418,9 +425,9 @@ The Preferences window (menu bar icon → "Preferences") lets you adjust:
 | Section | Main settings |
 |---|---|
 | **General** | Launch at login, paste right after choosing, menu bar icon |
-| **History** | Number of items to keep and their order, what to do when the same content is copied again, types to keep (text / RTF / PDF / images / file names / URL, etc.) |
+| **History** | Number of items to keep (1 or more) and their order, what to do when the same content is copied again, types to keep (text / RTF / PDF / images / file names / URL, etc.) |
 | **Menu** | Number of items listed, characters shown, numbers and icons, images / colors / tool tips, clearing history |
-| **Shortcuts** | Hotkeys that open each menu (main / history / snippet / secure menu), and a list of the keys used inside each window |
+| **Shortcuts** | Hotkeys that open each menu (main / history / snippet / secure menu), a hotkey that clears the history, and a list of the keys used inside each window |
 | **Excluded Apps** | Apps whose copies are not kept in history |
 | **Secure Info** | Turning [Secure Enclave protection](#secure-enclave-protection-optional) on or off, checking and renewing the recovery key |
 | **Beta** | Actions while holding a key, saving screenshots to history, display language, debug information |
@@ -437,6 +444,7 @@ Pick a section in the list on the left, or press `⌘1`–`⌘8`.
   - **Attached files are not included.** When moving to another Mac, copy the attachment folder too, and choose it in **Settings** on the new Mac.
   - Plaintext JSON files exported by v1.6.6 or earlier can still be imported. Delete plaintext files you no longer need.
   - To import into Thoth v1.6.6 or earlier, decrypt the file in the Encrypt / Decrypt window first.
+  - Existing items go back to what the file says. Fields added after the export (such as TOTP) and value history are kept, not deleted.
 - **Importing from 1Password**: the same **Import...** also reads a 1Password export file (`.1pux`). In 1Password, choose **File → Export** and pick the 1PUX format (CSV is not supported).
   - Items of every category are imported. Information you do not paste, such as tags, dates and leftover web form fields, is imported as hidden from the secure menu.
   - Attachments are encrypted and added to **Attachments** of each item.
@@ -450,7 +458,7 @@ Pick a section in the list on the left, or press `⌘1`–`⌘8`.
 
 This app is provided under the MIT license. See the LICENSE file for details. Icons are copyrighted by their respective authors.
 
-The copyright notices of Clipy and ClipMenu, which Thoth is derived from ([LICENSE](LICENSE), [LICENSE_CLIPMENU](LICENSE_CLIPMENU)), and the third-party library licenses are listed in [NOTICE](NOTICE) (also viewable in-app via Preferences > About Thoth > Third-Party Licenses; the distributed `Thoth.app` carries the same list).
+The copyright notices of Clipy and ClipMenu, which Thoth is derived from ([LICENSE](LICENSE), [LICENSE_CLIPMENU](LICENSE_CLIPMENU)), and the third-party library licenses are listed in [NOTICE](NOTICE) (also viewable in-app via Preferences > About Thoth > Third Party Licenses; the distributed `Thoth.app` carries the same list).
 
 Every bundled dependency is under the MIT License (LetsMove is in the public domain), compatible with distributing Thoth under the MIT License. Moving from CocoaPods to Swift Package Manager in v1.5.1 does not change Thoth's license. v1.6.1–v1.6.2 also bundled Realm (Apache-2.0, including Intel's decimal floating-point library, JSON for Modern C++, and other third-party code), which v1.6.3 removed.
 

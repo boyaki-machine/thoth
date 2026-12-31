@@ -53,7 +53,7 @@ final class CPYCryptoPasswordManagerViewController: NSViewController {
 
     /// 伏せ字の欄と平文の欄。どちらか一方だけを見せ、切り替えるときに中身を移す
     let maskedField = NSSecureTextField()
-    let plainField = NSTextField()
+    let plainField = ConcealingTextField()
     let revealButton = NSButton()
     private let generateButton = NSButton()
     private let giveButton = NSButton()
@@ -76,6 +76,7 @@ final class CPYCryptoPasswordManagerViewController: NSViewController {
     private lazy var autoMask = AutoHideTimer { [weak self] in self?.setRevealed(false) }
     private lazy var hintController = ShortcutHintController { [weak self] in self?.shortcutHints ?? [] }
     private var keyEventMonitor: Any?
+    private var screenLockObserver: ScreenLockObserver?
 
     var password: String { isRevealed ? plainField.stringValue : maskedField.stringValue }
 
@@ -100,11 +101,16 @@ final class CPYCryptoPasswordManagerViewController: NSViewController {
             guard let self = self, event.window === self.view.window else { return event }
             return self.handleKey(event) ? nil : event
         }
+        screenLockObserver = ScreenLockObserver { [weak self] in
+            self?.view.window?.cancelSheets()
+            self?.closeSelf()
+        }
         authenticateAndLoad()
     }
 
     override func viewWillDisappear() {
         super.viewWillDisappear()
+        screenLockObserver = nil
         hintController.detach()
         if let monitor = keyEventMonitor { NSEvent.removeMonitor(monitor) }
         keyEventMonitor = nil
@@ -359,6 +365,7 @@ fileprivate extension CPYCryptoPasswordManagerViewController {
         }
         // 長いパスワードは折り返して、全体を確かめられるようにする
         plainField.limitToRomanInput()
+        plainField.concealsCopy = true
         plainField.usesSingleLineMode = false
         plainField.maximumNumberOfLines = Layout.maxLines
         plainField.cell?.wraps = true

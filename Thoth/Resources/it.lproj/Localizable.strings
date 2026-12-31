@@ -68,6 +68,14 @@
 
 "Secure Info Title Required" = "Inserisci un titolo prima di salvare. Le modifiche sono conservate.";
 
+"Snippet Export Removed Characters" = "Gli snippet sono stati esportati. Alcuni caratteri di controllo non ammessi dal formato del file sono stati omessi.";
+
+"Secure Info Close Unsaved" = "Impossibile salvare le modifiche. Se chiudi ora, andranno perse.";
+
+"Secure Info Discard And Close" = "Scarta e chiudi";
+
+"Secure Items Import Failed" = "Impossibile salvare nel portachiavi i dati importati. Riprova.";
+
 "New Secure Item Title" = "Nuovo elemento";
 
 "Secure Field Default Label Text" = "Testo";

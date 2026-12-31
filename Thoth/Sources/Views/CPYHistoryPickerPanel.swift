@@ -263,6 +263,7 @@ final class CPYHistoryPickerPanel: NSPanel {
     /// dataHash → 小文字化済み本文（索引ビルドの進捗に応じて増える）
     var fullText: [String: String] = [:]
     let indexer: ClipFullTextIndexer
+    var hasStartedIndexing = false
     /// メニュータブの表示設定（表示時のスナップショット）
     let settings: DisplaySettings
     let sectionShortcuts: SectionShortcuts
@@ -330,6 +331,7 @@ final class CPYHistoryPickerPanel: NSPanel {
     override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
         let accepted = super.makeFirstResponder(responder)
         PickerPanelSupport.updateSearchKeyCap(searchKeyCap, for: searchField)
+        if searchField.currentEditor() != nil { startIndexingIfNeeded() }
         return accepted
     }
 
@@ -483,15 +485,6 @@ extension CPYHistoryPickerPanel {
             // パネル起動時のクリック（ステータスバー等）を誤検知しないよう、
             // 表示が落ち着いてから外部クリック監視を開始する
             self.installDismissMonitors()
-        }
-        // 全文索引のビルドを開始。進捗が届くたびに再フィルタして
-        // 本文ヒットを順次追加表示する（空クエリ時は表示が変わらないため省略）
-        indexer.build(clips: allClips.map { $0.ref }) { [weak self] partial in
-            guard let self = self else { return }
-            self.fullText.merge(partial) { _, new in new }
-            if !self.searchField.stringValue.isEmpty {
-                self.rebuildRows()
-            }
         }
     }
 }

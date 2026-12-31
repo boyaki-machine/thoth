@@ -163,8 +163,8 @@ extension CPYSecureInfoSplitViewController {
         }
         reloadItems(clearsUndoHistory: false)
         NSAlert.showNotice(message: L10n.importSecureItems,
-                           informative: L10n.importedSecureItemsFormat(saved ? items.count : 0),
-                           style: .informational, for: view.window)
+                           informative: saved ? L10n.importedSecureItemsFormat(items.count) : L10n.secureItemsImportFailed,
+                           style: saved ? .informational : .warning, for: view.window)
     }
 
     // MARK: - Helpers

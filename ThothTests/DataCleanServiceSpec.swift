@@ -27,5 +27,53 @@ class DataCleanServiceSpec: QuickSpec {
                 expect(DataCleanService.overflowCutoff(updateTimesNewestFirst: [30, 20], maxHistorySize: -1)) == nil
             }
         }
+
+        describe("孤児の .data の掃除") {
+            var directory: URL!
+
+            beforeEach {
+                directory = FileManager.default.temporaryDirectory.appendingPathComponent("ThothClean-\(UUID().uuidString)", isDirectory: true)
+                try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+                ["used.data", "orphan.data", "other.txt"].forEach {
+                    FileManager.default.createFile(atPath: directory.appendingPathComponent($0).path, contents: Data())
+                }
+            }
+            afterEach {
+                AppEnvironment.popLast()
+                try? FileManager.default.removeItem(at: directory)
+            }
+
+            func clean(references: [ClipReference]?) -> Set<String> {
+                AppEnvironment.push(historyStore: ReferencesOnlyStore(references), isLibraryUsable: true)
+                DataCleanService().cleanDatasNow(directory: directory.path)
+                return Set((try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? [])
+            }
+
+            it("どの履歴からも参照されていない .data だけを消す") {
+                expect(clean(references: [ClipReference(updateTime: 1, dataPath: "/old/used.data")])) == ["used.data", "other.txt"]
+            }
+
+            it("履歴を読み出せないときは、何も消さない") {
+                expect(clean(references: nil)) == ["used.data", "orphan.data", "other.txt"]
+            }
+        }
     }
+}
+
+/// 掃除が見る一覧だけを返す保存層
+private final class ReferencesOnlyStore: HistoryStore {
+    private let references: [ClipReference]?
+    var isEmpty: Bool { references?.isEmpty ?? true }
+
+    init(_ references: [ClipReference]?) { self.references = references }
+
+    func clipReferences() -> [ClipReference]? { references }
+    func clipID(forContentHash hash: String) -> String { hash }
+    func clips(ascending: Bool) -> [ClipRecord] { [] }
+    func clip(id: String) -> ClipRecord? { nil }
+    func upsert(_ clip: ClipRecord, thumbnail: Data?) {}
+    func thumbnail(forClipID id: String) -> Data? { nil }
+    func deleteClip(id: String) -> ClipRecord? { nil }
+    func deleteAllClips() -> [ClipRecord] { [] }
+    func deleteClips(olderThan updateTime: Int) -> [ClipRecord] { [] }
 }

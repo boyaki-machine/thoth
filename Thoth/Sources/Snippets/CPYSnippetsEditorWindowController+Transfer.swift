@@ -66,22 +66,7 @@ extension CPYSnippetsEditorWindowController {
     }
 
     @objc func exportSnippets() {
-        let xmlDocument = AEXMLDocument()
-        let rootElement = xmlDocument.addChild(name: Constants.Xml.rootElement)
-
-        snippetStore.folders().forEach { folder in
-            let folderElement = rootElement.addChild(name: Constants.Xml.folderElement)
-
-            folderElement.addChild(name: Constants.Xml.titleElement, value: folder.title)
-
-            let snippetsElement = folderElement.addChild(name: Constants.Xml.snippetsElement)
-            folder.snippets
-                .forEach { snippet in
-                    let snippetElement = snippetsElement.addChild(name: Constants.Xml.snippetElement)
-                    snippetElement.addChild(name: Constants.Xml.titleElement, value: snippet.title)
-                    snippetElement.addChild(name: Constants.Xml.contentElement, value: snippet.content)
-                }
-        }
+        let (xml, hasRemovedCharacters) = Self.exportedXML(of: snippetStore.folders())
 
         let panel = NSSavePanel()
         panel.accessoryView = nil
@@ -94,13 +79,53 @@ extension CPYSnippetsEditorWindowController {
 
         if returnCode != NSApplication.ModalResponse.OK { return }
 
-        guard let data = xmlDocument.xml.data(using: String.Encoding.utf8) else { return }
+        guard let data = xml.data(using: .utf8) else { return }
         guard let url = panel.url else { return }
 
         do {
             try data.write(to: url, options: .atomic)
         } catch {
             NSSound.beep()
+            return
         }
+        if hasRemovedCharacters {
+            NSAlert.showNotice(message: L10n.snippet, informative: L10n.snippetExportRemovedCharacters, for: window)
+        }
+    }
+
+    /// 書き出す XML を作る（純粋関数）。
+    /// - Returns: `hasRemovedCharacters` は、XML に書けない文字を除いたか
+    static func exportedXML(of folders: [SnippetFolderRecord]) -> (xml: String, hasRemovedCharacters: Bool) {
+        var hasRemovedCharacters = false
+        func valid(_ text: String) -> String {
+            let result = xmlText(text)
+            if result != text { hasRemovedCharacters = true }
+            return result
+        }
+        let xmlDocument = AEXMLDocument()
+        let rootElement = xmlDocument.addChild(name: Constants.Xml.rootElement)
+        for folder in folders {
+            let folderElement = rootElement.addChild(name: Constants.Xml.folderElement)
+            folderElement.addChild(name: Constants.Xml.titleElement, value: valid(folder.title))
+            let snippetsElement = folderElement.addChild(name: Constants.Xml.snippetsElement)
+            for snippet in folder.snippets {
+                let snippetElement = snippetsElement.addChild(name: Constants.Xml.snippetElement)
+                snippetElement.addChild(name: Constants.Xml.titleElement, value: valid(snippet.title))
+                snippetElement.addChild(name: Constants.Xml.contentElement, value: valid(snippet.content))
+            }
+        }
+        return (xmlDocument.xml, hasRemovedCharacters)
+    }
+
+    /// XML 1.0 で書けない制御文字を除く。1 つでも残っていると、書き出したファイル全体を読み込めなくなる
+    static func xmlText(_ text: String) -> String {
+        var scalars = String.UnicodeScalarView()
+        scalars.append(contentsOf: text.unicodeScalars.filter { scalar in
+            switch scalar.value {
+            case 0x09, 0x0A, 0x0D, 0x20...0xFFFD, 0x10000...: return true
+            default: return false
+            }
+        })
+        return String(scalars)
     }
 }

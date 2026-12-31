@@ -110,6 +110,9 @@ extension SecureFieldRowView {
 
     /// 値エリアを組み立てる。複数行の種別だけスクロール付きの NSTextView にする
     private func makeValueContainer() -> NSView {
+        let isSecret = field.isPassword || field.isTOTP
+        noteTextView.concealsCopy = isSecret
+        valueField.concealsCopy = isSecret
         guard field.kind.isMultiline else { return makeSingleLineContainer() }
 
         noteTextView.isSelectable = true

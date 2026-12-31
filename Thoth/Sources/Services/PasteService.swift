@@ -31,6 +31,8 @@ final class PasteService {
     fileprivate let lock = NSRecursiveLock(name: "io.github.boyaki-machine.Thoth.Pastable")
     /// 秘匿値の貼り付けのうち、まだ元の内容へ戻していないもの（メインスレッドでのみ触る）
     private var pendingConcealedRestore: (snapshot: PasteboardSnapshot, writtenChangeCount: Int)?
+    /// 最後に秘匿値を書き込んだ直後の changeCount（`lock` の中で触る）
+    private var concealedChangeCount: Int?
 
     fileprivate var isPastePlainText: Bool {
         return isModifierActionActive(Constants.Beta.pastePlainText, modifierKey: Constants.Beta.pastePlainTextModifier)
@@ -67,11 +69,12 @@ final class PasteService {
 extension PasteService {
     /// 履歴クリップを主キーで取得してペーストする。
     /// メニュー項目のアクション（AppDelegate）から保存層へのアクセスを分離するための入口。
+    /// - Parameter actions: 選んだ時点の `pressedActions`。前面化を待ってから調べると、もう離されていることがある
     /// - Returns: クリップが見つからなかった場合 false
     @discardableResult
-    func pasteClip(withPrimaryKey primaryKey: String) -> Bool {
+    func pasteClip(withPrimaryKey primaryKey: String, actions: PasteActions? = nil) -> Bool {
         guard let clip = AppEnvironment.current.historyStore.clip(id: primaryKey) else { return false }
-        paste(with: clip)
+        paste(with: clip, actions: actions)
         return true
     }
 
@@ -95,6 +98,11 @@ extension PasteService {
         var pasteAndDelete = false
     }
 
+    /// いま押されている修飾キーで決まる動作（メインスレッドから呼ぶ）
+    var pressedActions: PasteActions {
+        return PasteActions(plainText: isPastePlainText, delete: isDeleteHistory, pasteAndDelete: isPasteAndDeleteHistory)
+    }
+
     /// クリップをクリップボードへ書き込んでペーストする。
     /// アンアーカイブ（画像等は数 MB 規模）はバックグラウンドで行い UI をブロックしない。
     /// 修飾キーの押下状態に応じてプレーンテキスト化・履歴削除も行う
@@ -104,8 +112,7 @@ extension PasteService {
         let clipID = clip.id
 
         // Handling modifier actions（NSEvent.modifierFlags は呼び出し元スレッドで評価する）
-        let actions = actions ?? PasteActions(plainText: isPastePlainText, delete: isDeleteHistory,
-                                              pasteAndDelete: isPasteAndDeleteHistory)
+        let actions = actions ?? pressedActions
 
         // 大きなクリップ（画像・RTF 等）のファイル読み込みとアンアーカイブは
         // 時間がかかるため、バックグラウンドで実行してメニュー選択直後の UI ブロックを避ける
@@ -119,7 +126,7 @@ extension PasteService {
                 // 読み込みの間（100ms 以上）に監視が食い違いを検知して印が消え、削除したはずのクリップが戻る。
                 // 読み込みに失敗したときも、次の本物のコピーを取りこぼさない
                 if actions.pasteAndDelete {
-                    AppEnvironment.current.clipService.incrementChangeCount()
+                    AppEnvironment.current.clipService.ignoreNextChange()
                 }
                 if actions.plainText {
                     self.copyToPasteboard(with: data.stringValue)
@@ -153,10 +160,9 @@ extension PasteService {
     ///
     /// マーカーにより Clipy 自身のクリップボード監視（ClipService）と、
     /// 同規約に対応した他のクリップボードマネージャーの双方が履歴保存をスキップする。
-    func copyConcealedToPasteboard(with string: String) {
+    func copyConcealedToPasteboard(with string: String, to pasteboard: NSPasteboard = .general) {
         lock.lock(); defer { lock.unlock() }
 
-        let pasteboard = NSPasteboard.general
         pasteboard.declareTypes([.deprecatedString,
                                  Constants.Pasteboard.concealedType,
                                  Constants.Pasteboard.transientType], owner: nil)
@@ -164,6 +170,21 @@ extension PasteService {
         // マーカー型は「型が存在すること」自体が意味を持つ。値は空文字でよい
         pasteboard.setString("", forType: Constants.Pasteboard.concealedType)
         pasteboard.setString("", forType: Constants.Pasteboard.transientType)
+        concealedChangeCount = pasteboard.changeCount
+    }
+
+    /// 終了の前に、クリップボードに残っている秘匿値を片付ける（メインスレッドから呼ぶ）。
+    /// 遅延クリアや復元は終了すると動かないので、そのままだと秘匿値が残り続ける。
+    /// その後に別のコピーがあれば何もしない
+    func clearConcealedBeforeTermination(of pasteboard: NSPasteboard = .general) {
+        lock.lock(); defer { lock.unlock() }
+
+        guard let concealedChangeCount = concealedChangeCount, pasteboard.changeCount == concealedChangeCount else { return }
+        if let pending = pendingConcealedRestore, pending.writtenChangeCount == concealedChangeCount {
+            pending.snapshot.restore(to: pasteboard)
+        } else {
+            pasteboard.clearContents()
+        }
     }
 
     /// 一定時間後にペーストボードをクリアする。ただしその間にユーザーが別の内容を
@@ -220,24 +241,11 @@ extension PasteService {
             // 戻した内容を「新しいコピー」として履歴に取り込まない。
             // 先に進めておく（戻した後に進めると、その間に監視が変化を拾ったとき次の本物のコピーを取りこぼす）
             if pasteboard == NSPasteboard.general {
-                AppEnvironment.current.clipService.incrementChangeCount()
+                AppEnvironment.current.clipService.ignoreNextChange()
             }
             snapshot.restore(to: pasteboard)
             completion?(true)
         }
-    }
-
-    func copyToPasteboard(with clip: ClipRecord) {
-        lock.lock(); defer { lock.unlock() }
-
-        guard let data = ClipDataStore.shared.readClip(fromPath: clip.dataPath) else { return }
-
-        if isPastePlainText {
-            copyToPasteboard(with: data.stringValue)
-            return
-        }
-
-        copyToPasteboard(with: data)
     }
 
     /// アンアーカイブ済みデータを直接ペーストボードへ書き込む。

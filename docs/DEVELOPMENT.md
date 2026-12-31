@@ -25,7 +25,7 @@ macOS 15.0 is the minimum requirement so that the app only runs on macOS version
 |---|---|
 | macOS | 27 series (Apple Silicon) |
 | Xcode | 27 series (verified with 27.0) |
-| Swift | 5.3 (the project's Swift version setting) |
+| Swift | 5.0 (the project's Swift version setting) |
 | SwiftLint / SwiftGen / BartyCrouch | 0.65.1 / 6.6.3 / 4.15.0 (fetched by `scripts/tool.sh`; no separate installation needed) |
 
 ### Main Libraries (Swift Package Manager)
@@ -98,6 +98,7 @@ The GitHub Actions used by the workflows are pinned to commit SHAs and updated b
 │   │       │                        generation, secure picker, etc.)
 │   │       └── SecureInfo/          Secure Info window (two-pane)
 │   ├── Resources/                   *.lproj (localization), image assets
+│   ├── Xibs/                        MainMenu.xib
 │   ├── Generated/                   SwiftGen output (L10n / Asset)
 │   └── Supporting Files/            Info.plist, etc.
 ├── ThothTests/                      Unit tests (Quick + Nimble)
@@ -107,6 +108,7 @@ The GitHub Actions used by the workflows are pinned to commit SHAs and updated b
 │                                    (generates the license list), make_dmg.sh (builds the distribution DMG),
 │                                    make-dmg-background.swift (draws the DMG window background)
 ├── NOTICE                           Third-party license list (same content as Acknowledgements.md)
+├── swiftgen.yml                     SwiftGen configuration
 ├── .swiftlint.yml                   Code style configuration
 ├── README.md                        User-facing overview
 └── docs/
@@ -123,7 +125,7 @@ Business logic is concentrated in the services layer. Stateful services are obta
 | `ClipService` | Monitors the clipboard (100 ms polling) and saves/deletes history |
 | `PasteService` | Paste operations (three paths: regular copy / concealed copy / direct keystroke). After pasting a secret, puts the clipboard back to its previous content (`PasteboardSnapshot`) |
 | `CallerAppActivator` | Before pasting a value chosen in a panel, brings the target app (the frontmost app when the hotkey was pressed) back to the front and sends only once it is confirmed frontmost |
-| `ScreenshotWatcher` | The "Save screenshots in history" beta feature. Watches the screenshot folder with FSEvents and identifies screenshots by the `kMDItemIsScreenCapture` extended attribute (no Spotlight) |
+| `ScreenshotWatcher` | The "Save screenshots to history" beta feature. Watches the screenshot folder with FSEvents and identifies screenshots by the `kMDItemIsScreenCapture` extended attribute (no Spotlight) |
 | `SecureMenuService` | Keychain management of secure items and the fingerprint password, plus biometric auth |
 | `SecureItemSearch` | Filtering of secure items (search rules shared by the Secure Info window and the picker panel) |
 | `SecureVault` / `SecureEnclaveKeyProvider` / `RecoveryKey` | Storage format, Mac key and recovery key of the Secure Enclave protection (switching lives in `SecureMenuService+Vault.swift`) |
@@ -191,7 +193,7 @@ Success is indicated by `** TEST SUCCEEDED **` at the end (or **Product → Test
 | Snippet editor | `SnippetEditorSpec` (key mapping, where edits are saved, switching between folders and snippets) |
 | Key hints | `ShortcutHintSpec` (position and visibility of the badges shown while ⌘ is held) |
 | History exclusion | `ClipboardConcealSpec` (concealed markers), `ExcludeAppServiceSpec` (excluded-app detection / persistence) |
-| Secure Info window | `SecureInfoEditorSpec` (list filtering / editing state), `SecureInfoViewSpec` (row rendering / editability), `SecureInfoCommitFlowSpec` (save flow through the real Keychain), `SecureInfoKeyActionSpec` (key mapping), `SecureInfoUndoSpec` / `SecureInfoUndoFlowSpec` (undo), `SecureFieldRowInteractionSpec` (delete-button separation / context menu), `SecureInfoDragReorderSpec` (drag-and-drop reordering), `SecureInfoActionMenuSpec` (actions at the top), `SecureAttachmentSpec` / `SecureAttachmentStoreSpec` / `SecureAttachmentFlowSpec` (attachments: format, storage, window flow and settings), `SecureInfoHistorySpec` (value history), `SecureFieldRowLifecycleSpec` (stale-row write-back guard) |
+| Secure Info window | `SecureInfoEditorSpec` (list filtering / editing state), `SecureInfoViewSpec` (row rendering / editability), `SecureInfoCommitFlowSpec` (save flow through the real Keychain), `SecureInfoKeyActionSpec` (key mapping), `SecureInfoUndoSpec` / `SecureInfoUndoFlowSpec` (undo), `SecureFieldRowInteractionSpec` (row layout / reorder grip / the ⋯ and context menu), `SecureInfoDragReorderSpec` (drag-and-drop reordering), `SecureInfoActionMenuSpec` (actions at the top), `SecureAttachmentSpec` / `SecureAttachmentStoreSpec` / `SecureAttachmentFlowSpec` (attachments: format, storage, window flow and settings), `SecureInfoHistorySpec` (value history), `SecureFieldRowLifecycleSpec` (stale-row write-back guard) |
 | TOTP | `TOTPServiceSpec`, `TOTPRegistrationFlowSpec`, `PasteServiceTOTPSpec` |
 | Encryption | `CryptoServiceSpec`, `CryptoServiceDataSpec` (in-memory encryption, iteration-count compatibility), `ClipDataStoreSpec`, `CryptoPasswordQRCodecSpec` (fingerprint-password QR sharing), `CryptoWindowSpec` (input rules, keys and completion of the encryption window), `PasswordTransferSpec` (masking in the password generator / fingerprint password manager, and automatic removal of the QR code) |
 | Dependencies | `AcknowledgementsSpec` (the bundled license list matches `Package.resolved`, is identical to `NOTICE`, and includes the notices of Clipy / ClipMenu), `LetsMoveBundleSpec` (LetsMove reads its translations from the module bundle) |
@@ -208,7 +210,7 @@ As an open-source app that handles secure information, Thoth never records what 
 
 - **Off by default, and nothing is written while it is off** (neither to the file nor to the macOS unified log). Turning it off deletes the saved files (and anything left over is deleted at launch if it is off)
 - Only the events listed in `DebugEvent`, with booleans, numbers and timestamps, can be written. **No case takes a string**, so copied content, secure item values or names, and the names or bundle IDs of the apps used cannot get in by construction (`DebugLogSpec` checks that no case carries a string)
-- What is and is not saved is stated right under the checkbox
+- What is and is not saved is stated in the description next to the switch
 - The file is readable only by the user (folder 0700, file 0600); past 512 KB it keeps one previous generation and starts a new file
 
 ### Reading a test failure
@@ -396,7 +398,7 @@ The first run asks for permission for the terminal to control Finder (System Set
 
 **Output:** `build/Thoth-<version>.dmg` (the version is read automatically from `CFBundleShortVersionString` in `Info.plist`; `build/` is in `.gitignore`, so it is not committed)
 
-**Release date:** the release date shown in the Version tab is derived automatically
+**Release date:** the release date shown in Preferences > About Thoth is derived automatically
 from the date the version tag `v.<version>` (e.g. `v.1.5.1`) was applied on `main` (the annotated tag's
 tagger date). `make_dmg.sh` reads that date and injects it via the `THOTH_RELEASE_DATE`
 build setting into `Info.plist`'s `ThothReleaseDate` (no manual update needed). Therefore,
@@ -405,7 +407,7 @@ development build without a tag leaves it empty, and the release date is not sho
 
 **Requirements:**
 
-- macOS + the full Xcode (`xcodebuild`; complete the setup in 4-0 first). `hdiutil` and `osascript` ship with macOS, so no extra install is needed
+- macOS + the full Xcode (27.3 or later for builds you distribute; `xcodebuild`; complete the setup in 4-0 first). `hdiutil` and `osascript` ship with macOS, so no extra install is needed
 - Network access the first time (to fetch the development tools into `.tools/` and the Swift packages into `build/SourcePackages`)
 - Apple Silicon (arm64)-only build
 - Ad-hoc signing (no notarization) unless `--developer-id` is given

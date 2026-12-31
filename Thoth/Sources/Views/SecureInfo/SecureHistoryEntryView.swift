@@ -45,7 +45,7 @@ final class SecureHistoryEntryView: NSView {
 
     // 表示内容をユニットテストから検証できるよう internal にしている
     let timestampField = NSTextField(labelWithString: "")
-    let valueField = NSTextField(labelWithString: "")
+    let valueField = ConcealingTextField(labelWithString: "")
     let revealButton = NSButton()
     let copyButton = NSButton()
 
@@ -132,6 +132,7 @@ final class SecureHistoryEntryView: NSView {
 
         // 履歴は読み取り専用。選択とコピーはできるが編集はさせない
         valueField.isSelectable = true
+        valueField.concealsCopy = isPassword
         valueField.isEditable = false
         valueField.lineBreakMode = .byTruncatingTail
         valueField.setContentHuggingPriority(.init(1), for: .horizontal)

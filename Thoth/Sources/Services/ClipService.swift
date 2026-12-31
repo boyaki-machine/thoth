@@ -14,6 +14,7 @@ import Foundation
 import Cocoa
 import RxSwift
 import RxCocoa
+import os
 
 /// クリップボードの監視と履歴の保存・削除を担うサービス。
 ///
@@ -39,7 +40,8 @@ final class ClipService {
     fileprivate var storeTypes = [String: NSNumber]()
     // changeCount の読み取りは極めて軽量なため、常駐ポーリングは .utility で十分
     // （体感遅延は最大でもポーリング間隔の 100ms のまま）
-    fileprivate let scheduler = SerialDispatchQueueScheduler(qos: .utility)
+    // 起きるタイミングをほかの処理とまとめられるように、少しの遅れを許して電力を抑える
+    fileprivate let scheduler = SerialDispatchQueueScheduler(qos: .utility, leeway: .milliseconds(30))
     fileprivate let lock = NSRecursiveLock(name: "io.github.boyaki-machine.Thoth.ClipUpdatable")
     fileprivate var disposeBag = DisposeBag()
     // アーカイブ・サムネイル生成・ファイル書き込みをメインスレッドから逃すための直列キュー
@@ -63,8 +65,8 @@ final class ClipService {
         storeTypes = types
     }
 
-    /// 監視が把握している changeCount（テスト用）
-    var cachedChangeCountForTesting: Int { cachedChangeCount.value }
+    /// 履歴に取り込まない changeCount。取り込みの処理（`lock`）を待たずに書けるように、別のロックで守る
+    private let ignoredChangeCount = OSAllocatedUnfairLock<Int?>(initialState: nil)
 
     // MARK: - Clips
     /// クリップボードのポーリング監視と保存対象型の設定監視を開始する
@@ -77,6 +79,7 @@ final class ClipService {
             .filter { $0 != $1 }
             .subscribe(onNext: { [weak self] changeCount, _ in
                 self?.cachedChangeCount.accept(changeCount)
+                guard self?.isIgnored(changeCount) == false else { return }
                 self?.create(from: .general)
             })
             .disposed(by: disposeBag)
@@ -114,10 +117,17 @@ final class ClipService {
         AppEnvironment.current.historyStore.deleteClip(id: clipID)
     }
 
-    /// キャッシュ済み changeCount を進めて「次のクリップボード変化を 1 回無視」する。
-    /// 自分自身の書き込みを履歴に再取り込みしないためのフック
-    func incrementChangeCount() {
-        cachedChangeCount.accept(cachedChangeCount.value + 1)
+    /// 次に起きるクリップボードの変化を 1 回だけ取り込まない。
+    /// 自分自身の書き込みを履歴に再取り込みしないためのフックで、**書き込みの直前に**呼ぶ。
+    /// 番号で覚えるので、書き込みの前後どちらで監視が動いても、ほかのコピーを取りこぼさない
+    func ignoreNextChange(of pasteboard: NSPasteboard = .general) {
+        let next = pasteboard.changeCount + 1
+        ignoredChangeCount.withLock { $0 = next }
+    }
+
+    /// `ignoreNextChange()` で指定された変化か
+    func isIgnored(_ changeCount: Int) -> Bool {
+        return ignoredChangeCount.withLock { $0 == changeCount }
     }
 
 }
@@ -138,6 +148,7 @@ extension ClipService {
     func create(from pasteboard: NSPasteboard) {
         lock.lock(); defer { lock.unlock() }
 
+        let changeCount = pasteboard.changeCount
         // Store types
         if !storeTypes.values.contains(NSNumber(value: true)) { return }
         // Pasteboard types
@@ -159,6 +170,9 @@ extension ClipService {
 
         // Create data
         let data = CPYClipData(pasteboard: pasteboard, types: types)
+        // 読んでいる間に差し替わっていたら捨てる。秘匿マーカーを確かめたものとは別の内容（パスワードなど）を
+        // 読んだおそれがある。新しい内容は次のポーリングで確かめ直す
+        guard pasteboard.changeCount == changeCount else { return }
         save(with: data)
     }
 
@@ -187,12 +201,13 @@ extension ClipService {
 
             // Overwrite same history
             let isOverwriteHistory = AppEnvironment.current.defaults.bool(forKey: Constants.UserDefaults.overwriteSameHistory)
-            let savedHash = isOverwriteHistory ? dataHash : Int.random(in: 0...999_999)
+            // 上書きしない設定では、ほかの履歴と重ならない値にする
+            let savedHash = isOverwriteHistory ? "\(dataHash)" : UUID().uuidString
 
             // Saved time and path
             let unixTime = Int(Date().timeIntervalSince1970)
             let savedPath = CPYUtilities.applicationSupportFolder() + "/\(NSUUID().uuidString).data"
-            let clip = ClipRecord(id: historyStore.clipID(forContentHash: "\(savedHash)"),
+            let clip = ClipRecord(id: historyStore.clipID(forContentHash: savedHash),
                                   dataPath: savedPath,
                                   title: data.stringValue[0...10000],
                                   primaryType: data.primaryType?.rawValue ?? "",

@@ -80,6 +80,15 @@ struct SecureAttachmentStore {
 
     var isDefault: Bool { folder.standardizedFileURL.path == Self.defaultFolder.standardizedFileURL.path }
 
+    /// 別の名前（シンボリックリンク、大文字と小文字の違いなど）で同じフォルダを指しているか
+    func isSameLocation(as other: SecureAttachmentStore) -> Bool {
+        let folders = [folder, other.folder].map { $0.resolvingSymlinksInPath().standardizedFileURL }
+        if folders[0].path == folders[1].path { return true }
+        let identifiers = folders.map { try? $0.resourceValues(forKeys: [.fileResourceIdentifierKey]).fileResourceIdentifier }
+        guard let own = identifiers[0], let others = identifiers[1] else { return false }
+        return own.isEqual(others)
+    }
+
     var folderExists: Bool {
         var isDirectory: ObjCBool = false
         return FileManager.default.fileExists(atPath: folder.path, isDirectory: &isDirectory) && isDirectory.boolValue
@@ -185,6 +194,8 @@ struct SecureAttachmentStore {
     /// - Returns: 元の場所に無く、写せなかったファイルの数
     func copyFiles(_ fileIDs: Set<String>, to destination: SecureAttachmentStore) throws -> Int {
         try destination.prepare(createsFolder: true)
+        // 同じ場所へ「移す」と、元の片付けで本体そのものを消してしまう
+        guard !isSameLocation(as: destination) else { throw CocoaError(.fileWriteFileExists) }
         var missing = 0
         var copied = Set<String>()
         do {

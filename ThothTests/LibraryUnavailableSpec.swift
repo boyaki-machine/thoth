@@ -45,14 +45,15 @@ class LibraryUnavailableSpec: QuickSpec {
             it("使えるときはフォルダとスニペットが並ぶ") {
                 pushEnvironment(isLibraryUsable: true)
                 let menu = NSMenu()
-                MenuManager().addSnippetItems(menu, separateMenu: false)
+                MenuManager().addSnippetItems(menu)
                 expect(menu.items.map(\.title)).to(contain("フォルダ"))
+                expect(menu.items.last?.submenu?.items.map { $0.representedObject as? String }) == ["s1"]
             }
 
             it("使えないときは理由を示す無効な 1 行だけにする（空に見せない）") {
                 pushEnvironment(isLibraryUsable: false)
                 let menu = NSMenu()
-                MenuManager().addSnippetItems(menu, separateMenu: false)
+                MenuManager().addSnippetItems(menu)
                 expect(menu.items.map(\.title)) == [L10n.snippetsUnavailable]
                 expect(menu.items.first?.isEnabled) == false
             }

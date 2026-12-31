@@ -21,7 +21,7 @@ final class DataCleanService {
 
     // MARK: - Properties
     fileprivate var disposeBag = DisposeBag()
-    fileprivate let scheduler = SerialDispatchQueueScheduler(qos: .utility)
+    fileprivate let scheduler = SerialDispatchQueueScheduler(qos: .utility, leeway: .seconds(60))
 
     // MARK: - Monitoring
     /// 30 分間隔の定期クリーンアップを開始する
@@ -50,17 +50,18 @@ final class DataCleanService {
     func cleanDatasNow(directory: String = CPYUtilities.applicationSupportFolder()) {
         let historyStore = AppEnvironment.current.historyStore
         let maxHistorySize = AppEnvironment.current.defaults.integer(forKey: Constants.UserDefaults.maxHistorySize)
-        let clips = historyStore.clips(ascending: false)
-        if let cutoff = Self.overflowCutoff(updateTimesNewestFirst: clips.map(\.updateTime), maxHistorySize: maxHistorySize) {
+        guard let references = historyStore.clipReferences() else { return }
+        if let cutoff = Self.overflowCutoff(updateTimesNewestFirst: references.map(\.updateTime), maxHistorySize: maxHistorySize) {
             // サムネイルは履歴と一緒に消える
             historyStore.deleteClips(olderThan: cutoff)
         }
         // 保存層が使えない起動中（鍵が読めない等）の履歴はメモリ上だけなので、ディスクの .data は
         // どれも「参照されていない」ように見える。ここで消すと、原因が解消しても履歴を貼り付けられなくなる
+        // 履歴を読み出せないときも同じ
         guard AppEnvironment.current.isLibraryUsable,
-              let fileNames = try? FileManager.default.contentsOfDirectory(atPath: directory) else { return }
-        let referencedPaths = historyStore.clips(ascending: false).map(\.dataPath)
-        Self.orphanDataFileNames(fileNames: fileNames, referencedPaths: referencedPaths)
+              let fileNames = try? FileManager.default.contentsOfDirectory(atPath: directory),
+              let remaining = historyStore.clipReferences() else { return }
+        Self.orphanDataFileNames(fileNames: fileNames, referencedPaths: remaining.map(\.dataPath))
             .forEach { CPYUtilities.deleteData(at: (directory as NSString).appendingPathComponent($0)) }
     }
 
@@ -68,6 +69,8 @@ final class DataCleanService {
     ///
     /// 上限件目の履歴と同じ時刻のものは残すため、同じ秒に複数コピーした場合は
     /// 上限をわずかに超えて残ることがある（従来と同じ挙動）。
+    /// 上限が 0 以下なら何も消さない。環境設定では 1 以上しか選べないが、以前に 0 を保存した人の履歴を、
+    /// 更新しただけで消さないため。
     /// - Parameter updateTimesNewestFirst: 全履歴の updateTime（新しい順）
     /// - Returns: 削除不要なら nil
     static func overflowCutoff(updateTimesNewestFirst: [Int], maxHistorySize: Int) -> Int? {

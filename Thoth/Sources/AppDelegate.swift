@@ -240,8 +240,10 @@ extension AppDelegate: NSApplicationDelegate {
 
         // 旧バージョンが平文で保存したクリップ .data ファイルを
         // バックグラウンドで暗号化形式へ変換する（冪等・失敗分は次回再試行）
+        let launchDate = Date()
         DispatchQueue.global(qos: .utility).async {
             ClipDataStore.shared.encryptPlaintextFiles(inDirectory: CPYUtilities.applicationSupportFolder())
+            CryptoService.removeStaleWorkDirectories(createdBefore: launchDate)
         }
 
         // 貼り付けの権限が無ければ、用途と設定方法を案内する（modal ではないので後続を止めない）
@@ -309,6 +311,20 @@ extension AppDelegate: NSApplicationDelegate {
         } else {
             CallerAppActivator.activate(previousApp) {}
         }
+    }
+
+    /// 開いているセキュア情報ウィンドウに、保存できていないものが残っていれば、黙って捨てずに確かめる
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        for window in sender.windows where window.isVisible || window.isMiniaturized {
+            guard let secureInfo = window.contentViewController as? CPYSecureInfoSplitViewController else { continue }
+            sender.activate(ignoringOtherApps: true)
+            guard secureInfo.shouldTerminate() else { return .terminateCancel }
+        }
+        return .terminateNow
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        AppEnvironment.current.pasteService.clearConcealedBeforeTermination()
     }
 
     func applicationWillFinishLaunching(_ notification: Notification) {

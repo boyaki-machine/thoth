@@ -63,6 +63,7 @@ final class MenuManager: NSObject {
     // 履歴検索パネル（履歴メニューの「検索...」/ "/" キーから開く）
     var historyPickerPanel: CPYHistoryPickerPanel?
     var historyPickerCloseObserver: NSObjectProtocol?
+    private var screenLockObserver: ScreenLockObserver?
 
     // MARK: - Enum Values
     enum StatusType: Int {
@@ -83,6 +84,11 @@ final class MenuManager: NSObject {
     /// 起動直後に呼んでメニューバーへのアイコン表示を最速にする
     func setup() {
         snippetMenu.delegate = self
+        // ID やコピー履歴が見えたまま離席しないように、画面ロックで閉じる
+        screenLockObserver = ScreenLockObserver { [weak self] in
+            self?.dismissSecurePicker()
+            self?.dismissHistoryPicker()
+        }
         bind()
     }
 
@@ -178,7 +184,7 @@ extension MenuManager {
         // メイン・履歴・セキュアは NSMenu ではなくパネルで表示するので、構築するものは無い
         guard type == .snippet else { return }
         snippetMenu.removeAllItems()
-        addSnippetItems(snippetMenu, separateMenu: false)
+        addSnippetItems(snippetMenu)
     }
 
     func menuItemTitle(_ title: String, listNumber: NSInteger, isMarkWithNumber: Bool) -> String {

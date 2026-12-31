@@ -118,7 +118,8 @@ enum LibraryProvider {
                                     availability: .ready, migrationReport: nil)
                 }
                 // 完了していたのに開けない（壊れている）。削除せず別名へ退避して作り直す
-                quarantine(storeURL)
+                // 退避できなければ印も残し、次の起動でやり直す（印だけ消すと、次の起動で作りかけとみなして消してしまう）
+                guard quarantine(LibraryMigrator.storeFiles(at: storeURL)) else { return makeEphemeral(availability: .migrationFailed) }
                 try? fileManager.removeItem(at: markerURL)
             } else {
                 // 完了の印が無い＝作成が途中で止まったストア。利用者のデータは入っていないので消してやり直す
@@ -177,16 +178,25 @@ enum LibraryProvider {
         NSLog("[LibraryProvider] removed \(files.count) legacy Realm file(s) after confirming the migrated store")
     }
 
-    /// 開けないストアを、削除せず別名へ退避する
-    private static func quarantine(_ storeURL: URL) {
+    /// 開けないストアを、削除せず別名へ退避する。1 つでも動かせなければ、動かした分を戻す
+    static func quarantine(_ files: [URL]) -> Bool {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyyMMdd-HHmmss"
         let suffix = ".broken-\(formatter.string(from: Date()))"
-        for file in LibraryMigrator.storeFiles(at: storeURL) where FileManager.default.fileExists(atPath: file.path) {
+        var moved: [(from: URL, to: URL)] = []
+        for file in files where FileManager.default.fileExists(atPath: file.path) {
             let destination = file.deletingLastPathComponent().appendingPathComponent(file.lastPathComponent + suffix)
-            try? FileManager.default.moveItem(at: file, to: destination)
+            do {
+                try FileManager.default.moveItem(at: file, to: destination)
+                moved.append((file, destination))
+            } catch {
+                NSLog("[LibraryProvider] could not move an unreadable store aside: \(error)")
+                moved.forEach { try? FileManager.default.moveItem(at: $0.to, to: $0.from) }
+                return false
+            }
         }
         NSLog("[LibraryProvider] moved an unreadable store aside (\(suffix))")
+        return true
     }
 }

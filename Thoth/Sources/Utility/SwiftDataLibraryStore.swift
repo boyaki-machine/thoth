@@ -100,21 +100,26 @@ final class SwiftDataLibrary {
     }
 
     /// 保存済みのデータを今の鍵で復号できるか（空なら true）。
-    /// キーチェーンがリセットされて別の鍵が作られたときなどに false になる
+    /// キーチェーンがリセットされて別の鍵が作られたときや、ストアを読み出せないときに false になる
     var isReadable: Bool {
         return perform { context in
-            func first<T: PersistentModel>(_ type: T.Type) -> T? {
+            func first<T: PersistentModel>(_ type: T.Type) throws -> T? {
                 var descriptor = FetchDescriptor<T>()
                 descriptor.fetchLimit = 1
-                return (try? context.fetch(descriptor))?.first
+                return try context.fetch(descriptor).first
             }
             func canOpen(_ sealed: Data, _ entity: String, _ id: String) -> Bool {
                 return cipher.open(sealed, context: FieldCipher.Context(entity: entity, id: id, field: "payload")) != nil
             }
-            if let clip = first(StoredClip.self), !canOpen(clip.sealedPayload, Entity.clip, clip.id) { return false }
-            if let folder = first(StoredFolder.self), !canOpen(folder.sealedPayload, Entity.folder, folder.id) { return false }
-            if let snippet = first(StoredSnippet.self), !canOpen(snippet.sealedPayload, Entity.snippet, snippet.id) { return false }
-            return true
+            do {
+                if let clip = try first(StoredClip.self), !canOpen(clip.sealedPayload, Entity.clip, clip.id) { return false }
+                if let folder = try first(StoredFolder.self), !canOpen(folder.sealedPayload, Entity.folder, folder.id) { return false }
+                if let snippet = try first(StoredSnippet.self), !canOpen(snippet.sealedPayload, Entity.snippet, snippet.id) { return false }
+                return true
+            } catch {
+                NSLog("[SwiftDataLibrary] could not read the store: \(error)")
+                return false
+            }
         }
     }
 
@@ -152,6 +157,19 @@ final class SwiftDataHistoryStore: HistoryStore {
         return library.perform { context in
             let descriptor = FetchDescriptor<StoredClip>(sortBy: [SortDescriptor(\.updateTime, order: ascending ? .forward : .reverse)])
             return ((try? context.fetch(descriptor)) ?? []).compactMap(record)
+        }
+    }
+
+    func clipReferences() -> [ClipReference]? {
+        return library.perform { context in
+            var descriptor = FetchDescriptor<StoredClip>(sortBy: [SortDescriptor(\.updateTime, order: .reverse)])
+            descriptor.propertiesToFetch = [\.updateTime, \.dataPath]
+            do {
+                return try context.fetch(descriptor).map { ClipReference(updateTime: $0.updateTime, dataPath: $0.dataPath) }
+            } catch {
+                NSLog("[SwiftDataHistoryStore] could not read the history: \(error)")
+                return nil
+            }
         }
     }
 

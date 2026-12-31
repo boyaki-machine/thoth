@@ -31,8 +31,13 @@ extension CPYSecureInfoSplitViewController {
         })
         windowObservers.append(center.addObserver(forName: NSApplication.willTerminateNotification,
                                                   object: nil, queue: .main) { [weak self] _ in
-            self?.view.window?.makeFirstResponder(nil)
-            self?.commitIfNeeded()
+            guard let self = self else { return }
+            self.view.window?.makeFirstResponder(nil)
+            self.commitIfNeeded()
+            // ウィンドウを閉じずに終了しても、使われなくなった添付ファイルを片付け、一覧を書き終える
+            guard !self.isSavingAttachments else { return }
+            self.finishAttachments()
+            self.attachmentQueue.waitUntilAllOperationsAreFinished()
         })
         // スリープ復帰後にロック画面の背後で開いたままにならないよう閉じる
         workspaceObservers.append(NSWorkspace.shared.notificationCenter.addObserver(

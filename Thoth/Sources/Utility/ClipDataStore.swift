@@ -115,6 +115,13 @@ final class ClipDataStore {
 
     // MARK: - Migration Sweep
 
+    /// ファイルの先頭が暗号化形式の印か
+    static func isEncrypted(atPath path: String) -> Bool {
+        guard let handle = FileHandle(forReadingAtPath: path) else { return false }
+        defer { try? handle.close() }
+        return (try? handle.read(upToCount: magic.count)) == magic
+    }
+
     /// ディレクトリ内の平文 .data ファイルを暗号化形式へ変換する。
     /// 起動後にバックグラウンド（.utility）で一度呼ぶ想定。1 ファイルずつ処理し、
     /// 失敗したファイルはスキップする（次回起動時に再試行される）
@@ -124,8 +131,8 @@ final class ClipDataStore {
         guard let fileNames = try? fileManager.contentsOfDirectory(atPath: directory) else { return }
         for fileName in fileNames where fileName.hasSuffix(".data") {
             let path = (directory as NSString).appendingPathComponent(fileName)
-            guard let raw = try? Data(contentsOf: URL(fileURLWithPath: path)),
-                  !raw.starts(with: Self.magic),  // 暗号化済みはスキップ
+            // 暗号化済みはスキップ。先頭だけを見て、履歴のファイルを起動のたびにすべて読み込まない
+            guard !Self.isEncrypted(atPath: path), let raw = try? Data(contentsOf: URL(fileURLWithPath: path)),
                   // 検査に通らないファイルを暗号化すると、認証タグ付きの正規のデータになってしまう
                   Self.isAllowedLegacyArchive(raw) else { continue }
             write(raw, toPath: path)

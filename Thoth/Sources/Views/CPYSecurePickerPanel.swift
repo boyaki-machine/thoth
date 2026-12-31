@@ -126,6 +126,8 @@ final class CPYSecurePickerPanel: NSPanel {
         // Thoth が前面でなくても（前面化を断られても）表示し続ける
         hidesOnDeactivate           = false
         isMovableByWindowBackground = false
+        // アイテムの名前や ID が見えるので、画面共有や収録には載せない
+        sharingType                 = .none
         animationBehavior           = .utilityWindow
         collectionBehavior          = [.canJoinAllSpaces, .fullScreenAuxiliary]
         buildViews()

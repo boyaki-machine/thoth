@@ -189,6 +189,7 @@ extension CPYHistoryPickerPanel: NSTableViewDelegate {
 extension CPYHistoryPickerPanel: NSSearchFieldDelegate {
     func controlTextDidChange(_ obj: Notification) {
         guard (obj.object as? NSSearchField) === searchField else { return }
+        startIndexingIfNeeded()
         rebuildRows()
     }
 }

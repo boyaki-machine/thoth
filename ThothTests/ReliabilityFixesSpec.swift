@@ -88,6 +88,22 @@ class ReliabilityFixesSpec: QuickSpec {
                 expect(CPYClipData(image: solidImage(.red)).hash) != CPYClipData(image: solidImage(.blue)).hash
             }
 
+            // NSString.hash は長い文字列の一部しか見ないので、途中だけの違いを見落とす
+            it("途中だけが違う長い文字列は、別の履歴になる") {
+                func hash(_ text: String) -> Int {
+                    let pasteboard = NSPasteboard.withUniqueName()
+                    defer { pasteboard.releaseGlobally() }
+                    pasteboard.setString(text, forType: .string)
+                    return CPYClipData(pasteboard: pasteboard, types: [.deprecatedString]).hash
+                }
+                func text(_ middle: String) -> String {
+                    return String(repeating: "a", count: 60) + middle + String(repeating: "b", count: 139)
+                }
+                expect((text("1") as NSString).hash) == (text("2") as NSString).hash
+                expect(hash(text("1"))) != hash(text("2"))
+                expect(hash(text("1"))) == hash(text("1"))
+            }
+
             it("同じ画像は同じ履歴になる") {
                 let image = solidImage(.green)
                 expect(CPYClipData(image: image).hash) == CPYClipData(image: image).hash
@@ -299,11 +315,10 @@ class ReliabilityFixesSpec: QuickSpec {
                                       primaryType: "", updateTime: 0, hasThumbnail: false, isColorCode: false)
                 AppEnvironment.push(clipService: clipService)
                 defer { AppEnvironment.popLast() }
-                let before = clipService.cachedChangeCountForTesting
 
                 PasteService().paste(with: clip, actions: PasteService.PasteActions(pasteAndDelete: true))
 
-                expect(clipService.cachedChangeCountForTesting).toNever(equal(before + 1), until: .milliseconds(300))
+                expect(clipService.isIgnored(NSPasteboard.general.changeCount + 1)).toNever(beTrue(), until: .milliseconds(300))
             }
         }
     }
