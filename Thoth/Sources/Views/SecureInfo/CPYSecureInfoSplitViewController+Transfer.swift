@@ -18,31 +18,40 @@ import UniformTypeIdentifiers
 // 作ってしまい、ユーザーが既存のバックアップを空で上書きする事故につながる。
 extension CPYSecureInfoSplitViewController {
 
+    /// ⋯ メニューの入出力と保護の設定を、それぞれの処理につなぐ
+    func connectTransferActions() {
+        listViewController.onImportRequested = { [weak self] in self?.presentImport() }
+        listViewController.onExportRequested = { [weak self] in self?.presentExport() }
+        listViewController.onVaultRequested = { [weak self] in self?.presentVault() }
+        listViewController.allowsVault = { [weak self] in self?.allowsVault ?? false }
+    }
+
     /// 入出力を受け付けられる状態か
     var allowsTransfer: Bool { !editor.isReadOnly }
 
     // MARK: - Export
 
     /// 書き出し。暗号化のパスワードを決めてもらってから保存先を選ばせる
-    func presentExport() {
+    /// - Parameter completion: 書き出せたときに、完了の知らせの代わりに呼ぶ（続きの操作がある場合）
+    func presentExport(completion: (() -> Void)? = nil) {
         guard allowsTransfer, let window = view.window else { NSSound.beep(); return }
         SecureTransferPasswordPrompt(purpose: .export).present(for: window) { [weak self] password in
-            self?.showExportPanel(password: password)
+            self?.showExportPanel(password: password, completion: completion)
         }
     }
 
-    private func showExportPanel(password: String) {
+    private func showExportPanel(password: String, completion: (() -> Void)?) {
         guard let window = view.window else { return }
         let panel = NSSavePanel()
         panel.allowedContentTypes = [Self.encryptedContentType]
         panel.nameFieldStringValue = SecureItemsTransfer.defaultFileName
         panel.beginSheetModal(for: window) { [weak self] response in
             guard response == .OK, let url = panel.url else { return }
-            self?.exportItems(to: url, password: password)
+            self?.exportItems(to: url, password: password, completion: completion)
         }
     }
 
-    private func exportItems(to url: URL, password: String) {
+    private func exportItems(to url: URL, password: String, completion: (() -> Void)?) {
         // 打ちかけの内容も書き出しに含める
         view.window?.makeFirstResponder(nil)
         guard commitIfNeeded() else { return }
@@ -55,6 +64,7 @@ extension CPYSecureInfoSplitViewController {
             }, completion: { [weak self] result in
                 switch result {
                 case .success:
+                    if let completion = completion { return completion() }
                     NSAlert.showNotice(message: L10n.exportSecureItems, informative: L10n.exportedSecureItems,
                                        style: .informational, for: self?.openWindow)
                 case .failure(let error):
@@ -169,7 +179,7 @@ extension CPYSecureInfoSplitViewController {
     }
 
     /// 閉じられていないウィンドウ。閉じた後にシートを出すと、認証なしで画面が戻るおそれがある
-    private var openWindow: NSWindow? {
+    var openWindow: NSWindow? {
         guard let window = view.window, window.isVisible || window.isMiniaturized else { return nil }
         return window
     }

@@ -420,3 +420,31 @@
 "Fingerprint Title" = "指紋パスワード管理";
 "Fingerprint Generate" = "パスワードを生成…";
 "Camera QR Description" = "スマートフォンで撮った QR コードの写真を、この Mac のカメラに見せてください。";
+
+/* Secure Enclave での保護（SecureVault） */
+"Vault Menu" = "Secure Enclave で保護...";
+"Vault Title" = "Secure Enclave で保護";
+"Vault Introduction" = "セキュア情報を、この Mac の Secure Enclave にある鍵で暗号化します。キーチェーンのファイルを盗まれても、ログインパスワードを知られても、ほかの機器では開けません。\n\n・この Mac の鍵が使えなくなったとき（故障、買い替え、macOS の入れ直しなど）は、次に表示する回復キーが必要です。回復キーも書き出したファイルも無いと、誰にも開けません。\n・オンの間は、以前のバージョンの Thoth では開けません。オフにすれば元に戻ります。\n\n先にバックアップを書き出しておくことをおすすめします。";
+"Vault Continue" = "続ける";
+"Vault Export First" = "先に書き出す...";
+"Vault On Description" = "オンになっています。セキュア情報は、この Mac の Secure Enclave の鍵か、回復キーでだけ開けます。";
+"Vault Recovery Key" = "回復キー";
+"Vault Recovery Key Show" = "この回復キーを、パスワード管理アプリなど Thoth 以外の場所に保存してください。Thoth は回復キーを保存しないので、後からもう一度表示することはできません。\n\nその保存先に入るためのパスワードやワンタイムパスワードを、Thoth だけに置かないでください。Thoth を開けなくなると、回復キーも取り出せなくなります。";
+"Vault Recovery Key Confirm" = "保存した回復キーを、保存先から取り出して入力してください。正しく保存できたことを確かめてから、オンにします。";
+"Vault Recovery Key Check" = "控えてある回復キーを入力すると、今も使えるかを確かめられます。セキュア情報は変わりません。";
+"Vault Recovery Key Recover" = "この Mac の鍵では、セキュア情報を開けません。回復キーを入力すると開けるようになり、この Mac の鍵も作り直します。データは消えていません。";
+"Vault Recovery Key Mistyped" = "打ち間違いがあります。文字を確かめてください。";
+"Vault Recovery Key Mismatch" = "この回復キーでは開けません。別の回復キーが控えに残っていないか確かめてください。";
+"Vault Recovery Key Matched" = "この回復キーは今も使えます。";
+"Vault Check Action" = "回復キーを確かめる...";
+"Vault Renew Action" = "回復キーを作り直す...";
+"Vault Turn Off Action" = "オフにする...";
+"Vault Turn Off Warning" = "セキュア情報を、以前のバージョンでも読める元の形式に戻します。保護はログインキーチェーンだけになり、今の回復キーは使えなくなります。";
+"Vault Turned On" = "セキュア情報を Secure Enclave の鍵で保護しました。以前の回復キーがある場合は、使えなくなったので捨ててください。";
+"Vault Leftovers" = "保護はオンになりましたが、キーチェーンに残っている以前の形式の控えを消せませんでした。「キーチェーンアクセス」で「com.clipy-app.Clipy.SecureMenu」を探して削除してください。";
+"Vault Turned Off" = "元の形式に戻しました。";
+"Vault Recovered" = "セキュア情報を開きました。この Mac の鍵を作り直したので、次からは回復キーは要りません。回復キーは今後も使えるので、そのまま保管してください。";
+"Vault Recovered Unprotected" = "セキュア情報を開きました。この Mac では Secure Enclave を使えないため、保護をオフにして元の形式に戻しました。";
+"Vault Failed" = "切り替えられませんでした。セキュア情報は元のままです。";
+"Vault Rollback Failed" = "切り替えの途中で失敗し、元の状態に戻せたかを確かめられませんでした。このウィンドウを閉じる前に、すぐにエクスポートしてください。";
+"Vault Authentication Reason" = "Secure Enclave での保護を切り替える";

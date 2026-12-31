@@ -28,6 +28,9 @@ final class CPYSecureInfoListViewController: NSViewController {
     var onRedoRequested: (() -> Void)?
     var onImportRequested: (() -> Void)?
     var onExportRequested: (() -> Void)?
+    var onVaultRequested: (() -> Void)?
+    /// Secure Enclave での保護の設定を開けるか（メニューを開くたびに聞きに行く）
+    var allowsVault: (() -> Bool)?
     /// メニューを開いた時点の取り消し／やり直しの可否と表示名。
     /// スタックは Split VC が持っているので、開くたびに聞きに行く
     var undoState: (() -> (undo: SecureInfoUndoAction?, redo: SecureInfoUndoAction?))?
@@ -197,6 +200,13 @@ final class CPYSecureInfoListViewController: NSViewController {
         exportItem.isEnabled = !editor.isReadOnly
         menu.addItem(exportItem)
 
+        menu.addItem(NSMenuItem.separator())
+
+        let vaultItem = NSMenuItem(title: L10n.vaultMenu, action: #selector(vaultTapped), keyEquivalent: "")
+        vaultItem.target = self
+        vaultItem.isEnabled = allowsVault?() ?? false
+        menu.addItem(vaultItem)
+
         // 有効・無効はこちらで決める。自動判定に任せると target が
         // validateMenuItem を実装していない場合に全部有効になる
         menu.autoenablesItems = false
@@ -228,6 +238,10 @@ final class CPYSecureInfoListViewController: NSViewController {
 
     @objc private func exportTapped() {
         onExportRequested?()
+    }
+
+    @objc private func vaultTapped() {
+        onVaultRequested?()
     }
 
     /// 追加・削除ボタンの有効状態を更新する

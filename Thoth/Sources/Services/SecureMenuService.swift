@@ -31,17 +31,17 @@ final class SecureMenuService {
 
     // MARK: - Constants
 
-    private static let defaultKeychainService = Constants.Storage.current.secureMenuKeychainService
+    static let defaultKeychainService = Constants.Storage.current.secureMenuKeychainService
     /// Clipy 時代のサービス名（改名移行用）。移行後もバックアップとしてエントリを残す
-    private static let legacyKeychainService = Constants.Storage.current.legacySecureMenuKeychainService
+    static let legacyKeychainService = Constants.Storage.current.legacySecureMenuKeychainService
     /// ユーザー由来の機微情報（セキュアアイテム + 指紋パスワード）を
     /// SecureUserData としてひとつにまとめた Keychain エントリのキー。
     /// 1エントリ = 1回の "Allow" ダイアログで済む。
-    private static let userDataKey = "user-data"
+    static let userDataKey = "user-data"
     /// 旧形式（〜v1）: セキュアアイテムのみを保存していたエントリのキー。移行元として参照する
-    private static let legacyItemsKey = "all-items"
+    static let legacyItemsKey = "all-items"
     /// 旧形式（〜v1）: 指紋パスワードを保存していたエントリのキー。移行元として参照する
-    private static let legacyCryptoPasswordKey = "crypto-password"
+    static let legacyCryptoPasswordKey = "crypto-password"
 
     /// Keychain エントリの service 名。テストでは専用の名前を注入して本番データと分離する。
     /// キーチェーンのサービス名（SecureMenuService+Keychain.swift から使うため private にしない。外から使わないこと）
@@ -68,8 +68,7 @@ final class SecureMenuService {
     /// SecureMenuService+Keychain.swift から使うため private にしない（外から使わないこと）
     func currentAuthenticationContext() -> LAContext? {
         guard let context = authenticatedContext else { return nil }
-        guard let lastAuthenticated = lastAuthenticatedDate,
-              Date().timeIntervalSince(lastAuthenticated) < Self.authenticationGracePeriod else {
+        guard isWithinAuthenticationGrace else {
             context.invalidate()
             authenticatedContext = nil
             return nil
@@ -77,8 +76,27 @@ final class SecureMenuService {
         return context
     }
 
+    /// 認証が済んでいて、猶予期間の中にいるか
+    var isWithinAuthenticationGrace: Bool {
+        guard let lastAuthenticated = lastAuthenticatedDate else { return false }
+        return Date().timeIntervalSince(lastAuthenticated) < Self.authenticationGracePeriod
+    }
+
+    // MARK: - Vault State（強化した保護。処理は SecureMenuService+Vault.swift）
+
+    /// データ鍵を、この Mac の鍵で包む・開く処理
+    let macKeys: MacKeyProviding
+    /// 開いた鍵。認証の猶予期間だけここで持つ
+    var graceVaultSession: SecureVaultSession?
+    /// 誰かが持っている間だけ残る、開いた鍵。ウィンドウや選択パネルは、開いている間
+    /// `SecureVaultSession` を自分で持つことで、猶予が過ぎても認証をやり直さずに読み書きできる
+    weak var sharedVaultSession: SecureVaultSession?
+    /// 直近の読み出しで、この Mac の鍵では開けず、回復キーが要ると分かった場合 true
+    var needsRecoveryKey = false
+
     /// 認証状態を明示的に破棄する（ウィンドウを閉じたときなど）
     func invalidateAuthentication() {
+        graceVaultSession = nil
         authenticatedContext?.invalidate()
         authenticatedContext = nil
         lastAuthenticatedDate = nil
@@ -106,23 +124,24 @@ final class SecureMenuService {
     /// セキュアアイテムが変更されたことを知らせる。
     /// 変更経路は `saveAllItems`（保存・削除・並べ替え）と `deleteAllItems` の 2 つ。
     /// 新しい変更経路を足す場合は必ず `postItemsDidChange()` を呼ぶこと
-    private func postItemsDidChange() {
+    func postItemsDidChange() {
         itemsChangeToken += 1
         NotificationCenter.default.post(name: .secureItemsDidChange, object: self)
     }
 
     // MARK: - Initialize
 
-    init(keychainService: String = SecureMenuService.defaultKeychainService) {
+    init(keychainService: String = SecureMenuService.defaultKeychainService,
+         macKeys: MacKeyProviding = SecureEnclaveKeyProvider()) {
         self.keychainService = keychainService
+        self.macKeys = macKeys
     }
 
     // MARK: - Authentication
 
     func authenticate(reason: String, completion: @escaping (Bool) -> Void) {
         // 猶予期間内は再認証を省略する（completion は他の経路と同様に非同期で呼ぶ）
-        if let lastAuthenticated = lastAuthenticatedDate,
-           Date().timeIntervalSince(lastAuthenticated) < Self.authenticationGracePeriod {
+        if isWithinAuthenticationGrace {
             DebugLog.shared.record(.secureAuthenticationSkipped)
             DispatchQueue.main.async { completion(true) }
             return
@@ -176,13 +195,18 @@ final class SecureMenuService {
     /// （`status == errSecSuccess || status == errSecItemNotFound`）を素通りして
     /// 「アイテム 0 件」として扱われ、直後の保存で読めなかったデータを
     /// 空で上書きしてしまう。破損は「読めなかった」と同義に扱い、書き込みを禁止する
-    private func loadUserData() -> (status: OSStatus, userData: SecureUserData?) {
+    ///
+    /// - Parameter opensValues: 強化した保護がオンのとき、マスクした値なども開くか。
+    ///   false なら暗号文のまま返す（選択パネル用。`SecureValueOpener` で 1 つずつ開く）
+    func loadUserData(opensValues: Bool = true) -> (status: OSStatus, userData: SecureUserData?) {
+        needsRecoveryKey = false
         let (status, raw) = readEntry(account: Self.userDataKey)
         if status == errSecSuccess {
             guard let raw = raw else {
                 NSLog("[SecureMenuService] loadUserData: entry found but returned no data")
                 return (errSecDecode, nil)
             }
+            if SecureVault.isVault(raw) { return loadVault(raw, opensValues: opensValues) }
             guard let decoded = try? JSONDecoder().decode(SecureUserData.self, from: raw) else {
                 NSLog("[SecureMenuService] loadUserData: decode failed (\(raw.count) bytes), treating as unreadable")
                 return (errSecDecode, nil)
@@ -193,112 +217,30 @@ final class SecureMenuService {
         return migrateLegacyUserData()
     }
 
-    /// 旧形式（all-items / crypto-password の 2 エントリ）から user-data へ移行する。
-    /// 新エントリの読み戻し検証に成功した場合のみ旧エントリを削除する
-    /// （検証前に消すと、書き込み失敗時にデータを失うため）
-    private func migrateLegacyUserData() -> (status: OSStatus, userData: SecureUserData?) {
-        let (itemsStatus, itemsData) = readEntry(account: Self.legacyItemsKey)
-        // 結果コードはログに出るので、変数名に password を含めない（CodeQL が機密情報のログ出力とみなすため）
-        let (keyEntryStatus, passwordData) = readEntry(account: Self.legacyCryptoPasswordKey)
-        // どちらかがアクセス拒否なら移行しない（読めないデータを上書き・削除しないため）
-        if itemsStatus != errSecSuccess && itemsStatus != errSecItemNotFound { return (itemsStatus, nil) }
-        if keyEntryStatus != errSecSuccess && keyEntryStatus != errSecItemNotFound { return (keyEntryStatus, nil) }
-        // 旧エントリも無い場合は、Clipy 時代の旧サービス名からの移行を試みる
-        if itemsStatus == errSecItemNotFound && keyEntryStatus == errSecItemNotFound {
-            return migrateFromLegacyService()
+    func writeUserData(_ userData: SecureUserData) -> Bool {
+        let (status, current) = readEntry(account: Self.userDataKey)
+        // 強化した保護がオンなら、その形式のまま書く。平文の JSON で上書きしない
+        if status == errSecSuccess, let current = current, SecureVault.isVault(current) {
+            return writeVault(userData, replacing: current)
         }
-
-        var userData = SecureUserData()
-        if let itemsData = itemsData {
-            // 旧エントリを解釈できない場合は移行を中止する。空の items で user-data を
-            // 作ってしまうと、読み戻し検証（空データでも成功する）を通過して
-            // 旧エントリが削除され、アイテムが完全に失われる
-            guard let decodedItems = try? JSONDecoder().decode([SecureMenuItem].self, from: itemsData) else {
-                NSLog("[SecureMenuService] migrateLegacyUserData: failed to decode legacy all-items, migration aborted")
-                return (errSecDecode, nil)
-            }
-            userData.items = decodedItems
-        }
-        if let passwordData = passwordData {
-            userData.cryptoPassword = String(data: passwordData, encoding: .utf8)
-        }
-
-        // 新エントリへ書き込み → 読み戻し検証 → 成功時のみ旧エントリを削除。
-        // 書き込みに失敗しても、読めた内容はそのまま返す（旧エントリは残っており次回再試行される）
-        if writeUserData(userData) {
-            let (verifyStatus, verifyRaw) = readEntry(account: Self.userDataKey)
-            if verifyStatus == errSecSuccess, let verifyRaw = verifyRaw,
-               (try? JSONDecoder().decode(SecureUserData.self, from: verifyRaw)) != nil {
-                _ = removeEntry(account: Self.legacyItemsKey)
-                _ = removeEntry(account: Self.legacyCryptoPasswordKey)
-                NSLog("[SecureMenuService] migrated legacy keychain entries to user-data")
-            }
-        }
-        return (errSecSuccess, userData)
-    }
-
-    /// Clipy 時代の旧サービス名のエントリから移行する（Thoth への改名対応）。
-    /// user-data → 旧 2 エントリの順に探し、見つかれば新サービス名へ書き込む。
-    /// 旧サービスのエントリはロールバックに備えてバックアップとして残す
-    private func migrateFromLegacyService() -> (status: OSStatus, userData: SecureUserData?) {
-        // テスト用などカスタムサービス名のインスタンスでは移行しない
-        // （実環境の Clipy データがテスト用サービスへ流れ込むのを防ぐ）
-        guard keychainService == Self.defaultKeychainService else { return (errSecItemNotFound, nil) }
-        let (status, raw) = readEntry(account: Self.userDataKey, service: Self.legacyKeychainService)
-        if status == errSecSuccess {
-            // 旧サービスのエントリが読めたのに解釈できない場合は移行を中止する。
-            // ここで素通りさせると旧 2 エントリ経由の探索に落ちて「新規インストール」
-            // と誤判定され、移行できていないデータの上に空の状態が作られる
-            guard let raw = raw,
-                  let decoded = try? JSONDecoder().decode(SecureUserData.self, from: raw) else {
-                NSLog("[SecureMenuService] migrateFromLegacyService: failed to decode legacy user-data, migration aborted")
-                return (errSecDecode, nil)
-            }
-            if writeUserData(decoded) {
-                NSLog("[SecureMenuService] migrated user-data from legacy Clipy service")
-            }
-            return (errSecSuccess, decoded)
-        }
-        // アクセス拒否は移行せずそのまま返す（読めないデータの上書き防止）
-        if status != errSecItemNotFound { return (status, nil) }
-
-        let (itemsStatus, itemsData) = readEntry(account: Self.legacyItemsKey, service: Self.legacyKeychainService)
-        // 結果コードはログに出るので、変数名に password を含めない（CodeQL が機密情報のログ出力とみなすため）
-        let (keyEntryStatus, passwordData) = readEntry(account: Self.legacyCryptoPasswordKey, service: Self.legacyKeychainService)
-        if itemsStatus != errSecSuccess && itemsStatus != errSecItemNotFound { return (itemsStatus, nil) }
-        if keyEntryStatus != errSecSuccess && keyEntryStatus != errSecItemNotFound { return (keyEntryStatus, nil) }
-        // 旧サービスにも無い = 新規インストール
-        if itemsStatus == errSecItemNotFound && keyEntryStatus == errSecItemNotFound {
-            return (errSecItemNotFound, nil)
-        }
-
-        var userData = SecureUserData()
-        if let itemsData = itemsData {
-            // 解釈できない旧データを空で置き換えないよう、移行を中止する（上記と同じ理由）
-            guard let decodedItems = try? JSONDecoder().decode([SecureMenuItem].self, from: itemsData) else {
-                NSLog("[SecureMenuService] migrateFromLegacyService: failed to decode legacy all-items, migration aborted")
-                return (errSecDecode, nil)
-            }
-            userData.items = decodedItems
-        }
-        if let passwordData = passwordData {
-            userData.cryptoPassword = String(data: passwordData, encoding: .utf8)
-        }
-        if writeUserData(userData) {
-            NSLog("[SecureMenuService] migrated legacy entries from legacy Clipy service")
-        }
-        return (errSecSuccess, userData)
-    }
-
-    private func writeUserData(_ userData: SecureUserData) -> Bool {
         guard let data = try? JSONEncoder().encode(userData) else { return false }
+        return writeUserDataEntry(data)
+    }
+
+    /// user-data エントリへそのまま書く
+    func writeUserDataEntry(_ data: Data) -> Bool {
         return writeEntry(account: Self.userDataKey, label: "Thoth Secure User Data", data: data)
     }
 
     // MARK: - Keychain CRUD
 
     func loadAllItems() -> [SecureMenuItem] {
-        let (status, userData) = loadUserData()
+        return loadItems(opensValues: true)
+    }
+
+    /// - Parameter opensValues: `loadUserData(opensValues:)` を参照。false で読んだものを保存に使わないこと
+    func loadItems(opensValues: Bool) -> [SecureMenuItem] {
+        let (status, userData) = loadUserData(opensValues: opensValues)
         #if DEBUG
         NSLog("[SecureMenuService] loadAllItems: status=\(status)")
         #endif
@@ -404,8 +346,9 @@ final class SecureMenuService {
         return loadUserData().userData?.cryptoPassword
     }
 
-    /// 指紋パスワードが登録済みか
+    /// 指紋パスワードが登録済みか。認証の前に呼ばれるので、強化した保護がオンでも鍵を開かずに答える
     func hasCryptoPassword() -> Bool {
+        if let vault = currentVault() { return vault.contents.hasCryptoPassword }
         let password = loadCryptoPassword() ?? ""
         return !password.isEmpty
     }

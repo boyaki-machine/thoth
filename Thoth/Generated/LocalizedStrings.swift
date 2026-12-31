@@ -646,6 +646,65 @@ internal enum L10n {
   internal static let updatesRespectMessage = L10n.tr("Localizable", "Updates Respect Message", fallback: "This application is a fork of Clipy, the open-source clipboard extension for macOS. Deep respect and gratitude go to the developers of the original Clipy, and to naotaka, the author of its predecessor ClipMenu. This project stands on their great work.")
   /// Value history
   internal static let valueHistory = L10n.tr("Localizable", "Value History", fallback: "Value history")
+  /// change the Secure Enclave protection
+  internal static let vaultAuthenticationReason = L10n.tr("Localizable", "Vault Authentication Reason", fallback: "change the Secure Enclave protection")
+  /// Check Recovery Key...
+  internal static let vaultCheckAction = L10n.tr("Localizable", "Vault Check Action", fallback: "Check Recovery Key...")
+  /// Continue
+  internal static let vaultContinue = L10n.tr("Localizable", "Vault Continue", fallback: "Continue")
+  /// Export First...
+  internal static let vaultExportFirst = L10n.tr("Localizable", "Vault Export First", fallback: "Export First...")
+  /// The change could not be made. Your secure info is unchanged.
+  internal static let vaultFailed = L10n.tr("Localizable", "Vault Failed", fallback: "The change could not be made. Your secure info is unchanged.")
+  /// Your secure info is encrypted with a key held in the Secure Enclave of this Mac. Even if someone steals the keychain file and learns your login password, it cannot be opened on another device.
+  /// 
+  /// • If the key of this Mac becomes unusable (hardware failure, a new Mac, reinstalling macOS), you need the recovery key shown next. Without the recovery key or an exported file, nobody can open your secure info.
+  /// • While this is on, earlier versions of Thoth cannot open your secure info. Turning it off restores the original format.
+  /// 
+  /// We recommend exporting a backup first.
+  internal static let vaultIntroduction = L10n.tr("Localizable", "Vault Introduction", fallback: "Your secure info is encrypted with a key held in the Secure Enclave of this Mac. Even if someone steals the keychain file and learns your login password, it cannot be opened on another device.\n\n• If the key of this Mac becomes unusable (hardware failure, a new Mac, reinstalling macOS), you need the recovery key shown next. Without the recovery key or an exported file, nobody can open your secure info.\n• While this is on, earlier versions of Thoth cannot open your secure info. Turning it off restores the original format.\n\nWe recommend exporting a backup first.")
+  /// Protection is on, but an older copy in the original format could not be removed from the keychain. Find “com.clipy-app.Clipy.SecureMenu” in Keychain Access and delete it.
+  internal static let vaultLeftovers = L10n.tr("Localizable", "Vault Leftovers", fallback: "Protection is on, but an older copy in the original format could not be removed from the keychain. Find “com.clipy-app.Clipy.SecureMenu” in Keychain Access and delete it.")
+  /// Secure Enclave での保護（SecureVault）
+  internal static let vaultMenu = L10n.tr("Localizable", "Vault Menu", fallback: "Protect with Secure Enclave...")
+  /// Protection is on. Your secure info can be opened only with the Secure Enclave key of this Mac or with the recovery key.
+  internal static let vaultOnDescription = L10n.tr("Localizable", "Vault On Description", fallback: "Protection is on. Your secure info can be opened only with the Secure Enclave key of this Mac or with the recovery key.")
+  /// Your secure info is open. A new key was created for this Mac, so you will not need the recovery key next time. Keep it, because it remains valid.
+  internal static let vaultRecovered = L10n.tr("Localizable", "Vault Recovered", fallback: "Your secure info is open. A new key was created for this Mac, so you will not need the recovery key next time. Keep it, because it remains valid.")
+  /// Your secure info is open. Because the Secure Enclave is not available on this Mac, protection was turned off and the original format was restored.
+  internal static let vaultRecoveredUnprotected = L10n.tr("Localizable", "Vault Recovered Unprotected", fallback: "Your secure info is open. Because the Secure Enclave is not available on this Mac, protection was turned off and the original format was restored.")
+  /// Recovery Key
+  internal static let vaultRecoveryKey = L10n.tr("Localizable", "Vault Recovery Key", fallback: "Recovery Key")
+  /// Enter the recovery key you saved to check that it still works. Your secure info is not changed.
+  internal static let vaultRecoveryKeyCheck = L10n.tr("Localizable", "Vault Recovery Key Check", fallback: "Enter the recovery key you saved to check that it still works. Your secure info is not changed.")
+  /// Take the recovery key from where you saved it and enter it here. Protection is turned on after confirming that it was saved correctly.
+  internal static let vaultRecoveryKeyConfirm = L10n.tr("Localizable", "Vault Recovery Key Confirm", fallback: "Take the recovery key from where you saved it and enter it here. Protection is turned on after confirming that it was saved correctly.")
+  /// This recovery key works.
+  internal static let vaultRecoveryKeyMatched = L10n.tr("Localizable", "Vault Recovery Key Matched", fallback: "This recovery key works.")
+  /// This recovery key does not match. Check whether you have saved another one.
+  internal static let vaultRecoveryKeyMismatch = L10n.tr("Localizable", "Vault Recovery Key Mismatch", fallback: "This recovery key does not match. Check whether you have saved another one.")
+  /// There is a typing mistake. Check the characters.
+  internal static let vaultRecoveryKeyMistyped = L10n.tr("Localizable", "Vault Recovery Key Mistyped", fallback: "There is a typing mistake. Check the characters.")
+  /// The key of this Mac cannot open your secure info. Enter the recovery key to open it and create a new key for this Mac. Your data has not been deleted.
+  internal static let vaultRecoveryKeyRecover = L10n.tr("Localizable", "Vault Recovery Key Recover", fallback: "The key of this Mac cannot open your secure info. Enter the recovery key to open it and create a new key for this Mac. Your data has not been deleted.")
+  /// Save this recovery key outside Thoth, for example in a password manager. Thoth does not keep it, so it cannot be shown again.
+  /// 
+  /// Do not keep the password or one-time password for that place only in Thoth. If Thoth cannot be opened, you would not be able to reach the recovery key either.
+  internal static let vaultRecoveryKeyShow = L10n.tr("Localizable", "Vault Recovery Key Show", fallback: "Save this recovery key outside Thoth, for example in a password manager. Thoth does not keep it, so it cannot be shown again.\n\nDo not keep the password or one-time password for that place only in Thoth. If Thoth cannot be opened, you would not be able to reach the recovery key either.")
+  /// Renew Recovery Key...
+  internal static let vaultRenewAction = L10n.tr("Localizable", "Vault Renew Action", fallback: "Renew Recovery Key...")
+  /// The change failed partway, and it could not be confirmed that the previous state was restored. Export your secure info now, before closing this window.
+  internal static let vaultRollbackFailed = L10n.tr("Localizable", "Vault Rollback Failed", fallback: "The change failed partway, and it could not be confirmed that the previous state was restored. Export your secure info now, before closing this window.")
+  /// Protect with Secure Enclave
+  internal static let vaultTitle = L10n.tr("Localizable", "Vault Title", fallback: "Protect with Secure Enclave")
+  /// Turn Off...
+  internal static let vaultTurnOffAction = L10n.tr("Localizable", "Vault Turn Off Action", fallback: "Turn Off...")
+  /// Your secure info returns to the original format, which earlier versions can read. It will be protected only by the login keychain, and the current recovery key will no longer work.
+  internal static let vaultTurnOffWarning = L10n.tr("Localizable", "Vault Turn Off Warning", fallback: "Your secure info returns to the original format, which earlier versions can read. It will be protected only by the login keychain, and the current recovery key will no longer work.")
+  /// The original format has been restored.
+  internal static let vaultTurnedOff = L10n.tr("Localizable", "Vault Turned Off", fallback: "The original format has been restored.")
+  /// Your secure info is now protected with the Secure Enclave key. If you have an older recovery key, it no longer works; discard it.
+  internal static let vaultTurnedOn = L10n.tr("Localizable", "Vault Turned On", fallback: "Your secure info is now protected with the Secure Enclave key. If you have an older recovery key, it no longer works; discard it.")
   /// Release date: %@
   internal static func versionReleaseDate(_ p1: Any) -> String {
     return L10n.tr("Localizable", "Version Release Date", String(describing: p1), fallback: "Release date: %@")

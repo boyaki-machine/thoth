@@ -71,7 +71,7 @@ class SecureInfoActionMenuSpec: QuickSpec {
                 let menu = makeListViewController().makeActionMenu()
                 let titles = menu.items.map { $0.isSeparatorItem ? "-" : $0.title }
                 expect(titles) == [ListVC.undoTitle(for: nil), ListVC.redoTitle(for: nil), "-",
-                                   L10n.importSecureItems, L10n.exportSecureItems]
+                                   L10n.importSecureItems, L10n.exportSecureItems, "-", L10n.vaultMenu]
             }
 
             it("⌘Z / ⌘⇧Z を項目に表示する") {
@@ -117,11 +117,12 @@ class SecureInfoActionMenuSpec: QuickSpec {
                 listViewController.onRedoRequested = { fired.append("redo") }
                 listViewController.onImportRequested = { fired.append("import") }
                 listViewController.onExportRequested = { fired.append("export") }
+                listViewController.onVaultRequested = { fired.append("vault") }
 
                 for item in listViewController.makeActionMenu().items where !item.isSeparatorItem {
                     _ = item.target?.perform(item.action, with: item)
                 }
-                expect(fired) == ["undo", "redo", "import", "export"]
+                expect(fired) == ["undo", "redo", "import", "export", "vault"]
             }
         }
     }

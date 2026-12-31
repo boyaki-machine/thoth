@@ -68,6 +68,8 @@ final class CPYCryptoPasswordManagerViewController: NSViewController {
 
     /// Touch ID 認証が完了したか（未認証では保存も受け取りもできない）
     private(set) var isAuthenticated = false
+    /// 開いた鍵。入力に 30 秒以上かかっても保存できるよう、画面を出している間だけ持つ
+    private var vaultSession: SecureVaultSession?
     private(set) var isRevealed = false
     /// 平文の欄の高さ。編集できる欄は中身に合わせて伸びないため、行数から決める
     private lazy var plainHeight = plainField.heightAnchor.constraint(equalToConstant: 0)
@@ -106,6 +108,7 @@ final class CPYCryptoPasswordManagerViewController: NSViewController {
         hintController.detach()
         if let monitor = keyEventMonitor { NSEvent.removeMonitor(monitor) }
         keyEventMonitor = nil
+        vaultSession = nil
         transferView.close()
         setRevealed(false)
         maskedField.stringValue = ""
@@ -141,6 +144,7 @@ final class CPYCryptoPasswordManagerViewController: NSViewController {
                 return
             }
             self.unlock(password: service.loadCryptoPassword() ?? "")
+            self.vaultSession = service.holdVaultSession()
         }
     }
 
