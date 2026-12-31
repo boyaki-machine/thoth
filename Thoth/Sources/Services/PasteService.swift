@@ -23,7 +23,7 @@ import Sauce
 /// - **直接タイプ**: typeString。クリップボードを一切経由せず CGEvent で 1 文字ずつ送出
 ///   （TOTP コードなど、いかなる履歴にも残したくない値に使用）
 ///
-/// Cmd+V 送出と直接タイプにはアクセシビリティ権限が必要。
+/// Cmd+V 送出と直接タイプには、貼り付け先を操作する権限（AccessibilityService）が必要。
 /// 修飾キーによる動作分岐（プレーンテキストペースト・ペースト後削除）にも対応する。
 final class PasteService {
 
@@ -31,6 +31,8 @@ final class PasteService {
     fileprivate let lock = NSRecursiveLock(name: "io.github.boyaki-machine.Thoth.Pastable")
     /// 秘匿値の貼り付けのうち、まだ元の内容へ戻していないもの（メインスレッドでのみ触る）
     private var pendingConcealedRestore: (snapshot: PasteboardSnapshot, writtenChangeCount: Int)?
+    /// 最後に秘匿値を書き込んだ直後の changeCount（`lock` の中で触る）
+    private var concealedChangeCount: Int?
 
     fileprivate var isPastePlainText: Bool {
         return isModifierActionActive(Constants.Beta.pastePlainText, modifierKey: Constants.Beta.pastePlainTextModifier)
@@ -40,6 +42,13 @@ final class PasteService {
     }
     fileprivate var isPasteAndDeleteHistory: Bool {
         return isModifierActionActive(Constants.Beta.pasteAndDeleteHistory, modifierKey: Constants.Beta.pasteAndDeleteHistoryModifier)
+    }
+
+    /// 貼り付け先のアプリを返す（送る直前に呼ぶ。テストで差し替える）
+    private let pasteTarget: () -> PasteTarget?
+
+    init(pasteTarget: @escaping () -> PasteTarget? = PasteTarget.frontmost) {
+        self.pasteTarget = pasteTarget
     }
 
     // MARK: - Modifiers
@@ -60,11 +69,12 @@ final class PasteService {
 extension PasteService {
     /// 履歴クリップを主キーで取得してペーストする。
     /// メニュー項目のアクション（AppDelegate）から保存層へのアクセスを分離するための入口。
+    /// - Parameter actions: 選んだ時点の `pressedActions`。前面化を待ってから調べると、もう離されていることがある
     /// - Returns: クリップが見つからなかった場合 false
     @discardableResult
-    func pasteClip(withPrimaryKey primaryKey: String) -> Bool {
+    func pasteClip(withPrimaryKey primaryKey: String, actions: PasteActions? = nil) -> Bool {
         guard let clip = AppEnvironment.current.historyStore.clip(id: primaryKey) else { return false }
-        paste(with: clip)
+        paste(with: clip, actions: actions)
         return true
     }
 
@@ -88,6 +98,11 @@ extension PasteService {
         var pasteAndDelete = false
     }
 
+    /// いま押されている修飾キーで決まる動作（メインスレッドから呼ぶ）
+    var pressedActions: PasteActions {
+        return PasteActions(plainText: isPastePlainText, delete: isDeleteHistory, pasteAndDelete: isPasteAndDeleteHistory)
+    }
+
     /// クリップをクリップボードへ書き込んでペーストする。
     /// アンアーカイブ（画像等は数 MB 規模）はバックグラウンドで行い UI をブロックしない。
     /// 修飾キーの押下状態に応じてプレーンテキスト化・履歴削除も行う
@@ -97,8 +112,7 @@ extension PasteService {
         let clipID = clip.id
 
         // Handling modifier actions（NSEvent.modifierFlags は呼び出し元スレッドで評価する）
-        let actions = actions ?? PasteActions(plainText: isPastePlainText, delete: isDeleteHistory,
-                                              pasteAndDelete: isPasteAndDeleteHistory)
+        let actions = actions ?? pressedActions
 
         // 大きなクリップ（画像・RTF 等）のファイル読み込みとアンアーカイブは
         // 時間がかかるため、バックグラウンドで実行してメニュー選択直後の UI ブロックを避ける
@@ -112,7 +126,7 @@ extension PasteService {
                 // 読み込みの間（100ms 以上）に監視が食い違いを検知して印が消え、削除したはずのクリップが戻る。
                 // 読み込みに失敗したときも、次の本物のコピーを取りこぼさない
                 if actions.pasteAndDelete {
-                    AppEnvironment.current.clipService.incrementChangeCount()
+                    AppEnvironment.current.clipService.ignoreNextChange()
                 }
                 if actions.plainText {
                     self.copyToPasteboard(with: data.stringValue)
@@ -146,10 +160,9 @@ extension PasteService {
     ///
     /// マーカーにより Clipy 自身のクリップボード監視（ClipService）と、
     /// 同規約に対応した他のクリップボードマネージャーの双方が履歴保存をスキップする。
-    func copyConcealedToPasteboard(with string: String) {
+    func copyConcealedToPasteboard(with string: String, to pasteboard: NSPasteboard = .general) {
         lock.lock(); defer { lock.unlock() }
 
-        let pasteboard = NSPasteboard.general
         pasteboard.declareTypes([.deprecatedString,
                                  Constants.Pasteboard.concealedType,
                                  Constants.Pasteboard.transientType], owner: nil)
@@ -157,6 +170,21 @@ extension PasteService {
         // マーカー型は「型が存在すること」自体が意味を持つ。値は空文字でよい
         pasteboard.setString("", forType: Constants.Pasteboard.concealedType)
         pasteboard.setString("", forType: Constants.Pasteboard.transientType)
+        concealedChangeCount = pasteboard.changeCount
+    }
+
+    /// 終了の前に、クリップボードに残っている秘匿値を片付ける（メインスレッドから呼ぶ）。
+    /// 遅延クリアや復元は終了すると動かないので、そのままだと秘匿値が残り続ける。
+    /// その後に別のコピーがあれば何もしない
+    func clearConcealedBeforeTermination(of pasteboard: NSPasteboard = .general) {
+        lock.lock(); defer { lock.unlock() }
+
+        guard let concealedChangeCount = concealedChangeCount, pasteboard.changeCount == concealedChangeCount else { return }
+        if let pending = pendingConcealedRestore, pending.writtenChangeCount == concealedChangeCount {
+            pending.snapshot.restore(to: pasteboard)
+        } else {
+            pasteboard.clearContents()
+        }
     }
 
     /// 一定時間後にペーストボードをクリアする。ただしその間にユーザーが別の内容を
@@ -213,24 +241,11 @@ extension PasteService {
             // 戻した内容を「新しいコピー」として履歴に取り込まない。
             // 先に進めておく（戻した後に進めると、その間に監視が変化を拾ったとき次の本物のコピーを取りこぼす）
             if pasteboard == NSPasteboard.general {
-                AppEnvironment.current.clipService.incrementChangeCount()
+                AppEnvironment.current.clipService.ignoreNextChange()
             }
             snapshot.restore(to: pasteboard)
             completion?(true)
         }
-    }
-
-    func copyToPasteboard(with clip: ClipRecord) {
-        lock.lock(); defer { lock.unlock() }
-
-        guard let data = ClipDataStore.shared.readClip(fromPath: clip.dataPath) else { return }
-
-        if isPastePlainText {
-            copyToPasteboard(with: data.stringValue)
-            return
-        }
-
-        copyToPasteboard(with: data)
     }
 
     /// アンアーカイブ済みデータを直接ペーストボードへ書き込む。
@@ -275,15 +290,12 @@ extension PasteService {
 
     /// クリップボードを一切経由せず、CGEvent で文字列を直接タイプする。
     /// TOTP など「OS のコピー履歴・Clipy 履歴に残したくない値」の入力に使う。
-    /// `paste()` と同じくアクセシビリティ権限が必要。
-    func typeString(_ string: String) {
-        guard !string.isEmpty else { return }
-        guard AppEnvironment.current.accessibilityService.isAccessibilityEnabled(isPrompt: false) else {
-            DispatchQueue.main.async {
-                AppEnvironment.current.accessibilityService.showAccessibilityAuthenticationAlert()
-            }
-            return
-        }
+    /// `paste()` と同じく、貼り付け先を操作する権限が必要。
+    /// - Returns: 送出した（送出を予約した）場合 true。権限が無い場合 false
+    @discardableResult
+    func typeString(_ string: String) -> Bool {
+        guard !string.isEmpty else { return false }
+        guard ensurePastePermission() else { return false }
 
         DispatchQueue.main.async {
             let source = CGEventSource(stateID: .combinedSessionState)
@@ -300,12 +312,31 @@ extension PasteService {
                 keyDown.post(tap: .cgAnnotatedSessionEventTap)
                 keyUp.post(tap: .cgAnnotatedSessionEventTap)
             }
+            DebugLog.shared.record(.pasteTyped(thothActive: NSApp.isActive))
         }
+        return true
     }
 }
 
 // MARK: - Paste
 extension PasteService {
+    /// 貼り付け先への送出が許可されているかを、送る直前に確かめる。許可が無ければ理由と対処を案内する。
+    ///
+    /// 許可の無いアプリへ送っても、届かないだけでエラーにならない。送れたとみなすと、
+    /// 秘匿値を消してしまい手動でも貼り付けられなくなるため、送る前に止める
+    private func ensurePastePermission() -> Bool {
+        let service = AppEnvironment.current.accessibilityService
+        let target = pasteTarget()
+        let permission = service.pastePermission(for: target)
+        DebugLog.shared.record(.pastePermissionChecked(trusted: service.isTrusted,
+                                                       allApplications: service.isTrustedForAllApplications,
+                                                       target: permission == .granted))
+        guard permission != .granted else { return true }
+        DebugLog.shared.record(permission == .missing ? .pasteAccessibilityMissing : .pasteTargetNotAllowed)
+        service.showGuide(for: permission, target: target)
+        return false
+    }
+
     /// CGEvent で Cmd+V を送出し、最前面アプリにペーストさせる。
     /// 「ペーストコマンドを入力する」設定が無効の場合は何もしない
     /// - Returns: Cmd+V を送出した（送出を予約した）場合 true。設定が無効・権限が無い場合 false
@@ -315,15 +346,7 @@ extension PasteService {
             DebugLog.shared.record(.pasteCommandDisabled)
             return false
         }
-        // Check Accessibility Permission
-        guard AppEnvironment.current.accessibilityService.isAccessibilityEnabled(isPrompt: false) else {
-            DebugLog.shared.record(.pasteAccessibilityMissing)
-            // バックグラウンドスレッドから呼ばれる場合があるため、アラート表示はメインスレッドで行う
-            DispatchQueue.main.async {
-                AppEnvironment.current.accessibilityService.showAccessibilityAuthenticationAlert()
-            }
-            return false
-        }
+        guard ensurePastePermission() else { return false }
 
         let vKeyCode = Sauce.shared.keyCode(for: .v)
         DispatchQueue.main.async {

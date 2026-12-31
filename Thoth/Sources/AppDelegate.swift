@@ -66,6 +66,9 @@ class AppDelegate: NSObject, NSMenuItemValidation {
             NSApp.activate(ignoringOtherApps: true)
             controller.showWindow(self)
             controller.window?.makeKeyAndOrderFront(nil)
+            // 他のアプリのパスワード欄にいる間は前面化を断られ、そのままでは背後に隠れる。
+            // 見える位置には出しておく（クリックすれば操作できる）
+            controller.window?.orderFrontRegardless()
         }
     }
 
@@ -83,6 +86,7 @@ class AppDelegate: NSObject, NSMenuItemValidation {
     /// completion は常にメインスレッドで呼ばれる
     @objc func showSecureInfoWindow() {
         AppEnvironment.current.secureMenuService.authenticate(reason: L10n.secureInfoAuthenticationReason) { [weak self] success in
+            DebugLog.shared.record(.secureAuthenticationFinished(success: success))
             guard success, let self = self else { return }
             self.presentWindow(of: CPYSecureInfoWindowController.shared)
         }
@@ -174,10 +178,10 @@ extension AppDelegate: NSApplicationDelegate {
     //    │        └─ 失敗時は [main] で startApplication() を続行
     //    └─ (RELEASE) PFMoveToApplicationsFolder
     //   didFinishLaunching [main] → startApplication()
-    //    ├─ DI・UserDefaults・メニューバーアイコン表示・アクセシビリティ確認
+    //    ├─ DI・UserDefaults・メニューバーアイコン表示
     //    └─ [bg] LibraryProvider.prepare()           … 鍵取得 + ストアを開く（移行済みなら旧 Realm のファイルを消す）
     //         └─ [main] 保存層の差し替え → startServices():
-    //              変更通知・各サービス開始・ログイン項目アラート・.data スイープ
+    //              変更通知・各サービス開始・貼り付けの権限の案内・ログイン項目アラート・.data スイープ
     func applicationDidFinishLaunching(_ aNotification: Notification) {
         // 再署名による再起動が予約されている場合は起動処理を行わない。
         // 再署名前（ad-hoc 署名）のバイナリがアクセシビリティ確認等で TCC に登録されると、
@@ -199,8 +203,6 @@ extension AppDelegate: NSApplicationDelegate {
         CPYUtilities.registerUserDefaultKeys()
         // ステータスバーアイコンの表示（保存層には触れない）
         AppEnvironment.current.menuManager.setup()
-        // Check Accessibility Permission
-        AppEnvironment.current.accessibilityService.isAccessibilityEnabled(isPrompt: true)
 
         // ユニットテスト実行時はここまで。サービス起動（ポーリング・ホットキー・
         // modal ダイアログ等）はテストの実行を妨げるため行わない
@@ -238,9 +240,14 @@ extension AppDelegate: NSApplicationDelegate {
 
         // 旧バージョンが平文で保存したクリップ .data ファイルを
         // バックグラウンドで暗号化形式へ変換する（冪等・失敗分は次回再試行）
+        let launchDate = Date()
         DispatchQueue.global(qos: .utility).async {
             ClipDataStore.shared.encryptPlaintextFiles(inDirectory: CPYUtilities.applicationSupportFolder())
+            CryptoService.removeStaleWorkDirectories(createdBefore: launchDate)
         }
+
+        // 貼り付けの権限が無ければ、用途と設定方法を案内する（modal ではないので後続を止めない）
+        AppEnvironment.current.accessibilityService.showGuideIfMissing()
 
         // Show Login Item（modal ダイアログのため、起動処理がすべて終わった後に表示する）
         let defaults = AppEnvironment.current.defaults
@@ -304,6 +311,20 @@ extension AppDelegate: NSApplicationDelegate {
         } else {
             CallerAppActivator.activate(previousApp) {}
         }
+    }
+
+    /// 開いているセキュア情報ウィンドウに、保存できていないものが残っていれば、黙って捨てずに確かめる
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        for window in sender.windows where window.isVisible || window.isMiniaturized {
+            guard let secureInfo = window.contentViewController as? CPYSecureInfoSplitViewController else { continue }
+            sender.activate(ignoringOtherApps: true)
+            guard secureInfo.shouldTerminate() else { return .terminateCancel }
+        }
+        return .terminateNow
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        AppEnvironment.current.pasteService.clearConcealedBeforeTermination()
     }
 
     func applicationWillFinishLaunching(_ notification: Notification) {

@@ -58,6 +58,8 @@ enum LibraryStoreContract: SyncDSLUser {
                 store.upsert(clip("a", time: 10))
                 expect(store.clips(ascending: true).map(\.id)) == ["a", "b", "c"]
                 expect(store.clips(ascending: false).map(\.id)) == ["c", "b", "a"]
+                expect(store.clipReferences()?.map(\.updateTime)) == [30, 20, 10]
+                expect(store.clipReferences()?.map(\.dataPath)) == store.clips(ascending: false).map(\.dataPath)
             }
 
             it("空かどうかを返す") {

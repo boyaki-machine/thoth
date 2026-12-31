@@ -44,20 +44,27 @@ final class HotKeyService: NSObject {
 // MARK: - Actions
 extension HotKeyService {
     @objc func popupMainMenu() {
+        recordHotKey(.copy)
         AppEnvironment.current.menuManager.popUpMenu(.main)
     }
 
     @objc func popupHistoryMenu() {
+        recordHotKey(.history)
         AppEnvironment.current.menuManager.popUpMenu(.history)
     }
 
     @objc func popUpSnippetMenu() {
+        recordHotKey(.snippet)
         AppEnvironment.current.menuManager.popUpMenu(.snippet)
     }
 
     @objc func popUpSecureMenu() {
-        DebugLog.shared.record(.secureHotKeyReceived(secureInput: IsSecureEventInputEnabled()))
+        recordHotKey(.secure)
         AppEnvironment.current.menuManager.popUpSecureMenu()
+    }
+
+    private func recordHotKey(_ menu: DebugEvent.Menu) {
+        DebugLog.shared.record(.hotKeyReceived(menu: menu, secureInput: IsSecureEventInputEnabled()))
     }
 
     @objc func popUpClearHistoryAlert() {

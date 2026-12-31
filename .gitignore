@@ -27,6 +27,12 @@ Pods/
 vendor/
 .bundle/
 
+# 署名の設定（証明書の名前には開発者の氏名が入る）
+/Signing.local.xcconfig
+
 # エディタ・エージェントの設定
 .claude/
 .vscode/
+
+# mcp の設定ファイル（ユーザーごとの設定）
+.mcp.json

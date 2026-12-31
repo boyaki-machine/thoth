@@ -13,7 +13,7 @@ import AVFoundation
 
 /// Mac のカメラで指紋パスワードの QR コード（`thoth-cpw:` ペイロード）を読み取るシート。
 ///
-/// スマートフォンに表示した QR 写真をカメラにかざすと、フレームを Vision でデコードし、
+/// 「ほかの Mac から受け取る」で開く。スマートフォンで撮った写真をカメラに見せると、フレームを Vision でデコードし、
 /// `CryptoPasswordQRCodec` の接頭辞検証を通過したパスワードを `onScan` で返して閉じる。
 /// 無関係な QR（TOTP の otpauth 等）は取り込まずエラー表示のまま読み取りを続ける。
 ///
@@ -30,7 +30,7 @@ final class CPYCameraQRScannerViewController: NSViewController {
     private let sessionQueue = DispatchQueue(label: "io.github.boyaki-machine.Thoth.camera-qr", qos: .userInitiated)
     private var previewLayer: AVCaptureVideoPreviewLayer?
     private let previewContainer = NSView()
-    private let statusLabel = NSTextField(labelWithString: "")
+    private let statusLabel = NSTextField(wrappingLabelWithString: "")
     private let openSettingsButton = NSButton()
     private let cancelButton = NSButton()
     /// 直近のデコード実行時刻（フレームごとの解析を 0.3 秒間隔に間引く）
@@ -39,17 +39,29 @@ final class CPYCameraQRScannerViewController: NSViewController {
     private var didScan = false
 
     override func loadView() {
-        view = NSView(frame: NSRect(x: 0, y: 0, width: 480, height: 420))
+        view = NSView()
         setupUI()
+    }
+
+    private lazy var hintController = ShortcutHintController { [weak self] in
+        self.map { [ShortcutHint($0.cancelButton, "Esc")] } ?? []
+    }
+
+    override func viewWillAppear() {
+        super.viewWillAppear()
+        // カメラに映った QR コードから秘密を読み取れるので、画面共有や収録には載せない
+        view.window?.sharingType = .none
     }
 
     override func viewDidAppear() {
         super.viewDidAppear()
+        hintController.attach(to: view.window)
         startAccordingToPermission()
     }
 
     override func viewDidDisappear() {
         super.viewDidDisappear()
+        hintController.detach()
         // キャンセル・Esc・読み取り成功のいずれで閉じてもここを通り、カメラを確実に停止する
         sessionQueue.async { [session] in
             if session.isRunning { session.stopRunning() }
@@ -100,6 +112,7 @@ final class CPYCameraQRScannerViewController: NSViewController {
         statusLabel.stringValue = L10n.cameraQRPermissionDenied
         statusLabel.textColor = .systemRed
         openSettingsButton.isHidden = false
+        resizeWindowToFitContent()
     }
 
     /// システム設定の「プライバシーとセキュリティ > カメラ」を開く
@@ -194,59 +207,39 @@ fileprivate extension CPYCameraQRScannerViewController {
 
     func setupUI() {
         let titleLabel = NSTextField(labelWithString: L10n.cameraQRTitle)
-        titleLabel.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
-        titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(titleLabel)
+        titleLabel.font = .systemFont(ofSize: NSFont.systemFontSize, weight: .semibold)
+        let descriptionLabel = NSTextField(wrappingLabelWithString: L10n.cameraQRDescription)
+        descriptionLabel.isSelectable = false
 
         previewContainer.wantsLayer = true
         previewContainer.layer?.backgroundColor = NSColor.black.cgColor
-        previewContainer.layer?.cornerRadius = 6
+        previewContainer.layer?.cornerRadius = 9
         previewContainer.layer?.masksToBounds = true
-        previewContainer.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(previewContainer)
+        previewContainer.heightAnchor.constraint(equalToConstant: 230).isActive = true
 
-        statusLabel.lineBreakMode = .byWordWrapping
-        statusLabel.maximumNumberOfLines = 2
+        statusLabel.stringValue = L10n.cameraQRGuide
+        statusLabel.isSelectable = false
+        statusLabel.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
         statusLabel.textColor = .secondaryLabelColor
-        statusLabel.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(statusLabel)
+        statusLabel.setContentHuggingPriority(.init(1), for: .horizontal)
+        statusLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
         // 権限拒否時のみ表示するシステム設定誘導ボタン
         openSettingsButton.title = L10n.cameraQROpenSettings
-        openSettingsButton.bezelStyle = .rounded
-        openSettingsButton.target = self
         openSettingsButton.action = #selector(openSystemSettings)
         openSettingsButton.isHidden = true
-        openSettingsButton.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(openSettingsButton)
-
         cancelButton.title = L10n.cancel
-        cancelButton.bezelStyle = .rounded
         cancelButton.keyEquivalent = "\u{1B}"
-        cancelButton.target = self
+        cancelButton.toolTip = "Esc"
         cancelButton.action = #selector(cancelAction)
-        cancelButton.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(cancelButton)
-
-        NSLayoutConstraint.activate([
-            titleLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 20),
-            titleLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -20),
-
-            previewContainer.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 12),
-            previewContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            previewContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            previewContainer.heightAnchor.constraint(equalToConstant: 300),
-
-            statusLabel.topAnchor.constraint(equalTo: previewContainer.bottomAnchor, constant: 10),
-            statusLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            statusLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-
-            openSettingsButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            openSettingsButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -16),
-
-            cancelButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            cancelButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -16)
-        ])
+        [openSettingsButton, cancelButton].forEach {
+            $0.bezelStyle = .rounded
+            $0.target = self
+            $0.setContentCompressionResistancePriority(.required, for: .horizontal)
+        }
+        DialogLayout.fill(view, with: [
+            titleLabel, descriptionLabel, previewContainer,
+            DialogLayout.footer([statusLabel, openSettingsButton, cancelButton])
+        ], width: 440)
     }
 }

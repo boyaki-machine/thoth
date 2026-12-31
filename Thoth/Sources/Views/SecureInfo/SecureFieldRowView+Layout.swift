@@ -9,11 +9,8 @@ import Cocoa
 
 // MARK: - Layout
 //
-// 行ビューの組み立て。左から
-// `[≡] [ラベル] [値 ...] [🔒][👁][↗][⧉]  [🗑]` の順に並ぶ。
-//
-// 掴み手 ≡ と削除 🗑 は行の両端に置き、中央のボタン列とは別に配置している
-// （それぞれの理由は本体側のコメントを参照）。
+// 行ビューの組み立て。左から `[ラベル] [値 ...] [👁][↗][⧉][⋯]` の順に並ぶ。
+// 掴み手 ≡ は左端の余白の中に置き、マウスが乗ったときだけ見せる。
 extension SecureFieldRowView {
 
     // MARK: - UI
@@ -23,7 +20,6 @@ extension SecureFieldRowView {
 
         labelField.stringValue = field.label
         labelField.textColor = .secondaryLabelColor
-        labelField.alignment = .right
         labelField.lineBreakMode = .byTruncatingTail
         labelField.isEditable = Self.isLabelEditable(isReadOnly: isReadOnly)
         labelField.isBordered = false
@@ -31,84 +27,93 @@ extension SecureFieldRowView {
         labelField.delegate = self
         labelField.translatesAutoresizingMaskIntoConstraints = false
         addSubview(labelField)
+        setupHiddenMark()
 
         let valueContainer = makeValueContainer()
         let buttonStack = makeButtonStack()
-        let labelLeading = setupDragHandle()
-        // 掴み手を置いたときだけ、ラベルとの間に隙間を空ける
-        let labelLeadingGap = isReadOnly ? 0 : Layout.handleGap
-
-        // 削除ボタンはスタックの外に置き、位置を固定する。
-        // スタックの一員のまま isHidden にすると幅が畳まれ、マウスを乗せるたびに
-        // 他のボタンが横へ動いてしまう（狙って押せなくなる）
-        let buttonStackTrailing = isReadOnly
-            ? buttonStack.trailingAnchor.constraint(equalTo: trailingAnchor)
-            : buttonStack.trailingAnchor.constraint(equalTo: deleteButton.leadingAnchor,
-                                                    constant: -Layout.deleteGap)
+        setupDragHandle()
+        setupSeparator()
 
         // 履歴パネルは値エリアの真下へ差し込むので、基準として控えておく
         valueContainerForHistory = valueContainer
         // 行の高さの基準。折りたたみ時は値エリアの下端が行の下端になる。
         // 展開すると無効化され、履歴パネルの下端が基準に変わる（+History.swift）
-        collapsedBottomConstraint = valueContainer.bottomAnchor.constraint(equalTo: bottomAnchor)
+        let topInset = field.kind.isMultiline ? Layout.verticalInset : 0
+        let bottomInset = field.kind.isMultiline ? NoteResizeHandle.height + 2 : 0
+        collapsedBottomConstraint = valueContainer.bottomAnchor.constraint(equalTo: bottomAnchor,
+                                                                           constant: -bottomInset)
 
         NSLayoutConstraint.activate([
-            labelField.leadingAnchor.constraint(equalTo: labelLeading, constant: labelLeadingGap),
-            labelField.topAnchor.constraint(equalTo: topAnchor),
-            labelField.widthAnchor.constraint(equalToConstant: Layout.labelWidth),
+            labelField.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Layout.leadingInset),
+            labelField.widthAnchor.constraint(equalToConstant: Layout.labelWidth - (isMarkedHidden ? Layout.hiddenMarkWidth : 0)),
 
-            valueContainer.leadingAnchor.constraint(equalTo: labelField.trailingAnchor, constant: Layout.spacing),
-            valueContainer.topAnchor.constraint(equalTo: topAnchor),
+            valueContainer.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Layout.leadingInset + Layout.labelWidth + Layout.spacing),
+            valueContainer.topAnchor.constraint(equalTo: topAnchor, constant: topInset),
             collapsedBottomConstraint!,
             valueContainer.trailingAnchor.constraint(equalTo: buttonStack.leadingAnchor, constant: -Layout.spacing),
 
-            buttonStackTrailing,
-            buttonStack.topAnchor.constraint(equalTo: topAnchor),
-            buttonStack.heightAnchor.constraint(equalToConstant: Layout.buttonSize)
+            buttonStack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Layout.trailingInset),
+            buttonStack.heightAnchor.constraint(equalToConstant: Layout.buttonSize),
+            // メモや履歴で行が高くなっても、ラベルとボタンは 1 行目にそろえたままにする
+            labelField.centerYAnchor.constraint(equalTo: topAnchor, constant: Layout.rowHeight / 2),
+            buttonStack.centerYAnchor.constraint(equalTo: topAnchor, constant: Layout.rowHeight / 2)
         ])
+    }
 
-        updateHistoryButtonVisibility()
+    /// もともと出ない種別（メモ）には付けない
+    private var isMarkedHidden: Bool { field.isHiddenInPicker && field.kind.isVisibleInPicker }
 
-        guard !isReadOnly else { return }
+    private func setupHiddenMark() {
+        hiddenMark.isHidden = !isMarkedHidden
+        hiddenMark.image = NSImage(systemSymbolName: "rectangle.slash", accessibilityDescription: L10n.secureInfoHiddenInPicker)
+        hiddenMark.symbolConfiguration = .init(pointSize: 10, weight: .regular)
+        hiddenMark.contentTintColor = .tertiaryLabelColor
+        hiddenMark.toolTip = L10n.secureInfoHiddenInPicker
+        hiddenMark.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(hiddenMark)
         NSLayoutConstraint.activate([
-            deleteButton.trailingAnchor.constraint(equalTo: trailingAnchor),
-            deleteButton.topAnchor.constraint(equalTo: topAnchor)
+            hiddenMark.leadingAnchor.constraint(equalTo: labelField.trailingAnchor, constant: 2),
+            hiddenMark.centerYAnchor.constraint(equalTo: labelField.centerYAnchor)
         ])
-        updateDeleteButtonVisibility()
+    }
+
+    private func setupSeparator() {
+        separatorLine.boxType = .separator
+        separatorLine.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(separatorLine)
+        NSLayoutConstraint.activate([
+            separatorLine.leadingAnchor.constraint(equalTo: leadingAnchor),
+            separatorLine.trailingAnchor.constraint(equalTo: trailingAnchor),
+            separatorLine.bottomAnchor.constraint(equalTo: bottomAnchor)
+        ])
     }
 
     // MARK: - Drag handle
 
-    /// 掴み手を組み立て、ラベルを合わせるべき左端アンカーを返す。
-    /// 読み取り専用では並べ替えられないので掴み手も置かない
-    private func setupDragHandle() -> NSLayoutXAxisAnchor {
-        guard !isReadOnly else { return leadingAnchor }
-        dragHandle.image = NSImage(systemSymbolName: "line.3.horizontal", accessibilityDescription: nil)
+    /// 掴み手を組み立てる。読み取り専用では並べ替えられないので置かない
+    private func setupDragHandle() {
+        guard !isReadOnly else { return }
+        dragHandle.image = NSImage(systemSymbolName: "line.3.horizontal",
+                                   accessibilityDescription: L10n.secureInfoMoveField)
         dragHandle.contentTintColor = .tertiaryLabelColor
         dragHandle.toolTip = L10n.secureInfoMoveField
         dragHandle.translatesAutoresizingMaskIntoConstraints = false
         addSubview(dragHandle)
         NSLayoutConstraint.activate([
-            dragHandle.leadingAnchor.constraint(equalTo: leadingAnchor),
-            dragHandle.topAnchor.constraint(equalTo: topAnchor),
+            dragHandle.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Layout.handleLeading),
+            dragHandle.centerYAnchor.constraint(equalTo: topAnchor, constant: Layout.rowHeight / 2),
             dragHandle.widthAnchor.constraint(equalToConstant: Layout.handleWidth),
             dragHandle.heightAnchor.constraint(equalToConstant: Layout.buttonSize)
         ])
-        return dragHandle.trailingAnchor
+        setHovered(false)
     }
 
     /// 値エリアを組み立てる。複数行の種別だけスクロール付きの NSTextView にする
     private func makeValueContainer() -> NSView {
-        guard field.kind.isMultiline else {
-            // 編集できない状態でも選択・コピーはできるようにする
-            valueField.isSelectable = true
-            valueField.lineBreakMode = .byTruncatingTail
-            valueField.delegate = self
-            valueField.translatesAutoresizingMaskIntoConstraints = false
-            addSubview(valueField)
-            valueField.heightAnchor.constraint(equalToConstant: Layout.singleLineHeight).isActive = true
-            return valueField
-        }
+        let isSecret = field.isPassword || field.isTOTP
+        noteTextView.concealsCopy = isSecret
+        valueField.concealsCopy = isSecret
+        guard field.kind.isMultiline else { return makeSingleLineContainer() }
 
         noteTextView.isSelectable = true
         noteTextView.isRichText = false
@@ -122,6 +127,9 @@ extension SecureFieldRowView {
         noteTextView.enabledTextCheckingTypes = 0
         noteTextView.drawsBackground = false
         noteTextView.textColor = .labelColor
+        noteTextView.font = .systemFont(ofSize: NSFont.systemFontSize)
+        // 本文の左端を、他の行の値とそろえる
+        noteTextView.textContainer?.lineFragmentPadding = 2
 
         // コードから生成した NSTextView は、Interface Builder の「Text View」と違い
         // スクロールビューへの載せ方が自動設定されない。この 5 行が無いと
@@ -137,79 +145,100 @@ extension SecureFieldRowView {
 
         noteScrollView.documentView = noteTextView
         noteScrollView.hasVerticalScroller = true
-        noteScrollView.borderType = .bezelBorder
+        noteScrollView.borderType = .noBorder
         noteScrollView.drawsBackground = false
         noteScrollView.translatesAutoresizingMaskIntoConstraints = false
         addSubview(noteScrollView)
-        noteScrollView.heightAnchor.constraint(equalToConstant: Layout.noteHeight).isActive = true
+        let handle = NoteResizeHandle(target: noteScrollView)
+        addSubview(handle)
+        NSLayoutConstraint.activate([
+            handle.topAnchor.constraint(equalTo: noteScrollView.bottomAnchor),
+            handle.leadingAnchor.constraint(equalTo: noteScrollView.leadingAnchor),
+            handle.trailingAnchor.constraint(equalTo: noteScrollView.trailingAnchor)
+        ])
         return noteScrollView
+    }
+
+    /// 単一行の値エリア。値の右に、残り時間や「伏せ字に戻ります」の補足を並べる
+    private func makeSingleLineContainer() -> NSView {
+        // 編集できない状態でも選択・コピーはできるようにする
+        valueField.isSelectable = true
+        valueField.isBordered = false
+        valueField.drawsBackground = false
+        valueField.placeholderString = L10n.secureInfoValuePlaceholder
+        valueField.lineBreakMode = .byTruncatingTail
+        valueField.delegate = self
+        valueField.setContentHuggingPriority(.init(1), for: .horizontal)
+        valueField.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+
+        for label in [revealNoteLabel, totpRemainingLabel] {
+            label.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+            label.textColor = .secondaryLabelColor
+            label.setContentHuggingPriority(.required, for: .horizontal)
+            label.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
+        }
+        revealNoteLabel.stringValue = L10n.secureInfoRevealNoteFormat(Int(Self.revealTimeout))
+        revealNoteLabel.isHidden = true
+
+        let container = NSStackView(views: [valueField])
+        container.orientation = .horizontal
+        container.alignment = .centerY
+        container.spacing = Layout.spacing
+        container.translatesAutoresizingMaskIntoConstraints = false
+        if field.isTOTP {
+            // コードのすぐ右に棒を置く。値を伸ばすと棒が右端へ離れてしまう
+            valueField.setContentHuggingPriority(.required, for: .horizontal)
+            valueField.setContentCompressionResistancePriority(.required, for: .horizontal)
+            totpProgressView.widthAnchor.constraint(equalToConstant: 64).isActive = true
+            totpProgressView.heightAnchor.constraint(equalToConstant: 4).isActive = true
+            let spacer = NSView()
+            spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
+            [totpProgressView, totpRemainingLabel, spacer].forEach { container.addArrangedSubview($0) }
+        } else {
+            container.addArrangedSubview(revealNoteLabel)
+        }
+        addSubview(container)
+        container.heightAnchor.constraint(equalToConstant: Layout.rowHeight).isActive = true
+        return container
     }
 
     /// 種別に応じたボタン列を組み立てる
     private func makeButtonStack() -> NSStackView {
-        for button in [maskButton, revealButton, openButton, copyButton, deleteButton] {
-            button.bezelStyle = .smallSquare
-            button.isBordered = false
-            button.translatesAutoresizingMaskIntoConstraints = false
-            button.widthAnchor.constraint(equalToConstant: Layout.buttonSize).isActive = true
-            button.heightAnchor.constraint(equalToConstant: Layout.buttonSize).isActive = true
-        }
+        configure(revealButton, symbol: "eye", toolTip: ShortcutHint.toolTip(L10n.secureInfoRevealValue, "⌘Y"),
+                  action: #selector(revealTapped))
+        configure(openButton, symbol: "arrow.up.right.square", toolTip: L10n.secureInfoOpenURL,
+                  action: #selector(openTapped))
+        configure(copyButton, symbol: "doc.on.doc", toolTip: L10n.secureInfoCopyValue, action: #selector(copyTapped))
+        configure(moreButton, symbol: "ellipsis", toolTip: L10n.secureInfoMoreActions, action: #selector(moreTapped))
 
-        maskButton.image = NSImage(systemSymbolName: field.isPassword ? "lock.fill" : "lock.open",
-                                   accessibilityDescription: nil)
-        maskButton.toolTip = L10n.secureInfoToggleMask
-        maskButton.target = self
-        maskButton.action = #selector(maskTapped)
-
-        deleteButton.image = NSImage(systemSymbolName: "trash", accessibilityDescription: nil)
-        deleteButton.toolTip = L10n.secureInfoRemoveField
-        deleteButton.target = self
-        deleteButton.action = #selector(deleteTapped)
-
-        revealButton.image = NSImage(systemSymbolName: "eye", accessibilityDescription: nil)
-        revealButton.toolTip = L10n.secureInfoRevealValue
-        revealButton.target = self
-        revealButton.action = #selector(revealTapped)
-
-        openButton.image = NSImage(systemSymbolName: "arrow.up.right.square", accessibilityDescription: nil)
-        openButton.toolTip = L10n.secureInfoOpenURL
-        openButton.target = self
-        openButton.action = #selector(openTapped)
-
-        copyButton.image = NSImage(systemSymbolName: "doc.on.doc", accessibilityDescription: nil)
-        copyButton.toolTip = L10n.secureInfoCopyValue
-        copyButton.target = self
-        copyButton.action = #selector(copyTapped)
-
-        historyButton.image = NSImage(systemSymbolName: "clock.arrow.circlepath", accessibilityDescription: nil)
-        historyButton.toolTip = L10n.valueHistory
-        historyButton.target = self
-        historyButton.action = #selector(historyTapped)
-        historyButton.widthAnchor.constraint(equalToConstant: Layout.buttonSize).isActive = true
-        historyButton.heightAnchor.constraint(equalToConstant: Layout.buttonSize).isActive = true
-        historyButton.bezelStyle = .smallSquare
-        historyButton.isBordered = false
-        historyButton.translatesAutoresizingMaskIntoConstraints = false
-
-        // 種別ごとに使えないボタンは並べない（押せないボタンを見せない）。
-        // 削除ボタンだけはスタックに入れず、setupUI が余白を空けて別に配置する
+        // 種別ごとに使えないボタンは並べない（押せないボタンを見せない）
         var buttons: [NSView] = []
-        if field.kind.allowsPasswordToggle && !isReadOnly { buttons.append(maskButton) }
         if field.isPassword && field.kind.allowsPasswordToggle { buttons.append(revealButton) }
         if field.kind == .url { buttons.append(openButton) }
-        // 🕘 は履歴のある行にだけ並べる。削除ボタンと違いスタックの中ほどに入るため、
-        // ホバーでの出し入れは isHidden ではなく alphaValue で行う（幅を確保したままにして、
-        // 現れた瞬間にコピー ⧉ が横へ動かないようにする）
-        if hasValueHistory { buttons.append(historyButton) }
         buttons.append(copyButton)
-        if !isReadOnly { addSubview(deleteButton) }
+        if makeActionMenu() != nil { buttons.append(moreButton) }
 
         let stack = NSStackView(views: buttons)
         stack.orientation = .horizontal
-        stack.spacing = 2
+        stack.spacing = Layout.buttonSpacing
+        // 余った幅は値エリアが受け持つ。ここが伸びるとボタンが値のほうへ寄ってしまう
+        stack.setHuggingPriority(.required, for: .horizontal)
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
         return stack
+    }
+
+    private func configure(_ button: NSButton, symbol: String, toolTip: String, action: Selector) {
+        button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: toolTip)
+        button.toolTip = toolTip
+        button.target = self
+        button.action = action
+        button.bezelStyle = .smallSquare
+        button.isBordered = false
+        button.contentTintColor = .secondaryLabelColor
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.widthAnchor.constraint(equalToConstant: Layout.buttonSize).isActive = true
+        button.heightAnchor.constraint(equalToConstant: Layout.buttonSize).isActive = true
     }
 
     // MARK: - Actions
@@ -224,25 +253,5 @@ extension SecureFieldRowView {
 
     @objc func copyTapped() {
         onCopy?(self)
-    }
-
-    @objc func maskTapped() {
-        onMaskToggled?(self, !field.isPassword)
-    }
-
-    @objc func deleteTapped() {
-        onDelete?(self)
-    }
-
-    @objc func historyTapped() {
-        toggleHistory()
-    }
-
-    @objc func moveUpSelected() {
-        onMove?(self, -1)
-    }
-
-    @objc func moveDownSelected() {
-        onMove?(self, 1)
     }
 }

@@ -66,6 +66,8 @@ final class ScreenshotWatcher {
         locationTimer = Timer.scheduledTimer(withTimeInterval: Self.locationCheckInterval, repeats: true) { [weak self] _ in
             self?.followLocationChange()
         }
+        // ほかのタイマーとまとめて起きられるように、少しの遅れを許す
+        locationTimer?.tolerance = Self.locationCheckInterval / 5
     }
 
     /// 監視をやめる（二重に呼んでもよい）。メインスレッドから呼ぶ

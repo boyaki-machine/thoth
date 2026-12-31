@@ -55,10 +55,14 @@ class SecureInfoKeyActionSpec: QuickSpec {
                 expect(action(0, character: "z", modifiers: .option)) == nil
             }
 
+            it("⌘⇧A でファイルを添付し、⌘, で設定を開く") {
+                expect(action(0, character: "a", modifiers: [.command, .shift])) == Action.attachFile
+                expect(action(0, character: ",", modifiers: .command)) == Action.openSettings
+            }
+
             // ⌘⇧ の分岐を足したことで、他の ⌘⇧ ショートカットが漏れ出さないこと
-            it("⌘⇧ は z 以外に割り当てない") {
+            it("⌘⇧ は z・n・a 以外に割り当てない") {
                 expect(action(0, character: "s", modifiers: [.command, .shift])) == nil
-                expect(action(0, character: "n", modifiers: [.command, .shift])) == nil
                 expect(action(KeyCode.delete, modifiers: [.command, .shift])) == nil
             }
         }
@@ -89,6 +93,30 @@ class SecureInfoKeyActionSpec: QuickSpec {
             // パスワード欄を編集している最中こそ使いたい操作
             it("⌘G はテキスト入力中でも効く") {
                 expect(action(0, character: "g", modifiers: .command, editing: true)) == Action.generatePassword
+            }
+
+            it("⇧⌘N でフィールドの追加、⌘N はアイテムの追加のまま") {
+                expect(action(0, character: "n", modifiers: [.command, .shift])) == Action.addField
+                expect(action(0, character: "n", modifiers: .command)) == Action.addItem
+            }
+
+            it("⌘1 から ⌘9 で、その番号の行をコピーする（入力中でも効く）") {
+                for number in 1...9 {
+                    expect(action(0, character: "\(number)", modifiers: .command)) == Action.copyField(number: number)
+                }
+                expect(action(0, character: "3", modifiers: .command, editing: true)) == Action.copyField(number: 3)
+            }
+
+            it("⌘0・全角の数字・修飾キーの無い数字は割り当てない") {
+                expect(action(0, character: "0", modifiers: .command)) == nil
+                expect(action(0, character: "１", modifiers: .command)) == nil
+                expect(action(0, character: "5½", modifiers: .command)) == nil
+                expect(action(0, character: "1")) == nil
+            }
+
+            it("⌘Y で伏せ字の表示を切り替える") {
+                expect(action(0, character: "y", modifiers: .command)) == Action.toggleReveal
+                expect(action(0, character: "y", modifiers: .command, editing: true)) == Action.toggleReveal
             }
 
             it("修飾キーの無い g は文字入力として素通しする") {

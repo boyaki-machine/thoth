@@ -8,6 +8,7 @@
 //  Copyright © 2015-2018 Clipy Project.
 //
 
+import Carbon
 import Cocoa
 
 // MARK: - CPYSecurePickerPanel
@@ -21,7 +22,7 @@ final class CPYSecurePickerPanel: NSPanel {
     // MARK: - Row Data Model
 
     /// 末尾の「セキュア情報確認」行を呼び出す単キー。
-    /// **表示ラベルとキー処理の唯一の定義元**（`PanelAction.shortcutKey` と同じ考え方）
+    /// **行の右端の札とキー処理の唯一の定義元**（`PanelAction.shortcutKey` と同じ考え方）
     static let secureInfoShortcutKey = "s"
 
     enum Row {
@@ -53,16 +54,15 @@ final class CPYSecurePickerPanel: NSPanel {
     // MARK: - Layout
 
     enum Layout {
-        static let width: CGFloat        = 260
+        static let width: CGFloat        = 300
         static let maxTableH: CGFloat    = 420
-        static let searchH: CGFloat      = 22
-        static let rowH: CGFloat         = 22
-        static let sepRowH: CGFloat      = 8
+        static let searchH: CGFloat      = 26
+        static let rowH: CGFloat         = 25
+        static let sepRowH: CGFloat      = 9
         static let pageControlH: CGFloat = 28
         static let vPad: CGFloat         = 8
         static let hPad: CGFloat         = 8
         static let corner: CGFloat       = 8
-        static let fontSize: CGFloat     = NSFont.systemFontSize - 1
         static let pageSize: Int         = 10
     }
 
@@ -73,6 +73,8 @@ final class CPYSecurePickerPanel: NSPanel {
     let divider     = NSBox()
     let scrollView  = NSScrollView()
     let tableView   = NSTableView()
+    let searchKeyCap = PickerKeyCapView()
+    let keyGuide    = PickerKeyGuideView()
 
     // MARK: - Data
 
@@ -81,13 +83,19 @@ final class CPYSecurePickerPanel: NSPanel {
     var rows: [Row] = []
     var currentPage = 0
     let context: SecureSelectionContext
+    /// 暗号文のまま受け取った値を、使うときに 1 つずつ開く
+    let valueOpener: SecureValueOpener
     var isBeingShown = false
+    /// 表示してからキー入力が届いたか（デバッグ情報に 1 回だけ残す。どのキーかは残さない）
+    private var hasReceivedKey = false
     private(set) var callerApp: NSRunningApplication?
     var subPanel: CPYSecureSubPanel?
     var isInSubPanelMode = false
     /// サブパネルが左側に配置されているか（右側にスペースが無い場合のフォールバック）。
     /// ← → / h l の操作方向の入れ替えに使う
-    var subPanelOnLeft = false
+    var subPanelOnLeft = false {
+        didSet { keyGuide.opensLeft = subPanelOnLeft }
+    }
     /// パネル外クリックで閉じるためのイベントモニタ
     private let outsideClickMonitor = PanelOutsideClickMonitor()
     /// 登録中のモニタ数（テストでのライフサイクル検証用）
@@ -101,10 +109,12 @@ final class CPYSecurePickerPanel: NSPanel {
 
     // MARK: - Init
 
-    init(items: [SecureMenuItem], context: SecureSelectionContext) {
+    init(items: [SecureMenuItem], context: SecureSelectionContext,
+         valueOpener: SecureValueOpener = SecureValueOpener(session: nil)) {
         self.allItems = items
         self.context  = context
-        super.init(contentRect: .zero, styleMask: [.borderless],
+        self.valueOpener = valueOpener
+        super.init(contentRect: .zero, styleMask: PickerPanelSupport.styleMask,
                    backing: .buffered, defer: false)
         isOpaque                    = false
         backgroundColor             = .clear
@@ -113,7 +123,11 @@ final class CPYSecurePickerPanel: NSPanel {
         // ウィンドウレベルで前面に出るため、その背後に隠れないよう .screenSaver
         // （.popUpMenu より上）で表示する
         level                       = .screenSaver
+        // Thoth が前面でなくても（前面化を断られても）表示し続ける
+        hidesOnDeactivate           = false
         isMovableByWindowBackground = false
+        // アイテムの名前や ID が見えるので、画面共有や収録には載せない
+        sharingType                 = .none
         animationBehavior           = .utilityWindow
         collectionBehavior          = [.canJoinAllSpaces, .fullScreenAuxiliary]
         buildViews()
@@ -124,11 +138,23 @@ final class CPYSecurePickerPanel: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 
+    override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
+        let accepted = super.makeFirstResponder(responder)
+        PickerPanelSupport.updateSearchKeyCap(searchKeyCap, for: searchField)
+        return accepted
+    }
+
     // MARK: - Keyboard
 
     /// キー処理の実体は CPYSecurePickerPanel+Keyboard.swift の `handleKeyDown(_:)` に委譲する
     override func sendEvent(_ event: NSEvent) {
-        if event.type == .keyDown, handleKeyDown(event) { return }
+        if event.type == .keyDown {
+            if !hasReceivedKey {
+                hasReceivedKey = true
+                DebugLog.shared.record(.pickerFirstKeyReceived(menu: .secure, secureInput: IsSecureEventInputEnabled()))
+            }
+            if handleKeyDown(event) { return }
+        }
         super.sendEvent(event)
     }
 
@@ -162,6 +188,7 @@ final class CPYSecurePickerPanel: NSPanel {
             subPanel = nil
         }
         isInSubPanelMode = false
+        if isVisible { DebugLog.shared.record(.pickerClosed(menu: .secure)) }
         super.close()
     }
 
@@ -200,23 +227,17 @@ extension CPYSecurePickerPanel {
     /// - Parameter callerApp: 貼り付け先として覚えておくアプリ（ホットキーを押した時点の最前面）。
     ///   使えない場合（nil・Thoth 自身）は表示する時点の最前面を使う
     func show(near point: NSPoint, callerApp hotKeyApp: NSRunningApplication? = nil) {
-        DebugLog.shared.record(.securePickerShowRequested)
+        DebugLog.shared.record(.pickerShowRequested(menu: .secure))
         callerApp = CallerAppActivator.returnTarget(atHotKey: hotKeyApp, atShow: NSWorkspace.shared.frontmostApplication)
         setFrameOrigin(PickerPanelSupport.panelOrigin(near: point, panelSize: frame.size,
                                                       visible: PickerPanelSupport.visibleFrame(containing: point)))
         isBeingShown = true
-        // アプリのアクティブ化が制限される状況（他アプリの AutoFill ポップアップ表示中など）
-        // でも最低限パネルを描画するため、まず無条件に前面へ出す
+        // まず無条件に画面へ出し、キーウィンドウ化は認証ダイアログなどが閉じ終わってから行う
         orderFrontRegardless()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
             guard let self = self else { return }
-            NSApp.activate(ignoringOtherApps: true)
-            self.makeKeyAndOrderFront(nil)
-            self.makeFirstResponder(self.tableView)
-            DebugLog.shared.record(.securePickerShown(visible: self.isVisible, key: self.isKeyWindow, thothActive: NSApp.isActive))
-            DebugLog.shared.record(.securePickerState(onScreen: self.occlusionState.contains(.visible),
-                                                      level: self.level.rawValue,
-                                                      hasReturnTarget: self.callerApp != nil))
+            PickerPanelSupport.makeKey(self, focusing: self.tableView)
+            PickerPanelSupport.recordPresentation(of: self, menu: .secure, hasReturnTarget: self.callerApp != nil)
             if self.context.isWithinWindow, let parentItemID = self.context.lastParentItemID {
                 self.preselectParent(parentItemID: parentItemID, thenOpenSubWithField: self.context.lastFieldIndex)
             } else {
@@ -227,73 +248,6 @@ extension CPYSecurePickerPanel {
             // 表示が落ち着いてから外部クリック監視を開始する
             self.installDismissMonitors()
         }
-    }
-}
-
-// MARK: - Build Views
-
-extension CPYSecurePickerPanel {
-    func buildViews() {
-        effectView.material             = .menu
-        effectView.blendingMode         = .behindWindow
-        effectView.state                = .active
-        effectView.wantsLayer           = true
-        effectView.layer?.cornerRadius  = Layout.corner
-        effectView.layer?.masksToBounds = true
-        contentView = effectView
-
-        searchField.placeholderString            = L10n.secureMenuSearchPlaceholder
-        searchField.sendsSearchStringImmediately = true
-        searchField.focusRingType                = .none
-        searchField.delegate                     = self
-        searchField.translatesAutoresizingMaskIntoConstraints = false
-        effectView.addSubview(searchField)
-
-        divider.boxType = .separator
-        divider.translatesAutoresizingMaskIntoConstraints = false
-        effectView.addSubview(divider)
-
-        let col = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("col"))
-        col.isEditable = false
-        tableView.addTableColumn(col)
-        tableView.headerView              = nil
-        tableView.intercellSpacing        = .zero
-        tableView.backgroundColor         = .clear
-        tableView.focusRingType           = .none
-        tableView.selectionHighlightStyle = .regular
-        tableView.style = .plain
-        tableView.usesAutomaticRowHeights = false
-        tableView.delegate                = self
-        tableView.dataSource              = self
-        tableView.target                  = self
-        tableView.action                  = #selector(rowClicked)
-
-        scrollView.hasVerticalScroller = true
-        scrollView.autohidesScrollers  = true
-        scrollView.drawsBackground     = false
-        scrollView.documentView        = tableView
-        scrollView.translatesAutoresizingMaskIntoConstraints = false
-        effectView.addSubview(scrollView)
-
-        // マウスホバーで行をハイライトするためのトラッキング（NSMenu と同じ操作感）。
-        // .inVisibleRect によりサイズ変更へ自動追従する
-        tableView.addTrackingArea(NSTrackingArea(rect: .zero,
-                                                 options: [.mouseMoved, .activeAlways, .inVisibleRect],
-                                                 owner: self, userInfo: nil))
-
-        NSLayoutConstraint.activate([
-            searchField.topAnchor.constraint(equalTo: effectView.topAnchor, constant: Layout.vPad),
-            searchField.leadingAnchor.constraint(equalTo: effectView.leadingAnchor, constant: Layout.hPad),
-            searchField.trailingAnchor.constraint(equalTo: effectView.trailingAnchor, constant: -Layout.hPad),
-            searchField.heightAnchor.constraint(equalToConstant: Layout.searchH),
-            divider.topAnchor.constraint(equalTo: searchField.bottomAnchor, constant: Layout.vPad - 2),
-            divider.leadingAnchor.constraint(equalTo: effectView.leadingAnchor),
-            divider.trailingAnchor.constraint(equalTo: effectView.trailingAnchor),
-            scrollView.topAnchor.constraint(equalTo: divider.bottomAnchor, constant: 2),
-            scrollView.leadingAnchor.constraint(equalTo: effectView.leadingAnchor),
-            scrollView.trailingAnchor.constraint(equalTo: effectView.trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: effectView.bottomAnchor, constant: -4)
-        ])
     }
 }
 
@@ -351,7 +305,7 @@ extension CPYSecurePickerPanel {
             }
         }
         let scrollH = min(tableH, Layout.maxTableH)
-        let totalH  = Layout.vPad + Layout.searchH + (Layout.vPad - 2) + 1 + 2 + scrollH + 4
+        let totalH  = Layout.vPad + Layout.searchH + (Layout.vPad - 2) + 1 + 2 + scrollH + 4 + PickerKeyGuideView.height
         setContentSize(NSSize(width: Layout.width, height: totalH))
     }
 }
@@ -440,7 +394,8 @@ extension CPYSecurePickerPanel {
         let field = fields[fieldIndex]
         let selectedRow = tableView.selectedRow
         guard selectedRow >= 0, selectedRow < rows.count, case .parent(let item) = rows[selectedRow] else { return }
-        let selection = SecureFieldSelection(parentItemID: item.itemID, fieldValue: field.value,
+        guard let value = valueOpener.value(of: field) else { NSSound.beep(); return }
+        let selection = SecureFieldSelection(parentItemID: item.itemID, fieldValue: value,
                                              fieldIndex: fieldIndex, kind: field.kind)
         // 閉じる前に呼ぶ。先に閉じると「選択なしで閉じた」扱いになり（willClose の監視）、
         // 設定ウィンドウを開いていると貼り付け先ではなくそちらへフォーカスが戻る

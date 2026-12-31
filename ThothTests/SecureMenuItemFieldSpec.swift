@@ -145,6 +145,31 @@ class SecureMenuItemFieldSpec: QuickSpec {
             }
         }
 
+        describe("保存形式の互換") {
+
+            it("新しい印と種別を、旧版が無視できるキーだけに書く") {
+                let field = SecureMenuItem.Field(label: "Key", value: "a\nb", isPassword: true, kind: .secretNote, isHiddenInPicker: true)
+                guard let data = try? JSONEncoder().encode(field),
+                      let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return fail("encode failed") }
+                // `kind` に新しい値を書くと、旧版が全件を読めなくなる
+                expect(json["kind"] as? String) == "plain"
+                expect(json["contentKind"] as? String) == "secretNote"
+                expect(json["isHiddenInPicker"] as? Bool) == true
+                expect(try JSONDecoder().decode(SecureMenuItem.Field.self, from: data)) == field
+            }
+
+            it("印の無いフィールドの保存内容は、これまでと変わらない") {
+                guard let data = try? JSONEncoder().encode(SecureMenuItem.Field(label: "ID", value: "a")),
+                      let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return fail("encode failed") }
+                expect(Set(json.keys)) == ["fieldID", "label", "value", "isPassword", "kind", "history", "createdAt"]
+            }
+
+            it("印の無い保存データは、セキュアメニューに出すものとして読む") {
+                let json = Data("{\"label\":\"ID\",\"value\":\"a\",\"isPassword\":false}".utf8)
+                expect(try JSONDecoder().decode(SecureMenuItem.Field.self, from: json).isHiddenInPicker) == false
+            }
+        }
+
         // MARK: - Field Update (Create, Read, Update, Delete)
 
         describe("Field CRUD operations") {

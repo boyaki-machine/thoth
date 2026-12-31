@@ -31,9 +31,8 @@
 "History Search Placeholder" = "Historiam quaerere...";
 "Section Copy History" = "Historia exscripta";
 "Section Settings" = "Optiones";
-"Preference Version Tab" = "Versio";
 "Version Release Date" = "Dies emissionis: %@";
-"Show Snippet Menu" = "Indicem snippet monstrare";
+"Show Snippet Menu" = "Index snippet";
 
 "Snippet" = "Fragmentum";
 
@@ -44,12 +43,6 @@
 "Add" = "Addere";
 
 "Please fill in the contents of the snippet" = "Quaeso contenta fragmenti comple";
-
-"Please allow Accessibility" = "Quaeso Accessibilitatem permitte.";
-
-"To do this action please allow Accessibility in Security Privacy preferences located in System Preferences" = "Ut haec actio fiat, Accessibilitatem in optionibus Securitatis et Secreti in Praeferentiis Systematis permitte.";
-
-"Open System Preferences" = "Praeferentias Systematis aperire";
 
 "Secure Items" = "Res securae";
 
@@ -71,6 +64,14 @@
 
 "Secure Info Title Required" = "Titulum inscribe antequam serves. Mutationes servantur.";
 
+"Snippet Export Removed Characters" = "Excerpta exportata sunt. Quaedam signa quae plica capere nequit omissa sunt.";
+
+"Secure Info Close Unsaved" = "Mutationes servari non potuerunt. Si nunc claudes, peribunt.";
+
+"Secure Info Discard And Close" = "Abicere et claudere";
+
+"Secure Items Import Failed" = "Res importatae in clavium anulo servari non potuerunt. Iterum tenta.";
+
 "New Secure Item Title" = "Res nova";
 
 "Secure Field Default Label Text" = "Textus";
@@ -84,8 +85,6 @@
 "Secure Info Add Field" = "Campum addere";
 
 "Secure Info Remove Field" = "Campum tollere";
-
-"Secure Info Toggle Mask" = "Valorem tegere / detegere";
 
 "Secure Info External Change" = "In alia fenestra mutatum est.";
 
@@ -104,8 +103,6 @@
 "Secure Info Action Reorder" = "Ordinis mutatio";
 
 "Secure Info Action Import" = "Importatio";
-
-"Secure Info Actions" = "Actiones";
 
 "Secure Info Move Field" = "Trahe ut ordinem mutes";
 
@@ -129,7 +126,21 @@
 
 "Export Secure Items" = "Exportare...";
 
-"Secure Items Export Warning" = "Plica exportata omnes valores aperte continebit. Caute tracta.";
+"Secure Items Export Warning" = "Plica signo arcano hic statuto occultatur. Sine eo nemo eam aperire potest. Signum etiam extra Thoth serva.";
+
+"Secure Items Password" = "Signum arcanum";
+
+"Secure Items Password Confirm" = "Signum arcanum (iterum)";
+
+"Secure Items Password Too Short Format" = "Utere saltem %d litteris.";
+
+"Secure Items Password Mismatch" = "Signa arcana non congruunt.";
+
+"Secure Items Import Password" = "Haec plica occultata est. Scribe signum arcanum in exportando statutum.";
+
+"Secure Items Import Password Failed" = "Plica aperiri non potuit. Signum arcanum proba et iterum tempta.";
+
+"Exported Secure Items" = "Plica occultata servata est. Ad eam aperiendam signo arcano opus erit.";
 
 "Secure Items Import Overwrites Crypto Password" = "Hic fasciculus tesseram digiti aliam continet. Si importas, substituetur, et fasciculi tessera praesenti cifrati aperiri non poterunt. Pergisne?";
 
@@ -139,43 +150,37 @@
 
 "Tools" = "Instrumenta";
 
-"Generate New Password" = "Novum signum arcanum generare";
+"Generate New Password" = "Signum arcanum generare";
 
 "Password Generator" = "Generator signorum arcanorum";
 
-"Password Length" = "Longitudo:";
+"Password Length" = "Longitudo";
 
-"Character Types" = "Genera litterarum:";
+"Character Types" = "Litterae";
 
-"Password Letters" = "Litterae (a-z)";
+"Password Letters" = "Litterae";
 
-"Password Digits" = "Numeri (0-9)";
+"Password Digits" = "Numeri";
 
 "Password Symbols" = "Signa";
 
-"Password Distinguish Case" = "Maiusculas et minusculas distinguere";
+"Password Distinguish Case" = "Maiusculas et minusculas miscere";
 
-"Easy To Type Password" = "Signum arcanum facile scribendum";
+"Easy To Type Password" = "Ad scribendum facile disponere";
 
 "Value History" = "Historia valorum";
-
-"Generate Password" = "Generare";
 
 "Copy Password" = "Exscribere";
 
 "Close" = "Claudere";
 
-"Encrypt Decrypt" = "Plicam occultare / revelare";
+"Encrypt Decrypt" = "Occultare / Revelare";
 
-"Crypto Target" = "Obiectum:";
+"Crypto Choose" = "Eligere…";
 
-"Crypto Target Placeholder" = "Plicam aut thecam elige";
+"Crypto Output Name" = "Nomen";
 
-"Crypto Choose" = "Eligere...";
-
-"Crypto Output Name" = "Nomen exitus:";
-
-"Crypto Key" = "Signum arcanum:";
+"Crypto Key" = "Signum arcanum";
 
 "Crypto Key Placeholder" = "Signum arcanum occultationis";
 
@@ -183,13 +188,13 @@
 
 "Crypto Decrypt" = "Revelare";
 
-"Crypto Encrypting" = "Occultatur...";
+"Crypto Encrypting" = "Occultatur…";
 
-"Crypto Decrypting" = "Revelatur...";
+"Crypto Decrypting" = "Revelatur…";
 
 "Crypto Error Empty Password" = "Quaeso signum arcanum scribe.";
 
-"Crypto Error Empty Output Name" = "Quaeso nomen plicae exitus scribe.";
+"Crypto Error Empty Output Name" = "Scribe nomen plicae sine «/».";
 
 "Crypto Error Input Not Found" = "Quaeso plicam aut thecam elige.";
 
@@ -207,7 +212,7 @@
 
 "Crypto No Fingerprint Password" = "Nullum signum arcanum digiti registratum. In administratione registra.";
 
-"Crypto Manage Fingerprint Password" = "Signum arcanum digiti administrare...";
+"Crypto Manage Fingerprint Password" = "Signum arcanum digiti administrare…";
 
 "Crypto Register Update" = "Registrare / Renovare";
 
@@ -226,13 +231,10 @@
 "TOTP Default Field Label" = "Signum arcanum unius temporis (TOTP)";
 "TOTP Registered At Format" = "Registratum %@";
 
-"Crypto Encrypted With Command" = "Occultatum. Sine Thoth quoque hoc mandato openssl revelari potest:";
-"Crypto Copy Command" = "Mandatum exscribere";
+"Crypto Copy Command" = "Exscribere";
 
-"Crypto QR Caption" = "Codicem QR telephono photographa ut signum secretum transferas.";
-"Crypto Read QR Camera" = "Codicem QR legere";
-"Crypto QR Scanned" = "Signum secretum ex codice QR lectum est. Preme «Registrare / Renovare» ut serves.";
-"Camera QR Title" = "Codicem QR ante cameram tene";
+"Crypto QR Scanned" = "Acceptum. Preme «Registrare / Renovare» ut in hoc Mac serves.";
+"Camera QR Title" = "Ab alio Mac accipere";
 "Camera QR Guide" = "Codex QR quaeritur…";
 "Camera QR No Camera" = "Camera in hoc Mac non adest.";
 "Camera QR Permission Denied" = "Accessus ad cameram negatus est. Permitte Thoth in Systematis Optionibus > Secretum et Securitas > Camera.";
@@ -241,22 +243,263 @@
 
 "Copied" = "Exscriptum";
 
-"Beta Language" = "Lingua:";
 "Beta Language System Default" = "Systematis praedefinita";
 "Beta Language Latin" = "Lingua Latina";
 "Beta Language Hieroglyphs" = "𓂀 Hieroglyphica";
 "Beta Language Restart Message" = "Mutatio linguae post Thoth renovatum valebit.";
 "Beta Language Restart Now" = "Nunc renovare";
 "Beta Debug Log" = "Informationes emendationis servare";
-"Beta Debug Log Note" = "Tantum gradus inserendi et menu tuti cum tempore in ~/Library/Logs/Thoth/debug.log servantur. Contenta copiata, res tutae et nomina applicationum numquam servantur. Si deligitur, tabula deletur.";
+"Beta Debug Log Note" = "Tantum gradus inserendi et menus ostendendi cum tempore in ~/Library/Logs/Thoth/debug.log servantur. Contenta copiata, res tutae et nomina applicationum numquam servantur. Si deligitur, tabula deletur.";
 "Beta Debug Log Show" = "Monstrare";
 "Beta Debug Log Empty" = "Nullae informationes emendationis adhuc servatae sunt.";
 
 "Updates Respect Message" = "Haec applicatio est propago Clipy, extensionis tabulae affixae fontis aperti pro macOS. Summa reverentia et gratia debentur creatoribus Clipy originalis atque naotaka, auctori praecursoris ClipMenu. Hoc opus in magnis eorum operibus stat.";
 
-"Updates Original Repository Link" = "Nexus ad repositorium Clipy originale";
 "Third Party Licenses" = "Licentiae Tertiarum Partium";
-"Updates Third Party Licenses Button" = "Licentiae Tertiarum Partium";
 "Third Party Licenses Load Failed" = "Index licentiarum tertiarum partium legi non potuit.";
 "Library Legacy Data Not Migrated Title" = "Data priora non translata sunt";
 "Library Legacy Data Not Migrated Message" = "Historia et fragmenta ex v1.4.x vel antea nondum translata sunt, et haec versio ea legere iam non potest. Dum applicatio currit, nihil in discum scribitur et data vetera intacta manent. Thoth v1.6.2 semel incipe ut data transferantur, deinde ad hanc versionem iterum renova.";
+
+"Permission Guide Title" = "Glutinationem para";
+"Permission Guide Purpose" = "Thoth historiam, fragmenta et tesseras a te electas in applicationem qua uteris inserit. Ad hoc permissio tua in macOS necessaria est.";
+"Permission Guide Paste Blocked Title" = "Inseri non potuit: permissio deest";
+"Permission Guide Manual Paste" = "Quod elegisti in tabula est. Ipse nunc ⌘V premens inserere potes (res tutae post fere 30 secunda delentur).";
+"Permission Guide Step Open" = "Preme “Optiones Systematis aperi” infra. “System & App Protection Override” aperitur.";
+"Permission Guide Step Add" = "Preme “+” sub indice et elige %1$@. (Si %1$@ iam in indice est, prius per “−” remove.)";
+"Permission Guide Step Override" = "Preme “Override System Protections” (suadetur). Tum Thoth in omnes applicationes inserere potest.";
+"Permission Guide Step Confirm" = "Preme “OK” in omnibus rebus, deinde “Allow System & App Protection Override”. Tesseram inscribe, si rogatur.";
+"Permission Guide Why Question" = "Cur omnia “OK” premenda sunt?";
+"Permission Guide Why Answer" = "Necessarium est ut Thoth in omnes applicationes inserere possit. In macOS sola insertio permitti non potest; ideo monitum omnia enumerat quae haec permissio efficere sinit. Partem tantum confirmans pergere non potes.";
+"Permission Guide Use Question" = "Quid Thoth hac permissione facit?";
+"Permission Guide Use Answer" = "⌘V et claves mittit, applicationem destinatam cognoscit, et clavibus h/j/k/l utitur dum index fragmentorum apertus est. Imagines, nuntios, historiam navigationis non legit, claves pressas non notat, nihil in interrete mittit.";
+"Permission Guide Limit Question" = "Licetne ad applicationes meas coercere?";
+"Permission Guide Limit Answer" = "Licet. In gradu 3 “Choose Apps” preme et applicationes quibus uteris adde. In applicationibus “Ask First” notatis macOS rogat cum inseris, et permissio usque ad diem posterum valet.";
+"Permission Guide Decline Question" = "Quid si non permitto?";
+"Permission Guide Decline Answer" = "Quod elegisti tamen in tabula ponitur; ipse ⌘V premens inserere potes.";
+"Permission Guide Step Open Legacy" = "Preme “Optiones Systematis aperi” infra et aperi Privacy & Security > Accessibility.";
+"Permission Guide Step Turn On Legacy" = "%@ in indice accende. Tesseram inscribe, si rogatur.";
+"Permission Guide Unknown App" = "haec applicatio";
+"Permission Guide Target Title" = "Inserere in “%@” nondum permittitur";
+"Permission Guide Target Message" = "%@ tantum in applicationes a te electas inserere potest, et haec inter eas non est.";
+"Permission Guide Target Step Add" = "ⓘ iuxta %1$@ preme, “%2$@” permitte, et “Done” preme. (Si in indice non est, adde)";
+"Permission Guide Target Allowed Title" = "Inserere in “%@” nunc permittitur";
+"Permission Guide Target Note All Apps" = "Ne applicationes singulas eligas: in Optionibus Systematis %@ per “−” remove, per “+” iterum adde, et “Override System Protections” preme.";
+"Permission Guide Status Waiting" = "Nondum permissum. Hoc sponte mutatur, cum perfeceris.";
+"Permission Guide Status All Apps" = "✓ Perfectum est. Thoth in omnes applicationes inserere potest.";
+"Permission Guide Status Chosen Apps" = "✓ Perfectum est. Thoth in applicationes electas inserere potest.";
+"Permission Guide Open Settings" = "Optiones Systematis aperi";
+"Permission Guide Later" = "Postea";
+"Secure Info Always Mask" = "Valorem semper celare";
+"Secure Info More Actions" = "Actiones aliae";
+"Secure Info Autosaved" = "Sponte servatur";
+"Secure Info Key Guide" = "J / K Movere   L Singula";
+"Secure Info Reveal Note Format" = "Post %d secundas iterum celatur";
+"Secure Info Value Placeholder" = "Valorem inscribe";
+"Secure Info Copied" = "Exscriptum";
+"TOTP Remaining Format" = "%d s restant";
+"Key Guide Move" = "Movere";
+"Key Guide Open" = "Aperire";
+"Key Guide Paste" = "Glutinare";
+"Key Guide Close" = "Claudere";
+"Open Secure Info" = "Notitiam securam aperire...";
+"TOTP Code And Remaining Format" = "%@ · %d s restant";
+"Pref Window Title" = "Optiones";
+"Pref General" = "Generalia";
+"Pref Menu" = "Index";
+"Pref Shortcuts" = "Compendia";
+"Pref Exclude" = "Exclusae";
+"Pref Secure Info" = "Notitia secura";
+"Pref Beta" = "Beta";
+"Pref About" = "De Thoth";
+"Pref Behavior" = "Mores";
+"Pref Launch At Login" = "In initio aperire";
+"Pref Paste After Selection" = "Post electionem statim inserere";
+"Pref Paste After Selection Note" = "Si deligitur, res tantum in tabula ponitur";
+"Pref Appearance" = "Species";
+"Pref Status Icon" = "Signum in summo indice";
+"Pref Icon Filled" = "Plenum";
+"Pref Icon Outline" = "Lineare";
+"Pref Icon None" = "Nullum";
+"Pref Storage" = "Conservatio";
+"Pref History Size" = "Numerus rerum servandarum";
+"Pref History Order" = "Ordo";
+"Pref Order Last Used" = "Ultimus usus";
+"Pref Order Created" = "Ordo copiandi";
+"Pref Duplicate" = "Cum idem iterum copiatur";
+"Pref Duplicate Move To Top" = "Ad summum movere";
+"Pref Duplicate Keep Both" = "Ambo servare";
+"Pref Duplicate Ignore" = "Non notare";
+"Pref Store Types" = "Genera servanda";
+"Pref Type Text" = "Textus";
+"Pref Type RTF" = "Textus ornatus (RTF)";
+"Pref Type RTFD" = "Textus ornatus (RTFD)";
+"Pref Type Filenames" = "Nomina plicarum";
+"Pref Type Image" = "Imagines";
+"Pref Unit Items" = "res";
+"Pref Unit Chars" = "litterae";
+"Pref List" = "Index";
+"Pref Inline Items" = "Res sine grege";
+"Pref Group Items" = "Res in grege";
+"Pref Title Length" = "Litterae monstratae";
+"Pref Numbers And Icons" = "Numeri et signa";
+"Pref Mark Numbers" = "Numeros monstrare";
+"Pref Numeric Keys" = "Numeris eligere";
+"Pref Start With Zero" = "A nihilo incipere";
+"Pref Show Icons" = "Signa monstrare";
+"Pref Preview" = "Praevisio";
+"Pref Show Image" = "Imagines monstrare";
+"Pref Show Color" = "Colores monstrare";
+"Pref Show Tool Tip" = "Indicia monstrare";
+"Pref Clear Section" = "Historiae purgatio";
+"Pref Show Clear Item" = "In indice \"Historiam purgare\" monstrare";
+"Pref Confirm Clear" = "Ante purgationem rogare";
+"Pref Key Main" = "Index primus";
+"Pref Key Secure" = "Index securus";
+"Pref Global Keys" = "Claves ubique valentes";
+"Pref Window Keys" = "Claves in fenestris (non mutandae)";
+"Pref Keys Menu" = "↑↓ Movere   → Aperire   ⏎ Inserere   / Quaerere";
+"Pref Keys Secure" = "⌘1–9 Copiare   ⌘Y Monstrare   ⌘N Addere   ⇧⌘N Campum addere   ⌘F Quaerere";
+"Pref Keys Snippet" = "⌘N Addere   ⇧⌘N Fasciculum addere   ⌘⌫ Delere";
+"Pref Keys Crypto" = "⌘F Plicam eligere   ⌘E Occultare   ⌘D Revelare   ⌘T Touch ID";
+"Pref Keys Password" = "⏎ Iterum generare   ⌘C Copiare   ⌘K Alii Mac dare";
+"Pref Keys Hint" = "⌘ premendo claves in pulsantibus videntur. Claves fasciculorum in editore fragmentorum statuuntur.";
+"Pref Exclude Note" = "Res in his applicationibus copiatae in historia non servantur.";
+"Pref Beta Note" = "Hae optiones in nova versione fortasse non servabuntur.";
+"Pref Modifier Actions" = "Clave pressa actionem mutare";
+"Pref Paste Plain" = "Sine forma inserere";
+"Pref Delete History" = "Ex historia delere";
+"Pref Paste And Delete" = "Inserere, deinde delere";
+"Pref Screenshot" = "Imagines scrinii";
+"Pref Save Screenshots" = "Imagines scrinii in historia servare";
+"Pref Language" = "Lingua";
+"Pref Display Language" = "Lingua monstrata";
+"Pref Investigation" = "Ad investigationem";
+"Pref Version Format" = "Versio %@";
+"Pref Respect" = "Gratia Clipy debita";
+"Pref Links" = "Nexus";
+"Pref Original Repository" = "Repositorium Clipy originalis";
+"Pref Exclude Remove" = "Removere";
+"Snippet Editor Title" = "Fragmenta";
+"Snippet Add" = "Fragmentum addere";
+"Snippet Add Folder" = "Fasciculum addere";
+"Snippet Import" = "Importare...";
+"Snippet Export" = "Exportare...";
+"Snippet More" = "Importare / Exportare";
+"Snippet Show In Menu" = "In indice monstrare";
+"Snippet Off" = "Non";
+"Snippet Name Placeholder" = "Nomen";
+"Snippet Folder Shortcut" = "Compendium huius fasciculi";
+"Snippet Folder Shortcut Note" = "Ex omni applicatione huius fasciculi fragmenta aperit";
+"Snippet Shortcut Hint" = "Fasciculum \"%@\" elige ut compendium statuas";
+"Crypto Output Name Placeholder" = "Post electionem sponte scribitur";
+"Crypto Drop Title" = "Plicam aut thecam huc trahe";
+"Crypto Drop Note Empty" = "Singula eliguntur";
+"Crypto Drop Note" = "Huc quoque plicam trahere potes";
+"Crypto Drop Note Folder" = "Omnia in unam plicam colliguntur";
+"Crypto Drop Note Encrypted" = "Plica occultata est; «Revelare» electum est";
+"Crypto Drop Multiple" = "Unum tantum simul elige.";
+"Crypto Done Title" = "Occultatum";
+"Crypto Reveal In Finder" = "In Finder monstrare";
+"Crypto Recovery Title" = "Mandatum ad revelandum sine Thoth";
+"Crypto Choose Next" = "Aliam plicam eligere…";
+"Password Regenerate" = "Iterum generare";
+"Transfer Title" = "Alii Mac tradere";
+"Transfer Give" = "Alii Mac tradere…";
+"Transfer Receive" = "Ab alio Mac accipere…";
+"Transfer Hide" = "Celare";
+"Transfer Step 1" = "Codicem QR telephono photographa";
+"Transfer Step 2" = "In altero Mac «Signum arcanum digiti administrare» in Thoth aperi";
+"Transfer Step 3" = "«Ab alio Mac accipere» preme et imaginem camerae ostende";
+"Transfer Warning" = "Imago signum arcanum continet. Post registrationem eam dele.";
+"Transfer Too Long" = "Signum arcanum nimis longum est codici QR.";
+"Transfer Card Title" = "Eodem signo arcano in alio Mac uti";
+"Transfer Card Note" = "Imagine codicis QR signum arcanum transfertur.";
+"Fingerprint Title" = "Signum arcanum digiti administrare";
+"Fingerprint Generate" = "Signum arcanum generare…";
+"Camera QR Description" = "Imaginem codicis QR telephono captam camerae huius Mac ostende.";
+
+/* 1Password import */
+"Secure Info Hide In Picker" = "In indice securo non monstrare";
+"Secure Field Default Label Secret Note" = "Nota secreta";
+"OnePassword Import Title" = "Ex 1Password importare";
+"OnePassword Username" = "Nomen usoris";
+"OnePassword Attachment" = "Plica adiuncta";
+"OnePassword Tags" = "Notae";
+"OnePassword Category" = "Genus";
+"OnePassword Vault" = "Arca";
+"OnePassword State" = "Status";
+"OnePassword Archived" = "In archivo";
+"OnePassword Password History" = "Historia tesserarum";
+"OnePassword Invalid File" = "Haec plica ut exportatio 1Password (.1pux) legi non potuit.";
+"OnePassword Existing Items Format" = "%d res huius plicae iam importatae sunt. Visne eas renovare? Campi in Thoth additi manent.";
+"OnePassword Add New Only" = "Novas tantum addere";
+"OnePassword Update Existing" = "Etiam renovare";
+"OnePassword Attachments Folder" = "1Password plicae adiunctae";
+"OnePassword Reading" = "Plica legitur...";
+"OnePassword Saving Attachments" = "Plicae occultantur et servantur...";
+"OnePassword Missing Attachments Format" = "%d plicae in exportatione deerant. Nomina tantum importata sunt.";
+"OnePassword Unreadable Items Format" = "%d res legi non potuerunt.";
+"OnePassword Delete Export File" = "Plica .1pux occultata non est. Rebus inspectis eam dele.";
+"Secure Attachments" = "Plicae adiunctae";
+"Secure Attachments Summary Format" = "%1$d plicae, %2$@";
+"Secure Attachments Add" = "Plicas adiungere...";
+"Secure Attachments Download All" = "Omnes extrahere...";
+"Secure Attachments Drop Hint" = "Plicas huc trahere quoque potes. In indice securo non monstrantur.";
+"Secure Attachments Plaintext Note" = "Plicae extractae occultatae non sunt. Plicae primae quoque suo loco manent.";
+"Secure Attachments Downloading" = "Plicae extrahuntur...";
+"Secure Attachments Download Failed Format" = "%d plicae extrahi non potuerunt.";
+"Secure Attachments Busy" = "Plicae servantur. Postea iterum aperi.";
+"Secure Attachments Stored" = "Plicae servatae";
+"Secure Attachments Moving" = "Plicae moventur...";
+"Secure Attachments Move Missing Format" = "%d plicae in priore directorio non inventae neque motae sunt.";
+"Secure Attachments Reencrypting" = "Plicae iterum occultantur...";
+"Secure Attachments Reencrypt Skipped Format" = "%d plicae aperiri non potuerunt et prius signum retinent. Thoth id meminit.";
+"Secure Attachments Not Exported Format" = "%d plicae adiunctae in hac plica non insunt. Directorium earum quoque transfer.";
+"Secure Attachment Attach" = "Adiungere";
+"Secure Attachment Save Here" = "Hic servare";
+"Secure Attachment Saving" = "Occultatur et servatur...";
+"Secure Attachment Not Saved" = "Servari non potuit. Rem inspice et plicam iterum adiunge.";
+"Secure Attachment Download" = "Extrahere...";
+"Secure Attachment Replace" = "Plicam mutare...";
+"Secure Attachment Rename" = "Nomen mutare";
+"Secure Attachment Edit Note" = "Notam mutare";
+"Secure Attachment Reveal Encrypted" = "Plicam occultatam in Finder monstrare";
+"Secure Attachment Delete" = "Plicam delere";
+"Secure Attachment Name" = "Nomen plicae";
+"Secure Attachment Note Placeholder" = "Notam addere";
+"Secure Attachment Updated At" = "Dies adiunctionis (mutatione renovatur)";
+"Secure Attachment Missing" = "Non inventa";
+"Secure Attachment Drag Hint" = "In Finder trahe ut extrahas";
+"Secure Attachment Folder Not Found" = "Directorium plicarum non inventum est. Discum et locum inspice.";
+"Secure Attachment File Not Found" = "Plica in directorio non inventa est.";
+"Secure Attachment Not Regular File" = "Directoria adiungi non possunt. In unam plicam prius compone.";
+"Secure Attachment Too Large Format" = "Plicae maiores quam %d MB adiungi non possunt.";
+"Secure Attachment Folder" = "Locus";
+"Secure Attachment Change" = "Mutare...";
+"Secure Attachment Use Default Folder" = "Locus solitus";
+"Secure Attachment Show In Finder" = "In Finder monstrare";
+"Secure Attachment Folder Choose Format" = "In loco electo directorium “%@” creatur, ubi plicae occultatae servantur.";
+"Secure Attachment Folder Change" = "Locum plicarum mutare";
+"Secure Attachment Folder Move Format" = "%d plicae in novum locum movebuntur. Priores post exemplaria probata delentur.";
+"Secure Attachment Folder Synced" = "Hoc directorium synchronizatur. Plicae occultatae in servitro quoque servantur.";
+"Secure Attachment Folder Move" = "Movere";
+"Secure Attachment Folder Use" = "Hoc loco uti";
+"Secure Attachment Folder Switch Only" = "Sine motu mutare";
+"Secure Attachment Password Section" = "Signum arcanum plicarum";
+"Secure Attachment Password Change" = "Signum mutare";
+"Secure Attachment Password Change Note" = "Exemplaria vetera prius signum retinent.";
+"Secure Attachment Password Note" = "Omnes plicae eodem signo utuntur. Thoth id meminit. Exemplar etiam extra Thoth serva.";
+"Secure Attachment Password None" = "Thoth signum creat cum prima plica adiungitur. Omnes plicae eodem signo utuntur.";
+"Secure Attachment Password Reencrypt Format" = "%d plicae novo signo iterum occultabuntur.";
+"Secure Info Action Attach" = "Plicae adiunctio";
+"Secure Info Hidden In Picker" = "In indice securo non monstratur";
+"Secure Info Settings" = "Optiones rerum securarum";
+"OnePassword Passkeys Not Included" = "Plicae ex 1Password claves accessus (passkeys) non continent. Antequam 1Password relinquas, novas claves alibi registra.";
+"OnePassword Saved Attachments Format" = "%d plicae occultatae et servatae sunt. In parte plicarum cuiusque rei inveniuntur.";
+"Secure Attachments Busy Closing" = "Plicae servantur. Postea iterum claude.";
+"Secure Info Toolbar Menu" = "Index";
+"Secure Info Resize Note" = "Trahe ut altitudinem mutes";
+"Secure Attachment Password Kinds" = "Utere litteris maiusculis, minusculis, numeris, signis.";
+"Secure Attachment Password Automatic" = "A Thoth creatum (40 litterae, suadetur)";
+"Secure Attachment Password Manual" = "A me statutum (saltem 20 litterae)";
+"Secure Info Toolbar Settings" = "Optiones...";

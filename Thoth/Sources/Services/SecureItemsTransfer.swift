@@ -14,11 +14,23 @@ import Foundation
 /// セキュアアイテムに加えて指紋パスワードも含まれる。アプリが自動生成する
 /// 環境固有の情報（DB 暗号鍵等）は対象外。
 ///
-/// **書き出されるファイルは平文。** 呼び出し側は必ず警告を出してから使うこと。
+/// **書き出すファイルは、必ずパスワードで暗号化する。** 形式は「ファイルの暗号化」と同じで、
+/// Thoth が無くても `openssl` だけで JSON に戻せる（`CryptoService` を参照）。
+/// 取り込みは、v1.6.6 以前に書き出した平文の JSON も読める。
 enum SecureItemsTransfer {
 
     /// 保存ダイアログに出す既定のファイル名
-    static let defaultFileName = "thoth-secure-items.json"
+    static let defaultFileName = "thoth-secure-items.json.enc"
+
+    /// 書き出しのパスワードに求める最短の文字数。
+    /// ファイルを盗まれると総当たりを止める手段が無いので、短いものは受け付けない
+    static let minimumPasswordLength = 12
+
+    /// 書き出しのパスワードを使えない理由
+    enum PasswordProblem: Equatable {
+        case tooShort
+        case mismatch
+    }
 
     enum TransferError: LocalizedError {
         /// キーチェーンを読み出せなかった（0 件として書き出してはいけない状態）
@@ -37,15 +49,46 @@ enum SecureItemsTransfer {
     /// 直近の読み込み結果を写した控えを見ているだけなので、保存パネルを開いている間に
     /// 読めなくなると 0 件のまま素通りし、ユーザーのバックアップを空で上書きしてしまう
     static func exportData(using service: SecureMenuService) throws -> Data {
-        let items = service.loadAllItems()
-        guard !service.isKeychainAccessDenied else { throw TransferError.keychainUnreadable }
-        return try encode(items: items, cryptoPassword: service.loadCryptoPassword())
+        // アイテムと指紋パスワードは 1 回で読む。分けて読むと、2 回目だけ読めなかったときに
+        // 指紋パスワードの無いバックアップが、成功として出来上がる
+        let (status, userData) = service.loadUserData()
+        guard status == errSecSuccess || status == errSecItemNotFound else { throw TransferError.keychainUnreadable }
+        return try encode(items: (userData?.items ?? []).sorted { $0.displayOrder < $1.displayOrder },
+                          cryptoPassword: userData?.cryptoPassword)
+    }
+
+    /// 書き出しのパスワードを確かめる（純粋関数）。使えるなら nil
+    static func passwordProblem(_ password: String, confirmation: String) -> PasswordProblem? {
+        guard password.count >= minimumPasswordLength else { return .tooShort }
+        return password == confirmation ? nil : .mismatch
+    }
+
+    /// 書き出す内容を暗号化し、**同じパスワードで元に戻せることを確かめてから**返す。
+    /// 開けないバックアップは、必要になったときに初めて気づくことになるため。
+    /// 鍵の導出に時間がかかるので、メインスレッドから直接呼ばないこと
+    static func seal(_ data: Data, password: String) throws -> Data {
+        let service = CryptoService()
+        let sealed = try service.sealData(data, password: password)
+        guard try service.openData(sealed, password: password) == data else {
+            throw CryptoService.CryptoError.encryptFailed
+        }
+        return sealed
+    }
+
+    /// 取り込むファイルを開くのにパスワードが要るか（平文の JSON なら false）
+    static func requiresPassword(_ data: Data) -> Bool {
+        return CryptoService.isContainer(data)
+    }
+
+    /// 暗号化して書き出したファイルを復号する。メインスレッドから直接呼ばないこと
+    static func open(_ data: Data, password: String) throws -> Data {
+        return try CryptoService().openData(data, password: password)
     }
 
     /// 書き出したファイルを本人だけが読み書きできる権限（0600）で保存する。
     ///
-    /// 中身は平文のパスワード・TOTP secret なので、既定の 0644 で作ると共有フォルダや
-    /// 外部ディスクに置いたときに他のユーザーから読める。権限を付けた空のファイルに書いてから
+    /// 中身は暗号化されているが、パスワードの総当たりを試す材料になるので、既定の 0644 で作らない。
+    /// 共有フォルダや外部ディスクに置いたときに他のユーザーから読めるため。権限を付けた空のファイルに書いてから
     /// 差し替えるので、内容が 0644 のまま見える瞬間も作らない。既にあるファイルを上書きする
     /// ときも、元のファイルの権限は引き継がない
     static func writeOwnerOnly(_ data: Data, to url: URL) throws {
@@ -107,7 +150,9 @@ enum SecureItemsTransfer {
     ///
     /// アイテムは 1 回の書き込みでまとめて保存する
     /// （1 件ずつ保存すると件数分の Keychain 往復と変更通知が発生する）。
-    /// 同じ `itemID` は上書き、それ以外は末尾に追加される
+    /// 同じ `itemID` は上書き、それ以外は末尾に追加される。
+    /// 上書きでも、ファイルに無いフィールドは残す（`restoring(_:over:)`）
+    ///
     /// **取り消し（⌘Z）が戻すのはアイテムだけで、指紋パスワードは戻らない。**
     /// 置き換えは「開けなくなる」旨の確認を通したときにしか起きないため、
     /// 取り消しが部分的になることを承知で許容している
@@ -122,6 +167,38 @@ enum SecureItemsTransfer {
         }
         // 0 件のファイルを取り込んだときは「何もしなかった」を成功として返す
         guard !items.isEmpty else { return succeeded }
-        return service.save(items) && succeeded
+        let existing = Dictionary(service.loadAllItems().map { ($0.itemID, $0) }, uniquingKeysWith: { first, _ in first })
+        return service.save(items.map { item in existing[item.itemID].map { restoring(item, over: $0) } ?? item }) && succeeded
+    }
+
+    /// 同じアイテムをファイルの内容に戻す（純粋関数）。
+    ///
+    /// ファイルに無いフィールドは末尾に残す。古いバックアップを取り込んだだけで、書き出した後に足した
+    /// TOTP などが消えると、元に戻す手段が無い。変更履歴も両方のものを残す。
+    /// `fieldID` の無い旧形式のファイルは読むたびに ID が変わるので、種別と Label が同じなら同じものとみなす。
+    /// ただし、値が違っていて旧値を履歴に残せない種別（TOTP など）は、両方を残す
+    static func restoring(_ item: SecureMenuItem, over existing: SecureMenuItem) -> SecureMenuItem {
+        let importedIDs = Set(item.fields.map(\.fieldID))
+        var remaining = existing.fields.filter { !importedIDs.contains($0.fieldID) }
+        var restored = item
+        restored.fields = item.fields.map { field in
+            if let current = existing.fields.first(where: { $0.fieldID == field.fieldID }) {
+                return field.mergingHistory(of: current)
+            }
+            guard let index = remaining.firstIndex(where: {
+                $0.kind == field.kind && $0.label == field.label && ($0.value == field.value || field.kind.retainsValueHistory)
+            }) else { return field }
+            return field.mergingHistory(of: remaining.remove(at: index))
+        }
+        restored.fields += remaining
+        return restored
+    }
+
+    /// 取り込んだアイテムが、すべて同じ値で保存されているか（純粋関数）
+    static func contains(_ items: [SecureMenuItem], in saved: [SecureMenuItem]) -> Bool {
+        let savedByID = Dictionary(saved.map { ($0.itemID, $0) }, uniquingKeysWith: { first, _ in first })
+        return items.allSatisfy { item in
+            savedByID[item.itemID]?.fields.map(\.value) == item.fields.map(\.value)
+        }
     }
 }

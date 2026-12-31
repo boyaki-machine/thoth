@@ -116,7 +116,7 @@ final class SecureInfoEditor {
             draft = nil
             return
         }
-        draft = items.first { $0.itemID == itemID }
+        draft = items.first { $0.itemID == itemID }?.withAttachmentsLast
     }
 
     /// - Returns: 実際に値が変わった場合 true
@@ -133,28 +133,30 @@ final class SecureInfoEditor {
     /// - Returns: 実際に値が変わった場合 true
     @discardableResult
     func updateField(fieldID: String, label: String? = nil, value: String? = nil,
-                     isPassword: Bool? = nil) -> Bool {
+                     isPassword: Bool? = nil, isHiddenInPicker: Bool? = nil) -> Bool {
         guard !isReadOnly, var current = draft,
               let index = current.fields.firstIndex(where: { $0.fieldID == fieldID }) else { return false }
         let field = current.fields[index]
         let changed = (label != nil && label != field.label)
             || (value != nil && value != field.value)
             || (isPassword != nil && isPassword != field.isPassword)
+            || (isHiddenInPicker != nil && isHiddenInPicker != field.isHiddenInPicker)
         guard changed else { return false }
-        current.fields[index] = field.updating(label: label, value: value, isPassword: isPassword)
+        current.fields[index] = field.updating(label: label, value: value, isPassword: isPassword,
+                                               isHiddenInPicker: isHiddenInPicker)
         draft = current
         isDirty = true
         return true
     }
 
-    /// 作業コピーの末尾にフィールドを追加する。
+    /// 作業コピーのフィールドの末尾（添付ファイルの手前）に追加する。
     /// - Returns: 追加したフィールド（読み取り専用・未選択の場合は nil）
     @discardableResult
     func addField(kind: SecureMenuItem.Field.Kind, label: String,
                   value: String = "", isPassword: Bool = false) -> SecureMenuItem.Field? {
         guard !isReadOnly, var current = draft else { return nil }
         let field = SecureMenuItem.Field(label: label, value: value, isPassword: isPassword, kind: kind)
-        current.fields.append(field)
+        current.fields.insert(field, at: current.regularFields.count)
         draft = current
         isDirty = true
         return field
@@ -185,7 +187,7 @@ final class SecureInfoEditor {
     func moveField(fieldID: String, toIndex destination: Int) -> Bool {
         guard !isReadOnly, var current = draft,
               let index = current.fields.firstIndex(where: { $0.fieldID == fieldID }) else { return false }
-        guard destination >= 0, destination < current.fields.count, destination != index else { return false }
+        guard destination >= 0, destination < current.regularFields.count, destination != index else { return false }
         let field = current.fields.remove(at: index)
         current.fields.insert(field, at: destination)
         draft = current
@@ -263,7 +265,7 @@ final class SecureInfoEditor {
     func restore(_ snapshot: SecureInfoSnapshot) {
         setItems(snapshot.items)
         selectedItemID = snapshot.selectedItemID
-        draft = snapshot.draft
+        draft = snapshot.draft?.withAttachmentsLast
         isDirty = false
     }
 
@@ -285,11 +287,31 @@ final class SecureInfoEditor {
     /// - Parameter savedItem: 保存後に読み直したアイテム（値変更履歴が追記された状態）
     func markCommitted(_ savedItem: SecureMenuItem) {
         isDirty = false
-        draft = savedItem
+        draft = savedItem.withAttachmentsLast
         if let index = items.firstIndex(where: { $0.itemID == savedItem.itemID }) {
             items[index] = savedItem
             cachedVisibleItems = nil
         }
     }
 
+    /// 入力とは別に保存した 1 フィールドだけの変更（添付の追加など）を取り込む。
+    /// 打ちかけの内容はそのまま残す
+    func applySaved(_ savedItem: SecureMenuItem, fieldID: String) {
+        if let index = items.firstIndex(where: { $0.itemID == savedItem.itemID }) {
+            items[index] = savedItem
+            cachedVisibleItems = nil
+        }
+        guard var current = draft, current.itemID == savedItem.itemID else { return }
+        guard isDirty else {
+            draft = savedItem.withAttachmentsLast
+            return
+        }
+        guard let field = savedItem.fields.first(where: { $0.fieldID == fieldID }) else { return }
+        if let index = current.fields.firstIndex(where: { $0.fieldID == fieldID }) {
+            current.fields[index] = field
+        } else {
+            current.fields.append(field)
+        }
+        draft = current
+    }
 }

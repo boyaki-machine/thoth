@@ -26,7 +26,9 @@ extension CPYSecureInfoSplitViewController {
     /// 読み取り専用では保存自体が拒否されるので積まない
     func pushUndoSnapshot(action: SecureInfoUndoAction) {
         guard !isPerformingUndo, !editor.isReadOnly else { return }
+        noteSeenAttachments()
         undoStack.push(editor.committedSnapshot(action: action))
+        updateToolbar()
     }
 
     /// 控えてある状態をすべて捨てる。
@@ -36,6 +38,7 @@ extension CPYSecureInfoSplitViewController {
     /// 他の画面の変更で控えが陳腐化したとき（案内バーを出す経路）
     func clearUndoHistory() {
         undoStack.clear()
+        updateToolbar()
     }
 
     func performUndo() {
@@ -62,8 +65,10 @@ extension CPYSecureInfoSplitViewController {
         isPerformingUndo = true
         defer { isPerformingUndo = false }
 
+        noteSeenAttachments()
         let current = editor.committedSnapshot(action: .edit)
         let restored = isRedo ? undoStack.redo(current: current) : undoStack.undo(current: current)
+        updateToolbar()
         guard let snapshot = restored else {
             NSSound.beep()
             return

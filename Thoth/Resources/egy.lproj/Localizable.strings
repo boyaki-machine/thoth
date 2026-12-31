@@ -39,9 +39,8 @@
 "History Search Placeholder" = "𓁹𓋴𓂋𓐍 𓅓 𓏞𓏛𓊃...";
 "Section Copy History" = "𓏞𓏛 𓉔𓇋𓋴𓏏";
 "Section Settings" = "𓊃𓏏𓏏𓈖𓊃";
-"Preference Version Tab" = "𓏛𓂋𓋴𓏭";
 "Version Release Date" = "𓇳 𓈖 𓂋𓏤: %@";
-"Show Snippet Menu" = "𓁹 𓏞𓏛 𓊃𓈖𓊪𓏏";
+"Show Snippet Menu" = "𓏞𓏛 𓊃𓈖𓊪𓏏";
 
 "Snippet" = "𓋴𓈖𓊪𓏏𓏛";
 
@@ -52,12 +51,6 @@
 "Add" = "𓄿𓂧𓂧";
 
 "Please fill in the contents of the snippet" = "𓏞 𓐍𓏏𓏛 𓈖 𓋴𓈖𓊪𓏏𓏛";
-
-"Please allow Accessibility" = "𓂞 𓄿𓎡𓋴𓋴𓏛.";
-
-"To do this action please allow Accessibility in Security Privacy preferences located in System Preferences" = "𓂞 𓄿𓎡𓋴𓋴𓏛 𓅓 𓊪𓂋𓆑𓋴𓏛 𓈖 𓊃𓋴𓏏𓅓.";
-
-"Open System Preferences" = "𓃹𓈖 𓊪𓂋𓆑𓋴𓏛 𓈖 𓊃𓋴𓏏𓅓";
 
 "Secure Items" = "𓊃 𓇋𓏏𓅓𓏥";
 
@@ -79,6 +72,14 @@
 
 "Secure Info Title Required" = "𓂋𓈖 𓏏𓊪 𓎛𓂋𓅱";
 
+"Snippet Export Removed Characters" = "𓏎𓂻 𓄤. 𓂋𓅱";
+
+"Secure Info Close Unsaved" = "𓅘 𓋴𓍿 𓊃𓏛. 𓎡𓃭𓊃?";
+
+"Secure Info Discard And Close" = "𓂋𓅱 𓎡𓃭𓊃";
+
+"Secure Items Import Failed" = "𓅘 𓋴𓍿 𓊃𓏛";
+
 "New Secure Item Title" = "𓇋𓏏𓅓 𓎛𓅱𓏏";
 
 "Secure Field Default Label Text" = "𓏛";
@@ -92,8 +93,6 @@
 "Secure Info Add Field" = "𓄿 𓎼𓂋𓎛";
 
 "Secure Info Remove Field" = "𓎛𓆓 𓎼𓂋𓎛";
-
-"Secure Info Toggle Mask" = "𓂀 / 𓂋𓐍 𓏛";
 
 "Secure Info External Change" = "𓎛𓈖𓂝 𓅓 𓉐 𓎡𓏏";
 
@@ -112,8 +111,6 @@
 "Secure Info Action Reorder" = "𓋴𓈎𓂧 𓎛";
 
 "Secure Info Action Import" = "𓎡𓏏𓅓";
-
-"Secure Info Actions" = "𓁹𓂋𓏛";
 
 "Secure Info Move Field" = "𓋴𓈎𓂧 𓂝";
 
@@ -137,7 +134,21 @@
 
 "Export Secure Items" = "𓂻𓉐...";
 
-"Secure Items Export Warning" = "𓅪 𓏛 𓂻𓉐 𓃹𓈖 𓎟 — 𓊃𓄿𓅱!";
+"Secure Items Export Warning" = "𓏛 𓇋𓏠𓈖 𓊪𓋴𓅱𓂋𓂧𓊃. 𓂜 𓊪𓋴𓅱𓂋𓂧𓊃 — 𓂜 𓃹𓈖 𓏛. 𓊃𓄿𓅱!";
+
+"Secure Items Password" = "𓊪𓋴𓅱𓂋𓂧𓊃";
+
+"Secure Items Password Confirm" = "𓊪𓋴𓅱𓂋𓂧𓊃 (𓏻)";
+
+"Secure Items Password Too Short Format" = "𓊪𓋴𓅱𓂋𓂧𓊃 ≥ %d.";
+
+"Secure Items Password Mismatch" = "𓅪 𓊪𓋴𓅱𓂋𓂧𓊃 ≠ 𓊪𓋴𓅱𓂋𓂧𓊃.";
+
+"Secure Items Import Password" = "𓇋𓏠𓈖 𓏛. 𓊪𓋴𓅱𓂋𓂧𓊃 ?";
+
+"Secure Items Import Password Failed" = "𓅪 𓂜 𓃹𓈖 𓏛. 𓁹 𓊪𓋴𓅱𓂋𓂧𓊃.";
+
+"Exported Secure Items" = "𓂻𓉐 𓇋𓏠𓈖 𓏛. 𓄤";
 
 "Secure Items Import Overwrites Crypto Password" = "𓊃𓏛 𓎡𓏏 𓅓 𓆑𓂋 ?";
 
@@ -147,43 +158,37 @@
 
 "Tools" = "𓌪𓏥";
 
-"Generate New Password" = "𓁹 𓊪𓋴𓅱𓂋𓂧𓊃 𓈖𓅱𓇳";
+"Generate New Password" = "𓁹 𓊪𓋴𓅱𓂋𓂧𓊃";
 
 "Password Generator" = "𓁹 𓊪𓋴𓅱𓂋𓂧𓊃";
 
-"Password Length" = "𓃭𓈖𓎼𓏏:";
+"Password Length" = "𓃭𓈖𓎼𓏏";
 
-"Character Types" = "𓏏𓇋𓊪 𓈖 𓌃:";
+"Character Types" = "𓏏𓇋𓊪";
 
-"Password Letters" = "𓃭𓏏𓂋𓋴 (a-z)";
+"Password Letters" = "𓃭𓏏𓂋𓋴";
 
-"Password Digits" = "𓏺𓎆𓍢 (0-9)";
+"Password Digits" = "𓏺𓎆𓍢";
 
 "Password Symbols" = "𓋹𓊽𓋴";
 
-"Password Distinguish Case" = "𓄿 ≠ 𓄿";
+"Password Distinguish Case" = "𓄿 + 𓄿";
 
 "Easy To Type Password" = "𓊪𓋴𓅱𓂋𓂧𓊃 𓄤 𓈖 𓂧𓏏";
 
 "Value History" = "𓉔𓇋𓋴𓏏𓂋𓏭 𓈖 𓆑𓃭𓅱";
 
-"Generate Password" = "𓁹";
-
 "Copy Password" = "𓎡𓊪𓏭𓏞";
 
 "Close" = "𓎡𓃭𓊃";
 
-"Encrypt Decrypt" = "𓇋𓏠𓈖 / 𓃹𓈖 𓏛";
+"Encrypt Decrypt" = "𓇋𓏠𓈖 / 𓃹𓈖";
 
-"Crypto Target" = "𓐍𓏏𓏛:";
+"Crypto Choose" = "𓋴𓏏𓊪…";
 
-"Crypto Target Placeholder" = "𓋴𓏏𓊪 𓏛 𓂋𓊪𓅱 𓉐";
+"Crypto Output Name" = "𓂋𓈖";
 
-"Crypto Choose" = "𓋴𓏏𓊪...";
-
-"Crypto Output Name" = "𓂋𓈖 𓈖 𓂻𓉐:";
-
-"Crypto Key" = "𓊪𓋴𓅱𓂋𓂧𓊃:";
+"Crypto Key" = "𓊪𓋴𓅱𓂋𓂧𓊃";
 
 "Crypto Key Placeholder" = "𓊪𓋴𓅱𓂋𓂧𓊃 𓈖 𓇋𓏠𓈖";
 
@@ -191,13 +196,13 @@
 
 "Crypto Decrypt" = "𓃹𓈖";
 
-"Crypto Encrypting" = "𓇋𓏠𓈖...";
+"Crypto Encrypting" = "𓇋𓏠𓈖…";
 
-"Crypto Decrypting" = "𓃹𓈖...";
+"Crypto Decrypting" = "𓃹𓈖…";
 
 "Crypto Error Empty Password" = "𓅪 𓂜 𓊪𓋴𓅱𓂋𓂧𓊃.";
 
-"Crypto Error Empty Output Name" = "𓅪 𓂜 𓂋𓈖.";
+"Crypto Error Empty Output Name" = "𓅪 𓂜 𓂋𓈖 (𓂜 /).";
 
 "Crypto Error Input Not Found" = "𓅪 𓋴𓏏𓊪 𓏛 𓂋𓊪𓅱 𓉐.";
 
@@ -215,7 +220,7 @@
 
 "Crypto No Fingerprint Password" = "𓂜 𓂭𓊃 𓊪𓋴𓅱𓂋𓂧𓊃. 𓏞 𓅓 𓋴𓐍𓂋.";
 
-"Crypto Manage Fingerprint Password" = "𓋴𓐍𓂋 𓂭𓊃 𓊪𓋴𓅱𓂋𓂧𓊃...";
+"Crypto Manage Fingerprint Password" = "𓋴𓐍𓂋 𓂭𓊃 𓊪𓋴𓅱𓂋𓂧𓊃…";
 
 "Crypto Register Update" = "𓏞 / 𓆣";
 
@@ -234,13 +239,10 @@
 "TOTP Default Field Label" = "𓇳𓊃 (TOTP)";
 "TOTP Registered At Format" = "𓏞 %@";
 
-"Crypto Encrypted With Command" = "𓇋𓏠𓈖 𓄤. 𓃹𓈖 𓅓 openssl 𓂜 𓍹𓆓𓎛𓅱𓏏𓇋𓍺:";
-"Crypto Copy Command" = "𓎡𓊪𓏭𓏞 𓌃";
+"Crypto Copy Command" = "𓎡𓊪𓏭𓏞";
 
-"Crypto QR Caption" = "𓁹 𓊖 QR 𓅓 𓏇𓏲𓏛 𓂋 𓋴𓐍𓂋 𓊪𓋴𓅱𓂋𓂧𓊃";
-"Crypto Read QR Camera" = "𓁹 QR";
-"Crypto QR Scanned" = "𓊪𓋴𓅱𓂋𓂧𓊃 𓁹 𓅓 QR. 𓏞 / 𓆣 𓂋 𓋴𓐍𓂋.";
-"Camera QR Title" = "𓂋𓂝 𓊖 QR 𓂋 𓂀𓏛";
+"Crypto QR Scanned" = "𓈝𓊪 𓄤. 𓏞 / 𓆣 𓂋 𓋴𓐍𓂋.";
+"Camera QR Title" = "𓈝𓊪 𓅓 Mac 𓎡𓏏";
 "Camera QR Guide" = "𓁹 𓊖 QR…";
 "Camera QR No Camera" = "𓂜 𓂀𓏛 𓅓 Mac 𓊪𓈖.";
 "Camera QR Permission Denied" = "𓂀𓏛 𓅪. 𓂋𓂝 Thoth 𓅓 𓊃𓏏𓏏𓈖𓊃 > 𓊃𓂝𓎡𓂋𓏏 > 𓂀𓏛.";
@@ -249,22 +251,257 @@
 
 "Copied" = "𓎡𓊪𓏭𓏞 𓄤";
 
-"Beta Language" = "𓌃𓂧𓅱𓀁:";
 "Beta Language System Default" = "𓊃𓋴𓏏𓅓 𓄤";
 "Beta Language Latin" = "Lingua Latina";
 "Beta Language Hieroglyphs" = "𓂀 𓅓𓂧𓅱𓊹";
 "Beta Language Restart Message" = "𓌃𓂧𓅱𓀁 𓆣 𓅓𓐍𓏏 𓋹𓆣 𓍹𓆓𓎛𓅱𓏏𓇋𓍺.";
 "Beta Language Restart Now" = "𓋹𓆣";
 "Beta Debug Log" = "𓆣 Save debug information";
-"Beta Debug Log Note" = "Records only the steps of pasting and the secure menu, with times, to ~/Library/Logs/Thoth/debug.log. Copied content, secure items and app names are never saved. Turning this off deletes the file.";
+"Beta Debug Log Note" = "Records only the steps of pasting and showing menus, with times, to ~/Library/Logs/Thoth/debug.log. Copied content, secure items and app names are never saved. Turning this off deletes the file.";
 "Beta Debug Log Show" = "𓁹";
 "Beta Debug Log Empty" = "No debug information has been saved yet.";
 
 "Updates Respect Message" = "𓊪𓄿 𓐍𓏏𓏛 𓅐 𓅓 𓍹𓎡𓃭𓇋𓊪𓇋𓍺. 𓌻𓏏𓀁 𓎟 𓂋 𓏞𓏥 𓈖 𓍹𓎡𓃭𓇋𓊪𓇋𓍺 𓂋𓊪𓅱 ClipMenu (naotaka). 𓊪𓄿 𓐍𓏏𓏛 𓁷 𓌻𓂋𓏛 𓎟 𓈖𓋴𓈖.";
 
-"Updates Original Repository Link" = "𓂻 𓂋 𓉐 𓈖 𓍹𓎡𓃭𓇋𓊪𓇋𓍺";
 "Third Party Licenses" = "𓇋𓏏𓈖 𓂋𓐍𓏏";
-"Updates Third Party Licenses Button" = "𓇋𓏏𓈖 𓂋𓐍𓏏";
 "Third Party Licenses Load Failed" = "𓂋𓅱𓄿 𓇋𓏏𓈖 𓂋𓐍𓏏 𓈖 𓄋.";
 "Library Legacy Data Not Migrated Title" = "Previous Data Has Not Been Migrated";
 "Library Legacy Data Not Migrated Message" = "The clipboard history and snippets from v1.4.x or earlier have not been migrated yet, and this version can no longer read them. Nothing is written to disk while this app runs, and the old data is left as it is. Start Thoth v1.6.2 once to migrate the data, then update to this version again.";
+
+"Permission Guide Title" = "𓂞 Set up pasting";
+"Permission Guide Purpose" = "Thoth pastes the history, snippets, and passwords you choose into the app you are using. macOS needs your permission for this.";
+"Permission Guide Paste Blocked Title" = "𓂜 Could not paste: permission is needed";
+"Permission Guide Manual Paste" = "The value you chose is on the clipboard. You can paste it now by pressing ⌘V yourself (secure items are cleared after about 30 seconds).";
+"Permission Guide Step Open" = "Press “Open System Settings” below. “System & App Protection Override” opens.";
+"Permission Guide Step Add" = "Press “+” below the list and choose %1$@. (If an old %1$@ is already listed, remove it with “−” first.)";
+"Permission Guide Step Override" = "Press “Override System Protections” on the left (recommended). Thoth can then paste into any app.";
+"Permission Guide Step Confirm" = "Press “OK” for every item, then “Allow System & App Protection Override”. Enter your password if asked.";
+"Permission Guide Why Question" = "Why do I have to press “OK” for everything?";
+"Permission Guide Why Answer" = "Thoth needs it to paste into any app. macOS has no setting that allows only pasting, so the warning lists everything this permission makes possible. You cannot continue with only some of the items.";
+"Permission Guide Use Question" = "What does Thoth do with this permission?";
+"Permission Guide Use Answer" = "It sends ⌘V and keystrokes, checks which app will receive them, and uses the h/j/k/l keys while the snippet menu is open. It does not read your photos, messages, or browsing history, record your keystrokes, or send anything over the internet.";
+"Permission Guide Limit Question" = "Can I limit it to the apps I use?";
+"Permission Guide Limit Answer" = "Yes. In step 3, press “Choose Apps” and add the apps you use. For apps set to “Ask First”, macOS asks when you paste, and your permission lasts until the next day.";
+"Permission Guide Decline Question" = "What if I do not allow it?";
+"Permission Guide Decline Answer" = "The value you choose still goes to the clipboard, so you can paste it by pressing ⌘V yourself.";
+"Permission Guide Step Open Legacy" = "Press “Open System Settings” below and open Privacy & Security > Accessibility.";
+"Permission Guide Step Turn On Legacy" = "Turn on %@ in the list. Enter your password if asked.";
+"Permission Guide Unknown App" = "this app";
+"Permission Guide Target Title" = "𓂜 Pasting into “%@” is not allowed yet";
+"Permission Guide Target Message" = "%@ is set to paste only into the apps you chose, and this app is not one of them.";
+"Permission Guide Target Step Add" = "Press ⓘ next to %1$@, allow “%2$@”, and press “Done”. (Add the app if it is not in the list)";
+"Permission Guide Target Allowed Title" = "𓂞 Pasting into “%@” is now allowed";
+"Permission Guide Target Note All Apps" = "To stop choosing apps one by one: remove %@ with “−” in System Settings, add it again with “+”, and press “Override System Protections”.";
+"Permission Guide Status Waiting" = "Not allowed yet. This changes automatically when you finish.";
+"Permission Guide Status All Apps" = "✓ 𓄤 Done. Thoth can paste into any app.";
+"Permission Guide Status Chosen Apps" = "✓ 𓄤 Done. Thoth can paste into the apps you chose.";
+"Permission Guide Open Settings" = "𓂋 Open System Settings";
+"Permission Guide Later" = "Later";
+"Secure Info Always Mask" = "𓂋𓐍 𓏛 𓎛𓎛";
+"Secure Info More Actions" = "𓁹𓂋𓏛 𓎡𓏏";
+"Secure Info Autosaved" = "𓅘 𓊃𓏛";
+"Secure Info Key Guide" = "J / K 𓂻   L 𓂋𓐍𓏛";
+"Secure Info Reveal Note Format" = "𓂋𓐍 %d";
+"Secure Info Value Placeholder" = "𓏞 𓏛";
+"Secure Info Copied" = "𓏛𓏥 𓄤";
+"TOTP Remaining Format" = "%d 𓇳";
+"Key Guide Move" = "𓂻";
+"Key Guide Open" = "𓃹𓈖";
+"Key Guide Paste" = "𓋴𓅱𓏏";
+"Key Guide Close" = "𓎡𓃭𓊃";
+"Open Secure Info" = "𓃹𓈖 𓊃 𓂋𓐍𓏛...";
+"TOTP Code And Remaining Format" = "%@ · %d 𓇳";
+"Pref Window Title" = "𓍝𓏏𓏛";
+"Pref General" = "𓎟𓏏";
+"Pref Menu" = "𓏞𓏥";
+"Pref Shortcuts" = "𓂻𓏤";
+"Pref Exclude" = "𓂜 𓏛𓏥";
+"Pref Secure Info" = "𓊃 𓂋𓐍𓏛";
+"Pref Beta" = "𓃀𓏏";
+"Pref About" = "𓁟";
+"Pref Behavior" = "𓁹";
+"Pref Launch At Login" = "𓃹𓈖 𓇳";
+"Pref Paste After Selection" = "𓋴𓅱𓏏 𓇳";
+"Pref Appearance" = "𓁶";
+"Pref Status Icon" = "𓁟 𓏤";
+"Pref Icon Filled" = "𓎟";
+"Pref Icon Outline" = "𓏤";
+"Pref Icon None" = "𓂜";
+"Pref Storage" = "𓉐";
+"Pref History Size" = "𓏲 𓏥";
+"Pref History Order" = "𓏤𓏥";
+"Pref Order Last Used" = "𓇳";
+"Pref Order Created" = "𓏞";
+"Pref Duplicate" = "𓏞 𓏮";
+"Pref Duplicate Move To Top" = "𓁶";
+"Pref Duplicate Keep Both" = "𓏮";
+"Pref Duplicate Ignore" = "𓂜";
+"Pref Store Types" = "𓏛𓏥";
+"Pref Type Text" = "𓏞";
+"Pref Type RTF" = "𓏞 RTF";
+"Pref Type RTFD" = "𓏞 RTFD";
+"Pref Type Filenames" = "𓂋𓈖 𓏛";
+"Pref Type Image" = "𓁹";
+"Pref Unit Items" = "𓏥";
+"Pref Unit Chars" = "𓏞";
+"Pref List" = "𓏞𓏥";
+"Pref Inline Items" = "𓏤𓏥";
+"Pref Group Items" = "𓉐 𓏥";
+"Pref Title Length" = "𓏞 𓏥";
+"Pref Numbers And Icons" = "𓏤𓏥 𓁹";
+"Pref Mark Numbers" = "𓏤𓏥";
+"Pref Numeric Keys" = "𓂧 𓏤𓏥";
+"Pref Start With Zero" = "𓄤";
+"Pref Show Icons" = "𓁹";
+"Pref Preview" = "𓁹";
+"Pref Show Image" = "𓁹";
+"Pref Show Color" = "𓁹 𓏲";
+"Pref Show Tool Tip" = "𓁹 𓏞";
+"Pref Clear Section" = "𓋴𓅱𓂝𓃀";
+"Pref Show Clear Item" = "𓁹 𓋴𓅱𓂝𓃀";
+"Pref Confirm Clear" = "𓂋 𓋴𓅱𓂝𓃀";
+"Pref Key Main" = "𓏞𓏥 𓁶";
+"Pref Key Secure" = "𓏞𓏥 𓊃";
+"Pref Global Keys" = "𓎟 𓂧";
+"Pref Window Keys" = "𓂧 𓉐";
+"Pref Keys Menu" = "↑↓ 𓂻   → 𓃹𓈖   ⏎ 𓋴𓅱𓏏   / 𓁹";
+"Pref Keys Secure" = "⌘1–9 𓏞   ⌘Y 𓁹   ⌘N 𓏤   ⇧⌘N 𓏤𓏛   ⌘F 𓁹";
+"Pref Keys Snippet" = "⌘N 𓏤   ⇧⌘N 𓏤𓉐   ⌘⌫ 𓋴𓅱";
+"Pref Keys Crypto" = "⌘F 𓏛   ⌘E 𓇋𓏠𓈖   ⌘D 𓃹𓈖   ⌘T Touch ID";
+"Pref Keys Password" = "⏎ 𓏮   ⌘C 𓏞   ⌘K 𓂞 Mac";
+"Pref Modifier Actions" = "𓂧 𓁹";
+"Pref Paste Plain" = "𓋴𓅱𓏏 𓏞";
+"Pref Delete History" = "𓋴𓅱𓂝𓃀";
+"Pref Paste And Delete" = "𓋴𓅱𓏏 𓋴𓅱𓂝𓃀";
+"Pref Screenshot" = "𓁹𓏛";
+"Pref Save Screenshots" = "𓁹𓏛 𓉐";
+"Pref Language" = "𓂋𓏤";
+"Pref Display Language" = "𓂋𓏤 𓁹";
+"Pref Investigation" = "𓁹 𓏛";
+"Pref Version Format" = "𓏤 %@";
+"Pref Respect" = "𓌻 Clipy";
+"Pref Links" = "𓂻";
+"Pref Original Repository" = "𓉐 Clipy";
+"Pref Exclude Remove" = "𓋴𓅱";
+"Snippet Editor Title" = "𓏞𓏛";
+"Snippet Add" = "𓏤 𓏞𓏛";
+"Snippet Add Folder" = "𓏤 𓉐";
+"Snippet Import" = "𓂻 𓉐...";
+"Snippet Export" = "𓉐 𓂻...";
+"Snippet More" = "𓂻 / 𓉐";
+"Snippet Show In Menu" = "𓁹 𓏞𓏥";
+"Snippet Off" = "𓂜";
+"Snippet Name Placeholder" = "𓂋𓈖";
+"Snippet Folder Shortcut" = "𓂧 𓉐";
+"Crypto Output Name Placeholder" = "𓂋𓈖 𓇋𓅱 𓅓 𓋴𓏏𓊪";
+"Crypto Drop Title" = "𓏛 𓂋𓊪𓅱 𓉐 𓂋 𓊪𓈖";
+"Crypto Drop Note Empty" = "𓋴𓏏𓊪 𓏤";
+"Crypto Drop Note" = "𓏛 𓂋 𓊪𓈖";
+"Crypto Drop Note Folder" = "𓉐 → 𓏛 𓏤";
+"Crypto Drop Note Encrypted" = "𓏛 𓇋𓏠𓈖 → 𓃹𓈖";
+"Crypto Drop Multiple" = "𓅪. 𓋴𓏏𓊪 𓏤.";
+"Crypto Done Title" = "𓇋𓏠𓈖 𓄤";
+"Crypto Reveal In Finder" = "𓁹 𓅓 Finder";
+"Crypto Recovery Title" = "𓃹𓈖 𓂜 𓍹𓆓𓎛𓅱𓏏𓇋𓍺";
+"Crypto Choose Next" = "𓋴𓏏𓊪 𓎡𓏏 𓏛…";
+"Password Regenerate" = "𓁹 𓎡𓏏";
+"Transfer Title" = "𓂞 𓂋 Mac 𓎡𓏏";
+"Transfer Give" = "𓂞 𓂋 Mac 𓎡𓏏…";
+"Transfer Receive" = "𓈝𓊪 𓅓 Mac 𓎡𓏏…";
+"Transfer Hide" = "𓇋𓏠𓈖";
+"Transfer Step 1" = "𓁹 𓊖 QR 𓅓 𓏇𓏲𓏛";
+"Transfer Step 2" = "Mac 𓎡𓏏: 𓋴𓐍𓂋 𓂭𓊃 𓊪𓋴𓅱𓂋𓂧𓊃";
+"Transfer Step 3" = "𓈝𓊪 𓅓 Mac 𓎡𓏏, 𓂋𓂝 𓊖 𓂋 𓂀𓏛";
+"Transfer Warning" = "𓊖 = 𓊪𓋴𓅱𓂋𓂧𓊃. 𓂜 𓊖 𓅓 𓄤.";
+"Transfer Too Long" = "𓅪. 𓊪𓋴𓅱𓂋𓂧𓊃 𓃭𓈖𓎼𓏏.";
+"Transfer Card Title" = "𓊪𓋴𓅱𓂋𓂧𓊃 𓅓 Mac 𓎡𓏏";
+"Transfer Card Note" = "𓊖 QR → 𓊪𓋴𓅱𓂋𓂧𓊃";
+"Fingerprint Title" = "𓋴𓐍𓂋 𓂭𓊃 𓊪𓋴𓅱𓂋𓂧𓊃";
+"Fingerprint Generate" = "𓁹 𓊪𓋴𓅱𓂋𓂧𓊃…";
+"Camera QR Description" = "𓂋𓂝 𓊖 QR 𓂋 𓂀𓏛 𓈖 Mac 𓊪𓈖.";
+
+/* 1Password import */
+"Secure Info Hide In Picker" = "𓂜 𓁹 𓅓 𓊃𓅓𓈖𓅱";
+"Secure Field Default Label Secret Note" = "𓆓𓂧𓏛 𓎛𓎛";
+"OnePassword Import Title" = "𓏎𓂻 1Password";
+"OnePassword Username" = "𓂋𓈖";
+"OnePassword Attachment" = "𓏛 +";
+"OnePassword Tags" = "𓏞";
+"OnePassword Category" = "𓏏𓏤";
+"OnePassword Vault" = "𓉐";
+"OnePassword State" = "𓃹𓈖";
+"OnePassword Archived" = "𓉐 𓋴";
+"OnePassword Password History" = "𓊪𓋴𓅱𓂋𓂧𓊃 𓇳";
+"OnePassword Invalid File" = "𓂜 𓁹 𓏛 1Password (.1pux).";
+"OnePassword Existing Items Format" = "%d 𓇋𓏏𓅓𓏥 𓏎𓂻. 𓁹 𓏛 ?";
+"OnePassword Add New Only" = "𓏎 𓎛";
+"OnePassword Update Existing" = "𓁹 𓎟";
+"OnePassword Attachments Folder" = "1Password 𓏛";
+"OnePassword Reading" = "𓁹 𓏛...";
+"OnePassword Saving Attachments" = "𓎛𓎛 𓏛...";
+"OnePassword Missing Attachments Format" = "%d 𓏛 𓂜 𓃹𓈖. 𓂋𓈖 𓏎𓂻.";
+"OnePassword Unreadable Items Format" = "%d 𓂜 𓁹.";
+"OnePassword Delete Export File" = "𓂜 𓎛𓎛 .1pux. 𓂋𓐍 𓏛, 𓂜.";
+"Secure Attachments" = "𓏛 +";
+"Secure Attachments Summary Format" = "%1$d 𓏛, %2$@";
+"Secure Attachments Add" = "𓏎 𓏛...";
+"Secure Attachments Download All" = "𓂋𓐍 𓎟...";
+"Secure Attachments Drop Hint" = "𓏎 𓏛 𓂋 𓉐.";
+"Secure Attachments Plaintext Note" = "𓂜 𓎛𓎛 𓏛.";
+"Secure Attachments Downloading" = "𓂋𓐍 𓏛...";
+"Secure Attachments Download Failed Format" = "%d 𓏛 𓂜 𓂋𓐍.";
+"Secure Attachments Busy" = "𓎛𓎛 𓏛...";
+"Secure Attachments Stored" = "𓏛 𓅓 𓉐";
+"Secure Attachments Moving" = "𓂻 𓏛...";
+"Secure Attachments Move Missing Format" = "%d 𓏛 𓂜 𓁹.";
+"Secure Attachments Reencrypting" = "𓎛𓎛 𓏛...";
+"Secure Attachments Reencrypt Skipped Format" = "%d 𓏛 𓂜 𓁹. 𓊪𓋴𓅱𓂋𓂧𓊃 𓇳.";
+"Secure Attachments Not Exported Format" = "%d 𓏛 + 𓂜 𓅓 𓏛.";
+"Secure Attachment Attach" = "𓏎";
+"Secure Attachment Save Here" = "𓎛 𓅓";
+"Secure Attachment Saving" = "𓎛𓎛...";
+"Secure Attachment Not Saved" = "𓂜 𓎛.";
+"Secure Attachment Download" = "𓂋𓐍...";
+"Secure Attachment Replace" = "𓏛 𓂻 𓏛...";
+"Secure Attachment Rename" = "𓂋𓈖";
+"Secure Attachment Edit Note" = "𓏞";
+"Secure Attachment Reveal Encrypted" = "𓁹 𓎛𓎛 Finder";
+"Secure Attachment Delete" = "𓂜 𓏛";
+"Secure Attachment Name" = "𓂋𓈖 𓏛";
+"Secure Attachment Note Placeholder" = "𓏞 +";
+"Secure Attachment Updated At" = "𓇳 𓏛";
+"Secure Attachment Missing" = "𓂜 𓁹";
+"Secure Attachment Drag Hint" = "𓂻 Finder";
+"Secure Attachment Folder Not Found" = "𓂜 𓁹 𓉐.";
+"Secure Attachment File Not Found" = "𓂜 𓁹 𓏛.";
+"Secure Attachment Not Regular File" = "𓂜 𓉐. 𓏛 𓏤.";
+"Secure Attachment Too Large Format" = "𓏛 ≤ %d MB.";
+"Secure Attachment Folder" = "𓉐";
+"Secure Attachment Change" = "𓂻...";
+"Secure Attachment Use Default Folder" = "𓉐 𓏤";
+"Secure Attachment Show In Finder" = "𓁹 Finder";
+"Secure Attachment Folder Choose Format" = "𓉐 “%@” 𓎛𓎛 𓏛.";
+"Secure Attachment Folder Change" = "𓂻 𓉐 𓏛";
+"Secure Attachment Folder Move Format" = "%d 𓏛 𓂻 𓉐.";
+"Secure Attachment Folder Synced" = "𓉐 iCloud. 𓎛𓎛 𓏛.";
+"Secure Attachment Folder Move" = "𓂻";
+"Secure Attachment Folder Use" = "𓉐 𓏤";
+"Secure Attachment Folder Switch Only" = "𓉐 𓂜 𓂻";
+"Secure Attachment Password Section" = "𓊪𓋴𓅱𓂋𓂧𓊃 𓏛";
+"Secure Attachment Password Change" = "𓂻 𓊪𓋴𓅱𓂋𓂧𓊃";
+"Secure Attachment Password Change Note" = "𓏛 𓇳: 𓊪𓋴𓅱𓂋𓂧𓊃 𓇳.";
+"Secure Attachment Password Note" = "𓊪𓋴𓅱𓂋𓂧𓊃 𓏤 𓂋 𓏛 𓎟.";
+"Secure Attachment Password None" = "𓊪𓋴𓅱𓂋𓂧𓊃 𓏤 𓂋 𓏛 𓎟.";
+"Secure Attachment Password Reencrypt Format" = "%d 𓏛 𓎛𓎛.";
+"Secure Info Action Attach" = "𓏎 𓏛";
+"Secure Info Hidden In Picker" = "𓂜 𓁹 𓅓 𓊃𓅓𓈖𓅱";
+"Secure Info Settings" = "𓋴 𓊃𓅓𓈖𓅱";
+"OnePassword Passkeys Not Included" = "𓂜 passkey 𓅓 1Password.";
+"OnePassword Saved Attachments Format" = "%d 𓏛 𓎛𓎛. 𓄤";
+"Secure Attachments Busy Closing" = "𓎛𓎛 𓏛...";
+"Secure Info Toolbar Menu" = "𓏞";
+"Secure Info Resize Note" = "𓂻 𓏛";
+"Secure Attachment Password Kinds" = "𓊪𓋴𓅱𓂋𓂧𓊃: A a 1 !";
+"Secure Attachment Password Automatic" = "Thoth 𓄤 (40)";
+"Secure Attachment Password Manual" = "𓀀 (≥ 20)";
+"Secure Info Toolbar Settings" = "𓋴...";

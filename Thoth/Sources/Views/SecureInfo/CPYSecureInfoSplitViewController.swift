@@ -29,6 +29,9 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
     /// 実際の読み書きは +Undo.swift 側なので internal
     var isPerformingUndo = false
 
+    /// ウィンドウの上部に並べる操作
+    let toolbar = SecureInfoToolbar()
+
     // キー操作の拡張（+Keyboard.swift）から参照するため internal
     lazy var listViewController = CPYSecureInfoListViewController(editor: editor)
     lazy var detailViewController = CPYSecureInfoDetailViewController()
@@ -37,6 +40,11 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
     var detailViewControllerForTesting: CPYSecureInfoDetailViewController { detailViewController }
 
     var keyMonitor: Any?
+    /// ⌘ を押している間、ボタンへ重ねるキーの札
+    private lazy var shortcutHints = ShortcutHintController { [weak self] in
+        guard let self = self else { return [] }
+        return self.toolbar.shortcutHints + self.listViewController.shortcutHints + self.detailViewController.shortcutHints
+    }
     private var fallbackCommitTimer: Timer?
     // 監視トークンは登録したセンターごとに分けて持つ。
     // まとめて持つと解除時にどのセンターへ返せばよいか分からなくなる
@@ -54,18 +62,31 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
     /// 保存完了の記録も済んでいないため、通し番号だけでは自分の変更を見分けられない
     var isApplyingLocalChange = false
 
-    /// 自分の変更として実行する。実行中に届いた変更通知は無視し、
-    /// 終了時に反映済みの通し番号を更新する。
-    /// 取り消し・入出力の拡張（+Undo.swift / +Transfer.swift）からも使うため internal
-    @discardableResult
-    func performLocalChange<T>(_ body: () -> T) -> T {
-        isApplyingLocalChange = true
-        defer {
-            isApplyingLocalChange = false
-            appliedChangeToken = AppEnvironment.current.secureMenuService.itemsChangeToken
-        }
-        return body()
-    }
+    /// 開いた鍵。ウィンドウを開いている間だけ持ち、認証の猶予（30 秒）が過ぎても保存できるようにする。
+    /// Secure Enclave での保護がオフなら nil
+    var vaultSession: SecureVaultSession?
+    /// この Mac の鍵で開けないときの回復。開けたら変更通知が届き、そこで読み直す
+    private lazy var vaultFlow = SecureVaultFlow(window: { [weak self] in self?.view.window }, onChange: {})
+    /// 書き出しの段取り。打ちかけの内容も書き出しに含める
+    private(set) lazy var exportFlow = makeExportFlow()
+    /// 1Password の書き出しファイルを取り込む段取り
+    private(set) lazy var onePasswordImportFlow = makeOnePasswordImportFlow()
+
+    // 添付ファイル（処理は +Attachments.swift）
+    var pendingAttachments: [SecureAttachmentSectionView.Pending] = []
+    /// 暗号化と保存は 1 つずつ行う。大きなファイルを同時にメモリへ載せないため
+    let attachmentQueue: OperationQueue = {
+        let queue = OperationQueue()
+        queue.maxConcurrentOperationCount = 1
+        queue.qualityOfService = .userInitiated
+        return queue
+    }()
+    /// 画面ロックなどで閉じている最中か。このときは、保存の途中でも閉じる
+    var isClosingForSecurity = false
+    /// 開いている間に使われていた本体。閉じるときに、どこからも使われなくなったものを片付ける
+    var seenAttachmentFileIDs = Set<String>()
+    /// 一覧（index）に最後に書いた内容
+    var writtenAttachmentIndex: Data?
 
     /// 最後の入力から保険として保存するまでの秒数
     private static let fallbackCommitInterval: TimeInterval = 20
@@ -131,6 +152,12 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
             self.detailViewController.show(item: self.editor.draft)
             self.commitIfNeeded()
         }
+        detailViewController.onFieldPickerVisibilityToggled = { [weak self] field, isHidden in
+            guard let self = self else { return }
+            self.editor.updateField(fieldID: field.fieldID, isHiddenInPicker: isHidden)
+            self.detailViewController.show(item: self.editor.draft)
+            self.commitIfNeeded()
+        }
         detailViewController.onFieldDeleteRequested = { [weak self] field in
             self?.removeField(field)
         }
@@ -146,23 +173,15 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
         detailViewController.onGeneratePasswordRequested = { [weak self] in
             self?.presentPasswordGenerator()
         }
-        listViewController.onAddItemRequested = { [weak self] in
-            self?.addItem()
-        }
+        listViewController.onAddItemRequested = { [weak self] in self?.addItem() }
         listViewController.onDeleteItemRequested = { [weak self] in
             self?.confirmDeleteSelectedItem()
         }
         listViewController.onReorderRequested = { [weak self] itemID, toIndex in
             self?.reorderItem(itemID: itemID, toIndex: toIndex)
         }
-        listViewController.undoState = { [weak self] in
-            guard let self = self else { return (undo: nil, redo: nil) }
-            return (undo: self.undoStack.undoAction, redo: self.undoStack.redoAction)
-        }
-        listViewController.onUndoRequested = { [weak self] in self?.performUndo() }
-        listViewController.onRedoRequested = { [weak self] in self?.performRedo() }
-        listViewController.onImportRequested = { [weak self] in self?.presentImport() }
-        listViewController.onExportRequested = { [weak self] in self?.presentExport() }
+        connectToolbar()
+        connectAttachmentActions()
     }
 
     // MARK: - Fields
@@ -178,23 +197,16 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
     /// フィールドを削除する。
     ///
     /// **確認ダイアログは出さない。** 毎回出しても惰性で通してしまい、通したあとに
-    /// 取り返す手段が無い方が問題だった。代わりに 🗑 をホバー中だけ見せて誤爆を減らし、
+    /// 取り返す手段が無い方が問題だった。代わりに ⋯ メニューの中へ入れて誤爆を減らし、
     /// 消してしまっても ⌘Z で戻せるようにしてある（控えは直後の `commitIfNeeded()` が積む）。
     /// アイテムの削除は影響が大きく、消えたものが画面から見えなくなるため確認を残している
-    private func removeField(_ field: SecureMenuItem.Field) {
+    func removeField(_ field: SecureMenuItem.Field) {
         guard editor.removeField(fieldID: field.fieldID) else { return }
         detailViewController.show(item: editor.draft)
         commitIfNeeded()
     }
 
-    /// フォーカスのあるフィールド行を上下に動かす（Ctrl+j / Ctrl+k）
-    func moveFocusedField(by offset: Int) {
-        guard let row = detailViewController.focusedRow else { NSSound.beep(); return }
-        guard let index = detailViewController.fieldRows.firstIndex(where: { $0 === row }) else { return }
-        moveField(fieldID: row.field.fieldID, toIndex: index + offset)
-    }
-
-    /// フィールドを指定位置へ動かす（右クリックメニュー・ドラッグ&ドロップ・Ctrl+j / Ctrl+k）
+    /// フィールドを指定位置へ動かす（⋯ メニュー・ドラッグ&ドロップ・Ctrl+j / Ctrl+k）
     func moveField(fieldID: String, toIndex: Int) {
         guard editor.moveField(fieldID: fieldID, toIndex: toIndex) else { NSSound.beep(); return }
         detailViewController.show(item: editor.draft)
@@ -211,6 +223,7 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
     func addItem() {
         guard !editor.isReadOnly else { NSSound.beep(); return }
         // 直前の編集を保存できない状態で追加すると、その編集が失われる
+        view.window?.makeFirstResponder(nil)
         guard commitIfNeeded() else { return }
         let service = AppEnvironment.current.secureMenuService
         let newItem = SecureMenuItem(title: L10n.newSecureItemTitle)
@@ -248,30 +261,19 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
     /// （ウィンドウ無しでは確認シートを出せないため、ユニットテストはこちらを直接呼ぶ）
     func deleteItem(_ item: SecureMenuItem) {
         let service = AppEnvironment.current.secureMenuService
-        // 取り消し用の控えは beginEditing より前に取る（下で作業コピーを捨てるため）
         pushUndoSnapshot(action: .deleteItem)
-        // 削除するアイテムの未保存編集は捨てる（保存すると復活してしまう）
-        editor.beginEditing(itemID: nil)
         performLocalChange {
             guard service.delete(itemID: item.itemID) else {
                 showCommitFailure(informative: L10n.secureInfoSaveFailed)
                 return
             }
+            // 削除したアイテムの未保存編集は捨てる（保存すると復活してしまう）。
+            // 削除に失敗したときは、アイテムが残るので編集も残す
+            editor.beginEditing(itemID: nil)
             editor.setItems(service.loadAllItems())
             editor.selectItem(itemID: nil)
             listViewController.reload()
         }
-    }
-
-    /// 選択中アイテムを一覧内で上下に動かす（Ctrl+j / Ctrl+k）。
-    /// 絞り込み中は見えている順と保存順が一致しないため行わない
-    func moveSelectedItem(by offset: Int) {
-        guard let item = editor.selectedItem,
-              let index = editor.items.firstIndex(where: { $0.itemID == item.itemID }) else {
-            NSSound.beep()
-            return
-        }
-        reorderItem(itemID: item.itemID, toIndex: index + offset)
     }
 
     /// アイテムを保存順の指定位置へ動かす（ドラッグ&ドロップ・Ctrl+j / Ctrl+k）
@@ -314,14 +316,20 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
         if clearsUndoHistory { clearUndoHistory() }
         detailViewController.hideExternalChangeBanner()
         editor.setItems(service.loadAllItems())
+        vaultSession = service.holdVaultSession()
         // 読み出せていない状態では編集させない。編集できても保存が拒否されるだけで、
         // 入力した内容が失われるだけになる
         editor.isReadOnly = service.isKeychainAccessDenied
+        updateToolbar()
+        noteSeenAttachments()
         detailViewController.isReadOnly = editor.isReadOnly
         listViewController.reload()
         // 警告はシートとして出す。ウィンドウがまだ無い状態で NSAlert に nil を渡すと
         // runModal() になり、画面に出ないまま操作をブロックしてしまう
-        if service.isKeychainAccessDenied, let window = view.window {
+        if service.needsRecoveryKey {
+            // 開き直されるたびに、入力のシートを重ねない
+            if view.window?.attachedSheet == nil { vaultFlow.recover() }
+        } else if service.isKeychainAccessDenied, let window = view.window {
             NSAlert.showNotice(message: L10n.secureItems,
                                informative: L10n.secureItemsKeychainAccessDenied,
                                for: window)
@@ -383,7 +391,7 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
 
     /// NSTextView は編集終了の通知が来ないままウィンドウが閉じられることがあるため、
     /// 最後の入力からしばらく経ったら保険として保存する
-    private func scheduleFallbackCommit() {
+    func scheduleFallbackCommit() {
         cancelFallbackCommit()
         let timer = Timer(timeInterval: Self.fallbackCommitInterval, repeats: false) { [weak self] _ in
             self?.commitIfNeeded()
@@ -403,11 +411,14 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
         super.viewDidAppear()
         installKeyMonitor()
         installCommitObservers()
+        shortcutHints.onVisibilityChanged = { [weak self] in self?.detailViewController.updateGuide(showsKeys: $0) }
+        shortcutHints.attach(to: view.window)
         hasShownCommitFailure = false
     }
 
     override func viewWillDisappear() {
         super.viewWillDisappear()
+        shortcutHints.detach()
         if let keyMonitor = keyMonitor {
             NSEvent.removeMonitor(keyMonitor)
             self.keyMonitor = nil
@@ -416,11 +427,13 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
         view.window?.makeFirstResponder(nil)
         commitIfNeeded()
         removeCommitObservers()
+        finishAttachments()
         // 閉じたあともメモリに平文が残り続けないよう、保持しているデータを破棄する。
         // 次に開くときは showWindow が reloadItems で読み直す。
         // 取り消しの世代も削除・編集前の平文を抱えているので同時に捨てる
         editor.clearSensitiveData()
         clearUndoHistory()
+        vaultSession = nil
         // OS 側の認証状態も持ち越さない。常駐したまま残り続けると、
         // 次に開くときの認証ゲートを迂回できる余地が生まれる
         AppEnvironment.current.secureMenuService.invalidateAuthentication()

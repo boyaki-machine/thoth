@@ -52,7 +52,12 @@ extension CPYSecureInfoSplitViewController {
         // ⌘⇧Z（やり直し）。charactersIgnoringModifiers は Shift だけは無視しないため
         // "Z" が届く。呼び出し側で小文字化済みなので "z" で判定できる
         if flags == [.command, .shift] {
-            return (character == "z" && !isEditingText) ? .redo : nil
+            switch character {
+            case "z": return isEditingText ? nil : .redo
+            case "n": return .addField
+            case "a": return .attachFile
+            default:  return nil
+            }
         }
 
         if flags == .command {
@@ -61,12 +66,17 @@ extension CPYSecureInfoSplitViewController {
             case "s": return .save
             case "n": return .addItem
             case "w": return .close
+            case ",": return .openSettings
             // 入力中でも効かせる。パスワード欄を編集している最中こそ使いたい操作で、
             // ⌘G は AppKit の標準編集操作と衝突しない
             case "g": return .generatePassword
             // ⌘Z は入力中だと打鍵の取り消し（AppKit 標準）。横取りすると
             // 打ちかけの文字を戻せなくなるうえ、確定済みの変更まで巻き戻る
             case "z": return isEditingText ? nil : .undo
+            case "y": return .toggleReveal
+            // 入力中でも効かせる。⌘ と数字の組み合わせは標準の編集操作に無い
+            case let digit? where ("1"..."9").contains(digit) && digit.count == 1:
+                return Int(digit).map { .copyField(number: $0) }
             default:
                 // ⌘Delete はテキスト入力中だと「行頭まで削除」の標準操作。
                 // 横取りするとアイテムごと消えてしまうため、入力中は割り当てない
@@ -126,6 +136,16 @@ extension CPYSecureInfoSplitViewController {
             commitIfNeeded()
         case .generatePassword:
             presentPasswordGenerator()
+        case .addField:
+            detailViewController.openAddFieldMenu()
+        case .attachFile:
+            presentAttachPanel()
+        case .openSettings:
+            presentSettings()
+        case .copyField(let number):
+            detailViewController.copyRow(number: number)
+        case .toggleReveal:
+            detailViewController.toggleRevealByShortcut()
         case .undo:
             performUndo()
         case .redo:
@@ -145,5 +165,28 @@ extension CPYSecureInfoSplitViewController {
         } else {
             moveSelectedItem(by: offset)
         }
+    }
+}
+
+// MARK: - Move
+
+extension CPYSecureInfoSplitViewController {
+
+    /// フォーカスのあるフィールド行を上下に動かす（Ctrl+j / Ctrl+k）
+    func moveFocusedField(by offset: Int) {
+        guard let row = detailViewController.focusedRow else { NSSound.beep(); return }
+        guard let index = detailViewController.fieldRows.firstIndex(where: { $0 === row }) else { return }
+        moveField(fieldID: row.field.fieldID, toIndex: index + offset)
+    }
+
+    /// 選択中アイテムを一覧内で上下に動かす（Ctrl+j / Ctrl+k）。
+    /// 絞り込み中は見えている順と保存順が一致しないため行わない
+    func moveSelectedItem(by offset: Int) {
+        guard let item = editor.selectedItem,
+              let index = editor.items.firstIndex(where: { $0.itemID == item.itemID }) else {
+            NSSound.beep()
+            return
+        }
+        reorderItem(itemID: item.itemID, toIndex: index + offset)
     }
 }

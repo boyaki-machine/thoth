@@ -15,6 +15,8 @@ enum SecureInfoFieldTemplate: String, CaseIterable {
     case text
     case password
     case url
+    case secretNote
+    /// 貼り付けずに見るだけの情報もここに書く。複数行を書け、セキュアメニューに出ない
     case note
 
     /// 追加されるフィールドの種別
@@ -23,13 +25,14 @@ enum SecureInfoFieldTemplate: String, CaseIterable {
         case .text, .password: return .plain
         case .url:  return .url
         case .note: return .note
+        case .secretNote: return .secretNote
         }
     }
 
     /// 追加直後からマスク表示にするか
     var isPassword: Bool {
         switch self {
-        case .password: return true
+        case .password, .secretNote: return true
         case .text, .url, .note: return false
         }
     }
@@ -43,6 +46,7 @@ enum SecureInfoFieldTemplate: String, CaseIterable {
         case .password: return L10n.secureFieldDefaultLabelPassword
         case .url:      return L10n.secureFieldDefaultLabelURL
         case .note:     return L10n.secureFieldDefaultLabelNote
+        case .secretNote: return L10n.secureFieldDefaultLabelSecretNote
         }
     }
 

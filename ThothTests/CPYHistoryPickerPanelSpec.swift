@@ -69,6 +69,37 @@ class CPYHistoryPickerPanelSpec: QuickSpec {
         subPanelWidthSpecs()
         subPanelKeySpecs()
         dismissBehaviorSpecs()
+        guideSpecs()
+    }
+
+    // MARK: - Guide
+
+    private static func guideSpecs() {
+        describe("操作の案内") {
+            it("サブパネルが左側に出たとき → 開くキーの案内が ← になる") {
+                expect(PickerKeyGuideView.text(opensLeft: false)).to(contain("→ \(L10n.keyGuideOpen)"))
+                expect(PickerKeyGuideView.text(opensLeft: true)).to(contain("← \(L10n.keyGuideOpen)"))
+            }
+
+            it("検索欄へ移るまで → 本文の索引を作らない（開くたびに履歴をすべて復号しない）") {
+                let panel = CPYHistoryPickerPanel(clips: [makeItem("a", title: "a", index: 0)], settings: makeSettings())
+                expect(panel.hasStartedIndexing) == false
+                panel.makeFirstResponder(panel.searchField)
+                expect(panel.hasStartedIndexing) == true
+                panel.close()
+            }
+
+            it("検索欄へ入力している間 → / の札を隠し、一覧へ戻ると出す") {
+                let panel = CPYHistoryPickerPanel(clips: [], settings: self.makeSettings())
+                defer { panel.close() }
+                panel.makeFirstResponder(panel.tableView)
+                expect(panel.searchKeyCap.isHidden) == false
+                panel.makeFirstResponder(panel.searchField)
+                expect(panel.searchKeyCap.isHidden) == true
+                panel.makeFirstResponder(panel.tableView)
+                expect(panel.searchKeyCap.isHidden) == false
+            }
+        }
     }
 
     // MARK: - Dismiss on Outside Click
@@ -138,31 +169,41 @@ class CPYHistoryPickerPanelSpec: QuickSpec {
         describe("パネルの行構成") {
             let clips = (0..<12).map { self.makeItem("c\($0)", title: "clip \($0)", index: $0) }
 
-            it("フル構成では 4 セクション（履歴/スニペット/ツール/設定）に分かれ、終了は区切り線で分離される") {
+            it("フル構成では 4 セクション（履歴/スニペット/ツール/設定）に分かれる") {
                 let panel = CPYHistoryPickerPanel(clips: clips, settings: self.makeSettings())
                 expect(self.kinds(of: panel.rows)) == [
                     "header", "group", "group",
                     "separator", "header", "action:snippets",
                     "separator", "header", "action:generatePassword", "action:crypto", "action:secureInfo",
-                    "separator", "header", "action:editSnippets", "action:preferences",
-                    "separator", "action:quit"
+                    "separator", "header", "action:editSnippets", "action:preferences", "action:quit"
                 ]
                 panel.close()
             }
 
-            // 表示ラベルの "(&x)" とキー処理は同じ定義元から作る。
-            // 別々に書いていたため、行を追加したときにラベルだけ付いて
+            // 行の札とキー処理は同じ定義元から作る。
+            // 別々に書いていたため、行を追加したときに表示だけ付いて
             // ショートカットが効かない状態になっていた
-            it("ショートカットを持つ行のラベルに (&キー) が付く") {
-                typealias Action = CPYHistoryPickerPanel.PanelAction
-                for action in Action.allCases {
-                    guard let key = action.shortcutKey else {
-                        expect(action.title) == action.name
-                        continue
-                    }
-                    expect(action.title) == "\(action.name) (&\(key))"
-                    expect(action.title).to(contain("(&\(key))"))
+            it("ショートカットを持つ行 → 右端にそのキーの札が出て、押すと動く") {
+                let panel = CPYHistoryPickerPanel(clips: clips, settings: self.makeSettings())
+                defer { panel.close() }
+                for (index, row) in panel.rows.enumerated() {
+                    guard case .action(let action) = row, let key = action.shortcutKey else { continue }
+                    let cell = panel.tableView(panel.tableView, viewFor: nil, row: index) as? PickerRowCell
+                    expect(cell?.titleLabel.stringValue) == action.name
+                    expect(cell?.accessory) == .key(key.uppercased())
                 }
+            }
+
+            it("直接開くキーが決まっている見出し → 右端に出し、未設定なら出さない") {
+                func headers(_ shortcuts: CPYHistoryPickerPanel.SectionShortcuts) -> [String] {
+                    let panel = CPYHistoryPickerPanel(clips: clips, settings: self.makeSettings(), sectionShortcuts: shortcuts)
+                    defer { panel.close() }
+                    return panel.rows.indices.compactMap {
+                        (panel.tableView(panel.tableView, viewFor: nil, row: $0) as? PickerHeaderCell)?.shortcutLabel.stringValue
+                    }
+                }
+                expect(headers(.init(history: "⌃⌘V", snippet: "⇧⌘B"))) == ["⌃⌘V", "⇧⌘B", "", ""]
+                expect(headers(.init(history: nil, snippet: nil))) == ["", "", "", ""]
             }
 
             it("ショートカットはすべて小文字 1 文字で重複しない") {
@@ -292,8 +333,28 @@ class CPYHistoryPickerPanelSpec: QuickSpec {
 
                 let panel = CPYHistoryPickerPanel(clips: [clip],
                                                   settings: self.makeSettings(markWithNumber: false))
-                expect(panel.makeSubEntries(for: group).first?.showsNumber) == false
+                expect(panel.makeSubEntries(for: group).first?.title) == "clip"
+                expect(panel.makeSubEntries(for: group).first?.accessory) == PickerRowAccessory.none
                 panel.close()
+            }
+
+            // 効かないキーを札にすると、押しても動かない案内になる
+            it("数字キーで選べる番号だけ札にし、選べない番号は題名の前に出す") {
+                let settings = self.makeSettings(numberOffset: 1)
+                expect(settings.rowAccessory(number: 1)) == .key("1")
+                expect(settings.rowAccessory(number: 10)) == .key("0")
+                expect(settings.rowAccessory(number: 11)) == PickerRowAccessory.none
+                expect(settings.rowTitle("clip", number: 10)) == "clip"
+                expect(settings.rowTitle("clip", number: 11)) == "11. clip"
+
+                let zeroBased = self.makeSettings(numberOffset: 0)
+                expect(zeroBased.rowAccessory(number: 0)) == .key("0")
+                expect(zeroBased.rowAccessory(number: 9)) == .key("9")
+                expect(zeroBased.rowAccessory(number: 10)) == PickerRowAccessory.none
+
+                let keysOff = self.makeSettings(numericKeysEnabled: false, numberOffset: 1)
+                expect(keysOff.rowAccessory(number: 1)) == PickerRowAccessory.none
+                expect(keysOff.rowTitle("clip", number: 1)) == "1. clip"
             }
         }
     }
@@ -327,7 +388,7 @@ class CPYHistoryPickerPanelSpec: QuickSpec {
                                                   settings: self.makeSettings())
                 let sub = CPYHistorySubPanel()
                 sub.setEntries(clips.map {
-                    CPYHistorySubPanel.Entry(clip: $0, number: $0.index, showsNumber: false,
+                    CPYHistorySubPanel.Entry(clip: $0, number: $0.index, title: $0.title, accessory: .none,
                                              toolTip: nil, showsThumbnail: false, showsTypeIcon: true)
                 })
                 panel.subPanel = sub
@@ -378,7 +439,7 @@ class CPYHistoryPickerPanelSpec: QuickSpec {
         describe("サブパネル幅の自動調整") {
             func entry(_ title: String) -> CPYHistorySubPanel.Entry {
                 let clip = self.makeItem("w", title: title, index: 0)
-                return CPYHistorySubPanel.Entry(clip: clip, number: 0, showsNumber: false,
+                return CPYHistorySubPanel.Entry(clip: clip, number: 0, title: title, accessory: .none,
                                                 toolTip: nil, showsThumbnail: false, showsTypeIcon: true)
             }
 
@@ -389,7 +450,7 @@ class CPYHistoryPickerPanelSpec: QuickSpec {
             }
 
             it("幅は上下限でクランプされる") {
-                expect(CPYHistorySubPanel.preferredWidth(for: [entry("a")])) == 220
+                expect(CPYHistorySubPanel.preferredWidth(for: [entry("a")])) == 240
                 expect(CPYHistorySubPanel.preferredWidth(for: [entry(String(repeating: "very long ", count: 50))])) == 620
             }
         }

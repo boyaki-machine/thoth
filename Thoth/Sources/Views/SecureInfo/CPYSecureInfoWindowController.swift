@@ -17,9 +17,9 @@ import Cocoa
 final class CPYSecureInfoWindowController: NSWindowController {
 
     private enum Layout {
-        static let width: CGFloat     = 760
-        static let height: CGFloat    = 520
-        /// 右ペインのボトムバーに「フィールドを追加 / TOTP追加 / パスワード生成 / 閉じる」が
+        static let width: CGFloat     = 880
+        static let height: CGFloat    = 600
+        /// 右ペインに「フィールドを追加 / パスワード生成 / 自動保存の案内」が
         /// 並ぶため、サイドバー最小幅 180 を引いても収まる値にしてある
         static let minWidth: CGFloat  = 680
         static let minHeight: CGFloat = 420
@@ -39,6 +39,9 @@ final class CPYSecureInfoWindowController: NSWindowController {
         // 代償としてスクリーンショットにも写らなくなる（サポート用の画面提供には
         // エクスポート機能を使う）
         window.sharingType = .none
+        window.toolbar = splitViewController.toolbar.makeToolbar()
+        window.toolbarStyle = .unified
+        window.delegate = splitViewController
         window.center()
         return CPYSecureInfoWindowController(window: window)
     }()

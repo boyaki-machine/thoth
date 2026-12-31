@@ -23,7 +23,7 @@ import Security
 /// Keychain 項目は作成したアプリの署名に紐づく。ad-hoc 署名のまま鍵を作成すると、
 /// CodeSignService による再署名後に「別アプリ」と判定され鍵が読めなくなり、
 /// 保存済みのデータを二度と読めなくなる。そのため鍵の新規作成は
-/// **安定署名（Thoth Local Signing）で実行中の場合のみ** 行う。
+/// **安定署名（Thoth Local Signing または Developer ID）で実行中の場合のみ** 行う。
 ///
 /// ## フェイルセーフ
 /// Keychain 読み出しが `errSecItemNotFound` 以外で失敗した場合、
@@ -34,9 +34,9 @@ enum AppKeyStore {
     // MARK: - Constants
 
     /// アプリ生成鍵専用の Keychain サービス名
-    static let keychainServiceName = "io.github.boyaki-machine.Thoth.Database"
+    static let keychainServiceName = Constants.Storage.current.databaseKeychainService
     /// Clipy 時代のサービス名（改名移行用）。移行後もバックアップとしてエントリを残す
-    static let legacyKeychainServiceName = "com.clipy-app.Clipy.Database"
+    static let legacyKeychainServiceName = Constants.Storage.current.legacyDatabaseKeychainService
     /// アプリ生成鍵（AppGeneratedKeys の JSON）を集約する Keychain アカウント名
     static let appKeysAccount = "app-keys"
     /// 旧形式: クリップ .data ファイル暗号鍵の Keychain アカウント名。移行元として参照する

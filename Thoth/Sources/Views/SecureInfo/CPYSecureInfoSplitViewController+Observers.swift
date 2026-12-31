@@ -31,8 +31,13 @@ extension CPYSecureInfoSplitViewController {
         })
         windowObservers.append(center.addObserver(forName: NSApplication.willTerminateNotification,
                                                   object: nil, queue: .main) { [weak self] _ in
-            self?.view.window?.makeFirstResponder(nil)
-            self?.commitIfNeeded()
+            guard let self = self else { return }
+            self.view.window?.makeFirstResponder(nil)
+            self.commitIfNeeded()
+            // ウィンドウを閉じずに終了しても、使われなくなった添付ファイルを片付け、一覧を書き終える
+            guard !self.isSavingAttachments else { return }
+            self.finishAttachments()
+            self.attachmentQueue.waitUntilAllOperationsAreFinished()
         })
         // スリープ復帰後にロック画面の背後で開いたままにならないよう閉じる
         workspaceObservers.append(NSWorkspace.shared.notificationCenter.addObserver(
@@ -62,6 +67,19 @@ extension CPYSecureInfoSplitViewController {
         distributedObservers = []
     }
 
+    /// 自分の変更として実行する。実行中に届いた変更通知は無視し、
+    /// 終了時に反映済みの通し番号を更新する。
+    /// 取り消し・入出力の拡張（+Undo.swift / +Transfer.swift）からも使うため internal
+    @discardableResult
+    func performLocalChange<T>(_ body: () -> T) -> T {
+        isApplyingLocalChange = true
+        defer {
+            isApplyingLocalChange = false
+            appliedChangeToken = AppEnvironment.current.secureMenuService.itemsChangeToken
+        }
+        return body()
+    }
+
     /// 他の画面での変更を取り込む。
     ///
     /// 未保存の編集がある場合は勝手に読み直さず、案内バーを出して選択を委ねる。
@@ -72,6 +90,8 @@ extension CPYSecureInfoSplitViewController {
         // 保存の途中で同期的に届く通知もここで弾く
         guard !isApplyingLocalChange else { return }
         guard service.itemsChangeToken != appliedChangeToken else { return }
+        // 環境設定で保護を切り替えると鍵も変わる。編集中で読み直さないときも、保存に使う鍵は持ち替える
+        vaultSession = service.holdVaultSession()
         guard !editor.isDirty else {
             // 読み直さない経路なので、ここで取り消しの世代を捨てておく。
             // 残したままにすると控えてある状態が他の画面の変更を含まず、
@@ -85,11 +105,28 @@ extension CPYSecureInfoSplitViewController {
         reloadItems()
     }
 
-    /// 画面ロック・スリープを機に、編集内容を保存してからウィンドウを閉じる
+    /// 画面ロック・スリープを機に、編集内容を保存してからウィンドウを閉じる。
+    /// 開いているシートはすべて取りやめたものとして扱い、書き出しや削除などの続きへ進ませない
     func closeForSecurity() {
-        view.window?.makeFirstResponder(nil)
-        commitIfNeeded()
+        guard let window = view.window else { return }
+        isClosingForSecurity = true
+        defer { isClosingForSecurity = false }
         detailViewController.hideAllRevealedValues()
-        view.window?.performClose(nil)
+        // シートが出たままだとウィンドウを閉じられない
+        window.cancelSheets()
+        window.makeFirstResponder(nil)
+        restoreTitleIfEmpty()
+        // 前に出した知らせも閉じたので、保存できなければ改めて理由を出す
+        hasShownCommitFailure = false
+        // 保存できなかったときに閉じると編集内容が失われるので、伏せ字にして残す
+        guard commitIfNeeded() else { return }
+        window.close()
+    }
+
+    /// タイトルが空だと保存できず、閉じるとほかの編集まで失われる。保存されているタイトルに戻す
+    private func restoreTitleIfEmpty() {
+        guard case .titleRequired = editor.commitOutcome(), let itemID = editor.draft?.itemID else { return }
+        let saved = editor.items.first { $0.itemID == itemID }?.title.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        editor.updateTitle(saved.isEmpty ? L10n.newSecureItemTitle : saved)
     }
 }

@@ -32,6 +32,8 @@ class HotKeyServiceSpec: QuickSpec {
                 defaults.removeObject(forKey: Constants.HotKey.mainKeyCombo)
                 defaults.removeObject(forKey: Constants.HotKey.historyKeyCombo)
                 defaults.removeObject(forKey: Constants.HotKey.snippetKeyCombo)
+                // register した値は removeObject では消えないので、実行順によらず既定値から始める
+                defaults.register(defaults: [Constants.UserDefaults.hotKeys: HotKeyService.defaultKeyCombos])
                 defaults.synchronize()
             }
 

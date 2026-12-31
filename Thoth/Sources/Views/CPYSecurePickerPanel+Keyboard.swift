@@ -45,7 +45,7 @@ extension CPYSecurePickerPanel {
         if let existing = subPanel {
             sub = existing
         } else {
-            sub = CPYSecureSubPanel()
+            sub = CPYSecureSubPanel(valueOpener: valueOpener)
             sub.onFieldClicked = { [weak self] fieldIndex in
                 self?.confirmField(at: fieldIndex)
             }
@@ -109,9 +109,9 @@ extension CPYSecurePickerPanel {
         if !searching {
             // s → セキュア情報確認。**キーコードではなく文字で判定する。**
             // これは押す位置ではなく "s" という頭文字に意味がある操作で、
-            // 表示も "(&s)" と約束している。キーコードで見ると Dvorak 等の配列で
+            // 行の右端にも S の札を出している。キーコードで見ると Dvorak 等の配列で
             // 「s と書いてあるのに s では開かない」状態になる
-            // （メインメニュー側の (&s) は `PanelAction.shortcutKey` と
+            // （メインメニュー側の S は `PanelAction.shortcutKey` と
             //   charactersIgnoringModifiers の突き合わせで解決している）。
             // 一方 hjkl は押す位置に意味があるので、下のほうではキーコードのまま扱う
             if event.modifierFlags.isDisjoint(with: [.command, .option, .control]),
@@ -257,10 +257,5 @@ extension CPYSecurePickerPanel {
             if isVisible { close() }; onManage?()
         default: break
         }
-    }
-
-    func makeTextCell(identifier: NSUserInterfaceItemIdentifier,
-                      indent: CGFloat = 6) -> NSTableCellView {
-        return PickerPanelSupport.makeTextCell(identifier: identifier, indent: indent)
     }
 }

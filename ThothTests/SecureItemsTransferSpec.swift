@@ -14,7 +14,8 @@ import Security
 // swiftlint:disable:next type_body_length
 class SecureItemsTransferSpec: QuickSpec {
 
-    private typealias Transfer = SecureItemsTransfer
+    /// `SecureItemsTransferSpec+Encryption.swift` からも使うため private にしない
+    typealias Transfer = SecureItemsTransfer
 
     private static let testKeychainService = "io.github.boyaki-machine.ThothTests.SecureItemsTransfer"
 
@@ -25,6 +26,8 @@ class SecureItemsTransferSpec: QuickSpec {
         cryptoPasswordSpecs()
         exportGuardSpecs()
         applySpecs()
+        encryptionSpecs()
+        passwordPromptSpecs()
     }
 
     // MARK: - Export guard
@@ -104,6 +107,37 @@ class SecureItemsTransferSpec: QuickSpec {
                                            SecureMenuItem(itemID: "i2", title: "追加")],
                                    cryptoPassword: nil, using: service)
                 expect(service.loadAllItems().map { $0.title }) == ["新", "追加"]
+            }
+
+            // 書き出した後に登録した TOTP が消えると、各サービスの 2FA 設定をやり直すことになる
+            it("古いバックアップを取り込んでも、後から足した TOTP と変更履歴を残す") {
+                typealias Field = SecureMenuItem.Field
+                let history = [SecureMenuItem.FieldHistoryEntry(value: "older", replacedAt: Date(timeIntervalSince1970: 1))]
+                _ = service.save(SecureMenuItem(itemID: "i1", title: "A", fields: [
+                    Field(fieldID: "pw", label: "PW", value: "new", isPassword: true, history: history),
+                    Field(fieldID: "otp", label: "TOTP", value: "JBSWY3DPEHPK3PXP", kind: .totp)
+                ]))
+                _ = Transfer.apply(items: [SecureMenuItem(itemID: "i1", title: "A", fields: [
+                    Field(fieldID: "pw", label: "PW", value: "backup", isPassword: true)
+                ])], cryptoPassword: nil, using: service)
+                let fields = service.loadAllItems().first?.fields
+                expect(fields?.map(\.value)) == ["backup", "JBSWY3DPEHPK3PXP"]
+                expect(fields?.first?.history.map(\.value)) == ["older", "new"]
+            }
+
+            it("fieldID の無い旧形式を取り込み直しても増やさず、値の違う TOTP は両方を残す") {
+                typealias Field = SecureMenuItem.Field
+                let existing = SecureMenuItem(itemID: "i1", title: "A", fields: [
+                    Field(label: "ID", value: "alice"), Field(label: "TOTP", value: "current", kind: .totp)
+                ])
+                let same = Transfer.restoring(SecureMenuItem(itemID: "i1", title: "A", fields: [
+                    Field(label: "ID", value: "bob"), Field(label: "TOTP", value: "current", kind: .totp)
+                ]), over: existing)
+                expect(same.fields.map(\.value)) == ["bob", "current"]
+                let different = Transfer.restoring(SecureMenuItem(itemID: "i1", title: "A", fields: [
+                    Field(label: "TOTP", value: "backup", kind: .totp)
+                ]), over: existing)
+                expect(different.fields.map(\.value)) == ["backup", "alice", "current"]
             }
 
             it("0 件のファイルでは何もしない") {

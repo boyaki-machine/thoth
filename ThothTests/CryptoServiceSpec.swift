@@ -3,6 +3,8 @@ import Nimble
 import Foundation
 @testable import Thoth
 
+// BDD スペックは多数の it ブロックを含み型本体が長くなるため型長ルールを緩める
+// swiftlint:disable:next type_body_length
 class CryptoServiceSpec: QuickSpec {
 
     private static let service = CryptoService()
@@ -70,6 +72,35 @@ class CryptoServiceSpec: QuickSpec {
                 expect(try? decryptSync(encrypted, to: decrypted, password: "pass1234").get()) != nil
                 let restored = try! String(contentsOf: decrypted, encoding: .utf8)
                 expect(restored) == "top secret content 日本語もOK"
+            }
+
+            it("Keeps the decrypted plaintext private and carries over the quarantine attribute") {
+                let original = makeFile(named: "a.txt", contents: "secret")
+                let encrypted = workDirectory.appendingPathComponent("a.txt.enc")
+                let decrypted = workDirectory.appendingPathComponent("b.txt")
+                expect(try? encryptSync(original, to: encrypted, password: "pass1234").get()) != nil
+                let quarantine = Array("0083;00000000;Test;".utf8)
+                expect(setxattr(encrypted.path, "com.apple.quarantine", quarantine, quarantine.count, 0, 0)) == 0
+                expect(try? decryptSync(encrypted, to: decrypted, password: "pass1234").get()) != nil
+                let attributes = try? FileManager.default.attributesOfItem(atPath: decrypted.path)
+                expect((attributes?[.posixPermissions] as? NSNumber)?.intValue) == 0o600
+                expect(getxattr(decrypted.path, "com.apple.quarantine", nil, 0, 0, 0)) > 0
+                expect(getxattr(original.path, "com.apple.quarantine", nil, 0, 0, 0)) < 0
+            }
+
+            it("Removes only the work folders left by an earlier launch") {
+                func makeFolder(_ name: String) -> URL {
+                    let url = workDirectory.appendingPathComponent(name, isDirectory: true)
+                    try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+                    return url
+                }
+                let stale = makeFolder("clipy-crypto-\(UUID().uuidString)")
+                let unrelated = makeFolder("clipy-crypto-test-\(UUID().uuidString)")
+                CryptoService.removeStaleWorkDirectories(in: workDirectory, createdBefore: Date(timeIntervalSinceNow: -60))
+                expect(FileManager.default.fileExists(atPath: stale.path)) == true
+                CryptoService.removeStaleWorkDirectories(in: workDirectory, createdBefore: Date(timeIntervalSinceNow: 60))
+                expect(FileManager.default.fileExists(atPath: stale.path)) == false
+                expect(FileManager.default.fileExists(atPath: unrelated.path)) == true
             }
 
             it("Fails to decrypt with a wrong password") {

@@ -45,7 +45,7 @@ final class SecureHistoryEntryView: NSView {
 
     // 表示内容をユニットテストから検証できるよう internal にしている
     let timestampField = NSTextField(labelWithString: "")
-    let valueField = NSTextField(labelWithString: "")
+    let valueField = ConcealingTextField(labelWithString: "")
     let revealButton = NSButton()
     let copyButton = NSButton()
 
@@ -132,8 +132,10 @@ final class SecureHistoryEntryView: NSView {
 
         // 履歴は読み取り専用。選択とコピーはできるが編集はさせない
         valueField.isSelectable = true
+        valueField.concealsCopy = isPassword
         valueField.isEditable = false
         valueField.lineBreakMode = .byTruncatingTail
+        valueField.setContentHuggingPriority(.init(1), for: .horizontal)
         valueField.font = .monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
         valueField.translatesAutoresizingMaskIntoConstraints = false
         addSubview(valueField)
@@ -183,6 +185,8 @@ final class SecureHistoryEntryView: NSView {
         let stack = NSStackView(views: buttons)
         stack.orientation = .horizontal
         stack.spacing = 2
+        // 余った幅は値が受け持つ（行のボタン列と同じ）
+        stack.setHuggingPriority(.required, for: .horizontal)
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
         return stack

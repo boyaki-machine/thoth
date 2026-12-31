@@ -3,20 +3,32 @@ import Cocoa
 final class CPYTOTPImportViewController: NSViewController {
     var onImport: ((String) -> Void)?
     private let inputField = NSTextField()
-    private let statusLabel = NSTextField(labelWithString: "")
+    private let statusLabel = DialogLayout.note()
+    private let cancelButton = NSButton()
+    private lazy var hintController = ShortcutHintController { [weak self] in
+        self.map { [ShortcutHint($0.cancelButton, "Esc")] } ?? []
+    }
 
     override func loadView() {
-        view = NSView(frame: NSRect(x: 0, y: 0, width: 470, height: 210))
+        view = NSView()
         setupUI()
     }
 
     override func viewDidAppear() {
         super.viewDidAppear()
+        // 入力欄に出る URI には、コードを作る鍵がそのまま入っている
+        view.window?.sharingType = .none
+        hintController.attach(to: view.window)
         view.window?.makeFirstResponder(inputField)
         if inputField.stringValue.isEmpty, let value = QRDecodeService.otpAuthFromClipboard() {
             inputField.stringValue = value
             showStatus(L10n.totpImportedFromClipboard, isError: false)
         }
+    }
+
+    override func viewWillDisappear() {
+        super.viewWillDisappear()
+        hintController.detach()
     }
 
     override func cancelOperation(_ sender: Any?) {
@@ -63,63 +75,40 @@ final class CPYTOTPImportViewController: NSViewController {
     private func showStatus(_ text: String, isError: Bool) {
         statusLabel.stringValue = text
         statusLabel.textColor = isError ? .systemRed : .secondaryLabelColor
+        statusLabel.isHidden = text.isEmpty
+        resizeWindowToFitContent()
     }
 }
 
 fileprivate extension CPYTOTPImportViewController {
     func setupUI() {
         let titleLabel = NSTextField(labelWithString: L10n.totpImportTitle)
-        titleLabel.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
-        titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(titleLabel)
-
-        let descLabel = NSTextField(wrappingLabelWithString: L10n.totpImportDescription)
-        descLabel.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-        descLabel.textColor = .secondaryLabelColor
-        descLabel.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(descLabel)
-
+        titleLabel.font = .systemFont(ofSize: NSFont.systemFontSize, weight: .semibold)
+        let descriptionLabel = DialogLayout.note(L10n.totpImportDescription)
         inputField.placeholderString = L10n.totpImportPlaceholder
-        inputField.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(inputField)
+        inputField.limitToRomanInput()
+        inputField.lineBreakMode = .byTruncatingTail
+        statusLabel.isHidden = true
 
         let pasteButton = NSButton(title: L10n.totpFromClipboard, target: self, action: #selector(pasteFromClipboard))
         let captureButton = NSButton(title: L10n.totpReadQROnScreen, target: self, action: #selector(captureQR))
-        let cancelButton = NSButton(title: L10n.cancel, target: self, action: #selector(cancelAction))
-        let addButton = NSButton(title: L10n.add, target: self, action: #selector(addAction))
-        addButton.keyEquivalent = "\r"
+        cancelButton.title = L10n.cancel
         cancelButton.keyEquivalent = "\u{1B}"
-        [pasteButton, captureButton, cancelButton, addButton].forEach {
-            $0.bezelStyle = .rounded
-            $0.translatesAutoresizingMaskIntoConstraints = false
-            view.addSubview($0)
-        }
+        cancelButton.toolTip = "Esc"
+        cancelButton.target = self
+        cancelButton.action = #selector(cancelAction)
+        [pasteButton, captureButton, cancelButton].forEach { $0.bezelStyle = .rounded }
+        let addButton = PrimaryActionButton()
+        addButton.configure(title: L10n.add, key: "⏎")
+        addButton.keyEquivalent = "\r"
+        addButton.target = self
+        addButton.action = #selector(addAction)
 
-        statusLabel.lineBreakMode = .byTruncatingTail
-        statusLabel.textColor = .secondaryLabelColor
-        statusLabel.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(statusLabel)
-
-        NSLayoutConstraint.activate([
-            titleLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 20),
-            titleLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            descLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 8),
-            descLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            descLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            inputField.topAnchor.constraint(equalTo: descLabel.bottomAnchor, constant: 12),
-            inputField.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            inputField.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            pasteButton.topAnchor.constraint(equalTo: inputField.bottomAnchor, constant: 10),
-            pasteButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            captureButton.centerYAnchor.constraint(equalTo: pasteButton.centerYAnchor),
-            captureButton.leadingAnchor.constraint(equalTo: pasteButton.trailingAnchor, constant: 8),
-            statusLabel.topAnchor.constraint(equalTo: pasteButton.bottomAnchor, constant: 12),
-            statusLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            statusLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            addButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -16),
-            addButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            cancelButton.bottomAnchor.constraint(equalTo: addButton.bottomAnchor),
-            cancelButton.trailingAnchor.constraint(equalTo: addButton.leadingAnchor, constant: -8)
-        ])
+        DialogLayout.fill(view, with: [
+            titleLabel, descriptionLabel, inputField,
+            DialogLayout.row([pasteButton, captureButton, DialogLayout.spacer()]),
+            statusLabel,
+            DialogLayout.footer([DialogLayout.spacer(), cancelButton, addButton])
+        ], width: 470)
     }
 }

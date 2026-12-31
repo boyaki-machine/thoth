@@ -23,7 +23,7 @@ import RxSwift
 ///
 /// ## 構成ファイル
 /// - MenuManager.swift: 状態・バインディング・共通ヘルパー
-/// - MenuManager+MenuBuilding.swift: メニュー項目の構築・vim キー CGEvent tap
+/// - MenuManager+MenuBuilding.swift: メニュー項目の構築・メニューの開閉
 /// - MenuManager+Popup.swift: ポップアップ表示・セキュアメニュー・セキュア出力
 final class MenuManager: NSObject {
 
@@ -49,10 +49,7 @@ final class MenuManager: NSObject {
     // 保存層（履歴・スニペット）の変更通知のオブザーバー
     fileprivate var libraryObserver: NSObjectProtocol?
     // Vim key navigation
-    var vimKeyEventTap: CFMachPort?
-    var vimKeyRunLoopSource: CFRunLoopSource?
-    // メニューが開いている間だけ true にする（CGEvent tap コールバックから参照）
-    static var menuIsOpen = false
+    let menuKeyTap: MenuKeyTap
     // ネストしたメニュー（サブメニューなど）の開閉を正確に追跡するカウンター
     var openMenuCount = 0
     // 認証〜パネル表示の間の再入を防ぐフラグ
@@ -66,6 +63,7 @@ final class MenuManager: NSObject {
     // 履歴検索パネル（履歴メニューの「検索...」/ "/" キーから開く）
     var historyPickerPanel: CPYHistoryPickerPanel?
     var historyPickerCloseObserver: NSObjectProtocol?
+    private var screenLockObserver: ScreenLockObserver?
 
     // MARK: - Enum Values
     enum StatusType: Int {
@@ -73,7 +71,8 @@ final class MenuManager: NSObject {
     }
 
     // MARK: - Initialize
-    override init() {
+    init(menuKeyTap: MenuKeyTap = MenuKeyTap()) {
+        self.menuKeyTap = menuKeyTap
         super.init()
         folderIcon.isTemplate = true
         folderIcon.size = NSSize(width: 15, height: 13)
@@ -85,8 +84,12 @@ final class MenuManager: NSObject {
     /// 起動直後に呼んでメニューバーへのアイコン表示を最速にする
     func setup() {
         snippetMenu.delegate = self
+        // ID やコピー履歴が見えたまま離席しないように、画面ロックで閉じる
+        screenLockObserver = ScreenLockObserver { [weak self] in
+            self?.dismissSecurePicker()
+            self?.dismissHistoryPicker()
+        }
         bind()
-        setupVimKeyEventTap()
     }
 
     /// 保存層の変更通知（履歴・スニペット）の監視を開始する。
@@ -181,7 +184,7 @@ extension MenuManager {
         // メイン・履歴・セキュアは NSMenu ではなくパネルで表示するので、構築するものは無い
         guard type == .snippet else { return }
         snippetMenu.removeAllItems()
-        addSnippetItems(snippetMenu, separateMenu: false)
+        addSnippetItems(snippetMenu)
     }
 
     func menuItemTitle(_ title: String, listNumber: NSInteger, isMarkWithNumber: Bool) -> String {

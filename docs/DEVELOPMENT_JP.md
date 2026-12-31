@@ -25,7 +25,7 @@ macOS 15.0 を最低要件としているのは、Apple のセキュリティ更
 |---|---|
 | macOS | 27 系（Apple Silicon） |
 | Xcode | 27 系（27.0 で確認） |
-| Swift | 5.3（プロジェクト設定の Swift バージョン） |
+| Swift | 5.0（プロジェクト設定の Swift バージョン） |
 | SwiftLint / SwiftGen / BartyCrouch | 0.65.1 / 6.6.3 / 4.15.0（`scripts/tool.sh` が取得。別途のインストールは不要） |
 
 ### 主要ライブラリ（Swift Package Manager）
@@ -40,7 +40,7 @@ macOS 15.0 を最低要件としているのは、Apple のセキュリティ更
 | SwiftHEXColors | HEX カラープレビュー |
 | Quick / Nimble | ユニットテスト（BDD スタイル） |
 
-開発ツール（SwiftLint / SwiftGen / BartyCrouch）はパッケージではなく、`scripts/tool.sh` が公式リリースの zip を版と SHA-256 を固定して取得し、`.tools/`（git 管理外）に置きます。用途はコード規約・コード生成（L10n / アセット）・XIB の文言の同期（BartyCrouch の設定は `.bartycrouch.toml`）です。
+開発ツール（SwiftLint / SwiftGen / BartyCrouch）はパッケージではなく、`scripts/tool.sh` が公式リリースの zip を版と SHA-256 を固定して取得し、`.tools/`（git 管理外）に置きます。用途はコード規約・コード生成（L10n / アセット）・`MainMenu.xib` の文言の同期（BartyCrouch の設定は `.bartycrouch.toml`）です。
 
 ### 依存ライブラリの管理
 
@@ -90,7 +90,7 @@ GitHub Actions のアクションは `.github/dependabot.yml` により Dependab
 │   │   │                            SecureMenuItem、SecureUserData
 │   │   ├── Preferences/             環境設定ウィンドウと各パネル
 │   │   ├── Services/                ビジネスロジック（下表参照）
-│   │   ├── Snippets/                スニペットエディタ（レガシー NIB ベース）
+│   │   ├── Snippets/                スニペットの編集画面
 │   │   ├── Utility/                 CPYUtilities / ClipDataStore / ClipThumbnail /
 │   │   │                            保存層（LibraryStore / SwiftDataLibraryStore /
 │   │   │                            FieldCipher / LibraryProvider / LibraryMigrator）
@@ -98,14 +98,17 @@ GitHub Actions のアクションは `.github/dependabot.yml` により Dependab
 │   │       │                        セキュアピッカー等）
 │   │       └── SecureInfo/          セキュア情報確認ウィンドウ（2 ペイン）
 │   ├── Resources/                   *.lproj（ローカライズ）、画像アセット
-│   ├── Generated/                   SwiftGen 生成ファイル（L10n / Asset / Colors）
+│   ├── Xibs/                        MainMenu.xib
+│   ├── Generated/                   SwiftGen 生成ファイル（L10n / Asset）
 │   └── Supporting Files/            Info.plist など
 ├── ThothTests/                      ユニットテスト（Quick + Nimble）
 ├── Packages/LetsMove/               LetsMove を取り込んだローカルパッケージ
+├── Makefile                         make dmg（署名・公証済みの配布用 DMG の作成）
 ├── scripts/                         tool.sh（開発ツールの実行）、update-acknowledgements.swift
 │                                    （ライセンス一覧の生成）、make_dmg.sh（配布用 DMG の作成）、
 │                                    make-dmg-background.swift（DMG のウィンドウ背景の描画）
 ├── NOTICE                           サードパーティライセンス一覧（Acknowledgements.md と同じ内容）
+├── swiftgen.yml                     SwiftGen の設定
 ├── .swiftlint.yml                   コード規約設定
 ├── README_JP.md                     利用者向け説明
 └── docs/
@@ -125,7 +128,11 @@ GitHub Actions のアクションは `.github/dependabot.yml` により Dependab
 | `ScreenshotWatcher` | ベータ機能「スクリーンショットを履歴に保存」。保存先フォルダを FSEvents で見張り、拡張属性 `kMDItemIsScreenCapture` でスクリーンショットを判定する（Spotlight を使わない） |
 | `SecureMenuService` | セキュアアイテム・指紋パスワードのキーチェーン管理と生体認証 |
 | `SecureItemSearch` | セキュアアイテムの絞り込み（確認ウィンドウと選択パネルで共通の検索条件） |
-| `SecureItemsTransfer` | セキュアアイテムの JSON インポート／エクスポート |
+| `SecureVault` / `SecureEnclaveKeyProvider` / `RecoveryKey` | Secure Enclave での保護の保存形式・Mac の鍵・回復キー（切り替えは `SecureMenuService+Vault.swift`） |
+| `SecureItemsTransfer` | セキュアアイテムのインポート／エクスポート（パスワードで暗号化した JSON） |
+| `OnePasswordImporter` / `OnePasswordItemBuilder` | 1Password の書き出しファイル（1PUX）の読み替え |
+| `SecureAttachmentStore` | 添付ファイルの本体の暗号化保存・保存先の変更・パスワードの変更 |
+| `ZipArchiveReader` | ZIP の読み取り（ディスクに展開しない） |
 | `ClipFullTextIndexer` | 履歴の全文検索インデックスと検索フィルタ |
 | `CryptoPasswordQRCodec` | 指紋パスワードの QR エンコード／デコード |
 | `CryptoService` | ファイル・フォルダの暗号化 / 復号（インプロセス実装） |
@@ -135,7 +142,7 @@ GitHub Actions のアクションは `.github/dependabot.yml` により Dependab
 | `HotKeyService` | グローバルホットキーの登録 |
 | `DataCleanService` | 履歴の定期クリーンアップ（上限超過・孤児ファイル削除） |
 | `ExcludeAppService` | 除外アプリケーションの管理 |
-| `AccessibilityService` | アクセシビリティ権限の確認・誘導 |
+| `AccessibilityService` | 貼り付けの権限の確認・案内（表示は `PermissionGuidePanel`、文言は `PermissionGuide`） |
 | `LoginItemService` | ログイン項目（ログイン時の自動起動）を設定値に揃える（`SMAppService`。揃っていれば何もしない。システム設定で利用者がオフにした項目は上書きしない） |
 | `CodeSignService` | 起動時の自己署名安定化（後述） |
 
@@ -179,28 +186,31 @@ SKIP_SWIFTLINT=1 xcodebuild -project Thoth.xcodeproj -scheme Thoth \
 | 暗号化（保存層） | `FieldCipherSpec`（鍵の導出・暗号文の形式・改ざんと取り違えの検出。固定値は Swift の実装とは独立に計算） |
 | 起動時の判断 | `LibraryMigrationSpec`（ストアの作成と照合・起動時の判断・移行済みなら旧 Realm のファイルを消し、未移行なら残すこと）、`LibraryUnavailableSpec`（暗号鍵が使えないときの扱い） |
 | サムネイル | `ClipThumbnailSpec`（実際に縮小されること・保存層との出し入れ・移行後の作り直し） |
-| セキュアアイテム | `SecureMenuServiceSpec`、`SecureItemsTransferSpec`（インポート／エクスポート）、`SecureItemSearchSpec`（絞り込みの共通条件・確認ウィンドウと選択パネルの一致） |
+| セキュアアイテム | `SecureMenuServiceSpec`、`SecureItemsTransferSpec`（インポート／エクスポート）、`OnePasswordImporterSpec` / `OnePasswordImportFlowSpec` / `ZipArchiveReaderSpec`（1Password からの取り込み）、`SecureItemSearchSpec`（絞り込みの共通条件・確認ウィンドウと選択パネルの一致）、`SecureVaultSpec` / `SecureVaultServiceSpec` / `RecoveryKeyPromptSpec`（Secure Enclave での保護: 形式・切り替え・復旧・シート） |
 | セキュアアイテム選択パネル | `CPYSecurePickerPanelSpec`（絞り込み・行構成・サブパネル・ページング・`s` キーの導線） |
 | 履歴パネル | `CPYHistoryPickerPanelSpec`（行構造・設定連動・サブパネルのキー操作）、`ClipFullTextIndexerSpec`（全文検索インデックスと検索フィルタ） |
-| 環境設定ウィンドウ | `PreferencesLayoutSpec`（全タブの配置: 部品がはみ出さない・重ならない・文字が収まる。Xib の翻訳は全言語）、`CPYPreferencesWindowControllerSpec`（Esc の閉じる判定）、`CPYVersionPreferenceViewControllerSpec`（バージョンタブのレイアウト不変条件）、`CPYUpdatesPreferenceViewControllerSpec`（ライセンスボタンが全言語で見切れない） |
+| 環境設定ウィンドウ | `PreferencesLayoutSpec`（全項目・全言語の配置: 部品がはみ出さない・重ならない・文字が収まる）、`CPYPreferencesWindowControllerSpec`（キー割り当て・設定の読み書き） |
+| スニペットの編集 | `SnippetEditorSpec`（キー割り当て・入力の保存先・フォルダとスニペットの切り替え） |
+| キーの案内 | `ShortcutHintSpec`（⌘ を押している間だけ出す札の位置と出し方） |
 | 履歴からの除外 | `ClipboardConcealSpec`（秘匿マーカー）、`ExcludeAppServiceSpec`（除外アプリ判定・永続化） |
-| セキュア情報ウィンドウ | `SecureInfoEditorSpec`（一覧の絞り込み・編集状態）、`SecureInfoViewSpec`（行の表示・編集可否）、`SecureInfoCommitFlowSpec`（実 Keychain を通した保存フロー）、`SecureInfoKeyActionSpec`（キー割り当て）、`SecureInfoUndoSpec` / `SecureInfoUndoFlowSpec`（取り消し）、`SecureFieldRowInteractionSpec`（削除ボタンの分離・右クリックメニュー）、`SecureInfoDragReorderSpec`（ドラッグ&ドロップ並べ替え）、`SecureInfoActionMenuSpec`（⚙ メニュー・閉じるボタン）、`SecureInfoHistorySpec`（変更履歴の参照）、`SecureFieldRowLifecycleSpec`（捨てた行の書き戻し防止） |
+| セキュア情報ウィンドウ | `SecureInfoEditorSpec`（一覧の絞り込み・編集状態）、`SecureInfoViewSpec`（行の表示・編集可否）、`SecureInfoCommitFlowSpec`（実 Keychain を通した保存フロー）、`SecureInfoKeyActionSpec`（キー割り当て）、`SecureInfoUndoSpec` / `SecureInfoUndoFlowSpec`（取り消し）、`SecureFieldRowInteractionSpec`（行の配置・並べ替えの掴み手・⋯ / 右クリックのメニュー）、`SecureInfoDragReorderSpec`（ドラッグ&ドロップ並べ替え）、`SecureInfoActionMenuSpec`（上部の操作）、`SecureAttachmentSpec` / `SecureAttachmentStoreSpec` / `SecureAttachmentFlowSpec`（添付ファイル: 保存形式・本体の置き場所・画面の流れと設定）、`SecureInfoHistorySpec`（変更履歴の参照）、`SecureFieldRowLifecycleSpec`（捨てた行の書き戻し防止） |
 | TOTP | `TOTPServiceSpec`、`TOTPRegistrationFlowSpec`、`PasteServiceTOTPSpec` |
-| 暗号化 | `CryptoServiceSpec`、`ClipDataStoreSpec`、`CryptoPasswordQRCodecSpec`（指紋パスワードの QR 共有） |
+| 暗号化 | `CryptoServiceSpec`、`CryptoServiceDataSpec`（ファイルを介さない暗号化・反復回数の互換）、`ClipDataStoreSpec`、`CryptoPasswordQRCodecSpec`（指紋パスワードの QR 共有）、`CryptoWindowSpec`（暗号化画面の入力の規則・キー・完了の表示）、`PasswordTransferSpec`（パスワード生成・指紋パスワード管理の伏せ字と、QR コードの自動消去） |
 | 依存ライブラリ | `AcknowledgementsSpec`（同梱するライセンス一覧が `Package.resolved` と食い違っていないこと・`NOTICE` と同じであること・Clipy / ClipMenu の表示を含むこと）、`LetsMoveBundleSpec`（LetsMove が翻訳をモジュール用のバンドルから読むこと） |
+| 選択パネルの出し方・保存先 | `PickerPanelPresentationSpec`（パネルは Thoth を前面にせずに表示でき、キー入力を受け取れること）、`StorageSeparationSpec`（Debug 版がリリース版のデータに触れないこと・リリース版の保存先の名前が変わらないこと） |
 | その他 | `DebugLogSpec`（デバッグ情報はオンのときだけ・文字列を持たない出来事だけを記録する・権限・削除）、`HotKeyServiceSpec`、`PasswordGenerateServiceSpec`、`LoginItemServiceSpec`（ログイン項目の同期判定） |
 
 特定スペックだけ実行する場合は `-only-testing:ThothTests/CryptoServiceSpec` のように指定できます。
 
 ### 利用者の環境での調査（デバッグ情報）
 
-貼り付け先への前面化・⌘V の送出・セキュアメニューの表示（ホットキー → 認証 → パネル）は、手元では再現しにくい不具合が出やすい流れです。その各段階を、**利用者が環境設定 > ベータ機能 >「デバッグ情報を保存する」をオンにしたときだけ** `DebugLog`（`Thoth/Sources/Utility/DebugLog.swift`）が `~/Library/Logs/Thoth/debug.log` に記録します。調べるときは、利用者にこれをオンにして再現してもらい、ファイルを見せてもらいます（設定画面の「表示」で Finder に出ます）。
+貼り付け先への前面化・⌘V の送出・メニューの表示（ホットキー → 認証 → パネル）は、手元では再現しにくい不具合が出やすい流れです。その各段階を、**利用者が環境設定 > ベータ機能 >「デバッグ情報を保存する」をオンにしたときだけ** `DebugLog`（`Thoth/Sources/Utility/DebugLog.swift`）が `~/Library/Logs/Thoth/debug.log` に記録します。調べるときは、利用者にこれをオンにして再現してもらい、ファイルを見せてもらいます（設定画面の「表示」で Finder に出ます）。
 
 セキュアな情報を扱う OSS として、利用者が知らないうちに行動を記録しないための約束です。
 
 - **既定はオフ。オフの間は何も書かない**（ファイルにも macOS の統合ログにも）。オフに戻すと保存済みのファイルを消す（起動時にオフなら前回の残りも消す）
 - 書けるのは `DebugEvent` に挙げた出来事と、真偽値・数値・時刻だけ。**文字列を受け取るケースを作らない**ことで、コピーした内容・セキュアアイテムの値や項目名・使ったアプリの名前やバンドル ID が型の上で入り込めないようにしている（`DebugLogSpec` が、どのケースも文字列を持たないことを確かめる）
-- 何を保存し何を保存しないかは、チェックボックスの下にその場で書いてある
+- 何を保存し何を保存しないかは、スイッチの項目の説明にその場で書いてある
 - ファイルは本人だけが読める権限（フォルダ 0700・ファイル 0600）で、512KB を超えたら 1 世代だけ残して新しく始める
 
 ### 失敗したテストの読み方
@@ -236,7 +246,8 @@ SKIP_SWIFTLINT=1 xcodebuild -project Thoth.xcodeproj -scheme Thoth \
   （例: `SecureItemSearchSpec` の「画面間で条件が揃っていること」）。
 - **ファイル冒頭に、何を・どんな前提で確かめるスペックかを書く。** 共有状態（UserDefaults・キーチェーン・一時フォルダ）を使う場合は、その後始末の約束もここに書きます。
 - **新しいテストは「実装を意図的に戻すと落ちる」ことまで確認してから積む。** 何も検出しないテストが紛れ込むのを防ぎます。
-- **画面の配置は、座標の直値ではなく不変条件で確かめる。** 環境設定のタブは `PreferencesLayoutSpec` が「はみ出さない・重ならない・文字が収まる」をまとめて検査します。タブを足したら `CPYPreferencesWindowController.makeTabViewControllers()` に足すだけで対象になります。Xib の文言を訳したら、その言語で枠に収まるかもここで分かります（収まらないときは枠を広げるか、訳を短くする）。
+- **画面の配置は、座標の直値ではなく不変条件で確かめる。** 環境設定は `PreferencesLayoutSpec` が「はみ出さない・重ならない・文字が収まる」を全言語でまとめて検査します。項目は `PreferencePane` に足すだけで対象になります。訳が収まらないときは枠を広げるか、訳を短くします。
+- **ウィンドウは Xib ではなくコードと制約で組む。** 残っている Xib は `MainMenu.xib` だけです。文言は `Localizable.strings` に 7 言語そろえて足します。
 
 ---
 
@@ -298,7 +309,7 @@ scripts/tool.sh swiftlint   # プロジェクトのルートで実行
 
 ### 4-3. ビルド（デバッグ / リリース）
 
-リントはビルド時に実行されます。CLI ビルドを速くしたい場合は `SKIP_SWIFTLINT=1` を付けてスキップできます。SwiftGen（`Thoth/Generated/` の生成）と BartyCrouch（XIB の文言の同期）もビルドのたびにコンパイルより前に走ります。
+リントはビルド時に実行されます。CLI ビルドを速くしたい場合は `SKIP_SWIFTLINT=1` を付けてスキップできます。SwiftGen（`Thoth/Generated/` の生成）と BartyCrouch（`MainMenu.xib` の文言の同期）もビルドのたびにコンパイルより前に走ります。
 
 ```bash
 # クリーン（必要に応じて）
@@ -340,12 +351,39 @@ cp -R build/DerivedData/Build/Products/Release/Thoth.app /Applications/
 
 > **古いアプリを消してから複製する理由:** `cp -R` は既存の `Thoth.app` を置き換えず、中身を混ぜ合わせます。v1.5.0 以前（CocoaPods）の `Thoth.app` には今は使わないフレームワークが `Contents/Frameworks/` に入っているため、それが残ってアプリの署名が壊れます。アプリを削除しても、履歴・スニペット・セキュアアイテム（`~/Library/Application Support/`・キーチェーン）は消えません。
 
-### 4-4. 配布用 DMG の作成（自分・身内用）
+#### 普段使っている Thoth と並べて Debug 版を動かす
+
+Debug 版は、普段使っているリリース版のデータに触れません。保存先はすべて別です（キーチェーンとログの名前は `Constants.Storage`、ほかはバンドル ID で分かれる）。
+
+単体で起動するときは、`ENABLE_DEBUG_DYLIB=NO` を付けてビルドします。付けないと本体が `Thoth.debug.dylib` に分かれ、初回起動時の再署名の後、macOS がその読み込みを拒んで起動できなくなります。
+
+```bash
+SKIP_SWIFTLINT=1 xcodebuild -project Thoth.xcodeproj -scheme Thoth -configuration Debug build \
+  -derivedDataPath build/DerivedData-trial ENABLE_DEBUG_DYLIB=NO
+open build/DerivedData-trial/Build/Products/Debug/Thoth.app
+```
+
+| 保存先 | リリース版 | Debug 版 |
+|---|---|---|
+| 設定（UserDefaults） | `io.github.boyaki-machine.Thoth` | `io.github.boyaki-machine.Thoth.debug` |
+| 履歴・スニペット（`~/Library/Application Support/`） | `io.github.boyaki-machine.Thoth`・`Thoth` | `io.github.boyaki-machine.Thoth.debug`・`ThothDEBUG` |
+| セキュア情報・暗号鍵（キーチェーンのサービス名） | `io.github.boyaki-machine.Thoth.SecureMenu`・`.Database` | `io.github.boyaki-machine.Thoth.debug.SecureMenu`・`.Database` |
+| デバッグ情報（`~/Library/Logs/`） | `Thoth` | `ThothDEBUG` |
+
+次のものは共有されます。
+
+- **クリップボードとホットキー**。両方を起動していると、コピーした内容は両方の履歴に残り、同じホットキーで両方が反応します。試すときはリリース版を終了しておきます。
+- **署名用の証明書「Thoth Local Signing」**。同じものを使い回します。キーチェーンの項目は「バンドル ID + 証明書」で守られるので、Debug 版からリリース版の項目を確認なしに読めるようにはなりません。
+
+貼り付けの権限（macOS 27.3 以降は「システムとアプリの保護の上書き」、それより前は「アクセシビリティ」）は、Debug 版にも別に必要です。
+
+### 4-4. 配布用 DMG の作成
 
 Release ビルドと DMG 化を 1 コマンドで行うスクリプトを用意しています。
 
 ```bash
-./scripts/make_dmg.sh
+make dmg                # 配布用: Developer ID 署名 + 公証 + Gatekeeper の判定の確認
+./scripts/make_dmg.sh   # 自分・身内用: ad-hoc 署名（証明書が要らない）
 ```
 
 **動作内容:**
@@ -361,36 +399,71 @@ Release ビルドと DMG 化を 1 コマンドで行うスクリプトを用意�
 
 **出力先:** `build/Thoth-<version>.dmg`（バージョンは `Info.plist` の `CFBundleShortVersionString` から自動取得。`build/` は `.gitignore` 済みのためコミットされない）
 
-**リリース日について:** バージョンタブに表示されるリリース日は、`main` に付けた
+**リリース日について:** 環境設定「Thoth について」に表示されるリリース日は、`main` に付けた
 バージョンタグ `v.<version>`（例: `v.1.5.1`）の付与日（注釈タグの tagger 日付）から自動的に決まる。
 `make_dmg.sh` がその日付を取得し、ビルド設定 `THOTH_RELEASE_DATE` として
 `Info.plist` の `ThothReleaseDate` に注入する（手動更新は不要）。そのため、
-**`develop` を `main` へマージしてタグを付けた後に** `make_dmg.sh` を実行すること。
+**`develop` を `main` へマージしてタグを付けた後に** DMG を作ること。
 タグの無い開発ビルドでは空になり、リリース日は表示されない。
 
 **実行条件:**
 
-- macOS + Xcode 本体（`xcodebuild`。4-0 の準備を済ませておく）。`hdiutil`・`osascript` は macOS 標準のため追加インストール不要
+- macOS + Xcode 本体（配布用は 27.3 以降。`xcodebuild`。4-0 の準備を済ませておく）。`hdiutil`・`osascript` は macOS 標準のため追加インストール不要
 - 初回はネットワーク接続（開発ツールを `.tools/` へ、Swift Package を `build/SourcePackages` へ取得する）
 - Apple Silicon (arm64) 専用ビルド
-- 署名は ad-hoc（Developer ID 署名・公証なし）
+- 署名は、`--developer-id` を付けなければ ad-hoc（公証なし）
 
 **利用方法:** 起動中の Thoth を終了してから、生成された DMG を開き、`Thoth.app` を `Applications` へドラッグする（既に入っている場合は「置き換える」を選ぶ。Finder の置き換えは古いアプリを丸ごと入れ替えるため、`cp -R` のような混ざりは起きない）。
 
-> **注意（配布先での初回起動）:** ad-hoc 署名のため Gatekeeper にブロックされる。
+#### Developer ID 署名と公証（`make dmg`）
+
+配布先の Mac で、Gatekeeper に止められずに起動できる DMG を作ります（中身は `make_dmg.sh --developer-id`）。上の手順に、次の 3 つが加わります。
+
+- `Thoth.app` と DMG に Developer ID で署名する（Hardened Runtime とエンタイトルメントを付ける）
+- DMG を Apple に送って公証を受け、結果を DMG に添付する
+- できあがった DMG をマウントし、DMG と中のアプリの署名、および Gatekeeper の判定（`spctl`。アプリは `Notarized Developer ID` であること）を確かめる
+
+途中で失敗したときは `build/Thoth-<version>.dmg` を作りません。
+
+**事前の準備（Mac ごとに一度だけ）:**
+
+1. Apple Developer Program に登録し、Xcode の Settings > Accounts > Manage Certificates で「Developer ID Application」の証明書を作る
+2. [Apple Account](https://account.apple.com/) で App 用パスワードを作る
+3. 公証の資格情報をキーチェーンに登録する。Apple Account・App 用パスワード・Team ID は対話式で入力する（コマンドの引数に書くと、シェルの履歴に残る）
+
+   ```bash
+   xcrun notarytool store-credentials thoth-notary
+   ```
+
+**設定（既定のままなら不要）:** リポジトリ直下の `Signing.local.xcconfig`（git 管理外）に書きます。同じ名前の環境変数があれば、そちらを優先します。
+
+```
+// 他のアプリの公証で登録済みのプロファイルを使う例（同じチームなら共用できる）
+THOTH_NOTARY_PROFILE = <プロファイル名>
+```
+
+| 設定 | 用途 |
+|---|---|
+| `THOTH_SIGN_IDENTITY` | 証明書の名前か SHA-1。Developer ID Application の証明書が複数あるときだけ指定する（`security find-identity -v -p codesigning` で確認） |
+| `THOTH_NOTARY_PROFILE` | 資格情報のプロファイル名。既定は `thoth-notary` |
+
+公証だけが失敗したときなどは、`make dmg DMG_OPTIONS=--dmg-only` で、ビルドを省いて署名からやり直せます。`make dmg DMG_OPTIONS=--skip-notarize` は公証を省きます（手元での確認用。Gatekeeper にブロックされるので配布しない）。
+
+> **証明書の名前について:** 個人で登録した場合、証明書の名前には開発者の氏名が入り、配布したアプリの署名から誰でも読めます。リポジトリには書かず、スクリプトも表示しません。
+
+> **自己署名の版から切り替えるとき:** アプリの署名が変わるため、利用者は初回だけキーチェーンの許可と貼り付けの権限の付与が必要です（「5. コード署名と貼り付けの権限」参照）。
+
+> **注意（ad-hoc 署名の DMG の、配布先での初回起動）:** ad-hoc 署名のため Gatekeeper にブロックされる。
 > 配布先の Mac で、右クリック →「開く」で初回のみ許可するか、次のコマンドで
 > 検疫属性を除去する:
 >
 > ```bash
 > xattr -dr com.apple.quarantine /Applications/Thoth.app
 > ```
->
-> 一般配布（他者の Mac で警告なく動かす）には Apple Developer Program による
-> Developer ID 署名 + 公証（notarization）が別途必要。
 
 ---
 
-## 5. コード署名とアクセシビリティ権限
+## 5. コード署名と貼り付けの権限
 
 ### 自動再署名（`CodeSignService`）
 
@@ -398,25 +471,45 @@ Release ビルドと DMG 化を 1 コマンドで行うスクリプトを用意�
 
 これを避けるため、アプリは起動時に自身の署名を確認し、デバイス固有の証明書「**Thoth Local Signing**」で自動的に再署名します。
 
-1. 起動時、自身がこの証明書で、Hardened Runtime 付きで署名済みかを確認（署名済みなら何もしない）
+1. 起動時、自身がこの証明書か Developer ID で、Hardened Runtime 付きで署名済みかを確認（署名済みなら何もしない）
 2. 未署名（ad-hoc）なら、ログインキーチェーンから証明書を探す（過去に生成済みなら再利用、なければ自己署名証明書を生成して保存。デバイスごとに一度だけ）
 3. 自身の `.app` バンドルを再署名し（`--options runtime` で Hardened Runtime を付け、`--preserve-metadata=entitlements` でビルド時のエンタイトルメントを引き継ぐ）、アプリを自動で再起動
 
 同一デバイスでは常に同じ証明書で署名されるため、バージョンが変わってもキーチェーン ACL が一致します。
 
+#### Developer ID 署名の配布版
+
+`make dmg` で作った版は再署名しません。Developer ID の指定要件（識別子 + Team ID）はバージョンや証明書の更新で変わらず、自己署名で上書きすると公証が無効になるためです。判定は証明書の名前ではなくコード要件で行います（`CodeSignService.developerIDRequirement`）。
+
+自己署名の版と Developer ID の版は、キーチェーンからは別のアプリに見えます。データは消えませんが、切り替えたときに次の操作が要ります。
+
+- **自己署名 → Developer ID:** 初回に、キーチェーンの項目ごとに macOS の許可ダイアログが出ます。ログインパスワードを入力して「常に許可」を選びます。拒否した場合も項目は上書きされず、起動し直すとまた許可できます。貼り付けの権限も付け直します。
+- **Developer ID → 自己署名（旧版に戻す）:** Developer ID の版が新しく作った項目で、同じダイアログが出ます。自己署名の版が作った項目は、そのまま読めます。
+
 注意事項:
 
 - デバイスで**初回のみ** macOS の確認ダイアログ（証明書の信頼・署名鍵の使用許可）が出ることがあります。「常に許可」を選択してください。
-- 署名変更に伴い、初回の再署名後は**アクセシビリティ権限の再付与**が必要です（以後のバージョンアップでは不要）。
+- 署名変更に伴い、初回の再署名後は**貼り付けの権限の再付与**が必要です（以後のバージョンアップでは不要）。
 - 再署名を無効化するには `--thoth-skip-resign` 引数を付けて起動します。
-- **Hardened Runtime（v1.6.6〜）。** Hardened Runtime が無いと、同じユーザーの他のプロセスが `DYLD_INSERT_LIBRARIES` などで Thoth にコードを注入でき、注入されたコードは Thoth としてキーチェーンのセキュア情報を確認なしで読めてしまいます。そのためアプリのターゲットは `ENABLE_HARDENED_RUNTIME = YES`、Release は `CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO`（デバッガ接続を許す `get-task-allow` を入れない）にしています。エンタイトルメントは `Thoth/Supporting Files/Thoth.entitlements`（カメラだけ）。Hardened Runtime の下で新たに使う機能（Apple Events・マイクなど）を足すときは、ここに宣言を足します。v1.6.5 以前に再署名したアプリも、次の起動で付け直します。指定要件（識別子 + 証明書）は変わらないため、キーチェーンとアクセシビリティの許可はそのまま引き継がれます。
+- **Hardened Runtime（v1.6.6〜）。** Hardened Runtime が無いと、同じユーザーの他のプロセスが `DYLD_INSERT_LIBRARIES` などで Thoth にコードを注入でき、注入されたコードは Thoth としてキーチェーンのセキュア情報を確認なしで読めてしまいます。そのためアプリのターゲットは `ENABLE_HARDENED_RUNTIME = YES`、Release は `CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO`（デバッガ接続を許す `get-task-allow` を入れない）にしています。エンタイトルメントは `Thoth/Supporting Files/Thoth.entitlements`（カメラだけ）。Hardened Runtime の下で新たに使う機能（Apple Events・マイクなど）を足すときは、ここに宣言を足します。v1.6.5 以前に再署名したアプリも、次の起動で付け直します。指定要件（識別子 + 証明書）は変わらないため、キーチェーンと貼り付けの権限はそのまま引き継がれます。
 - いずれかの手順が失敗した場合は ad-hoc 署名のまま起動を続けます（ログは Console.app で `CodeSignService` を検索）。この場合、データベース・クリップの暗号化鍵の生成は次回の安定署名時まで保留されます（詳細は [DESIGN_JP.md](DESIGN_JP.md)）。
 
-### アクセシビリティ権限のエントリ増殖について
+### 貼り付けの権限（macOS 27.3 以降の「システムとアプリの保護の上書き」）
 
-macOS のアクセシビリティ（TCC）はアプリを「バンドル ID + 署名要件」で識別するため、ad-hoc 署名のままビルドを重ねると、システム設定の一覧に Thoth のエントリが増えます。
+macOS 27.3 で、支援技術以外のアプリの「アクセシビリティ」は「システムとアプリの保護の上書き」に変わり、全体の許可（システム保護を上書き）と、アプリ単位の許可（アプリを選択）を選べるようになりました。
 
-本アプリは再署名が**完了してから**アクセシビリティ確認を行うため（再署名前の ad-hoc バイナリは TCC に登録されない）、「Thoth Local Signing」で署名された状態で一度権限を許可すれば、以後のバージョンでも同じエントリが再利用されます。
+- `AXIsProcessTrusted()` は、**1 つでもアプリを許可していれば true** になります。貼り付けの前には、`kAXTrustedCheckOptionTargetBundleIdentifier` で貼り付け先を指定して調べます（`AccessibilityService.pastePermission(for:)`）。許可が無ければ送らずに案内を出します。
+- 「最初に尋ねる」のアプリでは、AX の問い合わせをきっかけに macOS が自分の確認を出します。拒否と区別する API は無いため、確認を出す OS のアプリ（`universalAccessAuthWarn`）のウィンドウの有無で判断し、出ていれば案内を重ねません。
+- 許可していないアプリの許可を `kAXTrustedCheckOptionPrompt` で求めても、macOS は確認を出しません（27.3.1 で確認）。そのため、案内では設定画面での手順を示します。
+- この定数は macOS 27.3 の SDK にしかありません。古い Xcode でもビルドできるよう `#if compiler(>=6.4.4)` で囲んでいますが、その場合は貼り付け先ごとの確認が入りません。**配布用のビルドには Xcode 27.3 以降を使ってください。**
+- 調査用のデバッグ情報（ベータ機能）には、許可の有無だけを記録します（アプリ名は記録しません）。
+- 27.3 は、この許可の利用をメニューバーに表示します。CGEvent tap は**無効にしていても、残っているだけで「アクセス中」**と数えられるため、スニペットメニューを開いている間だけ作ります（`MenuKeyTap`）。使い終わった後の「アクセスしました」という履歴は macOS が残すもので、アプリを終了しても残り、画面をロックすると消えます（記録は `Clearing the usage history: lock`）。アプリから消す方法は見つかっていません。発行元の記録は `log show --predicate 'process == "AXVisualSupportAgent"'` で見られます（27.3.1 で確認）。
+
+### 権限のエントリ増殖について
+
+macOS の権限の管理（TCC）はアプリを「バンドル ID + 署名要件」で識別するため、ad-hoc 署名のままビルドを重ねると、システム設定の一覧に Thoth のエントリが増えます。
+
+本アプリは再署名が**完了してから**権限の確認を行うため（再署名前の ad-hoc バイナリは TCC に登録されない）、「Thoth Local Signing」で署名された状態で一度権限を許可すれば、以後のバージョンでも同じエントリが再利用されます。
 
 過去のビルドで増えた古いエントリは自動では消せないため、一度だけ以下でリセットしてから、新しく起動した Thoth に権限を付与し直してください。
 

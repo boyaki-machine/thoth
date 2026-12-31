@@ -10,7 +10,9 @@ import Cocoa
 
 /// パネル（履歴・セキュアアイテム）で選んだ値を貼り付ける前に、貼り付け先のアプリを前面へ戻す。
 ///
-/// パネルを出すと Thoth がアクティブになるため、選択後は元のアプリへ戻してから ⌘V やキー入力を送る。
+/// 選択パネルは Thoth を前面にしないので、貼り付け先はふつう前面のまま。ただし表示中のキー入力は
+/// パネルが受け取っており、Thoth のウィンドウから開いたときや認証ダイアログを挟んだときは前面も
+/// 変わっていることがあるため、選択後は元のアプリへ戻ったのを確かめてから ⌘V やキー入力を送る。
 /// `activate` は非同期で、前面化が済む前に ⌘V を送ると Thoth 自身が受け取ってビープが鳴り、
 /// 貼り付けられない（戻るまでの時間はアプリや負荷で変わるため、固定の待ち時間では足りないことがある）。
 ///
@@ -37,6 +39,19 @@ enum CallerAppActivator {
     static func isReturnTarget(processIdentifier: pid_t, isTerminated: Bool,
                                ownProcessIdentifier: pid_t = ProcessInfo.processInfo.processIdentifier) -> Bool {
         return !isTerminated && processIdentifier != ownProcessIdentifier
+    }
+
+    /// Thoth 自身が最前面のアプリか。
+    ///
+    /// **`NSApp.isActive` では判定できない。** Thoth を前面にしない選択パネルでも、キー入力を受け取っている間は
+    /// `NSApp.isActive` が true になる（最前面のアプリは元のまま変わらない。実測）
+    static var isThothFrontmost: Bool {
+        return isThoth(processIdentifier: NSWorkspace.shared.frontmostApplication?.processIdentifier)
+    }
+
+    static func isThoth(processIdentifier: pid_t?,
+                        ownProcessIdentifier: pid_t = ProcessInfo.processInfo.processIdentifier) -> Bool {
+        return processIdentifier == ownProcessIdentifier
     }
 
     /// 戻す先のアプリが前面に来たか

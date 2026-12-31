@@ -87,6 +87,17 @@ class ClipDataStoreSpec: QuickSpec {
 
         describe("Plaintext sweep") {
 
+            it("Tells encrypted files apart by the first bytes only") {
+                let store = ClipDataStore(key: testKey)
+                _ = store.write(Data("x".utf8), toPath: path("sealed.data"))
+                try! Data("bplist00".utf8).write(to: URL(fileURLWithPath: path("plain.data")))
+                try! Data().write(to: URL(fileURLWithPath: path("empty.data")))
+                expect(ClipDataStore.isEncrypted(atPath: path("sealed.data"))) == true
+                expect(ClipDataStore.isEncrypted(atPath: path("plain.data"))) == false
+                expect(ClipDataStore.isEncrypted(atPath: path("empty.data"))) == false
+                expect(ClipDataStore.isEncrypted(atPath: path("missing.data"))) == false
+            }
+
             it("Encrypts existing plaintext .data files and skips encrypted ones") {
                 let store = ClipDataStore(key: testKey)
                 // 平文2つ + 暗号化済み1つ + 対象外拡張子1つ。

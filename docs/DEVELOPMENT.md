@@ -25,7 +25,7 @@ macOS 15.0 is the minimum requirement so that the app only runs on macOS version
 |---|---|
 | macOS | 27 series (Apple Silicon) |
 | Xcode | 27 series (verified with 27.0) |
-| Swift | 5.3 (the project's Swift version setting) |
+| Swift | 5.0 (the project's Swift version setting) |
 | SwiftLint / SwiftGen / BartyCrouch | 0.65.1 / 6.6.3 / 4.15.0 (fetched by `scripts/tool.sh`; no separate installation needed) |
 
 ### Main Libraries (Swift Package Manager)
@@ -40,7 +40,7 @@ macOS 15.0 is the minimum requirement so that the app only runs on macOS version
 | SwiftHEXColors | HEX color preview |
 | Quick / Nimble | Unit testing (BDD style) |
 
-The development tools (SwiftLint / SwiftGen / BartyCrouch) are not packages: `scripts/tool.sh` downloads the official release zips, pinned by version and SHA-256, into `.tools/` (not tracked by git). They handle code style, code generation (L10n / assets) and syncing XIB strings (BartyCrouch is configured in `.bartycrouch.toml`).
+The development tools (SwiftLint / SwiftGen / BartyCrouch) are not packages: `scripts/tool.sh` downloads the official release zips, pinned by version and SHA-256, into `.tools/` (not tracked by git). They handle code style, code generation (L10n / assets) and syncing the strings of `MainMenu.xib` (BartyCrouch is configured in `.bartycrouch.toml`).
 
 ### Managing Dependencies
 
@@ -90,7 +90,7 @@ The GitHub Actions used by the workflows are pinned to commit SHAs and updated b
 │   │   │                            SecureMenuItem, SecureUserData
 │   │   ├── Preferences/             Preferences window and its panels
 │   │   ├── Services/                Business logic (see table below)
-│   │   ├── Snippets/                Snippet editor (legacy NIB-based)
+│   │   ├── Snippets/                Snippet editor
 │   │   ├── Utility/                 CPYUtilities / ClipDataStore / ClipThumbnail /
 │   │   │                            storage layer (LibraryStore / SwiftDataLibraryStore /
 │   │   │                            FieldCipher / LibraryProvider / LibraryMigrator)
@@ -98,14 +98,17 @@ The GitHub Actions used by the workflows are pinned to commit SHAs and updated b
 │   │       │                        generation, secure picker, etc.)
 │   │       └── SecureInfo/          Secure Info window (two-pane)
 │   ├── Resources/                   *.lproj (localization), image assets
-│   ├── Generated/                   SwiftGen output (L10n / Asset / Colors)
+│   ├── Xibs/                        MainMenu.xib
+│   ├── Generated/                   SwiftGen output (L10n / Asset)
 │   └── Supporting Files/            Info.plist, etc.
 ├── ThothTests/                      Unit tests (Quick + Nimble)
 ├── Packages/LetsMove/               Local package vendoring LetsMove
+├── Makefile                         make dmg (builds the signed and notarized distribution DMG)
 ├── scripts/                         tool.sh (runs the development tools), update-acknowledgements.swift
 │                                    (generates the license list), make_dmg.sh (builds the distribution DMG),
 │                                    make-dmg-background.swift (draws the DMG window background)
 ├── NOTICE                           Third-party license list (same content as Acknowledgements.md)
+├── swiftgen.yml                     SwiftGen configuration
 ├── .swiftlint.yml                   Code style configuration
 ├── README.md                        User-facing overview
 └── docs/
@@ -122,10 +125,14 @@ Business logic is concentrated in the services layer. Stateful services are obta
 | `ClipService` | Monitors the clipboard (100 ms polling) and saves/deletes history |
 | `PasteService` | Paste operations (three paths: regular copy / concealed copy / direct keystroke). After pasting a secret, puts the clipboard back to its previous content (`PasteboardSnapshot`) |
 | `CallerAppActivator` | Before pasting a value chosen in a panel, brings the target app (the frontmost app when the hotkey was pressed) back to the front and sends only once it is confirmed frontmost |
-| `ScreenshotWatcher` | The "Save screenshots in history" beta feature. Watches the screenshot folder with FSEvents and identifies screenshots by the `kMDItemIsScreenCapture` extended attribute (no Spotlight) |
+| `ScreenshotWatcher` | The "Save screenshots to history" beta feature. Watches the screenshot folder with FSEvents and identifies screenshots by the `kMDItemIsScreenCapture` extended attribute (no Spotlight) |
 | `SecureMenuService` | Keychain management of secure items and the fingerprint password, plus biometric auth |
 | `SecureItemSearch` | Filtering of secure items (search rules shared by the Secure Info window and the picker panel) |
-| `SecureItemsTransfer` | JSON import / export of secure items |
+| `SecureVault` / `SecureEnclaveKeyProvider` / `RecoveryKey` | Storage format, Mac key and recovery key of the Secure Enclave protection (switching lives in `SecureMenuService+Vault.swift`) |
+| `SecureItemsTransfer` | Import / export of secure items (JSON encrypted with a password) |
+| `OnePasswordImporter` / `OnePasswordItemBuilder` | Conversion of 1Password export files (1PUX) |
+| `SecureAttachmentStore` | Encrypted storage of attached files, changing their location and password |
+| `ZipArchiveReader` | ZIP reading (without extracting to disk) |
 | `ClipFullTextIndexer` | Full-text index and search filter for the clip history |
 | `CryptoPasswordQRCodec` | QR encoding / decoding of the fingerprint password |
 | `CryptoService` | File/folder encryption and decryption (in-process implementation) |
@@ -135,7 +142,7 @@ Business logic is concentrated in the services layer. Stateful services are obta
 | `HotKeyService` | Global hotkey registration |
 | `DataCleanService` | Periodic history cleanup (over-limit / orphan file deletion) |
 | `ExcludeAppService` | Management of excluded applications |
-| `AccessibilityService` | Checks and guides accessibility permission |
+| `AccessibilityService` | Checks the pasting permission and guides the user (shown by `PermissionGuidePanel`, worded by `PermissionGuide`) |
 | `LoginItemService` | Keeps the login item (launch at login) in line with the setting via `SMAppService` (does nothing when already in line; never overrides an item the user turned off in System Settings) |
 | `CodeSignService` | Self-signature stabilization at launch (see below) |
 
@@ -179,28 +186,31 @@ Success is indicated by `** TEST SUCCEEDED **` at the end (or **Product → Test
 | Encryption (storage layer) | `FieldCipherSpec` (key derivation, ciphertext format, tamper and mix-up detection; pinned against values computed independently of the Swift implementation) |
 | Startup decisions | `LibraryMigrationSpec` (store creation and verification, startup decisions, deleting the old Realm files once migrated and keeping them otherwise), `LibraryUnavailableSpec` (behavior when the encryption key is unavailable) |
 | Thumbnails | `ClipThumbnailSpec` (actual downscaling, round-trip through the storage layer, regeneration after migration) |
-| Secure items | `SecureMenuServiceSpec`, `SecureItemsTransferSpec` (import / export), `SecureItemSearchSpec` (shared filtering rules; both screens agree) |
+| Secure items | `SecureMenuServiceSpec`, `SecureItemsTransferSpec` (import / export), `OnePasswordImporterSpec` / `OnePasswordImportFlowSpec` / `ZipArchiveReaderSpec` (import from 1Password), `SecureItemSearchSpec` (shared filtering rules; both screens agree), `SecureVaultSpec` / `SecureVaultServiceSpec` / `RecoveryKeyPromptSpec` (Secure Enclave protection: format, switching, recovery, sheets) |
 | Secure picker panel | `CPYSecurePickerPanelSpec` (filtering, row composition, sub-panel, paging, the `s` shortcut) |
 | History panel | `CPYHistoryPickerPanelSpec` (row structure / settings / sub-panel key handling), `ClipFullTextIndexerSpec` (full-text index and search filter) |
-| Preferences window | `PreferencesLayoutSpec` (layout of every tab: nothing sticks out, nothing overlaps, text fits; Xib translations in every language), `CPYPreferencesWindowControllerSpec` (Esc close decision), `CPYVersionPreferenceViewControllerSpec` (version tab layout invariants), `CPYUpdatesPreferenceViewControllerSpec` (the license button fits its title in every language) |
+| Preferences window | `PreferencesLayoutSpec` (layout of every section in every language: nothing sticks out, nothing overlaps, text fits), `CPYPreferencesWindowControllerSpec` (key mapping, reading and writing settings) |
+| Snippet editor | `SnippetEditorSpec` (key mapping, where edits are saved, switching between folders and snippets) |
+| Key hints | `ShortcutHintSpec` (position and visibility of the badges shown while ⌘ is held) |
 | History exclusion | `ClipboardConcealSpec` (concealed markers), `ExcludeAppServiceSpec` (excluded-app detection / persistence) |
-| Secure Info window | `SecureInfoEditorSpec` (list filtering / editing state), `SecureInfoViewSpec` (row rendering / editability), `SecureInfoCommitFlowSpec` (save flow through the real Keychain), `SecureInfoKeyActionSpec` (key mapping), `SecureInfoUndoSpec` / `SecureInfoUndoFlowSpec` (undo), `SecureFieldRowInteractionSpec` (delete-button separation / context menu), `SecureInfoDragReorderSpec` (drag-and-drop reordering), `SecureInfoActionMenuSpec` (⚙ menu / close button), `SecureInfoHistorySpec` (value history), `SecureFieldRowLifecycleSpec` (stale-row write-back guard) |
+| Secure Info window | `SecureInfoEditorSpec` (list filtering / editing state), `SecureInfoViewSpec` (row rendering / editability), `SecureInfoCommitFlowSpec` (save flow through the real Keychain), `SecureInfoKeyActionSpec` (key mapping), `SecureInfoUndoSpec` / `SecureInfoUndoFlowSpec` (undo), `SecureFieldRowInteractionSpec` (row layout / reorder grip / the ⋯ and context menu), `SecureInfoDragReorderSpec` (drag-and-drop reordering), `SecureInfoActionMenuSpec` (actions at the top), `SecureAttachmentSpec` / `SecureAttachmentStoreSpec` / `SecureAttachmentFlowSpec` (attachments: format, storage, window flow and settings), `SecureInfoHistorySpec` (value history), `SecureFieldRowLifecycleSpec` (stale-row write-back guard) |
 | TOTP | `TOTPServiceSpec`, `TOTPRegistrationFlowSpec`, `PasteServiceTOTPSpec` |
-| Encryption | `CryptoServiceSpec`, `ClipDataStoreSpec`, `CryptoPasswordQRCodecSpec` (fingerprint-password QR sharing) |
+| Encryption | `CryptoServiceSpec`, `CryptoServiceDataSpec` (in-memory encryption, iteration-count compatibility), `ClipDataStoreSpec`, `CryptoPasswordQRCodecSpec` (fingerprint-password QR sharing), `CryptoWindowSpec` (input rules, keys and completion of the encryption window), `PasswordTransferSpec` (masking in the password generator / fingerprint password manager, and automatic removal of the QR code) |
 | Dependencies | `AcknowledgementsSpec` (the bundled license list matches `Package.resolved`, is identical to `NOTICE`, and includes the notices of Clipy / ClipMenu), `LetsMoveBundleSpec` (LetsMove reads its translations from the module bundle) |
+| Picker presentation / storage | `PickerPanelPresentationSpec` (the panels can be shown and take key input without bringing Thoth to the front), `StorageSeparationSpec` (the Debug build never touches the data of the Release build, and the Release storage names do not change) |
 | Others | `DebugLogSpec` (debug information is recorded only when turned on, only as string-free events; permissions; deletion), `HotKeyServiceSpec`, `PasswordGenerateServiceSpec`, `LoginItemServiceSpec` (login item sync decision) |
 
 To run a single spec, use e.g. `-only-testing:ThothTests/CryptoServiceSpec`.
 
 ### Investigating on a user's machine (debug information)
 
-Bringing the target app back to the front, sending ⌘V, and showing the secure menu (hotkey → authentication → panel) are flows whose bugs tend to be hard to reproduce locally. `Diagnostics` (`Thoth/Sources/Utility/Diagnostics.swift`) records those steps to `~/Library/Logs/Thoth/debug.log`, **only while the user has turned on Preferences > Beta > "Save debug information"**. To investigate, ask the user to turn it on, reproduce the problem, and share the file (the "Show" button in Preferences reveals it in Finder).
+Bringing the target app back to the front, sending ⌘V, and showing the menus (hotkey → authentication → panel) are flows whose bugs tend to be hard to reproduce locally. `DebugLog` (`Thoth/Sources/Utility/DebugLog.swift`) records those steps to `~/Library/Logs/Thoth/debug.log`, **only while the user has turned on Preferences > Beta > "Save debug information"**. To investigate, ask the user to turn it on, reproduce the problem, and share the file (the "Show" button in Preferences reveals it in Finder).
 
 As an open-source app that handles secure information, Thoth never records what the user does without them knowing:
 
 - **Off by default, and nothing is written while it is off** (neither to the file nor to the macOS unified log). Turning it off deletes the saved files (and anything left over is deleted at launch if it is off)
 - Only the events listed in `DebugEvent`, with booleans, numbers and timestamps, can be written. **No case takes a string**, so copied content, secure item values or names, and the names or bundle IDs of the apps used cannot get in by construction (`DebugLogSpec` checks that no case carries a string)
-- What is and is not saved is stated right under the checkbox
+- What is and is not saved is stated in the description next to the switch
 - The file is readable only by the user (folder 0700, file 0600); past 512 KB it keeps one previous generation and starts a new file
 
 ### Reading a test failure
@@ -235,7 +245,8 @@ How useful the output above is comes down almost entirely to how the spec is wri
 - **Inside loops, pass `description:`** so the failing input is named (see "画面間で条件が揃っていること" in `SecureItemSearchSpec`).
 - **Put a header comment on every spec file**: what it pins down and under what assumptions. If it touches shared state (UserDefaults, keychain, temporary folders), state the cleanup contract there too.
 - **Before committing a new test, revert the implementation and confirm it fails.** This is what keeps tests that detect nothing out of the suite.
-- **Check screen layout with invariants, not literal coordinates.** For the Preferences tabs, `PreferencesLayoutSpec` checks "nothing sticks out, nothing overlaps, text fits" all at once. A new tab is covered as soon as it is added to `CPYPreferencesWindowController.makeTabViewControllers()`. After translating Xib text, this also tells you whether it fits in that language (if not, widen the frame or shorten the translation).
+- **Check screen layout with invariants, not literal coordinates.** For the Preferences window, `PreferencesLayoutSpec` checks "nothing sticks out, nothing overlaps, text fits" in every language at once. A new section is covered as soon as it is added to `PreferencePane`. If a translation does not fit, widen the frame or shorten the translation.
+- **Build windows in code with constraints, not in Xibs.** `MainMenu.xib` is the only one left. Add strings to `Localizable.strings` in all 7 languages.
 
 ---
 
@@ -297,7 +308,7 @@ Key style values (`.swiftlint.yml`):
 
 ### 4-3. Build (Debug / Release)
 
-Linting runs during the build; add `SKIP_SWIFTLINT=1` to skip it for faster CLI builds. SwiftGen (generating `Thoth/Generated/`) and BartyCrouch (syncing XIB strings) also run on every build, before compilation.
+Linting runs during the build; add `SKIP_SWIFTLINT=1` to skip it for faster CLI builds. SwiftGen (generating `Thoth/Generated/`) and BartyCrouch (syncing the strings of `MainMenu.xib`) also run on every build, before compilation.
 
 ```bash
 # Clean (as needed)
@@ -339,12 +350,39 @@ cp -R build/DerivedData/Build/Products/Release/Thoth.app /Applications/
 
 > **Why delete the old app first:** `cp -R` does not replace an existing `Thoth.app`; it merges into it. A `Thoth.app` from v1.5.0 or earlier (CocoaPods) has frameworks in `Contents/Frameworks/` that are no longer used, and leaving them there breaks the app's signature. Deleting the app does not delete history, snippets or secure items (`~/Library/Application Support/` and the keychain).
 
-### 4-4. Building a Distribution DMG (for yourself / family)
+#### Running a Debug build next to the Thoth you use every day
+
+The Debug build never touches the data of the Release build. Everything is stored separately (the keychain and log names come from `Constants.Storage`; the rest follows the bundle ID).
+
+To launch it on its own, build with `ENABLE_DEBUG_DYLIB=NO`. Without it, the main code is split into `Thoth.debug.dylib`, and after Thoth re-signs itself on first launch, macOS refuses to load that file and the app cannot start.
+
+```bash
+SKIP_SWIFTLINT=1 xcodebuild -project Thoth.xcodeproj -scheme Thoth -configuration Debug build \
+  -derivedDataPath build/DerivedData-trial ENABLE_DEBUG_DYLIB=NO
+open build/DerivedData-trial/Build/Products/Debug/Thoth.app
+```
+
+| Storage | Release | Debug |
+|---|---|---|
+| Preferences (UserDefaults) | `io.github.boyaki-machine.Thoth` | `io.github.boyaki-machine.Thoth.debug` |
+| History and snippets (`~/Library/Application Support/`) | `io.github.boyaki-machine.Thoth`, `Thoth` | `io.github.boyaki-machine.Thoth.debug`, `ThothDEBUG` |
+| Secure items and encryption keys (keychain service) | `io.github.boyaki-machine.Thoth.SecureMenu`, `.Database` | `io.github.boyaki-machine.Thoth.debug.SecureMenu`, `.Database` |
+| Debug information (`~/Library/Logs/`) | `Thoth` | `ThothDEBUG` |
+
+These are still shared:
+
+- **The clipboard and the hotkeys.** While both are running, copied content goes into both histories and both react to the same hotkey. Quit the Release version while trying the Debug build.
+- **The signing certificate "Thoth Local Signing".** The same one is reused. Keychain items are protected by "bundle ID + certificate", so the Debug build does not gain unprompted access to the items of the Release version.
+
+The Debug build needs its own pasting permission ("System & App Protection Override" on macOS 27.3 and later, "Accessibility" on earlier versions).
+
+### 4-4. Building a Distribution DMG
 
 A script builds the Release app and packages a DMG in one command.
 
 ```bash
-./scripts/make_dmg.sh
+make dmg                # for distribution: Developer ID signature + notarization + Gatekeeper check
+./scripts/make_dmg.sh   # for yourself / family: ad-hoc signed (no certificate needed)
 ```
 
 **What it does:**
@@ -360,36 +398,71 @@ The first run asks for permission for the terminal to control Finder (System Set
 
 **Output:** `build/Thoth-<version>.dmg` (the version is read automatically from `CFBundleShortVersionString` in `Info.plist`; `build/` is in `.gitignore`, so it is not committed)
 
-**Release date:** the release date shown in the Version tab is derived automatically
+**Release date:** the release date shown in Preferences > About Thoth is derived automatically
 from the date the version tag `v.<version>` (e.g. `v.1.5.1`) was applied on `main` (the annotated tag's
 tagger date). `make_dmg.sh` reads that date and injects it via the `THOTH_RELEASE_DATE`
 build setting into `Info.plist`'s `ThothReleaseDate` (no manual update needed). Therefore,
-run `make_dmg.sh` **after merging `develop` into `main` and creating the tag**. A
+build the DMG **after merging `develop` into `main` and creating the tag**. A
 development build without a tag leaves it empty, and the release date is not shown.
 
 **Requirements:**
 
-- macOS + the full Xcode (`xcodebuild`; complete the setup in 4-0 first). `hdiutil` and `osascript` ship with macOS, so no extra install is needed
+- macOS + the full Xcode (27.3 or later for builds you distribute; `xcodebuild`; complete the setup in 4-0 first). `hdiutil` and `osascript` ship with macOS, so no extra install is needed
 - Network access the first time (to fetch the development tools into `.tools/` and the Swift packages into `build/SourcePackages`)
 - Apple Silicon (arm64)-only build
-- Ad-hoc signing (no Developer ID signature or notarization)
+- Ad-hoc signing (no notarization) unless `--developer-id` is given
 
 **Usage:** quit the running Thoth, then open the produced DMG and drag `Thoth.app` into `Applications` (if it is already there, choose "Replace"; Finder's replace swaps the whole app, so nothing gets merged the way `cp -R` does).
 
-> **Note (first launch on the target Mac):** because the build is ad-hoc-signed,
+#### Developer ID Signing and Notarization (`make dmg`)
+
+Produces a DMG that Gatekeeper does not block on other Macs (it runs `make_dmg.sh --developer-id`). Three things are added to the steps above:
+
+- `Thoth.app` and the DMG are signed with a Developer ID (with the Hardened Runtime and the entitlements)
+- The DMG is sent to Apple for notarization, and the result is stapled to the DMG
+- The finished DMG is mounted, and the signatures of the DMG and the app in it are checked, along with the Gatekeeper verdict (`spctl`; the app must be `Notarized Developer ID`)
+
+If any of this fails, `build/Thoth-<version>.dmg` is not created.
+
+**Setup (once per Mac):**
+
+1. Join the Apple Developer Program and create a "Developer ID Application" certificate in Xcode (Settings > Accounts > Manage Certificates)
+2. Create an app-specific password at [Apple Account](https://account.apple.com/)
+3. Store the notarization credentials in the keychain. Enter the Apple Account, the app-specific password, and the Team ID interactively (passed as command arguments, they would stay in the shell history)
+
+   ```bash
+   xcrun notarytool store-credentials thoth-notary
+   ```
+
+**Settings (not needed with the defaults):** write them in `Signing.local.xcconfig` at the repository root (ignored by git). An environment variable of the same name takes precedence.
+
+```
+// Example: use a profile already stored for another app (it can be shared within the same team)
+THOTH_NOTARY_PROFILE = <profile name>
+```
+
+| Setting | Purpose |
+|---|---|
+| `THOTH_SIGN_IDENTITY` | Name or SHA-1 of the certificate. Needed only when there are several Developer ID Application certificates (see `security find-identity -v -p codesigning`) |
+| `THOTH_NOTARY_PROFILE` | Name of the credential profile. Defaults to `thoth-notary` |
+
+If only the notarization failed, for example, `make dmg DMG_OPTIONS=--dmg-only` skips the build and starts over from signing. `make dmg DMG_OPTIONS=--skip-notarize` skips notarization (for local checks only; Gatekeeper blocks the result, so do not distribute it).
+
+> **About the certificate name:** for an individual membership, the certificate name contains the developer's real name, and anyone can read it from the signature of the distributed app. It is not written in the repository, and the script does not print it.
+
+> **Switching from a self-signed version:** the app's signature changes, so users have to allow keychain access and grant the pasting permission once (see "5. Code Signing and the Pasting Permission").
+
+> **Note (first launch of an ad-hoc-signed DMG on the target Mac):** because the build is ad-hoc-signed,
 > Gatekeeper blocks it. On the target Mac, either right-click → **Open** to allow it
 > once, or strip the quarantine attribute:
 >
 > ```bash
 > xattr -dr com.apple.quarantine /Applications/Thoth.app
 > ```
->
-> Distributing to other people without warnings requires a Developer ID signature
-> plus notarization via the Apple Developer Program.
 
 ---
 
-## 5. Code Signing and Accessibility Permission
+## 5. Code Signing and the Pasting Permission
 
 ### Automatic Re-signing (`CodeSignService`)
 
@@ -397,25 +470,45 @@ Secure items are stored in the macOS login keychain, and a keychain item's ACL i
 
 To avoid this, the app checks its own signature at launch and automatically re-signs itself with a device-specific certificate named **Thoth Local Signing**.
 
-1. On launch, checks whether it is already signed with this certificate, with the Hardened Runtime (does nothing if so)
+1. On launch, checks whether it is already signed with this certificate or a Developer ID, with the Hardened Runtime (does nothing if so)
 2. If unsigned (ad-hoc), looks for the certificate in the login keychain (reuses it if generated in a past launch; otherwise generates a self-signed code-signing certificate and stores it — once per device)
 3. Re-signs its own `.app` bundle (adding the Hardened Runtime with `--options runtime` and keeping the build's entitlements with `--preserve-metadata=entitlements`) and relaunches automatically
 
 Because the same device always signs with the same certificate, the keychain ACL matches even across versions.
 
+#### Distributed Versions Signed with a Developer ID
+
+Versions built with `make dmg` are not re-signed. The Developer ID designated requirement (identifier + Team ID) stays the same across versions and certificate renewals, and overwriting it with the self-signed certificate would invalidate the notarization. The check uses a code requirement, not the certificate name (`CodeSignService.developerIDRequirement`).
+
+To the keychain, the self-signed and the Developer ID versions are different apps. No data is lost, but switching between them needs the following:
+
+- **Self-signed → Developer ID:** on the first launch, macOS shows a permission dialog for each keychain item. Enter the login password and choose "Always Allow". If you deny it, the items are not overwritten, and you can allow access after relaunching. The pasting permission must be granted again as well.
+- **Developer ID → self-signed (going back to an older version):** the same dialog appears for items newly created by the Developer ID version. Items created by the self-signed version remain readable.
+
 Notes:
 
 - A macOS confirmation dialog (certificate trust, signing-key usage) may appear on the **first launch only** on a device. Choose "Always Allow".
-- Because the signature changes, you must **re-grant Accessibility permission** after the first re-signing (not needed on later version updates).
+- Because the signature changes, you must **re-grant the pasting permission** after the first re-signing (not needed on later version updates).
 - To disable re-signing, launch with the `--thoth-skip-resign` argument.
-- **Hardened Runtime (v1.6.6 and later).** Without the Hardened Runtime, any other process running as the same user can inject code into Thoth (for example with `DYLD_INSERT_LIBRARIES`), and the injected code can read the secure items from the keychain as Thoth without any prompt. The app target therefore sets `ENABLE_HARDENED_RUNTIME = YES`, and Release sets `CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO` (so `get-task-allow`, which allows a debugger to attach, is not included). The entitlements are in `Thoth/Supporting Files/Thoth.entitlements` (camera only); declare there any new capability needed under the Hardened Runtime (Apple Events, microphone, and so on). Apps re-signed by v1.6.5 or earlier get the Hardened Runtime on their next launch. The designated requirement (identifier + certificate) does not change, so keychain access and the Accessibility permission carry over.
+- **Hardened Runtime (v1.6.6 and later).** Without the Hardened Runtime, any other process running as the same user can inject code into Thoth (for example with `DYLD_INSERT_LIBRARIES`), and the injected code can read the secure items from the keychain as Thoth without any prompt. The app target therefore sets `ENABLE_HARDENED_RUNTIME = YES`, and Release sets `CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO` (so `get-task-allow`, which allows a debugger to attach, is not included). The entitlements are in `Thoth/Supporting Files/Thoth.entitlements` (camera only); declare there any new capability needed under the Hardened Runtime (Apple Events, microphone, and so on). Apps re-signed by v1.6.5 or earlier get the Hardened Runtime on their next launch. The designated requirement (identifier + certificate) does not change, so keychain access and the pasting permission carry over.
 - If any step fails, the app continues to run ad-hoc-signed (search `CodeSignService` in Console.app for logs). In that case, generation of the database / clip encryption keys is deferred until the next stably-signed launch (see [DESIGN.md](DESIGN.md)).
 
-### About Accessibility Entry Duplication
+### The Pasting Permission ("System & App Protection Override" on macOS 27.3 and Later)
 
-macOS Accessibility (TCC) identifies an app by "bundle ID + signing requirement", so repeatedly building ad-hoc-signed adds duplicate Thoth entries in System Settings.
+In macOS 27.3, "Accessibility" became "System & App Protection Override" for apps that are not assistive technologies, and users can allow either everything (Override System Protections) or individual apps (Choose Apps).
 
-This app performs the accessibility check **only after** re-signing completes (the pre-re-sign ad-hoc binary is never registered with TCC), so once you grant permission while signed with "Thoth Local Signing", the same entry is reused across later versions.
+- `AXIsProcessTrusted()` returns **true if even one app is allowed**. Before pasting, Thoth checks the actual target with `kAXTrustedCheckOptionTargetBundleIdentifier` (`AccessibilityService.pastePermission(for:)`). If it is not allowed, Thoth sends nothing and shows the guide.
+- For apps set to "Ask First", an AX query makes macOS show its own prompt. No API distinguishes this from a denied app, so Thoth checks for a window of the macOS app that shows the prompt (`universalAccessAuthWarn`) and does not show its guide on top of it.
+- Asking for access to an app that is not allowed with `kAXTrustedCheckOptionPrompt` does not make macOS show a prompt (checked on 27.3.1), so the guide gives the steps in System Settings instead.
+- This constant exists only in the macOS 27.3 SDK. It is wrapped in `#if compiler(>=6.4.4)` so that older versions of Xcode can still build Thoth, but such builds do not check each target. **Use Xcode 27.3 or later for builds you distribute.**
+- The debug information (a beta feature) records only whether permission was granted, never app names.
+- macOS 27.3 shows the use of this permission in the menu bar. A CGEvent tap counts as **"accessing" for as long as it exists, even while disabled**, so Thoth creates it only while the snippet menu is open (`MenuKeyTap`). The "accessed" history that remains afterwards is kept by macOS. It stays even after the app quits and is cleared when the screen is locked (logged as `Clearing the usage history: lock`). We have found no way for an app to clear it. To see what macOS recorded, run `log show --predicate 'process == "AXVisualSupportAgent"'` (checked on 27.3.1).
+
+### About Permission Entry Duplication
+
+macOS permission management (TCC) identifies an app by "bundle ID + signing requirement", so repeatedly building ad-hoc-signed adds duplicate Thoth entries in System Settings.
+
+This app performs the permission check **only after** re-signing completes (the pre-re-sign ad-hoc binary is never registered with TCC), so once you grant permission while signed with "Thoth Local Signing", the same entry is reused across later versions.
 
 Old entries accumulated from past builds cannot be removed automatically, so reset them once with the following, then re-grant permission to the newly launched Thoth.
 

@@ -35,9 +35,8 @@
 "History Search Placeholder" = "Cerca nella cronologia...";
 "Section Copy History" = "Cronologia copie";
 "Section Settings" = "Impostazioni";
-"Preference Version Tab" = "Versione";
 "Version Release Date" = "Data di rilascio: %@";
-"Show Snippet Menu" = "Mostra menu snippet";
+"Show Snippet Menu" = "Menu snippet";
 
 "Snippet" = "Snippet";
 
@@ -48,12 +47,6 @@
 "Add" = "Aggiungi";
 
 "Please fill in the contents of the snippet" = "Si prega di compilare il contenuto dello snippet";
-
-"Please allow Accessibility" = "Consenti l'accesso ad Accessibilità.";
-
-"To do this action please allow Accessibility in Security Privacy preferences located in System Preferences" = "Per eseguire questa azione, consenti a Thoth l'accesso ad Accessibilità in Preferenze di Sistema > Sicurezza e Privacy.";
-
-"Open System Preferences" = "Apri Preferenze di Sistema";
 
 "Secure Items" = "Elementi sicuri";
 
@@ -75,6 +68,14 @@
 
 "Secure Info Title Required" = "Inserisci un titolo prima di salvare. Le modifiche sono conservate.";
 
+"Snippet Export Removed Characters" = "Gli snippet sono stati esportati. Alcuni caratteri di controllo non ammessi dal formato del file sono stati omessi.";
+
+"Secure Info Close Unsaved" = "Impossibile salvare le modifiche. Se chiudi ora, andranno perse.";
+
+"Secure Info Discard And Close" = "Scarta e chiudi";
+
+"Secure Items Import Failed" = "Impossibile salvare nel portachiavi i dati importati. Riprova.";
+
 "New Secure Item Title" = "Nuovo elemento";
 
 "Secure Field Default Label Text" = "Testo";
@@ -88,8 +89,6 @@
 "Secure Info Add Field" = "Aggiungi campo";
 
 "Secure Info Remove Field" = "Rimuovi campo";
-
-"Secure Info Toggle Mask" = "Maschera / mostra il valore";
 
 "Secure Info External Change" = "Modificato in un'altra finestra.";
 
@@ -108,8 +107,6 @@
 "Secure Info Action Reorder" = "Riordino";
 
 "Secure Info Action Import" = "Importazione";
-
-"Secure Info Actions" = "Azioni";
 
 "Secure Info Move Field" = "Trascina per riordinare";
 
@@ -133,7 +130,21 @@
 
 "Export Secure Items" = "Esporta...";
 
-"Secure Items Export Warning" = "Il file esportato conterrà tutti i valori in chiaro. Maneggialo con cura.";
+"Secure Items Export Warning" = "Il file viene cifrato con la password impostata qui. Senza la password nessuno può aprirlo. Conservala anche fuori da Thoth, ad esempio in un gestore di password.";
+
+"Secure Items Password" = "Password";
+
+"Secure Items Password Confirm" = "Password (di nuovo)";
+
+"Secure Items Password Too Short Format" = "Usa almeno %d caratteri.";
+
+"Secure Items Password Mismatch" = "Le password non coincidono.";
+
+"Secure Items Import Password" = "Questo file è cifrato. Inserisci la password impostata durante l'esportazione.";
+
+"Secure Items Import Password Failed" = "Impossibile aprire il file. Controlla la password e riprova.";
+
+"Exported Secure Items" = "Il file cifrato è stato salvato. Per aprirlo servirà la password.";
 
 "Secure Items Import Overwrites Crypto Password" = "Questo file contiene una password impronta diversa da quella registrata su questo Mac. Importandola verrà sostituita e i file cifrati con la password attuale non si apriranno più con la password memorizzata. Continuare?";
 
@@ -143,43 +154,37 @@
 
 "Tools" = "Strumenti";
 
-"Generate New Password" = "Genera nuova password";
+"Generate New Password" = "Genera password";
 
 "Password Generator" = "Generatore di password";
 
-"Password Length" = "Lunghezza:";
+"Password Length" = "Lunghezza";
 
-"Character Types" = "Tipi di caratteri:";
+"Character Types" = "Caratteri";
 
-"Password Letters" = "Lettere (a-z)";
+"Password Letters" = "Lettere";
 
-"Password Digits" = "Cifre (0-9)";
+"Password Digits" = "Numeri";
 
 "Password Symbols" = "Simboli";
 
-"Password Distinguish Case" = "Distingui maiuscole/minuscole";
+"Password Distinguish Case" = "Mescola maiuscole e minuscole";
 
-"Easy To Type Password" = "Password facile da digitare";
+"Easy To Type Password" = "Disponi per una digitazione facile";
 
 "Value History" = "Cronologia dei valori";
-
-"Generate Password" = "Genera";
 
 "Copy Password" = "Copia";
 
 "Close" = "Chiudi";
 
-"Encrypt Decrypt" = "Cifra / Decifra file";
+"Encrypt Decrypt" = "Cifra / Decifra";
 
-"Crypto Target" = "Oggetto:";
+"Crypto Choose" = "Scegli…";
 
-"Crypto Target Placeholder" = "Scegli un file o una cartella";
+"Crypto Output Name" = "Salva come";
 
-"Crypto Choose" = "Scegli...";
-
-"Crypto Output Name" = "Nome di output:";
-
-"Crypto Key" = "Password:";
+"Crypto Key" = "Password";
 
 "Crypto Key Placeholder" = "Password di cifratura";
 
@@ -187,13 +192,13 @@
 
 "Crypto Decrypt" = "Decifra";
 
-"Crypto Encrypting" = "Cifratura in corso...";
+"Crypto Encrypting" = "Cifratura in corso…";
 
-"Crypto Decrypting" = "Decifratura in corso...";
+"Crypto Decrypting" = "Decifratura in corso…";
 
 "Crypto Error Empty Password" = "Inserisci una password.";
 
-"Crypto Error Empty Output Name" = "Inserisci un nome per il file di output.";
+"Crypto Error Empty Output Name" = "Inserisci un nome senza \"/\".";
 
 "Crypto Error Input Not Found" = "Scegli un file o una cartella.";
 
@@ -211,7 +216,7 @@
 
 "Crypto No Fingerprint Password" = "Nessuna password con impronta digitale registrata. Registrane una dal gestore.";
 
-"Crypto Manage Fingerprint Password" = "Gestisci password con impronta digitale...";
+"Crypto Manage Fingerprint Password" = "Gestisci password impronta…";
 
 "Crypto Register Update" = "Registra / Aggiorna";
 
@@ -230,13 +235,10 @@
 "TOTP Default Field Label" = "Password monouso (TOTP)";
 "TOTP Registered At Format" = "Registrato il %@";
 
-"Crypto Encrypted With Command" = "Cifratura completata. Il file può essere decifrato anche senza Thoth con il seguente comando openssl:";
-"Crypto Copy Command" = "Copia comando";
+"Crypto Copy Command" = "Copia";
 
-"Crypto QR Caption" = "Scansiona con lo smartphone per portare con te questa password.";
-"Crypto Read QR Camera" = "Leggi codice QR";
-"Crypto QR Scanned" = "Password letta dal QR. Premi «Registra / Aggiorna» per salvarla.";
-"Camera QR Title" = "Inquadra il codice QR con la fotocamera";
+"Crypto QR Scanned" = "Ricevuta. Premi \"Registra / Aggiorna\" per salvarla su questo Mac.";
+"Camera QR Title" = "Ricevi da un altro Mac";
 "Camera QR Guide" = "Ricerca di un codice QR…";
 "Camera QR No Camera" = "Nessuna fotocamera disponibile su questo Mac.";
 "Camera QR Permission Denied" = "Accesso alla fotocamera negato. Consenti Thoth in Impostazioni di Sistema > Privacy e sicurezza > Fotocamera.";
@@ -245,22 +247,19 @@
 
 "Copied" = "Copiato";
 
-"Beta Language" = "Lingua:";
 "Beta Language System Default" = "Predefinita di sistema";
 "Beta Language Latin" = "Lingua Latina (Latino)";
 "Beta Language Hieroglyphs" = "𓂀 Geroglifici";
 "Beta Language Restart Message" = "Il cambio di lingua avrà effetto dopo il riavvio di Thoth.";
 "Beta Language Restart Now" = "Riavvia ora";
 "Beta Debug Log" = "Salva informazioni di debug";
-"Beta Debug Log Note" = "Registra solo i passaggi di incolla e del menu sicuro, con l'orario, in ~/Library/Logs/Thoth/debug.log. Contenuti copiati, elementi sicuri e nomi delle app non vengono mai salvati. Disattivandolo il file viene eliminato.";
+"Beta Debug Log Note" = "Registra solo i passaggi di incolla e di apertura dei menu, con l'orario, in ~/Library/Logs/Thoth/debug.log. Contenuti copiati, elementi sicuri e nomi delle app non vengono mai salvati. Disattivandolo il file viene eliminato.";
 "Beta Debug Log Show" = "Mostra";
 "Beta Debug Log Empty" = "Nessuna informazione di debug è stata ancora salvata.";
 
 "Updates Respect Message" = "Questa applicazione è un fork di Clipy, l'estensione open source degli appunti per macOS. Profondo rispetto e gratitudine vanno agli sviluppatori del Clipy originale e a naotaka, autore del predecessore ClipMenu. Questo progetto si fonda sul loro grande lavoro.";
 
-"Updates Original Repository Link" = "Link al repository originale di Clipy";
 "Third Party Licenses" = "Licenze di terze parti";
-"Updates Third Party Licenses Button" = "Licenze di terze parti";
 "Third Party Licenses Load Failed" = "Impossibile caricare l'elenco delle licenze di terze parti.";
 "Library Unavailable Title" = "Chiave di crittografia non disponibile";
 "Library Unavailable Message" = "Thoth non è riuscito a leggere la sua chiave di crittografia: durante questa sessione non verrà scritto nulla su disco, la cronologia resterà solo in memoria e gli snippet non potranno essere mostrati né modificati. I dati salvati restano intatti. Sblocca il portachiavi di accesso (o consenti l'accesso quando richiesto) e riavvia Thoth.";
@@ -270,3 +269,277 @@
 "Snippets Unavailable Message" = "Thoth non è riuscito a leggere la sua chiave di crittografia: durante questa sessione gli snippet non possono essere mostrati né modificati. Non è stato eliminato nulla. Sblocca il portachiavi di accesso (o consenti l'accesso quando richiesto) e riavvia Thoth.";
 "Encryption Key Missing Message" = "Impossibile registrare la cronologia delle copie perché manca la chiave di crittografia. Thoth verrà riavviato per generare la chiave.";
 "Encryption Key Missing Restart" = "Riavvia";
+
+"Permission Guide Title" = "Configura l’inserimento";
+"Permission Guide Purpose" = "Thoth inserisce la cronologia, gli snippet e le password che scegli nell’app che stai usando. Per farlo serve la tua autorizzazione in macOS.";
+"Permission Guide Paste Blocked Title" = "Impossibile inserire: manca l’autorizzazione";
+"Permission Guide Manual Paste" = "Il valore scelto è negli appunti. Puoi inserirlo subito premendo ⌘V (gli elementi sicuri vengono cancellati dopo circa 30 secondi).";
+"Permission Guide Step Open" = "Premi “Apri Impostazioni di Sistema” qui sotto. Si apre “Ignora protezioni di sistema e app”.";
+"Permission Guide Step Add" = "Premi “+” sotto l’elenco e scegli %1$@. (Se %1$@ è già nell’elenco, rimuovilo prima con “−”.)";
+"Permission Guide Step Override" = "Premi “Ignora protezioni di sistema” (consigliato). Thoth potrà così inserire in qualsiasi app.";
+"Permission Guide Step Confirm" = "Premi “OK” per ogni voce, poi “Consenti di ignorare le protezioni di sistema e app”. Se richiesto, inserisci la password.";
+"Permission Guide Why Question" = "Perché devo premere “OK” per ogni voce?";
+"Permission Guide Why Answer" = "Serve perché Thoth possa inserire in qualsiasi app. In macOS non si può consentire solo l’inserimento, quindi l’avviso elenca tutto ciò che questa autorizzazione rende possibile. Non si può continuare confermando solo alcune voci.";
+"Permission Guide Use Question" = "Che cosa fa Thoth con questa autorizzazione?";
+"Permission Guide Use Answer" = "Invia ⌘V e i tasti, verifica l’app di destinazione e usa i tasti h/j/k/l mentre il menu degli snippet è aperto. Non legge foto, messaggi o cronologia di navigazione, non registra ciò che digiti e non invia nulla su internet.";
+"Permission Guide Limit Question" = "Posso limitarla alle app che uso?";
+"Permission Guide Limit Answer" = "Sì. Al passaggio 3 premi “Scegli app” e aggiungi le app che usi. Per le app impostate su “Chiedi prima”, macOS chiede conferma quando inserisci e l’autorizzazione vale fino al giorno dopo.";
+"Permission Guide Decline Question" = "Che cosa succede se non la concedo?";
+"Permission Guide Decline Answer" = "Il valore scelto finisce comunque negli appunti: puoi inserirlo premendo ⌘V.";
+"Permission Guide Step Open Legacy" = "Premi “Apri Impostazioni di Sistema” qui sotto e apri Privacy e sicurezza > Accessibilità.";
+"Permission Guide Step Turn On Legacy" = "Attiva %@ nell’elenco. Se richiesto, inserisci la password.";
+"Permission Guide Unknown App" = "questa app";
+"Permission Guide Target Title" = "L’inserimento in “%@” non è ancora consentito";
+"Permission Guide Target Message" = "%@ può inserire solo nelle app che hai scelto e questa non è tra quelle.";
+"Permission Guide Target Step Add" = "Premi ⓘ accanto a %1$@, consenti “%2$@” e premi “Fine”. (Se l’app non è nell’elenco, aggiungila)";
+"Permission Guide Target Allowed Title" = "L’inserimento in “%@” ora è consentito";
+"Permission Guide Target Note All Apps" = "Per non scegliere le app una per una: in Impostazioni di Sistema rimuovi %@ con “−”, aggiungilo di nuovo con “+” e premi “Ignora protezioni di sistema”.";
+"Permission Guide Status Waiting" = "Non ancora consentito. Questo messaggio cambia automaticamente al termine.";
+"Permission Guide Status All Apps" = "✓ Fatto. Thoth può inserire in qualsiasi app.";
+"Permission Guide Status Chosen Apps" = "✓ Fatto. Thoth può inserire nelle app scelte.";
+"Permission Guide Open Settings" = "Apri Impostazioni di Sistema";
+"Permission Guide Later" = "Più tardi";
+"Secure Info Always Mask" = "Nascondi sempre il valore";
+"Secure Info More Actions" = "Altre azioni";
+"Secure Info Autosaved" = "Salvataggio automatico";
+"Secure Info Key Guide" = "J / K Sposta   L Dettagli";
+"Secure Info Reveal Note Format" = "Nascosto di nuovo dopo %d secondi";
+"Secure Info Value Placeholder" = "Inserisci un valore";
+"Secure Info Copied" = "Copiato";
+"TOTP Remaining Format" = "%d s rimanenti";
+"Key Guide Move" = "Sposta";
+"Key Guide Open" = "Apri";
+"Key Guide Paste" = "Incolla";
+"Key Guide Close" = "Chiudi";
+"Open Secure Info" = "Apri informazioni sicure...";
+"TOTP Code And Remaining Format" = "%@ · %d s rimanenti";
+"Pref Window Title" = "Preferenze";
+"Pref General" = "Generali";
+"Pref Menu" = "Menu";
+"Pref Shortcuts" = "Scorciatoie";
+"Pref Exclude" = "App escluse";
+"Pref Secure Info" = "Info sicure";
+"Pref Beta" = "Beta";
+"Pref About" = "Info su Thoth";
+"Pref Behavior" = "Comportamento";
+"Pref Launch At Login" = "Avvia al login";
+"Pref Paste After Selection" = "Incolla subito dopo la scelta";
+"Pref Paste After Selection Note" = "Se disattivato, l'elemento viene solo copiato negli appunti";
+"Pref Appearance" = "Aspetto";
+"Pref Status Icon" = "Icona nella barra dei menu";
+"Pref Icon Filled" = "Piena";
+"Pref Icon Outline" = "Contorno";
+"Pref Icon None" = "Nessuna";
+"Pref Storage" = "Conservazione";
+"Pref History Size" = "Elementi da conservare";
+"Pref History Order" = "Ordina per";
+"Pref Order Last Used" = "Ultimo utilizzo";
+"Pref Order Created" = "Ordine di copia";
+"Pref Duplicate" = "Quando si copia di nuovo lo stesso contenuto";
+"Pref Duplicate Move To Top" = "Sposta in cima";
+"Pref Duplicate Keep Both" = "Mantieni entrambi";
+"Pref Duplicate Ignore" = "Non registrare";
+"Pref Store Types" = "Tipi da conservare";
+"Pref Type Text" = "Testo";
+"Pref Type RTF" = "Testo formattato (RTF)";
+"Pref Type RTFD" = "Testo formattato con allegati (RTFD)";
+"Pref Type Filenames" = "Nomi di file";
+"Pref Type Image" = "Immagini";
+"Pref Unit Items" = "elementi";
+"Pref Unit Chars" = "caratteri";
+"Pref List" = "Elenco";
+"Pref Inline Items" = "Elementi mostrati senza gruppo";
+"Pref Group Items" = "Elementi per gruppo";
+"Pref Title Length" = "Caratteri mostrati per elemento";
+"Pref Numbers And Icons" = "Numeri e icone";
+"Pref Mark Numbers" = "Mostra i numeri";
+"Pref Numeric Keys" = "Scegli con i tasti numerici";
+"Pref Start With Zero" = "Inizia la numerazione da 0";
+"Pref Show Icons" = "Mostra le icone";
+"Pref Preview" = "Anteprima";
+"Pref Show Image" = "Mostra le immagini";
+"Pref Show Color" = "Mostra il colore dei codici colore";
+"Pref Show Tool Tip" = "Mostra i suggerimenti";
+"Pref Clear Section" = "Svuotamento della cronologia";
+"Pref Show Clear Item" = "Mostra \"Svuota la Cronologia\" nel menu";
+"Pref Confirm Clear" = "Chiedi conferma prima di svuotare";
+"Pref Key Main" = "Menu principale";
+"Pref Key Secure" = "Menu sicuro";
+"Pref Global Keys" = "Tasti utilizzabili in qualsiasi app";
+"Pref Window Keys" = "Tasti nelle finestre (non modificabili)";
+"Pref Keys Menu" = "↑↓ Sposta   → Apri   ⏎ Incolla   / Cerca";
+"Pref Keys Secure" = "⌘1–9 Copia   ⌘Y Mostra   ⌘N Nuovo   ⇧⌘N Nuovo campo   ⌘F Cerca";
+"Pref Keys Snippet" = "⌘N Nuovo   ⇧⌘N Nuova cartella   ⌘⌫ Elimina";
+"Pref Keys Crypto" = "⌘F Scegli file   ⌘E Cifra   ⌘D Decifra   ⌘T Touch ID";
+"Pref Keys Password" = "⏎ Rigenera   ⌘C Copia   ⌘K Passa a un altro Mac";
+"Pref Keys Hint" = "Tieni premuto ⌘ per vedere i tasti sui pulsanti. I tasti delle cartelle di snippet si impostano nell'editor degli snippet.";
+"Pref Exclude Note" = "I contenuti copiati in queste app non vengono conservati nella cronologia.";
+"Pref Beta Note" = "Queste impostazioni potrebbero non essere mantenute dopo un aggiornamento.";
+"Pref Modifier Actions" = "Cambia l'azione tenendo premuto un tasto durante la scelta";
+"Pref Paste Plain" = "Incolla senza formattazione";
+"Pref Delete History" = "Elimina dalla cronologia";
+"Pref Paste And Delete" = "Incolla ed elimina dalla cronologia";
+"Pref Screenshot" = "Screenshot";
+"Pref Save Screenshots" = "Salva gli screenshot nella cronologia";
+"Pref Language" = "Lingua";
+"Pref Display Language" = "Lingua di visualizzazione";
+"Pref Investigation" = "Per la diagnosi";
+"Pref Version Format" = "Versione %@";
+"Pref Respect" = "Un ringraziamento a Clipy";
+"Pref Links" = "Link";
+"Pref Original Repository" = "Repository originale di Clipy";
+"Pref Exclude Remove" = "Rimuovi";
+"Snippet Editor Title" = "Snippet";
+"Snippet Add" = "Aggiungi snippet";
+"Snippet Add Folder" = "Nuova cartella";
+"Snippet Import" = "Importa...";
+"Snippet Export" = "Esporta...";
+"Snippet More" = "Importa / Esporta";
+"Snippet Show In Menu" = "Mostra nel menu";
+"Snippet Off" = "No";
+"Snippet Name Placeholder" = "Nome";
+"Snippet Folder Shortcut" = "Scorciatoia per questa cartella";
+"Snippet Folder Shortcut Note" = "Apre solo gli snippet di questa cartella, da qualsiasi app";
+"Snippet Shortcut Hint" = "Seleziona la cartella \"%@\" per impostarne la scorciatoia";
+"Crypto Output Name Placeholder" = "Compilato alla scelta";
+"Crypto Drop Title" = "Trascina qui un file o una cartella";
+"Crypto Drop Note Empty" = "Uno alla volta";
+"Crypto Drop Note" = "Puoi anche trascinare qui un file";
+"Crypto Drop Note Folder" = "Il contenuto viene raccolto in un unico file";
+"Crypto Drop Note Encrypted" = "File cifrato: è stato scelto \"Decifra\"";
+"Crypto Drop Multiple" = "Scegli un elemento alla volta.";
+"Crypto Done Title" = "Cifrato";
+"Crypto Reveal In Finder" = "Mostra nel Finder";
+"Crypto Recovery Title" = "Comando per decifrare senza Thoth";
+"Crypto Choose Next" = "Scegli un altro file…";
+"Password Regenerate" = "Rigenera";
+"Transfer Title" = "Passa a un altro Mac";
+"Transfer Give" = "Passa a un altro Mac…";
+"Transfer Receive" = "Ricevi da un altro Mac…";
+"Transfer Hide" = "Nascondi";
+"Transfer Step 1" = "Fotografa il codice QR con lo smartphone";
+"Transfer Step 2" = "Sull'altro Mac apri \"Gestisci password impronta\" in Thoth";
+"Transfer Step 3" = "Fai clic su \"Ricevi da un altro Mac\" e mostra la foto alla fotocamera";
+"Transfer Warning" = "La foto contiene la password. Eliminala dopo la registrazione.";
+"Transfer Too Long" = "La password è troppo lunga per un codice QR.";
+"Transfer Card Title" = "Usa la stessa password su un altro Mac";
+"Transfer Card Note" = "La password si trasferisce con la foto di un codice QR.";
+"Fingerprint Title" = "Gestisci password impronta";
+"Fingerprint Generate" = "Genera password…";
+"Camera QR Description" = "Mostra alla fotocamera di questo Mac la foto del codice QR scattata con lo smartphone.";
+
+/* Secure Enclave での保護（SecureVault） */
+"Vault Title" = "Proteggi con Secure Enclave";
+"Vault Introduction" = "Le informazioni sicure vengono cifrate con una chiave custodita nel Secure Enclave di questo Mac. Anche con il file del portachiavi rubato e la password di login, non si possono aprire su un altro dispositivo.\n\n• Se la chiave di questo Mac non è più utilizzabile (guasto, nuovo Mac, reinstallazione di macOS), serve la chiave di recupero mostrata nel prossimo passaggio. Senza la chiave di recupero né un file esportato, nessuno può aprirle.\n• Finché la protezione è attiva, le versioni precedenti di Thoth non possono aprirle. Disattivandola si torna al formato originale.\n\nConsigliamo di esportare prima un backup.";
+"Vault Continue" = "Continua";
+"Vault Export First" = "Prima esporta...";
+"Vault Recovery Key" = "Chiave di recupero";
+"Vault Recovery Key Show" = "Salva questa chiave di recupero fuori da Thoth, ad esempio in un gestore di password. Thoth non la conserva e non potrà mostrarla di nuovo.\n\nNon tenere solo in Thoth la password o la password monouso per accedere a quel luogo. Se Thoth non si apre, non potresti raggiungere nemmeno la chiave di recupero.";
+"Vault Recovery Key Confirm" = "Recupera la chiave da dove l’hai salvata e inseriscila qui. La protezione si attiva dopo aver verificato che sia stata salvata correttamente.";
+"Vault Recovery Key Check" = "Inserisci la chiave di recupero salvata per verificare che funzioni ancora. Le informazioni sicure non vengono modificate.";
+"Vault Recovery Key Recover" = "La chiave di questo Mac non può aprire le informazioni sicure. Inserisci la chiave di recupero per aprirle e creare una nuova chiave per questo Mac. I dati non sono stati eliminati.";
+"Vault Recovery Key Mistyped" = "C’è un errore di battitura. Controlla i caratteri.";
+"Vault Recovery Key Mismatch" = "Questa chiave di recupero non corrisponde. Controlla se ne hai salvata un’altra.";
+"Vault Recovery Key Matched" = "Questa chiave di recupero funziona.";
+"Vault Check Action" = "Verifica...";
+"Vault Renew Action" = "Rinnova...";
+"Vault Turn Off Action" = "Disattiva...";
+"Vault Turn Off Warning" = "Le informazioni sicure tornano al formato originale, leggibile anche dalle versioni precedenti. Saranno protette solo dal portachiavi di login e la chiave di recupero attuale non funzionerà più.";
+"Vault Turned On" = "Le informazioni sicure sono ora protette con la chiave del Secure Enclave. Se hai una chiave di recupero precedente, non funziona più: eliminala.";
+"Vault Leftovers" = "La protezione è attiva, ma non è stato possibile rimuovere dal portachiavi una vecchia copia nel formato originale. Cerca “com.clipy-app.Clipy.SecureMenu” in Accesso Portachiavi ed eliminala.";
+"Vault Turned Off" = "Il formato originale è stato ripristinato.";
+"Vault Recovered" = "Le informazioni sicure sono aperte. È stata creata una nuova chiave per questo Mac, quindi la prossima volta la chiave di recupero non servirà. Conservala: resta valida.";
+"Vault Recovered Unprotected" = "Le informazioni sicure sono aperte. Poiché il Secure Enclave non è disponibile su questo Mac, la protezione è stata disattivata e il formato originale ripristinato.";
+"Vault Failed" = "Impossibile applicare la modifica. Le informazioni sicure sono invariate.";
+"Vault Rollback Failed" = "La modifica non è riuscita e non è stato possibile verificare il ripristino dello stato precedente. Apri subito la finestra delle informazioni sicure e controllane il contenuto. Se è presente, esportalo immediatamente. Conserva anche la chiave di recupero appena salvata.";
+"Vault Authentication Reason" = "modificare la protezione con Secure Enclave";
+"Vault Section" = "Protezione";
+"Vault Note" = "Cifra le informazioni sicure e la password dell’impronta con una chiave che funziona solo su questo Mac. L’uso e il numero di autenticazioni non cambiano.";
+"Vault Unavailable" = "Non disponibile: questo Mac non ha un Secure Enclave.";
+"Vault Recovery Key Note" = "Apre le informazioni sicure quando la chiave non è più utilizzabile, ad esempio dopo un guasto o su un nuovo Mac.";
+
+/* 1Password import */
+"Secure Info Hide In Picker" = "Non mostrare nel menu sicuro";
+"Secure Field Default Label Secret Note" = "Memo segreto";
+"OnePassword Import Title" = "Importa da 1Password";
+"OnePassword Username" = "Nome utente";
+"OnePassword Attachment" = "Allegato";
+"OnePassword Tags" = "Tag";
+"OnePassword Category" = "Categoria";
+"OnePassword Vault" = "Cassaforte";
+"OnePassword State" = "Stato";
+"OnePassword Archived" = "Archiviato";
+"OnePassword Password History" = "Cronologia password";
+"OnePassword Invalid File" = "Impossibile leggere il file come esportazione di 1Password (.1pux).";
+"OnePassword Existing Items Format" = "%d elementi di questo file sono già stati importati. Aggiornarli con il contenuto del file? I campi aggiunti in Thoth restano.";
+"OnePassword Add New Only" = "Aggiungi solo i nuovi";
+"OnePassword Update Existing" = "Aggiorna anche questi";
+"OnePassword Attachments Folder" = "Allegati 1Password";
+"OnePassword Reading" = "Lettura del file...";
+"OnePassword Saving Attachments" = "Cifratura e salvataggio degli allegati...";
+"OnePassword Missing Attachments Format" = "%d allegati non erano inclusi nel file esportato. Sono stati importati solo i nomi.";
+"OnePassword Unreadable Items Format" = "Impossibile leggere %d elementi.";
+"OnePassword Delete Export File" = "Il file .1pux non è cifrato. Eliminalo dopo aver controllato gli elementi importati.";
+"Secure Attachments" = "Allegati";
+"Secure Attachments Summary Format" = "%1$d file, %2$@";
+"Secure Attachments Add" = "Allega file...";
+"Secure Attachments Download All" = "Scarica tutti...";
+"Secure Attachments Drop Hint" = "Puoi anche trascinare qui i file. Non compaiono nel menu sicuro.";
+"Secure Attachments Plaintext Note" = "I file scaricati non sono cifrati. Anche i file originali allegati restano dove erano.";
+"Secure Attachments Downloading" = "Decifratura e salvataggio dei file...";
+"Secure Attachments Download Failed Format" = "Impossibile scaricare %d file.";
+"Secure Attachments Busy" = "Salvataggio degli allegati in corso. Riapri le impostazioni al termine.";
+"Secure Attachments Stored" = "File salvati";
+"Secure Attachments Moving" = "Spostamento degli allegati...";
+"Secure Attachments Move Missing Format" = "%d allegati non sono stati trovati nella cartella precedente e non sono stati spostati.";
+"Secure Attachments Reencrypting" = "Nuova cifratura degli allegati...";
+"Secure Attachments Reencrypt Skipped Format" = "Impossibile aprire %d allegati, che mantengono la password precedente. Thoth la ricorda: funzioneranno di nuovo quando i file saranno ritrovati.";
+"Secure Attachments Not Exported Format" = "I %d allegati non sono inclusi in questo file. Per passare a un altro Mac, copia anche la cartella degli allegati.";
+"Secure Attachment Attach" = "Allega";
+"Secure Attachment Save Here" = "Salva qui";
+"Secure Attachment Saving" = "Cifratura e salvataggio...";
+"Secure Attachment Not Saved" = "Impossibile salvare. Controlla che l’elemento non sia stato modificato o eliminato, poi allega di nuovo il file.";
+"Secure Attachment Download" = "Scarica...";
+"Secure Attachment Replace" = "Sostituisci file...";
+"Secure Attachment Rename" = "Rinomina";
+"Secure Attachment Edit Note" = "Modifica memo";
+"Secure Attachment Reveal Encrypted" = "Mostra file cifrato nel Finder";
+"Secure Attachment Delete" = "Elimina allegato";
+"Secure Attachment Name" = "Nome del file";
+"Secure Attachment Note Placeholder" = "Aggiungi un memo";
+"Secure Attachment Updated At" = "Data di allegato (aggiornata alla sostituzione)";
+"Secure Attachment Missing" = "Non trovato";
+"Secure Attachment Drag Hint" = "Trascina nel Finder per scaricare";
+"Secure Attachment Folder Not Found" = "Cartella degli allegati non trovata. Controlla che il disco sia collegato e che la cartella non sia stata spostata.";
+"Secure Attachment File Not Found" = "Il file non è stato trovato nella cartella degli allegati.";
+"Secure Attachment Not Regular File" = "Impossibile allegare cartelle. Raccogli prima il contenuto in un unico file, ad esempio ZIP.";
+"Secure Attachment Too Large Format" = "Impossibile allegare file più grandi di %d MB.";
+"Secure Attachment Folder" = "Posizione";
+"Secure Attachment Change" = "Modifica...";
+"Secure Attachment Use Default Folder" = "Usa predefinita";
+"Secure Attachment Show In Finder" = "Mostra nel Finder";
+"Secure Attachment Folder Choose Format" = "Nella posizione scelta viene creata la cartella “%@”, in cui sono salvati gli allegati cifrati.";
+"Secure Attachment Folder Change" = "Modifica posizione degli allegati";
+"Secure Attachment Folder Move Format" = "%d allegati verranno spostati nella nuova posizione. I file precedenti vengono eliminati dopo la verifica delle copie.";
+"Secure Attachment Folder Synced" = "Questa cartella è sincronizzata, ad esempio con iCloud Drive. I file sono cifrati, ma vengono salvati anche sul server.";
+"Secure Attachment Folder Move" = "Sposta";
+"Secure Attachment Folder Use" = "Usa questa posizione";
+"Secure Attachment Folder Switch Only" = "Cambia senza spostare";
+"Secure Attachment Password Section" = "Password degli allegati";
+"Secure Attachment Password Change" = "Cambia password";
+"Secure Attachment Password Change Note" = "Le copie precedenti, ad esempio nei backup, mantengono la vecchia password.";
+"Secure Attachment Password Note" = "Tutti gli allegati usano la stessa password. Thoth la ricorda, quindi di norma non serve inserirla. Se ne conservi una copia fuori da Thoth, potrai aprire gli allegati anche se perdi il portachiavi.";
+"Secure Attachment Password None" = "Thoth crea la password automaticamente quando alleghi il primo file. Tutti gli allegati usano la stessa password.";
+"Secure Attachment Password Reencrypt Format" = "%d allegati verranno cifrati di nuovo con la nuova password.";
+"Secure Info Action Attach" = "Allegato";
+"Secure Info Hidden In Picker" = "Non mostrato nel menu sicuro";
+"Secure Info Settings" = "Impostazioni informazioni sicure";
+"OnePassword Passkeys Not Included" = "I file esportati da 1Password non includono le passkey. Prima di disdire 1Password, registra nuove passkey altrove, ad esempio nell’app Password, sui siti che le usano.";
+"OnePassword Saved Attachments Format" = "%d allegati cifrati e salvati. Si trovano nella sezione Allegati di ciascun elemento.";
+"Secure Attachments Busy Closing" = "Salvataggio degli allegati in corso. Chiudi di nuovo la finestra al termine.";
+"Secure Info Toolbar Menu" = "Menu";
+"Secure Info Resize Note" = "Trascina per modificare l’altezza (doppio clic per ripristinare)";
+"Secure Attachment Password Kinds" = "Usa maiuscole, minuscole, numeri e simboli.";
+"Secure Attachment Password Automatic" = "Creata da Thoth (40 caratteri, consigliato)";
+"Secure Attachment Password Manual" = "Scelta da me (almeno 20 caratteri)";
+"Secure Info Toolbar Settings" = "Impostazioni...";

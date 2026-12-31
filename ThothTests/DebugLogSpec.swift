@@ -11,15 +11,24 @@ class DebugLogSpec: QuickSpec {
 
     /// すべての出来事の例（ケースを足したらここにも足す）
     static let allEventSamples: [DebugEvent] = [
+        .hotKeyReceived(menu: .copy, secureInput: true),
+        .pickerShowRequested(menu: .history),
+        .pickerShown(menu: .copy, onScreen: true, key: true, thothActive: false),
+        .pickerState(menu: .secure, secureInput: true, hasReturnTarget: true),
+        .pickerFirstKeyReceived(menu: .snippet, secureInput: true),
+        .pickerClosed(menu: .secure),
         .pasteNoReturnTarget(delay: 0.15),
         .pasteActivationRequested(requested: true, accessibilityTrusted: true),
         .pasteReady(ready: true, elapsed: 0.21, frontmostIsTarget: true, keyboardFocus: .unknown),
         .pasteCommandDisabled,
+        .pastePermissionChecked(trusted: true, allApplications: false, target: true),
         .pasteAccessibilityMissing,
+        .pasteTargetNotAllowed,
+        .snippetKeyTap(created: true),
         .pastePosted(keyCode: 9, thothActive: false),
+        .pasteTyped(thothActive: false),
         .pasteSettled(thothActive: false, frontmostIsTarget: true),
         .preferencesFocusRestored,
-        .secureHotKeyReceived(secureInput: true),
         .secureInfoWindowVisible,
         .securePickerAlreadyVisible,
         .secureStaleFlagReset,
@@ -28,10 +37,7 @@ class DebugLogSpec: QuickSpec {
         .secureAuthenticationUnavailable(code: -6),
         .secureAuthenticationRequested,
         .secureAuthenticationError(isLocalAuthenticationError: true, code: -2),
-        .secureAuthenticationFinished(success: true),
-        .securePickerShowRequested,
-        .securePickerShown(visible: true, key: false, thothActive: false),
-        .securePickerState(onScreen: true, level: 1000, hasReturnTarget: true)
+        .secureAuthenticationFinished(success: true)
     ]
 
     override class func spec() {
@@ -54,10 +60,23 @@ class DebugLogSpec: QuickSpec {
 
             it("どの出来事も、分類と 1 行の説明を持つ") {
                 for event in allEventSamples {
-                    expect(["Paste", "SecureMenu"]).to(contain(event.category))
+                    expect(["Paste", "CopyMenu", "HistoryMenu", "SnippetMenu", "SecureMenu"]).to(contain(event.category))
                     expect(event.message.isEmpty) == false
                     expect(event.message.contains("\n")) == false
                 }
+            }
+
+            it("メニューの出来事は、そのメニューの分類で書く（コピーメニューの記録がセキュアメニューに混ざらない）") {
+                func categories(_ menu: DebugEvent.Menu) -> Set<String> {
+                    let events: [DebugEvent] = [
+                        .hotKeyReceived(menu: menu, secureInput: true), .pickerShowRequested(menu: menu),
+                        .pickerShown(menu: menu, onScreen: true, key: true, thothActive: true),
+                        .pickerState(menu: menu, secureInput: true, hasReturnTarget: true),
+                        .pickerFirstKeyReceived(menu: menu, secureInput: true), .pickerClosed(menu: menu)
+                    ]
+                    return Set(events.map { $0.category })
+                }
+                expect(DebugEvent.Menu.allCases.map(categories)) == [["CopyMenu"], ["HistoryMenu"], ["SnippetMenu"], ["SecureMenu"]]
             }
 
             it("貼り付け先の判定はアプリの識別子ではなく、真偽値とフォーカスの区分で書く") {
@@ -92,7 +111,7 @@ class DebugLogSpec: QuickSpec {
 
             it("オンのときは時刻・分類・説明を 1 行ずつ追記する") {
                 enabled = true
-                log.record(.secureHotKeyReceived(secureInput: true))
+                log.record(.hotKeyReceived(menu: .secure, secureInput: true))
                 log.record(.secureAuthenticationFinished(success: false))
                 log.waitUntilIdle()
                 let lines = (try? String(contentsOf: log.fileURL, encoding: .utf8))?.split(separator: "\n") ?? []
@@ -113,7 +132,7 @@ class DebugLogSpec: QuickSpec {
 
             it("上限を超えたら 1 世代だけ残して新しく始める（際限なく大きくならない）") {
                 enabled = true
-                for _ in 0..<40 { log.record(.securePickerShowRequested) }
+                for _ in 0..<40 { log.record(.pickerShowRequested(menu: .copy)) }
                 log.waitUntilIdle()
                 let size = (try? FileManager.default.attributesOfItem(atPath: log.fileURL.path))?[.size] as? Int ?? 0
                 expect(size) <= 400 + 100
@@ -124,7 +143,7 @@ class DebugLogSpec: QuickSpec {
 
             it("消すと、世代を含めて保存済みのファイルが無くなる") {
                 enabled = true
-                for _ in 0..<40 { log.record(.securePickerShowRequested) }
+                for _ in 0..<40 { log.record(.pickerShowRequested(menu: .copy)) }
                 log.deleteAll()
                 log.waitUntilIdle()
                 expect(FileManager.default.fileExists(atPath: log.fileURL.path)) == false
@@ -140,40 +159,25 @@ class DebugLogSpec: QuickSpec {
                 expect(registered[Constants.Beta.saveDebugLog] as? Bool) == false
             }
 
-            it("最下段にチェックボックス・表示ボタン・説明があり、既存の項目と重ならない") {
-                let viewController = BetaVC(nibName: "CPYBetaPreferenceViewController", bundle: Bundle(for: AppDelegate.self))
-                let view = viewController.view
-                let ids = [BetaVC.ViewID.debugLogCheckbox, BetaVC.ViewID.debugLogShowButton, BetaVC.ViewID.debugLogNote]
-                let debugViews = ids.compactMap { id in view.subviews.first { $0.identifier == id } }
-                expect(debugViews.count) == 3
-                let sectionTop = debugViews.map { $0.frame.maxY }.max() ?? 0
-                let others = view.subviews.filter { subview in !ids.contains { $0 == subview.identifier } }
-                expect(others.map { $0.frame.minY }.min() ?? 0) >= sectionTop
-                expect(view.frame.height) == 272 + BetaVC.debugLogSectionHeight
-                // どの部品もタブの中に収まる（上へ二重にずれてツールバーに重ならない）
-                for subview in view.subviews {
-                    expect(subview.frame.maxY).to(beLessThanOrEqualTo(view.bounds.height), description: "\(subview)")
-                    expect(subview.frame.minY) >= 0
+            it("スイッチと、保存中の中身を確かめる「表示」ボタンがある") {
+                func find(_ identifier: NSUserInterfaceItemIdentifier, in view: NSView) -> NSView? {
+                    if view.identifier == identifier { return view }
+                    return view.subviews.lazy.compactMap { find(identifier, in: $0) }.first
                 }
-                // Xib の一番上の注意書きは、元の上端からの距離（272 - 255 = 17pt）を保つ
-                expect((others.map { $0.frame.maxY }.max() ?? 0)) == view.bounds.height - 17
+                let view = BetaVC().view
+                expect(find(BetaVC.ViewID.debugLogSwitch, in: view)).to(beAKindOf(PreferenceSwitch.self))
+                expect((find(BetaVC.ViewID.debugLogShowButton, in: view) as? NSButton)?.action) != nil
             }
 
-            it("説明文はどの言語でも枠に収まる（何を保存しないかが見切れない）") {
+            it("何を保存しないかの説明が、日英を含むどの言語にもある") {
                 let bundle = Bundle(for: AppDelegate.self)
-                var checked = 0
-                for localization in bundle.localizations {
+                let notes = bundle.localizations.compactMap { localization -> String? in
                     guard let path = bundle.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: localization),
-                          let table = NSDictionary(contentsOfFile: path) as? [String: String],
-                          let note = table["Beta Debug Log Note"] else { continue }
-                    let field = NSTextField(wrappingLabelWithString: note)
-                    field.font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
-                    let size = BetaVC.debugLogNoteSize
-                    let height = field.cell?.cellSize(forBounds: NSRect(x: 0, y: 0, width: size.width, height: 1000)).height ?? .infinity
-                    expect(height).to(beLessThanOrEqualTo(size.height), description: "\(localization)")
-                    checked += 1
+                          let table = NSDictionary(contentsOfFile: path) as? [String: String] else { return nil }
+                    return table["Beta Debug Log Note"]
                 }
-                expect(checked) >= 6
+                expect(notes.count) >= 6
+                expect(notes.allSatisfy { !$0.isEmpty }) == true
             }
         }
     }

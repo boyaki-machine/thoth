@@ -53,14 +53,14 @@ extension CPYHistoryPickerPanel {
     }
 
     /// 旧 NSMenu と同じセクション構成（コピー履歴 / スニペット / ツール / 設定）で
-    /// 行を組み立てる。各セクションは区切り線と小さな見出し行で区切る
+    /// 行を組み立てる。各セクションは区切り線と太字の見出し行で区切る
     func rebuildRows() {
         let query = searchField.stringValue
         let layout = Self.makeLayout(items: allClips, fullText: fullText, query: query,
                                      totalCount: allClips.count, spec: settings.layoutSpec)
         var result: [Row] = []
         // コピー履歴セクション（インライン項目 → グループの順）
-        result.append(.sectionHeader(L10n.sectionCopyHistory))
+        result.append(.sectionHeader(L10n.sectionCopyHistory, shortcut: sectionShortcuts.history))
         if layout.inline.isEmpty && layout.groups.isEmpty
             && !ClipFullTextIndexer.terms(from: query).isEmpty {
             result.append(.noResults)
@@ -72,7 +72,7 @@ extension CPYHistoryPickerPanel {
         if showsFixedSections {
             // スニペットセクション
             result.append(.separator)
-            result.append(.sectionHeader(L10n.snippet))
+            result.append(.sectionHeader(L10n.snippet, shortcut: sectionShortcuts.snippet))
             result.append(.action(.snippets))
             // ツールセクション
             result.append(.separator)
@@ -83,13 +83,11 @@ extension CPYHistoryPickerPanel {
             // 設定セクション
             result.append(.separator)
             result.append(.sectionHeader(L10n.sectionSettings))
+            result.append(.action(.editSnippets))
+            result.append(.action(.preferences))
             if settings.showsClearHistory {
                 result.append(.action(.clearHistory))
             }
-            result.append(.action(.editSnippets))
-            result.append(.action(.preferences))
-            // 終了は誤操作を避けるため区切り線で分離する（旧メニューと同じ）
-            result.append(.separator)
             result.append(.action(.quit))
         }
         rows = result
@@ -100,9 +98,9 @@ extension CPYHistoryPickerPanel {
         if isVisible { updateSubPanel() }
     }
 
-    /// 検索欄・区切り線・余白など、表以外に必要な高さ
+    /// 検索欄・区切り線・下端の案内・余白など、表以外に必要な高さ
     static var chromeHeight: CGFloat {
-        return Layout.vPad + Layout.searchH + (Layout.vPad - 2) + 1 + 2 + 4
+        return Layout.vPad + Layout.searchH + (Layout.vPad - 2) + 1 + 2 + 4 + PickerKeyGuideView.height
     }
 
     /// 表示に必要な高さと画面の余地から、表の高さを決める（純粋関数）。
@@ -177,10 +175,8 @@ extension CPYHistoryPickerPanel {
     /// サブパネル表示中はグループ内番号（先頭 10 件）、それ以外はインライン項目の
     /// 番号（先頭 10 件）に対応する。番号は「番号を 0 から開始」設定に従う
     func confirmClip(withDigit digit: Int) {
-        // グループ内番号のうち数字キー 1 打で表せるのは先頭 10 件
-        // （offset..offset+9。1 開始時の 10 は数字キー 0 に対応する）
         func matches(_ number: Int) -> Bool {
-            return number % 10 == digit && number < settings.numberOffset + 10
+            return settings.digitKey(forNumber: number) == digit
         }
         if let sub = subPanel, sub.isVisible {
             if let clipIndex = sub.entries.firstIndex(where: { matches($0.number) }) {
@@ -210,6 +206,24 @@ extension CPYHistoryPickerPanel {
             makeFirstResponder(tableView)
         } else {
             close()
+        }
+    }
+}
+
+// MARK: - Full Text Index
+
+extension CPYHistoryPickerPanel {
+    /// 本文の索引を作り始める（2 回目からは何もしない）。検索しないときに履歴をすべて復号しないように、
+    /// 検索欄へ移ったときに呼ぶ。進捗が届くたびに絞り込み直して、本文に一致したものを順に足す
+    func startIndexingIfNeeded() {
+        guard !hasStartedIndexing else { return }
+        hasStartedIndexing = true
+        indexer.build(clips: allClips.map { $0.ref }) { [weak self] partial in
+            guard let self = self else { return }
+            self.fullText.merge(partial) { _, new in new }
+            if !self.searchField.stringValue.isEmpty {
+                self.rebuildRows()
+            }
         }
     }
 }

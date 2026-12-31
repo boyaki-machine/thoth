@@ -43,6 +43,8 @@ struct SecureMenuItem: Codable, Equatable {
         ///   選択時にその時点のワンタイムコードを計算して出力する
         /// - `.url`: ログイン先などの URL。ブラウザで開ける
         /// - `.note`: 契約番号・連絡先といった複数行のメモ
+        /// - `.secretNote`: SSH の秘密鍵や回復コードのような、伏せ字にする複数行の値
+        /// - `.attachment`: 添付ファイル。`value` に `SecureAttachment` を保持する
         ///
         /// 種別ごとの振る舞いは Bool の直判定ではなく、下部の capability
         /// （`retainsValueHistory` など）を通して分岐すること。capability は
@@ -53,6 +55,8 @@ struct SecureMenuItem: Codable, Equatable {
             case totp
             case url
             case note
+            case secretNote
+            case attachment
         }
 
         /// 検索窓の絞り込みで値を対象にする条件（種別ごとの割り当ては `Kind.valueSearchability`）
@@ -72,6 +76,9 @@ struct SecureMenuItem: Codable, Equatable {
         let isPassword: Bool
         /// フィールド種別（旧データには存在しないため decode 時は `.plain` にフォールバック）
         let kind: Kind
+        /// セキュア選択パネルに出さないか。参照するだけの情報（会員番号の控え、取り込んだタグなど）を、
+        /// 貼り付けの候補に混ぜないためのもの。確認ウィンドウには常に出し、検索の対象にも含める
+        let isHiddenInPicker: Bool
         /// Val の変更履歴（新しい値に置き換えられた旧値のリスト）。
         /// 履歴の追記・上限管理は `SecureMenuService.save(_:)` が保存時に自動で行う。
         let history: [FieldHistoryEntry]
@@ -79,6 +86,9 @@ struct SecureMenuItem: Codable, Equatable {
         let createdAt: Date
 
         var isTOTP: Bool { kind == .totp }
+
+        /// セキュア選択パネルに出すか（種別ごとの規則と、フィールドごとの設定の両方で決まる）
+        var isVisibleInPicker: Bool { kind.isVisibleInPicker && !isHiddenInPicker }
 
         /// 検索窓（確認ウィンドウ・選択パネル共通）で、このフィールドの値を
         /// 絞り込みの対象にしてよいか。
@@ -92,13 +102,14 @@ struct SecureMenuItem: Codable, Equatable {
         }
 
         init(fieldID: String = UUID().uuidString, label: String, value: String,
-             isPassword: Bool = false, kind: Kind = .plain, history: [FieldHistoryEntry] = [],
-             createdAt: Date = Date()) {
+             isPassword: Bool = false, kind: Kind = .plain, isHiddenInPicker: Bool = false,
+             history: [FieldHistoryEntry] = [], createdAt: Date = Date()) {
             self.fieldID = fieldID
             self.label = label
             self.value = value
             self.isPassword = isPassword
             self.kind = kind
+            self.isHiddenInPicker = isHiddenInPicker
             self.history = history
             self.createdAt = createdAt
         }
@@ -116,23 +127,34 @@ struct SecureMenuItem: Codable, Equatable {
                       value: String? = nil,
                       isPassword: Bool? = nil,
                       kind: Kind? = nil,
+                      isHiddenInPicker: Bool? = nil,
                       history: [FieldHistoryEntry]? = nil) -> Field {
             return Field(fieldID: fieldID,
                          label: label ?? self.label,
                          value: value ?? self.value,
                          isPassword: isPassword ?? self.isPassword,
                          kind: kind ?? self.kind,
+                         isHiddenInPicker: isHiddenInPicker ?? self.isHiddenInPicker,
                          history: history ?? self.history,
                          createdAt: createdAt)
+        }
+
+        /// 同じフィールドの、別に持っていた変更履歴を加える。旧値が同じものは重ねない
+        func mergingHistory(of other: Field) -> Field {
+            let known = Set(history.map(\.value))
+            return updating(history: (history + other.history.filter { !known.contains($0.value) })
+                .sorted { $0.replacedAt < $1.replacedAt })
         }
 
         // 保存形式（JSON のキー）。Field の中に置く必要がある（Kind と同じ理由で入れ子を許す）
         private enum CodingKeys: String, CodingKey { // swiftlint:disable:this nesting
             case fieldID, label, value, isPassword, kind, history, createdAt
-            /// v1.2.0 で追加した拡張種別（`url` / `note`）の保存先。
+            /// v1.2.0 で追加した拡張種別（`url` / `note` など）の保存先。
             /// 旧バージョンは知らないキーとして黙って無視するため、
             /// ダウングレードしてもデータが壊れない（`encode(to:)` の注記を参照）
             case contentKind
+            /// 旧バージョンは黙って無視する。読んだフィールドは選択パネルに出るだけで、値は変わらない
+            case isHiddenInPicker
         }
 
         /// 旧形式（`fieldID` / `kind` / `history` / `createdAt` キーなし）の保存データ・エクスポートファイルも読めるようにする
@@ -140,7 +162,7 @@ struct SecureMenuItem: Codable, Equatable {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             fieldID = try container.decodeIfPresent(String.self, forKey: .fieldID) ?? UUID().uuidString
             label = try container.decode(String.self, forKey: .label)
-            value = try container.decode(String.self, forKey: .value)
+            let rawValue = try container.decode(String.self, forKey: .value)
             isPassword = try container.decode(Bool.self, forKey: .isPassword)
             // 種別は enum ではなく String として読む。enum で直接デコードすると
             // 未知の raw 値（将来の版が書いた種別）で decodeIfPresent が throw し、
@@ -148,9 +170,15 @@ struct SecureMenuItem: Codable, Equatable {
             // SecureMenuService が保存を拒否するため、アプリが編集不能に陥る
             let rawKind = try container.decodeIfPresent(String.self, forKey: .kind)
             let rawContentKind = try container.decodeIfPresent(String.self, forKey: .contentKind)
-            kind = rawContentKind.flatMap(Kind.init(rawValue:))
+            let decodedKind = rawContentKind.flatMap(Kind.init(rawValue:))
                 ?? rawKind.flatMap(Kind.init(rawValue:))
                 ?? .plain
+            // 旧版で保存し直すと contentKind が消える。添付ファイルは値の形で見分けられるので、元に戻す
+            let attachment = SecureAttachment(value: rawValue)
+            kind = decodedKind == .plain && attachment != nil ? .attachment : decodedKind
+            // 保存した内容を読み直して比べるので、書き方の違い（キーの順など）をここでそろえる
+            value = kind == .attachment ? attachment?.value ?? rawValue : rawValue
+            isHiddenInPicker = try container.decodeIfPresent(Bool.self, forKey: .isHiddenInPicker) ?? false
             history = try container.decodeIfPresent([FieldHistoryEntry].self, forKey: .history) ?? []
             createdAt = try container.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
         }
@@ -172,6 +200,9 @@ struct SecureMenuItem: Codable, Equatable {
             if kind != kind.legacyCompatibleKind {
                 try container.encode(kind, forKey: .contentKind)
             }
+            if isHiddenInPicker {
+                try container.encode(isHiddenInPicker, forKey: .isHiddenInPicker)
+            }
             try container.encode(history, forKey: .history)
             try container.encode(createdAt, forKey: .createdAt)
         }
@@ -192,7 +223,7 @@ extension SecureMenuItem.Field.Kind {
     var retainsValueHistory: Bool {
         switch self {
         case .plain, .url: return true
-        case .totp, .note: return false
+        case .totp, .note, .secretNote, .attachment: return false
         }
     }
 
@@ -203,7 +234,7 @@ extension SecureMenuItem.Field.Kind {
     var allowsSingleLineEditing: Bool {
         switch self {
         case .plain, .url: return true
-        case .totp, .note: return false
+        case .totp, .note, .secretNote, .attachment: return false
         }
     }
 
@@ -212,17 +243,17 @@ extension SecureMenuItem.Field.Kind {
     /// TOTP は secret を表示しないため、そもそもマスクの概念が無い
     var allowsPasswordToggle: Bool {
         switch self {
-        case .plain, .url: return true
-        case .totp, .note: return false
+        case .plain, .url, .secretNote: return true
+        case .totp, .note, .attachment: return false
         }
     }
 
-    /// セキュア選択パネル（幅 260px・1 行 22px）に表示するか。
+    /// セキュア選択パネル（幅 300pt・1 行 25pt）に表示するか。
     /// メモは長文でこのパネルに収まらないため、確認ウィンドウ専用にする
     var isVisibleInPicker: Bool {
         switch self {
-        case .plain, .totp, .url: return true
-        case .note: return false
+        case .plain, .totp, .url, .secretNote: return true
+        case .note, .attachment: return false
         }
     }
 
@@ -237,17 +268,18 @@ extension SecureMenuItem.Field.Kind {
     ///   秘密情報を検索窓へ打たせる動機を作らないため
     var valueSearchability: SecureMenuItem.Field.ValueSearchability {
         switch self {
-        case .plain, .url: return .unlessMasked
+        case .plain, .url, .secretNote: return .unlessMasked
         case .note: return .always
-        case .totp: return .never
+        // 添付ファイルはメモだけを探せる（`Field.searchableValue`）
+        case .totp, .attachment: return .never
         }
     }
 
     /// 値が複数行になりうるか（確認ウィンドウで NSTextView を使うか）
     var isMultiline: Bool {
         switch self {
-        case .note: return true
-        case .plain, .totp, .url: return false
+        case .note, .secretNote: return true
+        case .plain, .totp, .url, .attachment: return false
         }
     }
 
@@ -255,8 +287,8 @@ extension SecureMenuItem.Field.Kind {
     /// TOTP は secret ではなくその時点のワンタイムコードだけを表示する
     var displaysRawValue: Bool {
         switch self {
-        case .plain, .url, .note: return true
-        case .totp: return false
+        case .plain, .url, .note, .secretNote: return true
+        case .totp, .attachment: return false
         }
     }
 
@@ -264,7 +296,7 @@ extension SecureMenuItem.Field.Kind {
     /// 拡張種別は旧バージョンから見ると「ただのテキスト」になる
     var legacyCompatibleKind: SecureMenuItem.Field.Kind {
         switch self {
-        case .plain, .url, .note: return .plain
+        case .plain, .url, .note, .secretNote, .attachment: return .plain
         case .totp: return .totp
         }
     }
@@ -280,7 +312,7 @@ extension SecureMenuItem {
     /// 表示と確定の両方で必ずこのプロパティを通すこと（`item.fields` を直接使うと
     /// 継続ペーストモードの復元位置がずれる）
     var pickerFields: [Field] {
-        return fields.filter { $0.kind.isVisibleInPicker }
+        return fields.filter { $0.isVisibleInPicker }
     }
 }
 

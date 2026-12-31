@@ -1,17 +1,20 @@
+//
+//  PreferencesLayoutSpec.swift
+//
+//  ThothTests
+//
+
 import Quick
 import Nimble
 import AppKit
 @testable import Thoth
 
-/// Xib の部品の種類（必要な幅の測り方が違う）
-enum XibControlKind { case checkbox, radio, push, label }
-
-/// 環境設定の全タブの配置の不変条件。
-/// v1.6.1 の開発中、ベータ機能タブに部品を足したときに Xib の部品が二重にずれてツールバーに重なり、
-/// 個別のスペックでは見逃した。どのタブ・どの言語でも、次を機械的に確かめる。
-/// - 部品がタブ（親）の外にはみ出さない
+/// 環境設定の全画面の配置の不変条件。
+/// 部品を足したときに重なったりはみ出したりする崩れは、個別のスペックでは見逃しやすい。
+/// どの画面でも、次を機械的に確かめる。
+/// - 部品が親の外にはみ出さない
 /// - 兄弟の部品同士が重ならない
-/// - 文字が枠に収まる（表示中の言語で組み立てた画面と、Xib の翻訳 .strings の全言語）
+/// - 文字が枠に収まる（長い訳でも、行の高さが伸びて収まる）
 ///
 /// 座標を直値で固定しないので、配置を変えても条件を満たしていれば落ちない
 class PreferencesLayoutSpec: QuickSpec {
@@ -19,15 +22,13 @@ class PreferencesLayoutSpec: QuickSpec {
     /// 重なり・はみ出しの許容量（枠線やフォーカスリングの分）
     static let tolerance: CGFloat = 1
 
-    static let repositoryRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-    static let panelsDirectory = repositoryRoot.appendingPathComponent("Thoth/Sources/Preferences/Panels")
-
     override class func spec() {
-        builtTabSpecs()
-        xibTranslationSpecs()
+        builtPaneSpecs()
+        longTextSpecs()
+        translationSpecs()
     }
 
-    // MARK: - 表示中の言語で組み立てた画面
+    // MARK: - Helpers
 
     /// 検査の対象にする部品（表示されている、大きさのある部品）
     static func visibleSubviews(of view: NSView) -> [NSView] {
@@ -36,190 +37,129 @@ class PreferencesLayoutSpec: QuickSpec {
 
     /// 部品の説明（失敗したときにどれか分かるように）
     static func describe(_ view: NSView) -> String {
-        let text: String
-        if let button = view as? NSButton {
-            text = button.title
-        } else if let field = view as? NSTextField {
-            text = field.stringValue
-        } else {
-            text = ""
-        }
+        let text = (view as? NSButton)?.title ?? (view as? NSTextField)?.stringValue ?? ""
         return "\(type(of: view)) \"\(text.prefix(30))\" \(view.frame)"
     }
 
-    /// 文字を持つ部品について、文字を出すのに必要な幅。対象外なら nil
-    static func requiredWidth(of view: NSView) -> CGFloat? {
-        if let popUp = view as? NSPopUpButton {
-            // ポップアップは選択中の項目が収まれば見切れない
-            return popUp.titleOfSelectedItem.map { _ in popUp.fittingSize.width }
-        }
-        if let button = view as? NSButton, !button.title.isEmpty, button.image == nil || button.imagePosition != .imageOnly {
-            return button.fittingSize.width
-        }
-        if let field = view as? NSTextField, !field.isEditable, !field.stringValue.isEmpty,
-           field.cell?.wraps == false, field.cell?.truncatesLastVisibleLine == false {
-            return field.fittingSize.width
-        }
-        return nil
+    /// 部品の中身まで見るか。スクロールビューの中身は大きくなるのが正しく、ボタン等の内部
+    /// （macOS が描画のために持つ子）は枠をはみ出すことがあるので、その先は見ない
+    static func checksInside(_ view: NSView) -> Bool {
+        return !(view is NSScrollView) && !(view is NSControl) && !(view is ShortcutRecordView)
     }
 
-    private static func builtTabSpecs() {
-        describe("環境設定の全タブ（表示中の言語）") {
-            let bundle = Bundle(for: AppDelegate.self)
+    /// 文字を持つ部品について、文字を出すのに必要な大きさ。対象外なら nil
+    static func requiredSize(of view: NSView) -> NSSize? {
+        if let button = view as? NSButton, !(view is NSPopUpButton), !button.title.isEmpty { return button.fittingSize }
+        guard let field = view as? NSTextField, !field.isEditable, !field.stringValue.isEmpty, let cell = field.cell else { return nil }
+        guard cell.wraps else { return field.fittingSize }
+        // 折り返す文は、いまの幅で必要な高さを見る
+        let height = cell.cellSize(forBounds: NSRect(x: 0, y: 0, width: field.frame.width, height: .greatestFiniteMagnitude)).height
+        return NSSize(width: 0, height: height)
+    }
 
-            it("部品がタブの外にはみ出さない（入れ子の部品も親の中に収まる）") {
-                for viewController in CPYPreferencesWindowController.makeTabViewControllers(bundle: bundle) {
-                    let tab = String(describing: type(of: viewController)) + " " + (viewController.nibName ?? "")
-                    func check(_ view: NSView) {
-                        for subview in visibleSubviews(of: view) {
-                            let inside = view.bounds.insetBy(dx: -tolerance, dy: -tolerance).contains(subview.frame)
-                            expect(inside).to(beTrue(), description: "\(tab): \(describe(subview)) が \(view.bounds) の外")
-                            // スクロールビューの中身は大きくなるのが正しい。ボタン等の部品の内部（macOS が描画のために
-                            // 持つ子）は部品の枠をはみ出すことがあるので、その先は見ない
-                            if !(subview is NSScrollView) && !(subview is NSControl) { check(subview) }
-                        }
-                    }
-                    check(viewController.view)
+    static func checkLayout(of view: NSView, name: String) {
+        let views = visibleSubviews(of: view)
+        for (index, subview) in views.enumerated() {
+            let area = view.bounds.insetBy(dx: -tolerance, dy: -tolerance)
+            // 枠線の分だけ外へ出る部品があるので、見た目の範囲（alignmentRect）で比べる
+            let frame = subview.alignmentRect(forFrame: subview.frame)
+            expect(area.contains(frame)).to(beTrue(), description: "\(name): \(describe(subview)) が \(view.bounds) の外")
+            for other in views[(index + 1)...] {
+                let overlaps = frame.insetBy(dx: tolerance, dy: tolerance)
+                    .intersects(other.alignmentRect(forFrame: other.frame).insetBy(dx: tolerance, dy: tolerance))
+                expect(overlaps).to(beFalse(), description: "\(name): \(describe(subview)) と \(describe(other)) が重なる")
+            }
+            if let required = requiredSize(of: subview) {
+                expect(required.width).to(beLessThanOrEqualTo(subview.frame.width + tolerance),
+                                          description: "\(name): \(describe(subview)) には幅 \(required.width) が要る")
+                expect(required.height).to(beLessThanOrEqualTo(subview.frame.height + tolerance),
+                                           description: "\(name): \(describe(subview)) には高さ \(required.height) が要る")
+            }
+            if checksInside(subview) { checkLayout(of: subview, name: name) }
+        }
+    }
+
+    // MARK: - Panes
+
+    private static func builtPaneSpecs() {
+        describe("環境設定の全画面（表示中の言語）") {
+            it("実際のウィンドウで開く → 部品がはみ出さず、重ならず、文字が収まる") {
+                let controller = PreferencesViewController()
+                let window = NSWindow(contentViewController: controller)
+                window.isReleasedWhenClosed = false
+                for pane in PreferencePane.allCases {
+                    controller.select(pane)
+                    window.layoutIfNeeded()
+                    checkLayout(of: controller.view, name: "\(pane)")
+                }
+                window.close()
+            }
+
+            it("画面を切り替えても、ウィンドウの大きさが変わらない（左の一覧の位置が動かない）") {
+                let controller = PreferencesViewController()
+                let window = NSWindow(contentViewController: controller)
+                window.isReleasedWhenClosed = false
+                let sizes = PreferencePane.allCases.map { pane -> NSSize in
+                    controller.select(pane)
+                    window.layoutIfNeeded()
+                    return window.frame.size
+                }
+                expect(Set(sizes.map { "\($0)" }).count) == 1
+                window.close()
+            }
+        }
+    }
+
+    // MARK: - Long Text
+
+    private static func longTextSpecs() {
+        describe("長い訳の行") {
+            it("項目名と補足が長い → 行が高くなって収まり、右の部品と重ならない") {
+                let long = String(repeating: "Sehr lange Bezeichnung ", count: 8)
+                let row = PreferenceRowView(title: long, note: long, controls: [NSSwitch()])
+                let card = PreferenceCardView(rows: [row, PreferenceRowView(title: "a", controls: [NSSwitch()])])
+                card.widthAnchor.constraint(equalToConstant: PreferencePaneViewController.Layout.contentWidth).isActive = true
+                let container = NSView(frame: NSRect(x: 0, y: 0, width: 468, height: 600))
+                container.addSubview(card)
+                card.translatesAutoresizingMaskIntoConstraints = false
+                card.topAnchor.constraint(equalTo: container.topAnchor).isActive = true
+                card.leadingAnchor.constraint(equalTo: container.leadingAnchor).isActive = true
+                container.layoutSubtreeIfNeeded()
+                expect(row.frame.height) > 60
+                checkLayout(of: container, name: "long")
+            }
+        }
+    }
+
+    // MARK: - Translations
+
+    private static func translationSpecs() {
+        describe("環境設定の文言（全言語）") {
+            func table(_ language: String) -> [String: String] {
+                let path = Bundle(for: AppDelegate.self).path(forResource: "Localizable", ofType: "strings",
+                                                              inDirectory: nil, forLocalization: language)
+                return path.flatMap { NSDictionary(contentsOfFile: $0) as? [String: String] } ?? [:]
+            }
+
+            it("英語にある項目が、日本語・ドイツ語・中国語・イタリア語・ラテン語にもすべてある") {
+                let keys = table("en").keys.filter { $0.hasPrefix("Pref ") }
+                expect(keys.count) >= 70
+                for language in ["ja", "de", "zh-Hans", "it", "la"] {
+                    let missing = keys.filter { table(language)[$0] == nil }
+                    expect(missing).to(beEmpty(), description: language)
                 }
             }
 
-            it("兄弟の部品同士が重ならない") {
-                for viewController in CPYPreferencesWindowController.makeTabViewControllers(bundle: bundle) {
-                    let tab = viewController.nibName ?? String(describing: type(of: viewController))
-                    let views = visibleSubviews(of: viewController.view)
-                    for (index, first) in views.enumerated() {
-                        for second in views[(index + 1)...] {
-                            let overlap = first.frame.insetBy(dx: tolerance, dy: tolerance)
-                                .intersects(second.frame.insetBy(dx: tolerance, dy: tolerance))
-                            expect(overlap).to(beFalse(), description: "\(tab): \(describe(first)) と \(describe(second)) が重なる")
-                        }
-                    }
-                }
-            }
-
-            it("文字が枠に収まる（見切れない）") {
-                for viewController in CPYPreferencesWindowController.makeTabViewControllers(bundle: bundle) {
-                    let tab = viewController.nibName ?? String(describing: type(of: viewController))
-                    func check(_ view: NSView) {
-                        for subview in visibleSubviews(of: view) {
-                            if let required = requiredWidth(of: subview) {
-                                expect(required).to(beLessThanOrEqualTo(subview.frame.width + tolerance),
-                                                    description: "\(tab): \(describe(subview)) には幅 \(required) が要る")
-                            }
-                            // スクロールビューの中身は大きくなるのが正しい。ボタン等の部品の内部（macOS が描画のために
-                            // 持つ子）は部品の枠をはみ出すことがあるので、その先は見ない
-                            if !(subview is NSScrollView) && !(subview is NSControl) { check(subview) }
-                        }
-                    }
-                    check(viewController.view)
-                }
-            }
-        }
-    }
-
-    // MARK: - Xib の翻訳（全言語）
-
-    /// Xib の中の、文字を持つ部品
-    struct XibControl {
-        let cellID: String
-        let kind: XibControlKind
-        let width: CGFloat
-        let fontSize: CGFloat
-        let baseTitle: String
-    }
-
-    /// Xib（ソース）から、1 行の文字を持つ部品と幅を読む
-    static func xibControls(in xibURL: URL) -> [XibControl] {
-        guard let document = try? XMLDocument(contentsOf: xibURL, options: []),
-              let elements = try? document.nodes(forXPath: "//button | //textField") as? [XMLElement] else { return [] }
-        return elements.compactMap { element in
-            guard let rect = (try? element.nodes(forXPath: "rect[@key='frame']"))?.first as? XMLElement,
-                  let width = rect.attribute(forName: "width")?.stringValue.flatMap(Double.init),
-                  let cell = element.elements(forName: element.name == "button" ? "buttonCell" : "textFieldCell").first,
-                  let cellID = cell.attribute(forName: "id")?.stringValue,
-                  let title = cell.attribute(forName: "title")?.stringValue, !title.isEmpty else { return nil }
-            let kind: XibControlKind
-            if element.name == "textField" {
-                // 折り返す・複数行の説明文は幅ではなく高さで収めるので対象外
-                let lineBreak = cell.attribute(forName: "lineBreakMode")?.stringValue ?? "clipping"
-                let height = rect.attribute(forName: "height")?.stringValue.flatMap(Double.init) ?? 0
-                guard lineBreak != "wordWrapping", height < 24,
-                      cell.attribute(forName: "editable")?.stringValue != "YES" else { return nil }
-                kind = .label
-            } else {
-                switch cell.attribute(forName: "type")?.stringValue {
-                case "check": kind = .checkbox
-                case "radio": kind = .radio
-                case "push": kind = .push
-                default: return nil
-                }
-            }
-            let font = cell.elements(forName: "font").first
-            let size = font?.attribute(forName: "size")?.stringValue.flatMap(Double.init) ?? Double(NSFont.systemFontSize)
-            return XibControl(cellID: cellID, kind: kind, width: CGFloat(width), fontSize: CGFloat(size), baseTitle: title)
-        }
-    }
-
-    /// その部品の種類で、文字を出すのに必要な幅
-    static func requiredWidth(for title: String, kind: XibControlKind, fontSize: CGFloat) -> CGFloat {
-        let font = NSFont.systemFont(ofSize: fontSize)
-        switch kind {
-        case .checkbox:
-            let button = NSButton(checkboxWithTitle: title, target: nil, action: nil)
-            button.font = font
-            return button.fittingSize.width
-        case .radio:
-            let button = NSButton(radioButtonWithTitle: title, target: nil, action: nil)
-            button.font = font
-            return button.fittingSize.width
-        case .push:
-            let button = NSButton(title: title, target: nil, action: nil)
-            button.bezelStyle = .rounded
-            button.font = font
-            return button.fittingSize.width
-        case .label:
-            let field = NSTextField(labelWithString: title)
-            field.font = font
-            return field.fittingSize.width
-        }
-    }
-
-    private static func xibTranslationSpecs() {
-        describe("環境設定の Xib の翻訳（全言語）") {
-            let xibs = ((try? FileManager.default.contentsOfDirectory(
-                at: panelsDirectory.appendingPathComponent("Base.lproj"), includingPropertiesForKeys: nil)) ?? [])
-                .filter { $0.pathExtension == "xib" }
-
-            it("Xib を読めている（検査が空回りしない）") {
-                expect(xibs.count) >= 7
-                expect(xibs.map { xibControls(in: $0).count }.reduce(0, +)) >= 20
-            }
-
-            it("どの言語の文言も、Xib の部品の幅に収まる") {
-                var checked = 0
-                for xib in xibs {
-                    let name = xib.deletingPathExtension().lastPathComponent
-                    let controls = xibControls(in: xib)
-                    let localizations = ((try? FileManager.default.contentsOfDirectory(at: panelsDirectory, includingPropertiesForKeys: nil)) ?? [])
-                        .filter { $0.pathExtension == "lproj" && $0.lastPathComponent != "Base.lproj" }
-                    for control in controls {
-                        var titles = ["Base": control.baseTitle]
-                        for lproj in localizations {
-                            let strings = lproj.appendingPathComponent("\(name).strings")
-                            if let table = NSDictionary(contentsOf: strings) as? [String: String],
-                               let title = table["\(control.cellID).title"] {
-                                titles[lproj.deletingPathExtension().lastPathComponent] = title
-                            }
-                        }
-                        for (language, title) in titles {
-                            let required = requiredWidth(for: title, kind: control.kind, fontSize: control.fontSize)
-                            expect(required).to(beLessThanOrEqualTo(control.width + tolerance),
-                                                description: "\(name) [\(language)] \"\(title)\" には幅 \(required) が要る（枠は \(control.width)）")
-                            checked += 1
-                        }
+            it("左の一覧の項目名が、どの言語でも一覧の幅に収まる") {
+                let keys = ["Pref General", "History", "Pref Menu", "Pref Shortcuts", "Pref Exclude", "Pref Secure Info", "Pref Beta", "Pref About"]
+                // 左右の余白・アイコン・その間隔を除いた幅
+                let available = PreferencesViewController.sidebarWidth - 60
+                for language in ["en", "ja", "de", "zh-Hans", "it", "la", "egy"] {
+                    for title in keys.compactMap({ table(language)[$0] }) {
+                        let width = (title as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: NSFont.systemFontSize)]).width
+                        expect(width).to(beLessThanOrEqualTo(available), description: "\(language): \(title)")
                     }
                 }
-                expect(checked) >= 50
             }
         }
     }
