@@ -143,6 +143,8 @@ final class CPYSecureSubPanel: NSPanel {
         // メインパネル（.screenSaver）の上に重ねるため同レベルにする
         level              = .screenSaver
         hidesOnDeactivate  = false
+        // ID やワンタイムパスワードが見えるので、画面共有や収録には載せない
+        sharingType        = .none
         animationBehavior  = .utilityWindow
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         buildViews()

@@ -57,6 +57,32 @@ class ConcealedPasteRestoreSpec: QuickSpec {
             }
         }
 
+        describe("終了前の片付け") {
+            it("戻す前の秘匿値は、書き込む前の内容に戻す") {
+                pasteboard.declareTypes([.string], owner: nil)
+                pasteboard.setString("元の内容", forType: .string)
+                let service = PasteService()
+                let snapshot = service.snapshotBeforeConcealedWrite(of: pasteboard)
+                service.copyConcealedToPasteboard(with: "s3cr3t", to: pasteboard)
+                service.noteConcealedWrite(snapshot: snapshot, writtenChangeCount: pasteboard.changeCount)
+                service.clearConcealedBeforeTermination(of: pasteboard)
+                expect(pasteboard.string(forType: .string)) == "元の内容"
+            }
+
+            it("コピーした秘匿値は消し、その後に別のコピーがあれば触らない") {
+                let service = PasteService()
+                service.copyConcealedToPasteboard(with: "s3cr3t", to: pasteboard)
+                service.clearConcealedBeforeTermination(of: pasteboard)
+                expect(pasteboard.pasteboardItems ?? []).to(beEmpty())
+
+                service.copyConcealedToPasteboard(with: "s3cr3t", to: pasteboard)
+                pasteboard.declareTypes([.string], owner: nil)
+                pasteboard.setString("別のコピー", forType: .string)
+                service.clearConcealedBeforeTermination(of: pasteboard)
+                expect(pasteboard.string(forType: .string)) == "別のコピー"
+            }
+        }
+
         describe("restorePasteboard") {
             it("貼り付け後、秘匿値を消して書き込む前の内容へ戻す") {
                 pasteboard.declareTypes([.string], owner: nil)

@@ -654,10 +654,14 @@ internal enum L10n {
   internal static let secureInfoAuthenticationReason = L10n.tr("Localizable", "Secure Info Authentication Reason", fallback: "View secure info")
   /// Saved automatically
   internal static let secureInfoAutosaved = L10n.tr("Localizable", "Secure Info Autosaved", fallback: "Saved automatically")
+  /// Your edits could not be saved. If you close now, they will be lost.
+  internal static let secureInfoCloseUnsaved = L10n.tr("Localizable", "Secure Info Close Unsaved", fallback: "Your edits could not be saved. If you close now, they will be lost.")
   /// Copied
   internal static let secureInfoCopied = L10n.tr("Localizable", "Secure Info Copied", fallback: "Copied")
   /// Copy
   internal static let secureInfoCopyValue = L10n.tr("Localizable", "Secure Info Copy Value", fallback: "Copy")
+  /// Discard and Close
+  internal static let secureInfoDiscardAndClose = L10n.tr("Localizable", "Secure Info Discard And Close", fallback: "Discard and Close")
   /// Changed in another window.
   internal static let secureInfoExternalChange = L10n.tr("Localizable", "Secure Info External Change", fallback: "Changed in another window.")
   /// Hidden from the Secure Menu
@@ -716,6 +720,8 @@ internal enum L10n {
   internal static let secureItems = L10n.tr("Localizable", "Secure Items", fallback: "Secure Items")
   /// The file is encrypted with the password you set here. Without the password, nobody can open it. Keep the password outside Thoth as well, for example in a password manager.
   internal static let secureItemsExportWarning = L10n.tr("Localizable", "Secure Items Export Warning", fallback: "The file is encrypted with the password you set here. Without the password, nobody can open it. Keep the password outside Thoth as well, for example in a password manager.")
+  /// The imported data could not be saved to the Keychain. Please try again.
+  internal static let secureItemsImportFailed = L10n.tr("Localizable", "Secure Items Import Failed", fallback: "The imported data could not be saved to the Keychain. Please try again.")
   /// This file contains a fingerprint password that differs from the one registered on this Mac. Importing replaces it, and files previously encrypted with the current password will no longer open with the stored password. Continue?
   internal static let secureItemsImportOverwritesCryptoPassword = L10n.tr("Localizable", "Secure Items Import Overwrites Crypto Password", fallback: "This file contains a fingerprint password that differs from the one registered on this Mac. Importing replaces it, and files previously encrypted with the current password will no longer open with the stored password. Continue?")
   /// This file is encrypted. Enter the password you set when exporting.

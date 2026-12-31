@@ -71,6 +71,23 @@ class ClipboardConcealSpec: QuickSpec {
             }
         }
 
+        describe("履歴に取り込まない変化の指定") {
+            it("次の 1 回だけを無視し、その前後のコピーは無視しない") {
+                let pasteboard = NSPasteboard.withUniqueName()
+                defer { pasteboard.releaseGlobally() }
+                let service = ClipService()
+                let before = pasteboard.changeCount
+                service.ignoreNextChange(of: pasteboard)
+                PasteboardSnapshot(pasteboard: pasteboard).restore(to: pasteboard)
+                expect(service.isIgnored(before)) == false
+                expect(service.isIgnored(pasteboard.changeCount)) == true
+                pasteboard.declareTypes([.string], owner: nil)
+                expect(service.isIgnored(pasteboard.changeCount)) == false
+            }
+        }
+
+        selectionCopySpecs()
+
         // MARK: - 条件付き遅延クリア
 
         describe("scheduleConcealedClear") {
@@ -99,6 +116,59 @@ class ClipboardConcealSpec: QuickSpec {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { done() }
                 }
                 expect(NSPasteboard.general.string(forType: .deprecatedString)) == "user-copy"
+            }
+        }
+    }
+
+    // MARK: - 選択した範囲のコピー
+
+    private static func selectionCopySpecs() {
+        describe("選択した範囲のコピー") {
+            afterEach { NSPasteboard.general.clearContents() }
+
+            func copyFromField(concealsCopy: Bool) -> [NSPasteboard.PasteboardType] {
+                let window = NSWindow()
+                window.isReleasedWhenClosed = false
+                let field = ConcealingTextField(labelWithString: "s3cr3t")
+                field.isSelectable = true
+                field.concealsCopy = concealsCopy
+                window.contentView = field
+                field.selectText(nil)
+                expect(field.currentEditor()) != nil
+                field.currentEditor()?.copy(nil)
+                expect(NSPasteboard.general.string(forType: .string)) == "s3cr3t"
+                return NSPasteboard.general.types ?? []
+            }
+
+            it("伏せ字の対象の欄では、秘匿マーカーを付ける") {
+                expect(copyFromField(concealsCopy: true)).to(contain(Constants.Pasteboard.concealedType))
+            }
+
+            it("ほかの欄では、通常のコピーのままにする") {
+                expect(copyFromField(concealsCopy: false)).toNot(contain(Constants.Pasteboard.concealedType))
+            }
+
+            it("複数行の欄で切り取ると、選択した範囲だけを消して秘匿マーカーを付ける") {
+                let view = ConcealingTextView()
+                view.string = "abc"
+                view.concealsCopy = true
+                view.setSelectedRange(NSRange(location: 1, length: 1))
+                view.cut(nil)
+                expect(view.string) == "ac"
+                expect(NSPasteboard.general.string(forType: .string)) == "b"
+                expect(NSPasteboard.general.types ?? []).to(contain(Constants.Pasteboard.concealedType))
+            }
+
+            it("パスワードの行と履歴だけを対象にする") {
+                func row(_ kind: SecureMenuItem.Field.Kind, isPassword: Bool) -> SecureFieldRowView {
+                    return SecureFieldRowView(field: .init(label: "L", value: "V", isPassword: isPassword, kind: kind), isReadOnly: false)
+                }
+                expect(row(.plain, isPassword: true).valueField.concealsCopy) == true
+                expect(row(.secretNote, isPassword: true).noteTextView.concealsCopy) == true
+                expect(row(.plain, isPassword: false).valueField.concealsCopy) == false
+                expect(row(.note, isPassword: false).noteTextView.concealsCopy) == false
+                let entry = SecureMenuItem.FieldHistoryEntry(value: "old", replacedAt: Date())
+                expect(SecureHistoryEntryView(entry: entry, isPassword: true).valueField.concealsCopy) == true
             }
         }
     }

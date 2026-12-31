@@ -315,11 +315,10 @@ class ReliabilityFixesSpec: QuickSpec {
                                       primaryType: "", updateTime: 0, hasThumbnail: false, isColorCode: false)
                 AppEnvironment.push(clipService: clipService)
                 defer { AppEnvironment.popLast() }
-                let before = clipService.cachedChangeCountForTesting
 
                 PasteService().paste(with: clip, actions: PasteService.PasteActions(pasteAndDelete: true))
 
-                expect(clipService.cachedChangeCountForTesting).toNever(equal(before + 1), until: .milliseconds(300))
+                expect(clipService.isIgnored(NSPasteboard.general.changeCount + 1)).toNever(beTrue(), until: .milliseconds(300))
             }
         }
     }

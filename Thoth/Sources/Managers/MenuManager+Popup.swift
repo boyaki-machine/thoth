@@ -66,7 +66,8 @@ extension MenuManager {
     /// （設定ウィンドウを開いたままにしているだけで、作業中のアプリから前面を奪わない）
     /// - Parameter wasThothFrontmost: パネルを出す前に、Thoth が最前面だったか
     func restorePreferencesFocusIfNeeded(wasThothFrontmost: Bool) {
-        guard let window = CPYPreferencesWindowController.sharedController.window,
+        // 先に確かめる。一度も開いていない設定ウィンドウを、ここで組み立てない
+        guard wasThothFrontmost, let window = CPYPreferencesWindowController.sharedController.window,
               Self.returnsFocusToPreferences(isWindowVisible: window.isVisible,
                                              wasThothFrontmost: wasThothFrontmost) else { return }
         DebugLog.shared.record(.preferencesFocusRestored)
@@ -118,10 +119,11 @@ extension MenuManager {
         panel.onSelect = { [weak self, weak panel] dataHash in
             // ペースト先アプリはパネルが覚えているので、閉じる前に取得しておく
             let callerApp = panel?.callerApp
+            let actions = AppEnvironment.current.pasteService.pressedActions
             self?.dismissHistoryPicker()
             // ペースト先アプリを前面へ戻し、前面に来たのを確かめてから貼り付ける
             CallerAppActivator.activate(callerApp) {
-                if !AppEnvironment.current.pasteService.pasteClip(withPrimaryKey: dataHash) {
+                if !AppEnvironment.current.pasteService.pasteClip(withPrimaryKey: dataHash, actions: actions) {
                     NSSound.beep()
                 }
             }

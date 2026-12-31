@@ -47,6 +47,12 @@ final class CPYCameraQRScannerViewController: NSViewController {
         self.map { [ShortcutHint($0.cancelButton, "Esc")] } ?? []
     }
 
+    override func viewWillAppear() {
+        super.viewWillAppear()
+        // カメラに映った QR コードから秘密を読み取れるので、画面共有や収録には載せない
+        view.window?.sharingType = .none
+    }
+
     override func viewDidAppear() {
         super.viewDidAppear()
         hintController.attach(to: view.window)

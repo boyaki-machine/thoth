@@ -122,8 +122,8 @@ final class SecureFieldRowView: NSView {
     let labelField = NSTextField(labelWithString: "")
     /// セキュアメニューに出さない設定だと分かる印
     let hiddenMark = NSImageView()
-    let valueField = NSTextField(labelWithString: "")
-    let noteTextView = NSTextView()
+    let valueField = ConcealingTextField(labelWithString: "")
+    let noteTextView = ConcealingTextView()
     let revealButton = NSButton()
     let openButton   = NSButton()
     let copyButton   = NSButton()
