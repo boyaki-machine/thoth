@@ -21,7 +21,7 @@ final class DataCleanService {
 
     // MARK: - Properties
     fileprivate var disposeBag = DisposeBag()
-    fileprivate let scheduler = SerialDispatchQueueScheduler(qos: .utility)
+    fileprivate let scheduler = SerialDispatchQueueScheduler(qos: .utility, leeway: .seconds(60))
 
     // MARK: - Monitoring
     /// 30 分間隔の定期クリーンアップを開始する

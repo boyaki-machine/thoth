@@ -81,6 +81,14 @@ class CPYHistoryPickerPanelSpec: QuickSpec {
                 expect(PickerKeyGuideView.text(opensLeft: true)).to(contain("← \(L10n.keyGuideOpen)"))
             }
 
+            it("検索欄へ移るまで → 本文の索引を作らない（開くたびに履歴をすべて復号しない）") {
+                let panel = CPYHistoryPickerPanel(clips: [makeItem("a", title: "a", index: 0)], settings: makeSettings())
+                expect(panel.hasStartedIndexing) == false
+                panel.makeFirstResponder(panel.searchField)
+                expect(panel.hasStartedIndexing) == true
+                panel.close()
+            }
+
             it("検索欄へ入力している間 → / の札を隠し、一覧へ戻ると出す") {
                 let panel = CPYHistoryPickerPanel(clips: [], settings: self.makeSettings())
                 defer { panel.close() }

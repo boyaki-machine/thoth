@@ -209,3 +209,21 @@ extension CPYHistoryPickerPanel {
         }
     }
 }
+
+// MARK: - Full Text Index
+
+extension CPYHistoryPickerPanel {
+    /// 本文の索引を作り始める（2 回目からは何もしない）。検索しないときに履歴をすべて復号しないように、
+    /// 検索欄へ移ったときに呼ぶ。進捗が届くたびに絞り込み直して、本文に一致したものを順に足す
+    func startIndexingIfNeeded() {
+        guard !hasStartedIndexing else { return }
+        hasStartedIndexing = true
+        indexer.build(clips: allClips.map { $0.ref }) { [weak self] partial in
+            guard let self = self else { return }
+            self.fullText.merge(partial) { _, new in new }
+            if !self.searchField.stringValue.isEmpty {
+                self.rebuildRows()
+            }
+        }
+    }
+}
