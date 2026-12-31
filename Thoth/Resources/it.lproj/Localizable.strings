@@ -451,3 +451,32 @@
 "Vault Note" = "Cifra le informazioni sicure e la password dell’impronta con una chiave che funziona solo su questo Mac. L’uso e il numero di autenticazioni non cambiano.";
 "Vault Unavailable" = "Non disponibile: questo Mac non ha un Secure Enclave.";
 "Vault Recovery Key Note" = "Apre le informazioni sicure quando la chiave non è più utilizzabile, ad esempio dopo un guasto o su un nuovo Mac.";
+
+/* 1Password import */
+"Secure Info Hide In Picker" = "Non mostrare nel menu sicuro";
+"Secure Field Default Label Secret Note" = "Memo segreto";
+"OnePassword Import Title" = "Importa da 1Password";
+"OnePassword Username" = "Nome utente";
+"OnePassword Attachment" = "Allegato";
+"OnePassword Tags" = "Tag";
+"OnePassword Category" = "Categoria";
+"OnePassword Vault" = "Cassaforte";
+"OnePassword State" = "Stato";
+"OnePassword Archived" = "Archiviato";
+"OnePassword Password History" = "Cronologia password";
+"OnePassword Invalid File" = "Impossibile leggere il file come esportazione di 1Password (.1pux).";
+"OnePassword Existing Items Format" = "%d elementi di questo file sono già stati importati. Aggiornarli con il contenuto del file? I campi aggiunti in Thoth restano.";
+"OnePassword Add New Only" = "Aggiungi solo i nuovi";
+"OnePassword Update Existing" = "Aggiorna anche questi";
+"OnePassword Attachments Found Format" = "Questo file contiene %d allegati. Thoth conserva solo testo, quindi gli allegati vengono cifrati e salvati in una cartella a tua scelta.";
+"OnePassword Choose Folder" = "Scegli cartella...";
+"OnePassword Names Only" = "Importa senza file";
+"OnePassword Attachments Password" = "Imposta una password per cifrare gli allegati. Se la dimentichi, nessuno potrà aprirli. Potrai decifrarli nella finestra di cifratura.";
+"OnePassword Attachments Folder" = "Allegati 1Password";
+"OnePassword Reading" = "Lettura del file...";
+"OnePassword Saving Attachments" = "Cifratura e salvataggio degli allegati...";
+"OnePassword Saved Attachments Format" = "%1$d allegati cifrati e salvati in “%2$@”.";
+"OnePassword Skipped Attachments Format" = "%d allegati non sono stati salvati. Sono stati importati solo i nomi.";
+"OnePassword Missing Attachments Format" = "%d allegati non erano inclusi nel file esportato. Sono stati importati solo i nomi.";
+"OnePassword Unreadable Items Format" = "Impossibile leggere %d elementi.";
+"OnePassword Delete Export File" = "Il file .1pux non è cifrato. Eliminalo dopo aver controllato gli elementi importati.";

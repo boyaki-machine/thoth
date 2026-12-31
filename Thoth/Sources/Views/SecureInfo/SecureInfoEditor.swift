@@ -133,15 +133,17 @@ final class SecureInfoEditor {
     /// - Returns: 実際に値が変わった場合 true
     @discardableResult
     func updateField(fieldID: String, label: String? = nil, value: String? = nil,
-                     isPassword: Bool? = nil) -> Bool {
+                     isPassword: Bool? = nil, isHiddenInPicker: Bool? = nil) -> Bool {
         guard !isReadOnly, var current = draft,
               let index = current.fields.firstIndex(where: { $0.fieldID == fieldID }) else { return false }
         let field = current.fields[index]
         let changed = (label != nil && label != field.label)
             || (value != nil && value != field.value)
             || (isPassword != nil && isPassword != field.isPassword)
+            || (isHiddenInPicker != nil && isHiddenInPicker != field.isHiddenInPicker)
         guard changed else { return false }
-        current.fields[index] = field.updating(label: label, value: value, isPassword: isPassword)
+        current.fields[index] = field.updating(label: label, value: value, isPassword: isPassword,
+                                               isHiddenInPicker: isHiddenInPicker)
         draft = current
         isDirty = true
         return true

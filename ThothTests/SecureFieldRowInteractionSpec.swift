@@ -17,6 +17,51 @@ class SecureFieldRowInteractionSpec: QuickSpec {
         layoutSpecs()
         totpSpecs()
         contextMenuSpecs()
+        secretNoteSpecs()
+    }
+
+    // MARK: - Secret note
+
+    private static func secretNoteSpecs() {
+        describe("秘密のメモ") {
+
+            func makeRow() -> Row {
+                return Row(field: SecureMenuItem.Field(label: "Key", value: "line1\nline2", isPassword: true, kind: .secretNote))
+            }
+
+            it("ふだんは伏せ字で編集できず、表示すると改行ごと編集できる") {
+                let row = makeRow()
+                expect(row.revealButton.superview is NSStackView) == true
+                expect(row.noteTextView.string) == Row.maskedPlaceholder
+                expect(row.noteTextView.isEditable) == false
+                row.toggleReveal()
+                expect(row.noteTextView.string) == "line1\nline2"
+                expect(row.noteTextView.isEditable) == true
+                row.hideRevealedValue()
+                expect(row.noteTextView.string) == Row.maskedPlaceholder
+            }
+
+            it("伏せ字の間に届いた変更の通知で、伏せ字を値として書き戻さない") {
+                var edited: [String] = []
+                let row = makeRow()
+                row.onValueEdited = { edited.append($1) }
+                row.textDidChange(Notification(name: NSText.didChangeNotification, object: row.noteTextView))
+                expect(edited).to(beEmpty())
+                row.toggleReveal()
+                row.noteTextView.string = "changed"
+                row.textDidChange(Notification(name: NSText.didChangeNotification, object: row.noteTextView))
+                expect(edited) == ["changed"]
+            }
+
+            it("伏せ字へ戻すと、それまでの打鍵の取り消しを捨てる") {
+                let row = makeRow()
+                row.toggleReveal()
+                row.noteUndoManager.registerUndo(withTarget: row) { _ in }
+                expect(row.noteUndoManager.canUndo) == true
+                row.hideRevealedValue()
+                expect(row.noteUndoManager.canUndo) == false
+            }
+        }
     }
 
     // MARK: - Drag handle
@@ -148,10 +193,10 @@ class SecureFieldRowInteractionSpec: QuickSpec {
                 return row.menu(for: event)
             }
 
-            it("いつも伏せ字にする・上へ移動・下へ移動・削除が並ぶ") {
+            it("いつも伏せ字にする・セキュアメニューに出さない・上へ移動・下へ移動・削除が並ぶ") {
                 let row = Row(field: SecureMenuItem.Field(label: "ID", value: "a"))
                 let titles = menu(for: row)?.items.map { $0.isSeparatorItem ? "-" : $0.title }
-                expect(titles) == [L10n.secureInfoAlwaysMask, "-",
+                expect(titles) == [L10n.secureInfoAlwaysMask, L10n.secureInfoHideInPicker, "-",
                                    L10n.secureInfoMoveUp, L10n.secureInfoMoveDown, "-", L10n.secureInfoRemoveField]
             }
 
@@ -165,8 +210,8 @@ class SecureFieldRowInteractionSpec: QuickSpec {
                 let row = Row(field: SecureMenuItem.Field(label: "ID", value: "a"))
                 row.onMove = { _, offset in reported.append(offset) }
                 guard let items = menu(for: row)?.items else { return fail("no menu") }
-                _ = items[2].target?.perform(items[2].action, with: items[2])
                 _ = items[3].target?.perform(items[3].action, with: items[3])
+                _ = items[4].target?.perform(items[4].action, with: items[4])
                 expect(reported) == [-1, 1]
             }
 
@@ -191,6 +236,20 @@ class SecureFieldRowInteractionSpec: QuickSpec {
                     _ = item.target?.perform(item.action, with: item)
                 }
                 expect(reported) == [true, false]
+            }
+
+            it("セキュアメニューに出さないは、いまの設定に印を付け、逆の状態を通知する。メモには出さない") {
+                var reported: [Bool] = []
+                for isHidden in [false, true] {
+                    let row = Row(field: SecureMenuItem.Field(label: "ID", value: "a", isHiddenInPicker: isHidden))
+                    row.onPickerVisibilityToggled = { reported.append($1) }
+                    guard let item = menu(for: row)?.items.first(where: { $0.title == L10n.secureInfoHideInPicker }) else { return fail("no menu") }
+                    expect(item.state) == (isHidden ? .on : .off)
+                    _ = item.target?.perform(item.action, with: item)
+                }
+                expect(reported) == [true, false]
+                let memo = Row(field: SecureMenuItem.Field(label: "X", value: "a", kind: .note))
+                expect(menu(for: memo)?.items.map { $0.title }).toNot(contain(L10n.secureInfoHideInPicker))
             }
 
             // TOTP とメモは伏せ字の設定を持たない。効かない項目を見せない

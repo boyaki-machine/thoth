@@ -131,6 +131,12 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
             self.detailViewController.show(item: self.editor.draft)
             self.commitIfNeeded()
         }
+        detailViewController.onFieldPickerVisibilityToggled = { [weak self] field, isHidden in
+            guard let self = self else { return }
+            self.editor.updateField(fieldID: field.fieldID, isHiddenInPicker: isHidden)
+            self.detailViewController.show(item: self.editor.draft)
+            self.commitIfNeeded()
+        }
         detailViewController.onFieldDeleteRequested = { [weak self] field in
             self?.removeField(field)
         }

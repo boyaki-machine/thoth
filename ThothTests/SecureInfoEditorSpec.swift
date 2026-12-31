@@ -242,7 +242,7 @@ class SecureInfoEditorSpec: QuickSpec {
             // TOTP は取り込みが必要なので雛形には含めない
             it("雛形に TOTP は含まれない") {
                 expect(SecureInfoFieldTemplate.allCases.contains { $0.kind == .totp }) == false
-                expect(SecureInfoFieldTemplate.allCases.count) == 4
+                expect(SecureInfoFieldTemplate.allCases.count) == 5
             }
 
             it("雛形から追加したフィールドは保存対象になる") {
@@ -257,7 +257,7 @@ class SecureInfoEditorSpec: QuickSpec {
                     return
                 }
                 // 値が空でもラベルがあるので落とされない
-                expect(payload.fields.count) == 6
+                expect(payload.fields.count) == 7
             }
         }
     }

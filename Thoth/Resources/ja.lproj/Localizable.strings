@@ -451,3 +451,32 @@
 "Vault Note" = "この Mac でしか開けない鍵で、セキュア情報と指紋パスワードを暗号化します。使い方と認証の回数は変わりません。";
 "Vault Unavailable" = "この Mac には Secure Enclave が無いため、使えません。";
 "Vault Recovery Key Note" = "Mac の故障や買い替えなどで鍵が使えなくなったときに、これで開きます。";
+
+/* 1Password import */
+"Secure Info Hide In Picker" = "セキュアメニューに出さない";
+"Secure Field Default Label Secret Note" = "秘密のメモ";
+"OnePassword Import Title" = "1Password からインポート";
+"OnePassword Username" = "ユーザ名";
+"OnePassword Attachment" = "添付ファイル";
+"OnePassword Tags" = "タグ";
+"OnePassword Category" = "カテゴリ";
+"OnePassword Vault" = "保管庫";
+"OnePassword State" = "状態";
+"OnePassword Archived" = "アーカイブ済み";
+"OnePassword Password History" = "パスワードの履歴";
+"OnePassword Invalid File" = "1Password の書き出しファイル（.1pux）として読めませんでした。";
+"OnePassword Existing Items Format" = "このファイルのうち %d 件は、すでに取り込まれています。ファイルの内容で更新しますか？ Thoth で足したフィールドは残ります。";
+"OnePassword Add New Only" = "新しいものだけ追加";
+"OnePassword Update Existing" = "更新もする";
+"OnePassword Attachments Found Format" = "このファイルには添付ファイルが %d 個あります。Thoth には文字の情報だけを保存するため、添付ファイルは暗号化して、選んだフォルダに保存します。";
+"OnePassword Choose Folder" = "フォルダを選ぶ...";
+"OnePassword Names Only" = "ファイルなしで取り込む";
+"OnePassword Attachments Password" = "添付ファイルを暗号化するパスワードを決めてください。忘れると誰にも開けません。あとで「暗号化 / 復号化」ウィンドウで元に戻せます。";
+"OnePassword Attachments Folder" = "1Password 添付ファイル";
+"OnePassword Reading" = "ファイルを読み込んでいます...";
+"OnePassword Saving Attachments" = "添付ファイルを暗号化して保存しています...";
+"OnePassword Saved Attachments Format" = "添付ファイル %1$d 個を暗号化して「%2$@」に保存しました。";
+"OnePassword Skipped Attachments Format" = "添付ファイル %d 個の本体は保存していません。名前だけを取り込みました。";
+"OnePassword Missing Attachments Format" = "添付ファイル %d 個は、書き出しファイルに本体が入っていませんでした。名前だけを取り込みました。";
+"OnePassword Unreadable Items Format" = "%d 件のアイテムは読み取れませんでした。";
+"OnePassword Delete Export File" = ".1pux ファイルは暗号化されていません。取り込んだ内容を確かめたら、削除してください。";

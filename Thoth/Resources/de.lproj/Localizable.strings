@@ -451,3 +451,32 @@
 "Vault Note" = "Verschlüsselt Ihre sicheren Informationen und das Fingerabdruck-Passwort mit einem Schlüssel, der nur auf diesem Mac funktioniert. Bedienung und Anzahl der Authentifizierungen bleiben gleich.";
 "Vault Unavailable" = "Nicht verfügbar, da dieser Mac keine Secure Enclave hat.";
 "Vault Recovery Key Note" = "Öffnet Ihre sicheren Informationen, wenn der Schlüssel unbrauchbar wird, etwa nach einem Defekt oder auf einem neuen Mac.";
+
+/* 1Password import */
+"Secure Info Hide In Picker" = "Nicht im sicheren Menü zeigen";
+"Secure Field Default Label Secret Note" = "Geheime Notiz";
+"OnePassword Import Title" = "Aus 1Password importieren";
+"OnePassword Username" = "Benutzername";
+"OnePassword Attachment" = "Anhang";
+"OnePassword Tags" = "Tags";
+"OnePassword Category" = "Kategorie";
+"OnePassword Vault" = "Tresor";
+"OnePassword State" = "Status";
+"OnePassword Archived" = "Archiviert";
+"OnePassword Password History" = "Passwortverlauf";
+"OnePassword Invalid File" = "Diese Datei konnte nicht als 1Password-Export (.1pux) gelesen werden.";
+"OnePassword Existing Items Format" = "%d Einträge dieser Datei wurden bereits importiert. Mit dem Inhalt der Datei aktualisieren? In Thoth hinzugefügte Felder bleiben erhalten.";
+"OnePassword Add New Only" = "Nur neue hinzufügen";
+"OnePassword Update Existing" = "Auch aktualisieren";
+"OnePassword Attachments Found Format" = "Diese Datei enthält %d Anhänge. Thoth speichert nur Text. Die Anhänge werden daher verschlüsselt in einem Ordner Ihrer Wahl gesichert.";
+"OnePassword Choose Folder" = "Ordner wählen...";
+"OnePassword Names Only" = "Ohne Dateien importieren";
+"OnePassword Attachments Password" = "Legen Sie ein Passwort zum Verschlüsseln der Anhänge fest. Wenn Sie es vergessen, kann niemand sie öffnen. Entschlüsseln können Sie sie später im Fenster zum Ver- und Entschlüsseln.";
+"OnePassword Attachments Folder" = "1Password-Anhänge";
+"OnePassword Reading" = "Datei wird gelesen...";
+"OnePassword Saving Attachments" = "Anhänge werden verschlüsselt und gesichert...";
+"OnePassword Saved Attachments Format" = "%1$d Anhänge wurden verschlüsselt in „%2$@“ gesichert.";
+"OnePassword Skipped Attachments Format" = "%d Anhänge wurden nicht gesichert. Nur ihre Namen wurden importiert.";
+"OnePassword Missing Attachments Format" = "%d Anhänge waren nicht in der Exportdatei enthalten. Nur ihre Namen wurden importiert.";
+"OnePassword Unreadable Items Format" = "%d Einträge konnten nicht gelesen werden.";
+"OnePassword Delete Export File" = "Die .1pux-Datei ist nicht verschlüsselt. Löschen Sie sie, nachdem Sie die importierten Einträge geprüft haben.";

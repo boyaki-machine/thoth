@@ -411,3 +411,32 @@
 "Fingerprint Title" = "Signum arcanum digiti administrare";
 "Fingerprint Generate" = "Signum arcanum generare…";
 "Camera QR Description" = "Imaginem codicis QR telephono captam camerae huius Mac ostende.";
+
+/* 1Password import */
+"Secure Info Hide In Picker" = "In indice securo non monstrare";
+"Secure Field Default Label Secret Note" = "Nota secreta";
+"OnePassword Import Title" = "Ex 1Password importare";
+"OnePassword Username" = "Nomen usoris";
+"OnePassword Attachment" = "Plica adiuncta";
+"OnePassword Tags" = "Notae";
+"OnePassword Category" = "Genus";
+"OnePassword Vault" = "Arca";
+"OnePassword State" = "Status";
+"OnePassword Archived" = "In archivo";
+"OnePassword Password History" = "Historia tesserarum";
+"OnePassword Invalid File" = "Haec plica ut exportatio 1Password (.1pux) legi non potuit.";
+"OnePassword Existing Items Format" = "%d res huius plicae iam importatae sunt. Visne eas renovare? Campi in Thoth additi manent.";
+"OnePassword Add New Only" = "Novas tantum addere";
+"OnePassword Update Existing" = "Etiam renovare";
+"OnePassword Attachments Found Format" = "Haec plica %d plicas adiunctas continet. Thoth textum tantum servat; plicae igitur occultatae in directorio electo servantur.";
+"OnePassword Choose Folder" = "Directorium eligere...";
+"OnePassword Names Only" = "Sine plicis importare";
+"OnePassword Attachments Password" = "Statue signum arcanum ad plicas occultandas. Si oblitus eris, nemo eas aperire poterit.";
+"OnePassword Attachments Folder" = "1Password plicae adiunctae";
+"OnePassword Reading" = "Plica legitur...";
+"OnePassword Saving Attachments" = "Plicae occultantur et servantur...";
+"OnePassword Saved Attachments Format" = "%1$d plicae occultatae in “%2$@” servatae sunt.";
+"OnePassword Skipped Attachments Format" = "%d plicae non servatae sunt. Nomina tantum importata sunt.";
+"OnePassword Missing Attachments Format" = "%d plicae in exportatione deerant. Nomina tantum importata sunt.";
+"OnePassword Unreadable Items Format" = "%d res legi non potuerunt.";
+"OnePassword Delete Export File" = "Plica .1pux occultata non est. Rebus inspectis eam dele.";

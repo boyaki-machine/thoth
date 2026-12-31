@@ -46,6 +46,8 @@ final class CPYSecureInfoDetailViewController: NSViewController {
     var onEditingEnded: (() -> Void)?
     /// 「いつも伏せ字にする」が切り替えられた
     var onFieldMaskToggled: ((SecureMenuItem.Field, Bool) -> Void)?
+    /// 「セキュアメニューに出さない」が切り替えられた
+    var onFieldPickerVisibilityToggled: ((SecureMenuItem.Field, Bool) -> Void)?
     /// フィールドの削除が要求された
     var onFieldDeleteRequested: ((SecureMenuItem.Field) -> Void)?
     /// フィールドの移動が要求された（⋯ メニュー・ドラッグ&ドロップ）。
@@ -309,6 +311,9 @@ final class CPYSecureInfoDetailViewController: NSViewController {
             row.onEditingEnded = { [weak self] _ in self?.onEditingEnded?() }
             row.onMaskToggled = { [weak self] row, isPassword in
                 self?.onFieldMaskToggled?(row.field, isPassword)
+            }
+            row.onPickerVisibilityToggled = { [weak self] row, isHidden in
+                self?.onFieldPickerVisibilityToggled?(row.field, isHidden)
             }
             row.onDelete = { [weak self] row in self?.onFieldDeleteRequested?(row.field) }
             // 過去のパスワードも現在値と同じ経路でコピーする（秘匿マーカー付き + 自動クリア）

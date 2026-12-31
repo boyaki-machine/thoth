@@ -451,3 +451,32 @@
 "Vault Note" = "使用仅在此 Mac 上有效的密钥加密安全信息和指纹密码。使用方式和认证次数不变。";
 "Vault Unavailable" = "此 Mac 没有安全隔区，无法使用。";
 "Vault Recovery Key Note" = "当密钥因故障或更换 Mac 等原因无法使用时，用它来打开安全信息。";
+
+/* 1Password import */
+"Secure Info Hide In Picker" = "不在安全菜单中显示";
+"Secure Field Default Label Secret Note" = "秘密备忘";
+"OnePassword Import Title" = "从 1Password 导入";
+"OnePassword Username" = "用户名";
+"OnePassword Attachment" = "附件";
+"OnePassword Tags" = "标签";
+"OnePassword Category" = "类别";
+"OnePassword Vault" = "保险库";
+"OnePassword State" = "状态";
+"OnePassword Archived" = "已归档";
+"OnePassword Password History" = "密码历史";
+"OnePassword Invalid File" = "无法将此文件作为 1Password 导出文件（.1pux）读取。";
+"OnePassword Existing Items Format" = "此文件中有 %d 个项目已导入。要用文件内容更新吗？在 Thoth 中添加的字段会保留。";
+"OnePassword Add New Only" = "仅添加新项目";
+"OnePassword Update Existing" = "同时更新";
+"OnePassword Attachments Found Format" = "此文件包含 %d 个附件。Thoth 只保存文本，因此附件将加密后保存到您选择的文件夹。";
+"OnePassword Choose Folder" = "选择文件夹...";
+"OnePassword Names Only" = "不含文件导入";
+"OnePassword Attachments Password" = "请设置用于加密附件的密码。忘记后任何人都无法打开。之后可在加密/解密窗口中还原。";
+"OnePassword Attachments Folder" = "1Password 附件";
+"OnePassword Reading" = "正在读取文件...";
+"OnePassword Saving Attachments" = "正在加密并保存附件...";
+"OnePassword Saved Attachments Format" = "已将 %1$d 个附件加密并保存到“%2$@”。";
+"OnePassword Skipped Attachments Format" = "%d 个附件未保存，仅导入了名称。";
+"OnePassword Missing Attachments Format" = "导出文件中不包含 %d 个附件的内容，仅导入了名称。";
+"OnePassword Unreadable Items Format" = "有 %d 个项目无法读取。";
+"OnePassword Delete Export File" = ".1pux 文件未加密。确认导入内容后，请将其删除。";

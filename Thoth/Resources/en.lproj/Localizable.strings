@@ -451,3 +451,32 @@
 "Vault Note" = "Encrypts your secure info and fingerprint password with a key that works only on this Mac. The way you use Thoth and the number of authentications stay the same.";
 "Vault Unavailable" = "Not available, because this Mac has no Secure Enclave.";
 "Vault Recovery Key Note" = "Opens your secure info when the key becomes unusable, for example after a hardware failure or on a new Mac.";
+
+/* 1Password import */
+"Secure Info Hide In Picker" = "Hide from Secure Menu";
+"Secure Field Default Label Secret Note" = "Secret Memo";
+"OnePassword Import Title" = "Import from 1Password";
+"OnePassword Username" = "Username";
+"OnePassword Attachment" = "Attachment";
+"OnePassword Tags" = "Tags";
+"OnePassword Category" = "Category";
+"OnePassword Vault" = "Vault";
+"OnePassword State" = "State";
+"OnePassword Archived" = "Archived";
+"OnePassword Password History" = "Password History";
+"OnePassword Invalid File" = "This file could not be read as a 1Password export (.1pux).";
+"OnePassword Existing Items Format" = "%d item(s) in this file have already been imported. Update them with the contents of this file? Fields you added in Thoth are kept.";
+"OnePassword Add New Only" = "Add New Items Only";
+"OnePassword Update Existing" = "Update Them Too";
+"OnePassword Attachments Found Format" = "This file contains %d attachment(s). Thoth keeps only text, so the attachments are encrypted and saved to a folder you choose.";
+"OnePassword Choose Folder" = "Choose Folder...";
+"OnePassword Names Only" = "Import Without Files";
+"OnePassword Attachments Password" = "Set a password to encrypt the attachments. If you forget it, no one can open them. You can decrypt them later in the Encrypt / Decrypt window.";
+"OnePassword Attachments Folder" = "1Password Attachments";
+"OnePassword Reading" = "Reading the file...";
+"OnePassword Saving Attachments" = "Encrypting and saving the attachments...";
+"OnePassword Saved Attachments Format" = "%1$d attachment(s) were encrypted and saved to “%2$@”.";
+"OnePassword Skipped Attachments Format" = "%d attachment(s) were not saved. Only their names were imported.";
+"OnePassword Missing Attachments Format" = "%d attachment(s) were not included in the export file. Only their names were imported.";
+"OnePassword Unreadable Items Format" = "%d item(s) could not be read.";
+"OnePassword Delete Export File" = "The .1pux file is not encrypted. Delete it after checking the imported items.";

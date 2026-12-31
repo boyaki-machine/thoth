@@ -413,3 +413,32 @@
 "Fingerprint Title" = "𓋴𓐍𓂋 𓂭𓊃 𓊪𓋴𓅱𓂋𓂧𓊃";
 "Fingerprint Generate" = "𓁹 𓊪𓋴𓅱𓂋𓂧𓊃…";
 "Camera QR Description" = "𓂋𓂝 𓊖 QR 𓂋 𓂀𓏛 𓈖 Mac 𓊪𓈖.";
+
+/* 1Password import */
+"Secure Info Hide In Picker" = "𓂜 𓁹 𓅓 𓊃𓅓𓈖𓅱";
+"Secure Field Default Label Secret Note" = "𓆓𓂧𓏛 𓎛𓎛";
+"OnePassword Import Title" = "𓏎𓂻 1Password";
+"OnePassword Username" = "𓂋𓈖";
+"OnePassword Attachment" = "𓏛 +";
+"OnePassword Tags" = "𓏞";
+"OnePassword Category" = "𓏏𓏤";
+"OnePassword Vault" = "𓉐";
+"OnePassword State" = "𓃹𓈖";
+"OnePassword Archived" = "𓉐 𓋴";
+"OnePassword Password History" = "𓊪𓋴𓅱𓂋𓂧𓊃 𓇳";
+"OnePassword Invalid File" = "𓂜 𓁹 𓏛 1Password (.1pux).";
+"OnePassword Existing Items Format" = "%d 𓇋𓏏𓅓𓏥 𓏎𓂻. 𓁹 𓏛 ?";
+"OnePassword Add New Only" = "𓏎 𓎛";
+"OnePassword Update Existing" = "𓁹 𓎟";
+"OnePassword Attachments Found Format" = "%d 𓏛 +. 𓎛𓎛 𓂋 𓉐 ?";
+"OnePassword Choose Folder" = "𓉐 ?...";
+"OnePassword Names Only" = "𓏎𓂻 𓂜 𓏛";
+"OnePassword Attachments Password" = "𓊪𓋴𓅱𓂋𓂧𓊃 𓂋 𓎛𓎛 𓏛 ?";
+"OnePassword Attachments Folder" = "1Password 𓏛";
+"OnePassword Reading" = "𓁹 𓏛...";
+"OnePassword Saving Attachments" = "𓎛𓎛 𓏛...";
+"OnePassword Saved Attachments Format" = "%1$d 𓏛 𓎛𓎛 𓅓 “%2$@”. 𓄤";
+"OnePassword Skipped Attachments Format" = "%d 𓏛 𓂜 𓎛. 𓂋𓈖 𓏎𓂻.";
+"OnePassword Missing Attachments Format" = "%d 𓏛 𓂜 𓃹𓈖. 𓂋𓈖 𓏎𓂻.";
+"OnePassword Unreadable Items Format" = "%d 𓂜 𓁹.";
+"OnePassword Delete Export File" = "𓂜 𓎛𓎛 .1pux. 𓂋𓐍 𓏛, 𓂜.";

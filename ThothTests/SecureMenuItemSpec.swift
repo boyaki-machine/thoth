@@ -52,6 +52,7 @@ class SecureMenuItemSpec: QuickSpec {
                 expect(Kind.url.retainsValueHistory) == true
                 expect(Kind.totp.retainsValueHistory) == false
                 expect(Kind.note.retainsValueHistory) == false
+                expect(Kind.secretNote.retainsValueHistory) == false
             }
 
             // false の種別はテーブルのセルから値を読んではいけない
@@ -61,13 +62,15 @@ class SecureMenuItemSpec: QuickSpec {
                 expect(Kind.url.allowsSingleLineEditing) == true
                 expect(Kind.totp.allowsSingleLineEditing) == false
                 expect(Kind.note.allowsSingleLineEditing) == false
+                expect(Kind.secretNote.allowsSingleLineEditing) == false
             }
 
             // メモは伏せ字にすると覚書として用を成さないため対象外。
             // TOTP は secret を表示しないためマスクの概念が無い
-            it("Allows the password toggle only for plain and url") {
+            it("Allows the password toggle only for plain, url and secretNote") {
                 expect(Kind.plain.allowsPasswordToggle) == true
                 expect(Kind.url.allowsPasswordToggle) == true
+                expect(Kind.secretNote.allowsPasswordToggle) == true
                 expect(Kind.note.allowsPasswordToggle) == false
                 expect(Kind.totp.allowsPasswordToggle) == false
             }
@@ -77,10 +80,12 @@ class SecureMenuItemSpec: QuickSpec {
                 expect(Kind.totp.isVisibleInPicker) == true
                 expect(Kind.url.isVisibleInPicker) == true
                 expect(Kind.note.isVisibleInPicker) == false
+                expect(Kind.secretNote.isVisibleInPicker) == true
             }
 
-            it("Treats only note as multiline") {
+            it("Treats only notes as multiline") {
                 expect(Kind.note.isMultiline) == true
+                expect(Kind.secretNote.isMultiline) == true
                 expect(Kind.plain.isMultiline) == false
                 expect(Kind.totp.isMultiline) == false
                 expect(Kind.url.isMultiline) == false
@@ -209,6 +214,16 @@ class SecureMenuItemSpec: QuickSpec {
                 expect(item.pickerFields.map { $0.label }) == ["ID", "Password", "URL", "TOTP"]
             }
 
+            it("セキュアメニューに出さない印の付いたフィールドを除く") {
+                let item = SecureMenuItem(title: "Item", fields: [
+                    SecureMenuItem.Field(label: "ID", value: "user"),
+                    SecureMenuItem.Field(label: "Member No.", value: "0000", isHiddenInPicker: true)
+                ])
+                expect(item.pickerFields.map { $0.label }) == ["ID"]
+                // 出さないだけで、検索では見つかる
+                expect(SecureItemSearch.filter([item], query: "0000").count) == 1
+            }
+
             it("Returns an empty array for an item that only has notes") {
                 let item = SecureMenuItem(title: "Memo only", fields: [
                     SecureMenuItem.Field(label: "Memo", value: "note", kind: .note)
@@ -269,6 +284,7 @@ class SecureMenuItemSpec: QuickSpec {
                 // 差し替え不可のプロパティは維持される
                 expect(updated.fieldID) == "stable-field-id"
                 expect(updated.createdAt) == createdAt
+                expect(updated.updating(isHiddenInPicker: true).updating(label: "X").isHiddenInPicker) == true
             }
 
             it("Allow clearing the history") {
