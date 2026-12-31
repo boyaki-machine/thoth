@@ -145,9 +145,9 @@ final class CPYHistoryPickerPanel: NSPanel {
 
         /// メニュー表示中に押すと実行される単キーのショートカット（小文字）。
         ///
-        /// **表示ラベルの "(&x)" 表記とキー処理の唯一の定義元。**
-        /// 以前はラベルの文字列とキー処理の switch が別々に書かれており、
-        /// 行を追加したときにラベルだけ付いてキーが効かない状態になっていた
+        /// **行の右端に出す札とキー処理の唯一の定義元。**
+        /// 以前は表示の文字列とキー処理の switch が別々に書かれており、
+        /// 行を追加したときに表示だけ付いてキーが効かない状態になっていた
         var shortcutKey: String? {
             switch self {
             case .generatePassword: return "p"
@@ -157,7 +157,6 @@ final class CPYHistoryPickerPanel: NSPanel {
             }
         }
 
-        /// ショートカットを除いた表示名
         var name: String {
             switch self {
             case .snippets:         return L10n.showSnippetMenu
@@ -171,14 +170,41 @@ final class CPYHistoryPickerPanel: NSPanel {
             }
         }
 
-        var title: String {
-            guard let shortcutKey = shortcutKey else { return name }
-            return "\(name) (&\(shortcutKey))"
+        /// 行の先頭に出すアイコン
+        var symbolName: String {
+            switch self {
+            case .snippets:         return "text.alignleft"
+            case .generatePassword: return "key"
+            case .crypto:           return "lock"
+            case .secureInfo:       return "touchid"
+            case .clearHistory:     return "trash"
+            case .editSnippets:     return "square.and.pencil"
+            case .preferences:      return "gearshape"
+            case .quit:             return "power"
+            }
+        }
+
+        /// 行の右端に出すもの
+        var accessory: PickerRowAccessory {
+            if let shortcutKey = shortcutKey { return .key(shortcutKey.uppercased()) }
+            return self == .snippets ? .disclosure : .none
+        }
+    }
+
+    /// 見出しの右に出す、その一覧を直接開くキー（利用者が変えられるので、出すたびに読む）
+    struct SectionShortcuts {
+        var history: String?
+        var snippet: String?
+
+        static var current: SectionShortcuts {
+            let service = AppEnvironment.current.hotKeyService
+            return SectionShortcuts(history: service.historyKeyCombo?.displayText,
+                                    snippet: service.snippetKeyCombo?.displayText)
         }
     }
 
     enum Row {
-        case sectionHeader(String)
+        case sectionHeader(String, shortcut: String? = nil)
         /// インライン表示のクリップ（「インラインに表示する項目数」の範囲）
         case clip(ClipItem)
         case group(ClipGroup)
@@ -208,16 +234,15 @@ final class CPYHistoryPickerPanel: NSPanel {
     // MARK: - Layout
 
     enum Layout {
-        static let width: CGFloat     = 260
+        static let width: CGFloat     = 300
         static let maxTableH: CGFloat = 420
-        static let searchH: CGFloat   = 22
-        static let rowH: CGFloat      = 22
-        static let sepRowH: CGFloat   = 8
-        static let headerRowH: CGFloat = 16
+        static let searchH: CGFloat   = 26
+        static let rowH: CGFloat      = 25
+        static let sepRowH: CGFloat   = 9
+        static let headerRowH: CGFloat = 24
         static let vPad: CGFloat      = 8
         static let hPad: CGFloat      = 8
         static let corner: CGFloat    = 8
-        static let fontSize: CGFloat  = NSFont.systemFontSize - 1
         /// 画面の作業領域からこの分だけ余白を残す（画面いっぱいまで伸ばさない）
         static let screenMargin: CGFloat = 40
     }
@@ -229,6 +254,8 @@ final class CPYHistoryPickerPanel: NSPanel {
     let divider     = NSBox()
     let scrollView  = NSScrollView()
     let tableView   = NSTableView()
+    let searchKeyCap = PickerKeyCapView()
+    let keyGuide    = PickerKeyGuideView()
 
     // MARK: - Data
 
@@ -238,6 +265,7 @@ final class CPYHistoryPickerPanel: NSPanel {
     let indexer: ClipFullTextIndexer
     /// メニュータブの表示設定（表示時のスナップショット）
     let settings: DisplaySettings
+    let sectionShortcuts: SectionShortcuts
     /// スニペット・ツール・設定の固定セクションを表示するか。
     /// メインメニュー（⌘⇧V・ステータスバー）では true、
     /// コピー履歴ウィンドウ（⌘⌃V）では false で履歴と検索のみを表示する
@@ -252,7 +280,9 @@ final class CPYHistoryPickerPanel: NSPanel {
     var isInSubPanelMode = false
     /// サブパネルが左側に配置されているか（右側にスペースが無い場合のフォールバック）。
     /// ← → / h l の操作方向の入れ替えに使う
-    var subPanelOnLeft = false
+    var subPanelOnLeft = false {
+        didSet { keyGuide.opensLeft = subPanelOnLeft }
+    }
     /// パネル外クリックで閉じるためのイベントモニタ
     private let outsideClickMonitor = PanelOutsideClickMonitor()
     /// 登録中のモニタ数（テストでのライフサイクル検証用）
@@ -269,11 +299,13 @@ final class CPYHistoryPickerPanel: NSPanel {
 
     init(clips: [ClipItem], showsFixedSections: Bool = true,
          indexer: ClipFullTextIndexer = ClipFullTextIndexer(),
-         settings: DisplaySettings = DisplaySettings()) {
+         settings: DisplaySettings = DisplaySettings(),
+         sectionShortcuts: SectionShortcuts = .current) {
         self.allClips = clips
         self.showsFixedSections = showsFixedSections
         self.indexer  = indexer
         self.settings = settings
+        self.sectionShortcuts = sectionShortcuts
         super.init(contentRect: .zero, styleMask: PickerPanelSupport.styleMask,
                    backing: .buffered, defer: false)
         isOpaque                    = false
@@ -294,6 +326,12 @@ final class CPYHistoryPickerPanel: NSPanel {
 
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
+
+    override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
+        let accepted = super.makeFirstResponder(responder)
+        PickerPanelSupport.updateSearchKeyCap(searchKeyCap, for: searchField)
+        return accepted
+    }
 
     // MARK: - Keyboard
 
@@ -371,6 +409,29 @@ final class CPYHistoryPickerPanel: NSPanel {
             guard let self = self, self.isVisible else { return }
             self.close()
         }
+    }
+}
+
+// MARK: - Numbers
+
+extension CPYHistoryPickerPanel.DisplaySettings {
+    /// この番号の行を選べる数字キー。1 打で表せるのは先頭 10 件だけ
+    /// （offset..offset+9。1 開始時の 10 は数字キー 0 に対応する）
+    func digitKey(forNumber number: Int) -> Int? {
+        guard number >= numberOffset, number < numberOffset + 10 else { return nil }
+        return number % 10
+    }
+
+    /// 番号の見せ方。数字キーで選べる行は右端の札に、選べない行は題名の前に出す。
+    /// 効かないキーを札にすると、押しても動かない案内になる
+    func rowAccessory(number: Int) -> PickerRowAccessory {
+        guard markWithNumber, numericKeysEnabled, let digit = digitKey(forNumber: number) else { return .none }
+        return .key("\(digit)")
+    }
+
+    func rowTitle(_ title: String, number: Int) -> String {
+        guard markWithNumber, rowAccessory(number: number) == .none else { return title }
+        return "\(number). \(title)"
     }
 }
 

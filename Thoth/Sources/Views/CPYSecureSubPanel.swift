@@ -85,13 +85,12 @@ final class CPYSecureSubPanel: NSPanel {
     // MARK: - Layout
 
     private enum Layout {
-        static let width: CGFloat     = 220
-        static let maxTableH: CGFloat = 300
-        static let rowH: CGFloat      = 22
+        static let width: CGFloat     = 270
+        static let maxTableH: CGFloat = 400
+        static let rowH: CGFloat      = 40
         static let corner: CGFloat    = 8
         static let vPad: CGFloat      = 4
-        static let fontSize: CGFloat  = NSFont.systemFontSize - 1
-        /// 値プレビューの最大文字数（幅 220px の 1 行に収まる目安）
+        /// 値プレビューの最大文字数（1 行に収まる目安）
         static let previewMaxLength: Int = 26
     }
 
@@ -245,43 +244,41 @@ final class CPYSecureSubPanel: NSPanel {
         tableView.reloadData(forRowIndexes: IndexSet(totpRows), columnIndexes: IndexSet(integer: 0))
     }
 
-    /// TOTP 以外のフィールド 1 行分の表示文字列を組み立てる（純粋関数のためユニットテスト可能）。
+    /// 値の見せ方（純粋関数のためユニットテスト可能）。ラベルは上の段に別に出す。
     /// TOTP は現在時刻に依存するため `totpDisplayString(for:)` が別に組み立てる。
     ///
     /// - パスワードは値を出さずマスク表示にする
     /// - 値は 1 行に潰してから `previewMaxLength` 文字で切り詰める
     ///   （改行を含む値がそのまま入ると単一行セルの描画が崩れるため）
-    /// - URL は 🔗 を頭に付けて、貼り付け先が URL だと一目で分かるようにする
-    static func fieldDisplayString(for field: SecureMenuItem.Field) -> String {
-        let preview: String
-        if field.isPassword {
-            preview = "••••••••"
-        } else {
-            // CRLF は .newlines で 2 つに分割され空の要素が挟まるため、空要素を落としてから連結する
-            let singleLine = field.value
-                .components(separatedBy: .newlines)
-                .filter { !$0.isEmpty }
-                .joined(separator: " ")
-            preview = singleLine.count > Layout.previewMaxLength
-                ? String(singleLine.prefix(Layout.previewMaxLength)) + "…"
-                : singleLine
-        }
+    static func valuePreview(for field: SecureMenuItem.Field) -> String {
+        guard !field.isPassword else { return "••••••••" }
+        // CRLF は .newlines で 2 つに分割され空の要素が挟まるため、空要素を落としてから連結する
+        let singleLine = field.value
+            .components(separatedBy: .newlines)
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+        return singleLine.count > Layout.previewMaxLength
+            ? String(singleLine.prefix(Layout.previewMaxLength)) + "…"
+            : singleLine
+    }
+
+    /// フィールドの種類を示すアイコン。マスク中の値は種類より「見せていない」ことを優先する
+    static func symbolName(for field: SecureMenuItem.Field) -> String {
+        if field.isTOTP { return "clock" }
+        if field.isPassword { return "key" }
         switch field.kind {
-        case .url:
-            return "🔗 \(field.label): \(preview)"
-        case .plain, .note, .totp:
-            return "\(field.label): \(preview)"
+        case .url: return "link"
+        case .plain, .note, .totp: return "text.alignleft"
         }
     }
 
-    /// TOTP フィールドの表示文字列（`⏱ TOTP: 123 456 · 18s`）を生成する。
+    /// TOTP フィールドの表示文字列（`123 456 ・ 残り 18 秒`）を生成する。
     fileprivate func totpDisplayString(for field: SecureMenuItem.Field) -> String {
         guard let params = TOTPService.parse(field.value),
               let code = totpService.code(for: params) else {
-            return "⏱ TOTP: ------"
+            return "------"
         }
-        let remaining = totpService.remainingSeconds(for: params)
-        return "⏱ TOTP: \(TOTPService.groupedCode(code)) · \(remaining)s"
+        return L10n.totpCodeAndRemainingFormat(TOTPService.groupedCode(code), totpService.remainingSeconds(for: params))
     }
 
     // MARK: - Build Views
@@ -355,29 +352,18 @@ extension CPYSecureSubPanel: NSTableViewDataSource, NSTableViewDelegate {
     func tableView(_ tableView: NSTableView,
                    viewFor tableColumn: NSTableColumn?,
                    row: Int) -> NSView? {
-        let cell = (tableView.makeView(withIdentifier: Self.cellID, owner: nil) as? NSTableCellView)
-                   ?? {
-                        let newCell = NSTableCellView()
-                        newCell.identifier = Self.cellID
-                        let textField = NSTextField(labelWithString: "")
-                        textField.lineBreakMode = .byTruncatingTail
-                        textField.translatesAutoresizingMaskIntoConstraints = false
-                        newCell.addSubview(textField)
-                        newCell.textField = textField
-                        NSLayoutConstraint.activate([
-                            textField.leadingAnchor.constraint(equalTo: newCell.leadingAnchor, constant: 10),
-                            textField.trailingAnchor.constraint(equalTo: newCell.trailingAnchor, constant: -6),
-                            textField.centerYAnchor.constraint(equalTo: newCell.centerYAnchor)
-                        ])
-                        return newCell
-                   }()
+        let cell = (tableView.makeView(withIdentifier: Self.cellID, owner: nil) as? PickerRowCell)
+                   ?? PickerRowCell(identifier: Self.cellID)
         let field = currentFields[row]
-        // ⏱ TOTP: 123 456 · 18s（現在コードと残り秒数。Timer で毎秒更新される）
-        cell.textField?.stringValue = field.isTOTP
-            ? totpDisplayString(for: field)
-            : CPYSecureSubPanel.fieldDisplayString(for: field)
-        cell.textField?.font = .systemFont(ofSize: Layout.fontSize)
+        // TOTP は現在のコードと残り秒数（Timer で毎秒更新される）
+        cell.configure(title: field.isTOTP ? totpDisplayString(for: field) : Self.valuePreview(for: field),
+                       icon: NSImage(systemSymbolName: Self.symbolName(for: field), accessibilityDescription: nil),
+                       caption: field.label.isEmpty ? nil : field.label)
         return cell
+    }
+
+    func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? {
+        return PickerRowView()
     }
 
     func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat { Layout.rowH }

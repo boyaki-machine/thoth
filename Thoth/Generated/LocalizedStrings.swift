@@ -30,8 +30,6 @@ internal enum L10n {
   internal static let betaDebugLogNote = L10n.tr("Localizable", "Beta Debug Log Note", fallback: "Records only the steps of pasting and showing menus, with times, to ~/Library/Logs/Thoth/debug.log. Copied content, secure items and app names are never saved. Turning this off deletes the file.")
   /// Show
   internal static let betaDebugLogShow = L10n.tr("Localizable", "Beta Debug Log Show", fallback: "Show")
-  /// Language:
-  internal static let betaLanguage = L10n.tr("Localizable", "Beta Language", fallback: "Language:")
   /// 𓂀 Hieroglyphs
   internal static let betaLanguageHieroglyphs = L10n.tr("Localizable", "Beta Language Hieroglyphs", fallback: "𓂀 Hieroglyphs")
   /// Lingua Latina (Latin)
@@ -42,6 +40,8 @@ internal enum L10n {
   internal static let betaLanguageRestartNow = L10n.tr("Localizable", "Beta Language Restart Now", fallback: "Restart Now")
   /// System Default
   internal static let betaLanguageSystemDefault = L10n.tr("Localizable", "Beta Language System Default", fallback: "System Default")
+  /// Show the photo of the QR code you took with your smartphone to this Mac's camera.
+  internal static let cameraQRDescription = L10n.tr("Localizable", "Camera QR Description", fallback: "Show the photo of the QR code you took with your smartphone to this Mac's camera.")
   /// Looking for a QR code…
   internal static let cameraQRGuide = L10n.tr("Localizable", "Camera QR Guide", fallback: "Looking for a QR code…")
   /// No camera is available on this Mac.
@@ -50,14 +50,14 @@ internal enum L10n {
   internal static let cameraQROpenSettings = L10n.tr("Localizable", "Camera QR Open Settings", fallback: "Open System Settings")
   /// Camera access is denied. Allow Thoth in System Settings > Privacy & Security > Camera.
   internal static let cameraQRPermissionDenied = L10n.tr("Localizable", "Camera QR Permission Denied", fallback: "Camera access is denied. Allow Thoth in System Settings > Privacy & Security > Camera.")
-  /// Hold the QR code up to the camera
-  internal static let cameraQRTitle = L10n.tr("Localizable", "Camera QR Title", fallback: "Hold the QR code up to the camera")
+  /// Receive from Another Mac
+  internal static let cameraQRTitle = L10n.tr("Localizable", "Camera QR Title", fallback: "Receive from Another Mac")
   /// This QR code is not a Thoth password QR.
   internal static let cameraQRWrongPayload = L10n.tr("Localizable", "Camera QR Wrong Payload", fallback: "This QR code is not a Thoth password QR.")
   /// Cancel
   internal static let cancel = L10n.tr("Localizable", "Cancel", fallback: "Cancel")
-  /// Character Types:
-  internal static let characterTypes = L10n.tr("Localizable", "Character Types", fallback: "Character Types:")
+  /// Characters
+  internal static let characterTypes = L10n.tr("Localizable", "Character Types", fallback: "Characters")
   /// Clear History
   internal static let clearHistory = L10n.tr("Localizable", "Clear History", fallback: "Clear History")
   /// Close
@@ -66,22 +66,36 @@ internal enum L10n {
   internal static let copied = L10n.tr("Localizable", "Copied", fallback: "Copied")
   /// Copy
   internal static let copyPassword = L10n.tr("Localizable", "Copy Password", fallback: "Copy")
-  /// Choose...
-  internal static let cryptoChoose = L10n.tr("Localizable", "Crypto Choose", fallback: "Choose...")
-  /// Copy Command
-  internal static let cryptoCopyCommand = L10n.tr("Localizable", "Crypto Copy Command", fallback: "Copy Command")
+  /// Choose…
+  internal static let cryptoChoose = L10n.tr("Localizable", "Crypto Choose", fallback: "Choose…")
+  /// Choose Another File…
+  internal static let cryptoChooseNext = L10n.tr("Localizable", "Crypto Choose Next", fallback: "Choose Another File…")
+  /// Copy
+  internal static let cryptoCopyCommand = L10n.tr("Localizable", "Crypto Copy Command", fallback: "Copy")
   /// Decrypt
   internal static let cryptoDecrypt = L10n.tr("Localizable", "Crypto Decrypt", fallback: "Decrypt")
-  /// Decrypting...
-  internal static let cryptoDecrypting = L10n.tr("Localizable", "Crypto Decrypting", fallback: "Decrypting...")
+  /// Decrypting…
+  internal static let cryptoDecrypting = L10n.tr("Localizable", "Crypto Decrypting", fallback: "Decrypting…")
+  /// Encrypted
+  internal static let cryptoDoneTitle = L10n.tr("Localizable", "Crypto Done Title", fallback: "Encrypted")
+  /// Choose one item at a time.
+  internal static let cryptoDropMultiple = L10n.tr("Localizable", "Crypto Drop Multiple", fallback: "Choose one item at a time.")
+  /// You can also drop a file here
+  internal static let cryptoDropNote = L10n.tr("Localizable", "Crypto Drop Note", fallback: "You can also drop a file here")
+  /// You can choose one at a time
+  internal static let cryptoDropNoteEmpty = L10n.tr("Localizable", "Crypto Drop Note Empty", fallback: "You can choose one at a time")
+  /// This file is encrypted, so “Decrypt” was selected
+  internal static let cryptoDropNoteEncrypted = L10n.tr("Localizable", "Crypto Drop Note Encrypted", fallback: "This file is encrypted, so “Decrypt” was selected")
+  /// The contents are packed into one file
+  internal static let cryptoDropNoteFolder = L10n.tr("Localizable", "Crypto Drop Note Folder", fallback: "The contents are packed into one file")
+  /// Drop a file or folder here
+  internal static let cryptoDropTitle = L10n.tr("Localizable", "Crypto Drop Title", fallback: "Drop a file or folder here")
   /// Encrypt
   internal static let cryptoEncrypt = L10n.tr("Localizable", "Crypto Encrypt", fallback: "Encrypt")
-  /// Encrypted. It can also be decrypted without Thoth using the openssl command below:
-  internal static let cryptoEncryptedWithCommand = L10n.tr("Localizable", "Crypto Encrypted With Command", fallback: "Encrypted. It can also be decrypted without Thoth using the openssl command below:")
-  /// Encrypting...
-  internal static let cryptoEncrypting = L10n.tr("Localizable", "Crypto Encrypting", fallback: "Encrypting...")
-  /// Please enter an output file name.
-  internal static let cryptoErrorEmptyOutputName = L10n.tr("Localizable", "Crypto Error Empty Output Name", fallback: "Please enter an output file name.")
+  /// Encrypting…
+  internal static let cryptoEncrypting = L10n.tr("Localizable", "Crypto Encrypting", fallback: "Encrypting…")
+  /// Enter a file name without “/”.
+  internal static let cryptoErrorEmptyOutputName = L10n.tr("Localizable", "Crypto Error Empty Output Name", fallback: "Enter a file name without “/”.")
   /// Please enter a password.
   internal static let cryptoErrorEmptyPassword = L10n.tr("Localizable", "Crypto Error Empty Password", fallback: "Please enter a password.")
   /// Operation failed. Check the password or file and try again.
@@ -98,50 +112,50 @@ internal enum L10n {
   internal static let cryptoFingerprintFailed = L10n.tr("Localizable", "Crypto Fingerprint Failed", fallback: "Authentication failed.")
   /// Authenticate to use the fingerprint password
   internal static let cryptoFingerprintReason = L10n.tr("Localizable", "Crypto Fingerprint Reason", fallback: "Authenticate to use the fingerprint password")
-  /// Password:
-  internal static let cryptoKey = L10n.tr("Localizable", "Crypto Key", fallback: "Password:")
+  /// Password
+  internal static let cryptoKey = L10n.tr("Localizable", "Crypto Key", fallback: "Password")
   /// Encryption password
   internal static let cryptoKeyPlaceholder = L10n.tr("Localizable", "Crypto Key Placeholder", fallback: "Encryption password")
-  /// Manage Fingerprint Password...
-  internal static let cryptoManageFingerprintPassword = L10n.tr("Localizable", "Crypto Manage Fingerprint Password", fallback: "Manage Fingerprint Password...")
+  /// Manage Fingerprint Password…
+  internal static let cryptoManageFingerprintPassword = L10n.tr("Localizable", "Crypto Manage Fingerprint Password", fallback: "Manage Fingerprint Password…")
   /// No fingerprint password is registered. Register one from the manager.
   internal static let cryptoNoFingerprintPassword = L10n.tr("Localizable", "Crypto No Fingerprint Password", fallback: "No fingerprint password is registered. Register one from the manager.")
-  /// Output name:
-  internal static let cryptoOutputName = L10n.tr("Localizable", "Crypto Output Name", fallback: "Output name:")
-  /// Scan with your smartphone to carry this password.
-  internal static let cryptoQRCaption = L10n.tr("Localizable", "Crypto QR Caption", fallback: "Scan with your smartphone to carry this password.")
-  /// Password read from QR. Press Register / Update to save it.
-  internal static let cryptoQRScanned = L10n.tr("Localizable", "Crypto QR Scanned", fallback: "Password read from QR. Press Register / Update to save it.")
-  /// Read QR Code
-  internal static let cryptoReadQRCamera = L10n.tr("Localizable", "Crypto Read QR Camera", fallback: "Read QR Code")
+  /// Save as
+  internal static let cryptoOutputName = L10n.tr("Localizable", "Crypto Output Name", fallback: "Save as")
+  /// Filled in when you choose a file
+  internal static let cryptoOutputNamePlaceholder = L10n.tr("Localizable", "Crypto Output Name Placeholder", fallback: "Filled in when you choose a file")
+  /// Received. Press “Register / Update” to save it on this Mac.
+  internal static let cryptoQRScanned = L10n.tr("Localizable", "Crypto QR Scanned", fallback: "Received. Press “Register / Update” to save it on this Mac.")
+  /// Command to decrypt without Thoth
+  internal static let cryptoRecoveryTitle = L10n.tr("Localizable", "Crypto Recovery Title", fallback: "Command to decrypt without Thoth")
   /// Register / Update
   internal static let cryptoRegisterUpdate = L10n.tr("Localizable", "Crypto Register Update", fallback: "Register / Update")
-  /// Target:
-  internal static let cryptoTarget = L10n.tr("Localizable", "Crypto Target", fallback: "Target:")
-  /// Choose a file or folder
-  internal static let cryptoTargetPlaceholder = L10n.tr("Localizable", "Crypto Target Placeholder", fallback: "Choose a file or folder")
+  /// Show in Finder
+  internal static let cryptoRevealInFinder = L10n.tr("Localizable", "Crypto Reveal In Finder", fallback: "Show in Finder")
   /// Delete Item
   internal static let deleteItem = L10n.tr("Localizable", "Delete Item", fallback: "Delete Item")
   /// Delete Item
   internal static let deleteSecureItem = L10n.tr("Localizable", "Delete Secure Item", fallback: "Delete Item")
   /// Don't Launch
   internal static let donTLaunch = L10n.tr("Localizable", "Don't Launch", fallback: "Don't Launch")
-  /// Easy-to-type password
-  internal static let easyToTypePassword = L10n.tr("Localizable", "Easy To Type Password", fallback: "Easy-to-type password")
+  /// Arrange for easy typing
+  internal static let easyToTypePassword = L10n.tr("Localizable", "Easy To Type Password", fallback: "Arrange for easy typing")
   /// Edit Snippets...
   internal static let editSnippets = L10n.tr("Localizable", "Edit Snippets", fallback: "Edit Snippets...")
-  /// Encrypt / Decrypt File
-  internal static let encryptDecrypt = L10n.tr("Localizable", "Encrypt Decrypt", fallback: "Encrypt / Decrypt File")
+  /// Encrypt / Decrypt
+  internal static let encryptDecrypt = L10n.tr("Localizable", "Encrypt Decrypt", fallback: "Encrypt / Decrypt")
   /// Copy history cannot be recorded because there is no encryption key. Thoth will restart to generate the encryption key.
   internal static let encryptionKeyMissingMessage = L10n.tr("Localizable", "Encryption Key Missing Message", fallback: "Copy history cannot be recorded because there is no encryption key. Thoth will restart to generate the encryption key.")
   /// Restart
   internal static let encryptionKeyMissingRestart = L10n.tr("Localizable", "Encryption Key Missing Restart", fallback: "Restart")
   /// Export...
   internal static let exportSecureItems = L10n.tr("Localizable", "Export Secure Items", fallback: "Export...")
-  /// Generate New Password
-  internal static let generateNewPassword = L10n.tr("Localizable", "Generate New Password", fallback: "Generate New Password")
-  /// Generate
-  internal static let generatePassword = L10n.tr("Localizable", "Generate Password", fallback: "Generate")
+  /// Generate Password…
+  internal static let fingerprintGenerate = L10n.tr("Localizable", "Fingerprint Generate", fallback: "Generate Password…")
+  /// Manage Fingerprint Password
+  internal static let fingerprintTitle = L10n.tr("Localizable", "Fingerprint Title", fallback: "Manage Fingerprint Password")
+  /// Generate Password
+  internal static let generateNewPassword = L10n.tr("Localizable", "Generate New Password", fallback: "Generate Password")
   /// History
   internal static let history = L10n.tr("Localizable", "History", fallback: "History")
   /// Search...
@@ -154,6 +168,14 @@ internal enum L10n {
   internal static func importedSecureItemsFormat(_ p1: Int) -> String {
     return L10n.tr("Localizable", "Imported Secure Items Format", p1, fallback: "Imported %d item(s).")
   }
+  /// Close
+  internal static let keyGuideClose = L10n.tr("Localizable", "Key Guide Close", fallback: "Close")
+  /// Move
+  internal static let keyGuideMove = L10n.tr("Localizable", "Key Guide Move", fallback: "Move")
+  /// Open
+  internal static let keyGuideOpen = L10n.tr("Localizable", "Key Guide Open", fallback: "Open")
+  /// Paste
+  internal static let keyGuidePaste = L10n.tr("Localizable", "Key Guide Paste", fallback: "Paste")
   /// Launch on system startup
   internal static let launchOnSystemStartup = L10n.tr("Localizable", "Launch on system startup", fallback: "Launch on system startup")
   /// Launch Thoth on system startup?
@@ -168,16 +190,20 @@ internal enum L10n {
   internal static let libraryUnavailableTitle = L10n.tr("Localizable", "Library Unavailable Title", fallback: "Encryption key unavailable")
   /// New Item
   internal static let newSecureItemTitle = L10n.tr("Localizable", "New Secure Item Title", fallback: "New Item")
-  /// Digits (0-9)
-  internal static let passwordDigits = L10n.tr("Localizable", "Password Digits", fallback: "Digits (0-9)")
-  /// Distinguish upper/lower case
-  internal static let passwordDistinguishCase = L10n.tr("Localizable", "Password Distinguish Case", fallback: "Distinguish upper/lower case")
+  /// Open Secure Info...
+  internal static let openSecureInfo = L10n.tr("Localizable", "Open Secure Info", fallback: "Open Secure Info...")
+  /// Digits
+  internal static let passwordDigits = L10n.tr("Localizable", "Password Digits", fallback: "Digits")
+  /// Mix upper and lower case
+  internal static let passwordDistinguishCase = L10n.tr("Localizable", "Password Distinguish Case", fallback: "Mix upper and lower case")
   /// Password Generator
   internal static let passwordGenerator = L10n.tr("Localizable", "Password Generator", fallback: "Password Generator")
-  /// Length:
-  internal static let passwordLength = L10n.tr("Localizable", "Password Length", fallback: "Length:")
-  /// Letters (a-z)
-  internal static let passwordLetters = L10n.tr("Localizable", "Password Letters", fallback: "Letters (a-z)")
+  /// Length
+  internal static let passwordLength = L10n.tr("Localizable", "Password Length", fallback: "Length")
+  /// Letters
+  internal static let passwordLetters = L10n.tr("Localizable", "Password Letters", fallback: "Letters")
+  /// Generate again
+  internal static let passwordRegenerate = L10n.tr("Localizable", "Password Regenerate", fallback: "Generate again")
   /// Symbols
   internal static let passwordSymbols = L10n.tr("Localizable", "Password Symbols", fallback: "Symbols")
   /// The value you choose still goes to the clipboard, so you can paste it by pressing ⌘V yourself.
@@ -254,8 +280,158 @@ internal enum L10n {
   internal static let permissionGuideWhyQuestion = L10n.tr("Localizable", "Permission Guide Why Question", fallback: "Why do I have to press “OK” for everything?")
   /// Please fill in the contents of the snippet
   internal static let pleaseFillInTheContentsOfTheSnippet = L10n.tr("Localizable", "Please fill in the contents of the snippet", fallback: "Please fill in the contents of the snippet")
-  /// Version
-  internal static let preferenceVersionTab = L10n.tr("Localizable", "Preference Version Tab", fallback: "Version")
+  /// About Thoth
+  internal static let prefAbout = L10n.tr("Localizable", "Pref About", fallback: "About Thoth")
+  /// Appearance
+  internal static let prefAppearance = L10n.tr("Localizable", "Pref Appearance", fallback: "Appearance")
+  /// Behavior
+  internal static let prefBehavior = L10n.tr("Localizable", "Pref Behavior", fallback: "Behavior")
+  /// Beta
+  internal static let prefBeta = L10n.tr("Localizable", "Pref Beta", fallback: "Beta")
+  /// These settings may not carry over when Thoth is updated.
+  internal static let prefBetaNote = L10n.tr("Localizable", "Pref Beta Note", fallback: "These settings may not carry over when Thoth is updated.")
+  /// Clearing history
+  internal static let prefClearSection = L10n.tr("Localizable", "Pref Clear Section", fallback: "Clearing history")
+  /// Confirm before clearing
+  internal static let prefConfirmClear = L10n.tr("Localizable", "Pref Confirm Clear", fallback: "Confirm before clearing")
+  /// Delete from history
+  internal static let prefDeleteHistory = L10n.tr("Localizable", "Pref Delete History", fallback: "Delete from history")
+  /// Display language
+  internal static let prefDisplayLanguage = L10n.tr("Localizable", "Pref Display Language", fallback: "Display language")
+  /// When the same content is copied again
+  internal static let prefDuplicate = L10n.tr("Localizable", "Pref Duplicate", fallback: "When the same content is copied again")
+  /// Do not record
+  internal static let prefDuplicateIgnore = L10n.tr("Localizable", "Pref Duplicate Ignore", fallback: "Do not record")
+  /// Keep both
+  internal static let prefDuplicateKeepBoth = L10n.tr("Localizable", "Pref Duplicate Keep Both", fallback: "Keep both")
+  /// Move to top
+  internal static let prefDuplicateMoveToTop = L10n.tr("Localizable", "Pref Duplicate Move To Top", fallback: "Move to top")
+  /// Excluded Apps
+  internal static let prefExclude = L10n.tr("Localizable", "Pref Exclude", fallback: "Excluded Apps")
+  /// Content copied in these apps is not kept in history.
+  internal static let prefExcludeNote = L10n.tr("Localizable", "Pref Exclude Note", fallback: "Content copied in these apps is not kept in history.")
+  /// Remove
+  internal static let prefExcludeRemove = L10n.tr("Localizable", "Pref Exclude Remove", fallback: "Remove")
+  /// General
+  internal static let prefGeneral = L10n.tr("Localizable", "Pref General", fallback: "General")
+  /// Keys that work in any app
+  internal static let prefGlobalKeys = L10n.tr("Localizable", "Pref Global Keys", fallback: "Keys that work in any app")
+  /// Items per group
+  internal static let prefGroupItems = L10n.tr("Localizable", "Pref Group Items", fallback: "Items per group")
+  /// Sort by
+  internal static let prefHistoryOrder = L10n.tr("Localizable", "Pref History Order", fallback: "Sort by")
+  /// Number of items to keep
+  internal static let prefHistorySize = L10n.tr("Localizable", "Pref History Size", fallback: "Number of items to keep")
+  /// Filled
+  internal static let prefIconFilled = L10n.tr("Localizable", "Pref Icon Filled", fallback: "Filled")
+  /// None
+  internal static let prefIconNone = L10n.tr("Localizable", "Pref Icon None", fallback: "None")
+  /// Outline
+  internal static let prefIconOutline = L10n.tr("Localizable", "Pref Icon Outline", fallback: "Outline")
+  /// Items shown without grouping
+  internal static let prefInlineItems = L10n.tr("Localizable", "Pref Inline Items", fallback: "Items shown without grouping")
+  /// For investigation
+  internal static let prefInvestigation = L10n.tr("Localizable", "Pref Investigation", fallback: "For investigation")
+  /// Main menu
+  internal static let prefKeyMain = L10n.tr("Localizable", "Pref Key Main", fallback: "Main menu")
+  /// Secure menu
+  internal static let prefKeySecure = L10n.tr("Localizable", "Pref Key Secure", fallback: "Secure menu")
+  /// ⌘F Choose file   ⌘E Encrypt   ⌘D Decrypt   ⌘T Touch ID
+  internal static let prefKeysCrypto = L10n.tr("Localizable", "Pref Keys Crypto", fallback: "⌘F Choose file   ⌘E Encrypt   ⌘D Decrypt   ⌘T Touch ID")
+  /// Hold ⌘ in a window to see its keys on the buttons. Keys for snippet folders are set in the snippet editor.
+  internal static let prefKeysHint = L10n.tr("Localizable", "Pref Keys Hint", fallback: "Hold ⌘ in a window to see its keys on the buttons. Keys for snippet folders are set in the snippet editor.")
+  /// ↑↓ Move   → Open   ⏎ Paste   / Search
+  internal static let prefKeysMenu = L10n.tr("Localizable", "Pref Keys Menu", fallback: "↑↓ Move   → Open   ⏎ Paste   / Search")
+  /// ⏎ Regenerate   ⌘C Copy   ⌘K Give to another Mac
+  internal static let prefKeysPassword = L10n.tr("Localizable", "Pref Keys Password", fallback: "⏎ Regenerate   ⌘C Copy   ⌘K Give to another Mac")
+  /// ⌘1–9 Copy   ⌘Y Show   ⌘N Add   ⇧⌘N Add field   ⌘F Search
+  internal static let prefKeysSecure = L10n.tr("Localizable", "Pref Keys Secure", fallback: "⌘1–9 Copy   ⌘Y Show   ⌘N Add   ⇧⌘N Add field   ⌘F Search")
+  /// ⌘N Add   ⇧⌘N Add folder   ⌘⌫ Delete
+  internal static let prefKeysSnippet = L10n.tr("Localizable", "Pref Keys Snippet", fallback: "⌘N Add   ⇧⌘N Add folder   ⌘⌫ Delete")
+  /// Language
+  internal static let prefLanguage = L10n.tr("Localizable", "Pref Language", fallback: "Language")
+  /// Launch at login
+  internal static let prefLaunchAtLogin = L10n.tr("Localizable", "Pref Launch At Login", fallback: "Launch at login")
+  /// Links
+  internal static let prefLinks = L10n.tr("Localizable", "Pref Links", fallback: "Links")
+  /// List
+  internal static let prefList = L10n.tr("Localizable", "Pref List", fallback: "List")
+  /// Show numbers
+  internal static let prefMarkNumbers = L10n.tr("Localizable", "Pref Mark Numbers", fallback: "Show numbers")
+  /// Menu
+  internal static let prefMenu = L10n.tr("Localizable", "Pref Menu", fallback: "Menu")
+  /// Change what happens by holding a key while choosing
+  internal static let prefModifierActions = L10n.tr("Localizable", "Pref Modifier Actions", fallback: "Change what happens by holding a key while choosing")
+  /// Numbers and icons
+  internal static let prefNumbersAndIcons = L10n.tr("Localizable", "Pref Numbers And Icons", fallback: "Numbers and icons")
+  /// Choose with number keys
+  internal static let prefNumericKeys = L10n.tr("Localizable", "Pref Numeric Keys", fallback: "Choose with number keys")
+  /// Copied order
+  internal static let prefOrderCreated = L10n.tr("Localizable", "Pref Order Created", fallback: "Copied order")
+  /// Last used
+  internal static let prefOrderLastUsed = L10n.tr("Localizable", "Pref Order Last Used", fallback: "Last used")
+  /// Original Clipy repository
+  internal static let prefOriginalRepository = L10n.tr("Localizable", "Pref Original Repository", fallback: "Original Clipy repository")
+  /// Paste right after choosing
+  internal static let prefPasteAfterSelection = L10n.tr("Localizable", "Pref Paste After Selection", fallback: "Paste right after choosing")
+  /// When off, the item is only placed on the clipboard
+  internal static let prefPasteAfterSelectionNote = L10n.tr("Localizable", "Pref Paste After Selection Note", fallback: "When off, the item is only placed on the clipboard")
+  /// Paste, then delete from history
+  internal static let prefPasteAndDelete = L10n.tr("Localizable", "Pref Paste And Delete", fallback: "Paste, then delete from history")
+  /// Paste without formatting
+  internal static let prefPastePlain = L10n.tr("Localizable", "Pref Paste Plain", fallback: "Paste without formatting")
+  /// Preview
+  internal static let prefPreview = L10n.tr("Localizable", "Pref Preview", fallback: "Preview")
+  /// Gratitude to Clipy
+  internal static let prefRespect = L10n.tr("Localizable", "Pref Respect", fallback: "Gratitude to Clipy")
+  /// Save screenshots to history
+  internal static let prefSaveScreenshots = L10n.tr("Localizable", "Pref Save Screenshots", fallback: "Save screenshots to history")
+  /// Screenshots
+  internal static let prefScreenshot = L10n.tr("Localizable", "Pref Screenshot", fallback: "Screenshots")
+  /// Shortcuts
+  internal static let prefShortcuts = L10n.tr("Localizable", "Pref Shortcuts", fallback: "Shortcuts")
+  /// Show "Clear History" in the menu
+  internal static let prefShowClearItem = L10n.tr("Localizable", "Pref Show Clear Item", fallback: "Show \"Clear History\" in the menu")
+  /// Show color for color codes
+  internal static let prefShowColor = L10n.tr("Localizable", "Pref Show Color", fallback: "Show color for color codes")
+  /// Show icons
+  internal static let prefShowIcons = L10n.tr("Localizable", "Pref Show Icons", fallback: "Show icons")
+  /// Show images
+  internal static let prefShowImage = L10n.tr("Localizable", "Pref Show Image", fallback: "Show images")
+  /// Show tool tips
+  internal static let prefShowToolTip = L10n.tr("Localizable", "Pref Show Tool Tip", fallback: "Show tool tips")
+  /// Start numbers at 0
+  internal static let prefStartWithZero = L10n.tr("Localizable", "Pref Start With Zero", fallback: "Start numbers at 0")
+  /// Menu bar icon
+  internal static let prefStatusIcon = L10n.tr("Localizable", "Pref Status Icon", fallback: "Menu bar icon")
+  /// Storage
+  internal static let prefStorage = L10n.tr("Localizable", "Pref Storage", fallback: "Storage")
+  /// Types to keep
+  internal static let prefStoreTypes = L10n.tr("Localizable", "Pref Store Types", fallback: "Types to keep")
+  /// Characters shown per item
+  internal static let prefTitleLength = L10n.tr("Localizable", "Pref Title Length", fallback: "Characters shown per item")
+  /// File names
+  internal static let prefTypeFilenames = L10n.tr("Localizable", "Pref Type Filenames", fallback: "File names")
+  /// Images
+  internal static let prefTypeImage = L10n.tr("Localizable", "Pref Type Image", fallback: "Images")
+  /// Rich Text (RTF)
+  internal static let prefTypeRTF = L10n.tr("Localizable", "Pref Type RTF", fallback: "Rich Text (RTF)")
+  /// Rich Text with attachments (RTFD)
+  internal static let prefTypeRTFD = L10n.tr("Localizable", "Pref Type RTFD", fallback: "Rich Text with attachments (RTFD)")
+  /// Text
+  internal static let prefTypeText = L10n.tr("Localizable", "Pref Type Text", fallback: "Text")
+  /// chars
+  internal static let prefUnitChars = L10n.tr("Localizable", "Pref Unit Chars", fallback: "chars")
+  /// items
+  internal static let prefUnitItems = L10n.tr("Localizable", "Pref Unit Items", fallback: "items")
+  /// Version %@
+  internal static func prefVersionFormat(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "Pref Version Format", String(describing: p1), fallback: "Version %@")
+  }
+  /// Keys inside each window (cannot be changed)
+  internal static let prefWindowKeys = L10n.tr("Localizable", "Pref Window Keys", fallback: "Keys inside each window (cannot be changed)")
+  /// Preferences
+  internal static let prefWindowTitle = L10n.tr("Localizable", "Pref Window Title", fallback: "Preferences")
   /// Preferences...
   internal static let preferences = L10n.tr("Localizable", "Preferences", fallback: "Preferences...")
   /// Quit Thoth
@@ -288,12 +464,22 @@ internal enum L10n {
   internal static let secureInfoActions = L10n.tr("Localizable", "Secure Info Actions", fallback: "Actions")
   /// Add Field
   internal static let secureInfoAddField = L10n.tr("Localizable", "Secure Info Add Field", fallback: "Add Field")
+  /// Always Hide the Value
+  internal static let secureInfoAlwaysMask = L10n.tr("Localizable", "Secure Info Always Mask", fallback: "Always Hide the Value")
   /// View secure info
   internal static let secureInfoAuthenticationReason = L10n.tr("Localizable", "Secure Info Authentication Reason", fallback: "View secure info")
+  /// Saved automatically
+  internal static let secureInfoAutosaved = L10n.tr("Localizable", "Secure Info Autosaved", fallback: "Saved automatically")
+  /// Copied
+  internal static let secureInfoCopied = L10n.tr("Localizable", "Secure Info Copied", fallback: "Copied")
   /// Copy
   internal static let secureInfoCopyValue = L10n.tr("Localizable", "Secure Info Copy Value", fallback: "Copy")
   /// Changed in another window.
   internal static let secureInfoExternalChange = L10n.tr("Localizable", "Secure Info External Change", fallback: "Changed in another window.")
+  /// J / K Move   L Details
+  internal static let secureInfoKeyGuide = L10n.tr("Localizable", "Secure Info Key Guide", fallback: "J / K Move   L Details")
+  /// More actions
+  internal static let secureInfoMoreActions = L10n.tr("Localizable", "Secure Info More Actions", fallback: "More actions")
   /// Move Down
   internal static let secureInfoMoveDown = L10n.tr("Localizable", "Secure Info Move Down", fallback: "Move Down")
   /// Drag to reorder
@@ -312,18 +498,22 @@ internal enum L10n {
   internal static let secureInfoReload = L10n.tr("Localizable", "Secure Info Reload", fallback: "Reload")
   /// Remove Field
   internal static let secureInfoRemoveField = L10n.tr("Localizable", "Secure Info Remove Field", fallback: "Remove Field")
+  /// Hidden again in %d seconds
+  internal static func secureInfoRevealNoteFormat(_ p1: Int) -> String {
+    return L10n.tr("Localizable", "Secure Info Reveal Note Format", p1, fallback: "Hidden again in %d seconds")
+  }
   /// Show / hide the value
   internal static let secureInfoRevealValue = L10n.tr("Localizable", "Secure Info Reveal Value", fallback: "Show / hide the value")
   /// Failed to save to Keychain. Your edits are kept — press Command-S to try again. See Console.app for details (filter: SecureMenuService).
   internal static let secureInfoSaveFailed = L10n.tr("Localizable", "Secure Info Save Failed", fallback: "Failed to save to Keychain. Your edits are kept — press Command-S to try again. See Console.app for details (filter: SecureMenuService).")
   /// Enter a title before saving. Your edits are kept.
   internal static let secureInfoTitleRequired = L10n.tr("Localizable", "Secure Info Title Required", fallback: "Enter a title before saving. Your edits are kept.")
-  /// Mask / unmask the value
-  internal static let secureInfoToggleMask = L10n.tr("Localizable", "Secure Info Toggle Mask", fallback: "Mask / unmask the value")
   /// Undo %@
   internal static func secureInfoUndoFormat(_ p1: Any) -> String {
     return L10n.tr("Localizable", "Secure Info Undo Format", String(describing: p1), fallback: "Undo %@")
   }
+  /// Enter a value
+  internal static let secureInfoValuePlaceholder = L10n.tr("Localizable", "Secure Info Value Placeholder", fallback: "Enter a value")
   /// Title (e.g. Gmail)
   internal static let secureItemTitlePlaceholder = L10n.tr("Localizable", "Secure Item Title Placeholder", fallback: "Title (e.g. Gmail)")
   /// Secure Items
@@ -340,10 +530,36 @@ internal enum L10n {
   internal static let secureMenuNoResults = L10n.tr("Localizable", "Secure Menu No Results", fallback: "No matching items")
   /// Search...
   internal static let secureMenuSearchPlaceholder = L10n.tr("Localizable", "Secure Menu Search Placeholder", fallback: "Search...")
-  /// Show Snippet Menu
-  internal static let showSnippetMenu = L10n.tr("Localizable", "Show Snippet Menu", fallback: "Show Snippet Menu")
+  /// Snippet Menu
+  internal static let showSnippetMenu = L10n.tr("Localizable", "Show Snippet Menu", fallback: "Snippet Menu")
   /// Snippet
   internal static let snippet = L10n.tr("Localizable", "Snippet", fallback: "Snippet")
+  /// Add Snippet
+  internal static let snippetAdd = L10n.tr("Localizable", "Snippet Add", fallback: "Add Snippet")
+  /// Add Folder
+  internal static let snippetAddFolder = L10n.tr("Localizable", "Snippet Add Folder", fallback: "Add Folder")
+  /// Snippets
+  internal static let snippetEditorTitle = L10n.tr("Localizable", "Snippet Editor Title", fallback: "Snippets")
+  /// Export...
+  internal static let snippetExport = L10n.tr("Localizable", "Snippet Export", fallback: "Export...")
+  /// Shortcut for this folder
+  internal static let snippetFolderShortcut = L10n.tr("Localizable", "Snippet Folder Shortcut", fallback: "Shortcut for this folder")
+  /// Opens only this folder's snippets, from any app
+  internal static let snippetFolderShortcutNote = L10n.tr("Localizable", "Snippet Folder Shortcut Note", fallback: "Opens only this folder's snippets, from any app")
+  /// Import...
+  internal static let snippetImport = L10n.tr("Localizable", "Snippet Import", fallback: "Import...")
+  /// Import / Export
+  internal static let snippetMore = L10n.tr("Localizable", "Snippet More", fallback: "Import / Export")
+  /// Name
+  internal static let snippetNamePlaceholder = L10n.tr("Localizable", "Snippet Name Placeholder", fallback: "Name")
+  /// Off
+  internal static let snippetOff = L10n.tr("Localizable", "Snippet Off", fallback: "Off")
+  /// Select the folder "%@" to set its shortcut
+  internal static func snippetShortcutHint(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "Snippet Shortcut Hint", String(describing: p1), fallback: "Select the folder \"%@\" to set its shortcut")
+  }
+  /// Show in menu
+  internal static let snippetShowInMenu = L10n.tr("Localizable", "Snippet Show In Menu", fallback: "Show in menu")
   /// Snippets are unavailable
   internal static let snippetsUnavailable = L10n.tr("Localizable", "Snippets Unavailable", fallback: "Snippets are unavailable")
   /// Thoth could not read its encryption key, so snippets cannot be shown or edited during this session. Nothing has been deleted. Unlock your login keychain (or allow access when asked) and start Thoth again.
@@ -354,6 +570,10 @@ internal enum L10n {
   internal static let thirdPartyLicensesLoadFailed = L10n.tr("Localizable", "Third Party Licenses Load Failed", fallback: "Failed to load the third-party licenses list.")
   /// Tools
   internal static let tools = L10n.tr("Localizable", "Tools", fallback: "Tools")
+  /// %@ · %d s left
+  internal static func totpCodeAndRemainingFormat(_ p1: Any, _ p2: Int) -> String {
+    return L10n.tr("Localizable", "TOTP Code And Remaining Format", String(describing: p1), p2, fallback: "%@ · %d s left")
+  }
   /// One-Time Password (TOTP)
   internal static let totpDefaultFieldLabel = L10n.tr("Localizable", "TOTP Default Field Label", fallback: "One-Time Password (TOTP)")
   /// From Clipboard
@@ -380,12 +600,34 @@ internal enum L10n {
   internal static func totpRegisteredAtFormat(_ p1: Any) -> String {
     return L10n.tr("Localizable", "TOTP Registered At Format", String(describing: p1), fallback: "Registered %@")
   }
-  /// Link to the original Clipy repository
-  internal static let updatesOriginalRepositoryLink = L10n.tr("Localizable", "Updates Original Repository Link", fallback: "Link to the original Clipy repository")
+  /// %d s left
+  internal static func totpRemainingFormat(_ p1: Int) -> String {
+    return L10n.tr("Localizable", "TOTP Remaining Format", p1, fallback: "%d s left")
+  }
+  /// A photo of a QR code carries the password over.
+  internal static let transferCardNote = L10n.tr("Localizable", "Transfer Card Note", fallback: "A photo of a QR code carries the password over.")
+  /// Use the same password on another Mac
+  internal static let transferCardTitle = L10n.tr("Localizable", "Transfer Card Title", fallback: "Use the same password on another Mac")
+  /// Give to Another Mac…
+  internal static let transferGive = L10n.tr("Localizable", "Transfer Give", fallback: "Give to Another Mac…")
+  /// Hide
+  internal static let transferHide = L10n.tr("Localizable", "Transfer Hide", fallback: "Hide")
+  /// Receive from Another Mac…
+  internal static let transferReceive = L10n.tr("Localizable", "Transfer Receive", fallback: "Receive from Another Mac…")
+  /// Take a photo of the QR code with your smartphone
+  internal static let transferStep1 = L10n.tr("Localizable", "Transfer Step 1", fallback: "Take a photo of the QR code with your smartphone")
+  /// On the other Mac, open “Manage Fingerprint Password” in Thoth
+  internal static let transferStep2 = L10n.tr("Localizable", "Transfer Step 2", fallback: "On the other Mac, open “Manage Fingerprint Password” in Thoth")
+  /// Click “Receive from Another Mac” and show the photo to its camera
+  internal static let transferStep3 = L10n.tr("Localizable", "Transfer Step 3", fallback: "Click “Receive from Another Mac” and show the photo to its camera")
+  /// Give to another Mac
+  internal static let transferTitle = L10n.tr("Localizable", "Transfer Title", fallback: "Give to another Mac")
+  /// This password is too long for a QR code.
+  internal static let transferTooLong = L10n.tr("Localizable", "Transfer Too Long", fallback: "This password is too long for a QR code.")
+  /// The photo contains your password. Delete it once the other Mac is set up.
+  internal static let transferWarning = L10n.tr("Localizable", "Transfer Warning", fallback: "The photo contains your password. Delete it once the other Mac is set up.")
   /// This application is a fork of Clipy, the open-source clipboard extension for macOS. Deep respect and gratitude go to the developers of the original Clipy, and to naotaka, the author of its predecessor ClipMenu. This project stands on their great work.
   internal static let updatesRespectMessage = L10n.tr("Localizable", "Updates Respect Message", fallback: "This application is a fork of Clipy, the open-source clipboard extension for macOS. Deep respect and gratitude go to the developers of the original Clipy, and to naotaka, the author of its predecessor ClipMenu. This project stands on their great work.")
-  /// Third-Party Licenses
-  internal static let updatesThirdPartyLicensesButton = L10n.tr("Localizable", "Updates Third Party Licenses Button", fallback: "Third-Party Licenses")
   /// Value history
   internal static let valueHistory = L10n.tr("Localizable", "Value History", fallback: "Value history")
   /// Release date: %@

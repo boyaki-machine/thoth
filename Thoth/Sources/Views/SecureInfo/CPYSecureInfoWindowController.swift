@@ -19,7 +19,7 @@ final class CPYSecureInfoWindowController: NSWindowController {
     private enum Layout {
         static let width: CGFloat     = 760
         static let height: CGFloat    = 520
-        /// 右ペインのボトムバーに「フィールドを追加 / TOTP追加 / パスワード生成 / 閉じる」が
+        /// 右ペインに「フィールドを追加 / パスワード生成 / 自動保存の案内」が
         /// 並ぶため、サイドバー最小幅 180 を引いても収まる値にしてある
         static let minWidth: CGFloat  = 680
         static let minHeight: CGFloat = 420

@@ -257,16 +257,16 @@ class CPYSecurePickerPanelSpec: QuickSpec {
                 expect(result.fired) == false
             }
 
-            // ラベルとキー処理が同じ定義元から作られていること
-            it("表示ラベルがメインメニューと同じ文言・同じキーになる") {
+            // 札とキー処理が同じ定義元から作られていること
+            it("行の札がメインメニューと同じキーになる") {
                 let panel = makePanel()
                 guard let row = panel.rows.firstIndex(where: {
                     if case .manage = $0 { return true } else { return false }
                 }) else { fail("管理行が無い"); return }
-                let cell = panel.tableView(panel.tableView, viewFor: nil, row: row) as? NSTableCellView
-                expect(cell?.textField?.stringValue)
-                    == "\(L10n.secureInfo) (&\(CPYSecurePickerPanel.secureInfoShortcutKey))"
-                // メインメニュー側の (&s) と同じキーであること
+                let cell = panel.tableView(panel.tableView, viewFor: nil, row: row) as? PickerRowCell
+                expect(cell?.titleLabel.stringValue) == L10n.openSecureInfo
+                expect(cell?.accessory) == .key(CPYSecurePickerPanel.secureInfoShortcutKey.uppercased())
+                // メインメニュー側の S と同じキーであること
                 expect(CPYSecurePickerPanel.secureInfoShortcutKey)
                     == CPYHistoryPickerPanel.PanelAction.secureInfo.shortcutKey
                 panel.close()

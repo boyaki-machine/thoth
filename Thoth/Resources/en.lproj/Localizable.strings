@@ -35,9 +35,8 @@
 "History Search Placeholder" = "Search history...";
 "Section Copy History" = "Copy History";
 "Section Settings" = "Settings";
-"Preference Version Tab" = "Version";
 "Version Release Date" = "Release date: %@";
-"Show Snippet Menu" = "Show Snippet Menu";
+"Show Snippet Menu" = "Snippet Menu";
 
 "Snippet" = "Snippet";
 
@@ -82,8 +81,6 @@
 "Secure Info Add Field" = "Add Field";
 
 "Secure Info Remove Field" = "Remove Field";
-
-"Secure Info Toggle Mask" = "Mask / unmask the value";
 
 "Secure Info External Change" = "Changed in another window.";
 
@@ -137,43 +134,37 @@
 
 "Tools" = "Tools";
 
-"Generate New Password" = "Generate New Password";
+"Generate New Password" = "Generate Password";
 
 "Password Generator" = "Password Generator";
 
-"Password Length" = "Length:";
+"Password Length" = "Length";
 
-"Character Types" = "Character Types:";
+"Character Types" = "Characters";
 
-"Password Letters" = "Letters (a-z)";
+"Password Letters" = "Letters";
 
-"Password Digits" = "Digits (0-9)";
+"Password Digits" = "Digits";
 
 "Password Symbols" = "Symbols";
 
-"Password Distinguish Case" = "Distinguish upper/lower case";
+"Password Distinguish Case" = "Mix upper and lower case";
 
-"Easy To Type Password" = "Easy-to-type password";
+"Easy To Type Password" = "Arrange for easy typing";
 
 "Value History" = "Value history";
-
-"Generate Password" = "Generate";
 
 "Copy Password" = "Copy";
 
 "Close" = "Close";
 
-"Encrypt Decrypt" = "Encrypt / Decrypt File";
+"Encrypt Decrypt" = "Encrypt / Decrypt";
 
-"Crypto Target" = "Target:";
+"Crypto Choose" = "Choose…";
 
-"Crypto Target Placeholder" = "Choose a file or folder";
+"Crypto Output Name" = "Save as";
 
-"Crypto Choose" = "Choose...";
-
-"Crypto Output Name" = "Output name:";
-
-"Crypto Key" = "Password:";
+"Crypto Key" = "Password";
 
 "Crypto Key Placeholder" = "Encryption password";
 
@@ -181,13 +172,13 @@
 
 "Crypto Decrypt" = "Decrypt";
 
-"Crypto Encrypting" = "Encrypting...";
+"Crypto Encrypting" = "Encrypting…";
 
-"Crypto Decrypting" = "Decrypting...";
+"Crypto Decrypting" = "Decrypting…";
 
 "Crypto Error Empty Password" = "Please enter a password.";
 
-"Crypto Error Empty Output Name" = "Please enter an output file name.";
+"Crypto Error Empty Output Name" = "Enter a file name without “/”.";
 
 "Crypto Error Input Not Found" = "Please choose a file or folder.";
 
@@ -205,7 +196,7 @@
 
 "Crypto No Fingerprint Password" = "No fingerprint password is registered. Register one from the manager.";
 
-"Crypto Manage Fingerprint Password" = "Manage Fingerprint Password...";
+"Crypto Manage Fingerprint Password" = "Manage Fingerprint Password…";
 
 "Crypto Register Update" = "Register / Update";
 
@@ -224,13 +215,10 @@
 "TOTP Default Field Label" = "One-Time Password (TOTP)";
 "TOTP Registered At Format" = "Registered %@";
 
-"Crypto Encrypted With Command" = "Encrypted. It can also be decrypted without Thoth using the openssl command below:";
-"Crypto Copy Command" = "Copy Command";
+"Crypto Copy Command" = "Copy";
 
-"Crypto QR Caption" = "Scan with your smartphone to carry this password.";
-"Crypto Read QR Camera" = "Read QR Code";
-"Crypto QR Scanned" = "Password read from QR. Press Register / Update to save it.";
-"Camera QR Title" = "Hold the QR code up to the camera";
+"Crypto QR Scanned" = "Received. Press “Register / Update” to save it on this Mac.";
+"Camera QR Title" = "Receive from Another Mac";
 "Camera QR Guide" = "Looking for a QR code…";
 "Camera QR No Camera" = "No camera is available on this Mac.";
 "Camera QR Permission Denied" = "Camera access is denied. Allow Thoth in System Settings > Privacy & Security > Camera.";
@@ -239,7 +227,6 @@
 
 "Copied" = "Copied";
 
-"Beta Language" = "Language:";
 "Beta Language System Default" = "System Default";
 "Beta Language Latin" = "Lingua Latina (Latin)";
 "Beta Language Hieroglyphs" = "𓂀 Hieroglyphs";
@@ -252,9 +239,7 @@
 
 "Updates Respect Message" = "This application is a fork of Clipy, the open-source clipboard extension for macOS. Deep respect and gratitude go to the developers of the original Clipy, and to naotaka, the author of its predecessor ClipMenu. This project stands on their great work.";
 
-"Updates Original Repository Link" = "Link to the original Clipy repository";
 "Third Party Licenses" = "Third Party Licenses";
-"Updates Third Party Licenses Button" = "Third-Party Licenses";
 "Third Party Licenses Load Failed" = "Failed to load the third-party licenses list.";
 "Library Unavailable Title" = "Encryption key unavailable";
 "Library Unavailable Message" = "Thoth could not read its encryption key, so nothing is written to disk during this session: clipboard history is kept in memory only, and snippets cannot be shown or edited. Your saved data is left untouched. Unlock your login keychain (or allow access when asked) and start Thoth again.";
@@ -294,3 +279,130 @@
 "Permission Guide Status Chosen Apps" = "✓ Done. Thoth can paste into the apps you chose.";
 "Permission Guide Open Settings" = "Open System Settings";
 "Permission Guide Later" = "Later";
+"Secure Info Always Mask" = "Always Hide the Value";
+"Secure Info More Actions" = "More actions";
+"Secure Info Autosaved" = "Saved automatically";
+"Secure Info Key Guide" = "J / K Move   L Details";
+"Secure Info Reveal Note Format" = "Hidden again in %d seconds";
+"Secure Info Value Placeholder" = "Enter a value";
+"Secure Info Copied" = "Copied";
+"TOTP Remaining Format" = "%d s left";
+"Key Guide Move" = "Move";
+"Key Guide Open" = "Open";
+"Key Guide Paste" = "Paste";
+"Key Guide Close" = "Close";
+"Open Secure Info" = "Open Secure Info...";
+"TOTP Code And Remaining Format" = "%@ · %d s left";
+"Pref Window Title" = "Preferences";
+"Pref General" = "General";
+"Pref Menu" = "Menu";
+"Pref Shortcuts" = "Shortcuts";
+"Pref Exclude" = "Excluded Apps";
+"Pref Beta" = "Beta";
+"Pref About" = "About Thoth";
+"Pref Behavior" = "Behavior";
+"Pref Launch At Login" = "Launch at login";
+"Pref Paste After Selection" = "Paste right after choosing";
+"Pref Paste After Selection Note" = "When off, the item is only placed on the clipboard";
+"Pref Appearance" = "Appearance";
+"Pref Status Icon" = "Menu bar icon";
+"Pref Icon Filled" = "Filled";
+"Pref Icon Outline" = "Outline";
+"Pref Icon None" = "None";
+"Pref Storage" = "Storage";
+"Pref History Size" = "Number of items to keep";
+"Pref History Order" = "Sort by";
+"Pref Order Last Used" = "Last used";
+"Pref Order Created" = "Copied order";
+"Pref Duplicate" = "When the same content is copied again";
+"Pref Duplicate Move To Top" = "Move to top";
+"Pref Duplicate Keep Both" = "Keep both";
+"Pref Duplicate Ignore" = "Do not record";
+"Pref Store Types" = "Types to keep";
+"Pref Type Text" = "Text";
+"Pref Type RTF" = "Rich Text (RTF)";
+"Pref Type RTFD" = "Rich Text with attachments (RTFD)";
+"Pref Type Filenames" = "File names";
+"Pref Type Image" = "Images";
+"Pref Unit Items" = "items";
+"Pref Unit Chars" = "chars";
+"Pref List" = "List";
+"Pref Inline Items" = "Items shown without grouping";
+"Pref Group Items" = "Items per group";
+"Pref Title Length" = "Characters shown per item";
+"Pref Numbers And Icons" = "Numbers and icons";
+"Pref Mark Numbers" = "Show numbers";
+"Pref Numeric Keys" = "Choose with number keys";
+"Pref Start With Zero" = "Start numbers at 0";
+"Pref Show Icons" = "Show icons";
+"Pref Preview" = "Preview";
+"Pref Show Image" = "Show images";
+"Pref Show Color" = "Show color for color codes";
+"Pref Show Tool Tip" = "Show tool tips";
+"Pref Clear Section" = "Clearing history";
+"Pref Show Clear Item" = "Show \"Clear History\" in the menu";
+"Pref Confirm Clear" = "Confirm before clearing";
+"Pref Key Main" = "Main menu";
+"Pref Key Secure" = "Secure menu";
+"Pref Global Keys" = "Keys that work in any app";
+"Pref Window Keys" = "Keys inside each window (cannot be changed)";
+"Pref Keys Menu" = "↑↓ Move   → Open   ⏎ Paste   / Search";
+"Pref Keys Secure" = "⌘1–9 Copy   ⌘Y Show   ⌘N Add   ⇧⌘N Add field   ⌘F Search";
+"Pref Keys Snippet" = "⌘N Add   ⇧⌘N Add folder   ⌘⌫ Delete";
+"Pref Keys Crypto" = "⌘F Choose file   ⌘E Encrypt   ⌘D Decrypt   ⌘T Touch ID";
+"Pref Keys Password" = "⏎ Regenerate   ⌘C Copy   ⌘K Give to another Mac";
+"Pref Keys Hint" = "Hold ⌘ in a window to see its keys on the buttons. Keys for snippet folders are set in the snippet editor.";
+"Pref Exclude Note" = "Content copied in these apps is not kept in history.";
+"Pref Beta Note" = "These settings may not carry over when Thoth is updated.";
+"Pref Modifier Actions" = "Change what happens by holding a key while choosing";
+"Pref Paste Plain" = "Paste without formatting";
+"Pref Delete History" = "Delete from history";
+"Pref Paste And Delete" = "Paste, then delete from history";
+"Pref Screenshot" = "Screenshots";
+"Pref Save Screenshots" = "Save screenshots to history";
+"Pref Language" = "Language";
+"Pref Display Language" = "Display language";
+"Pref Investigation" = "For investigation";
+"Pref Version Format" = "Version %@";
+"Pref Respect" = "Gratitude to Clipy";
+"Pref Links" = "Links";
+"Pref Original Repository" = "Original Clipy repository";
+"Pref Exclude Remove" = "Remove";
+"Snippet Editor Title" = "Snippets";
+"Snippet Add" = "Add Snippet";
+"Snippet Add Folder" = "Add Folder";
+"Snippet Import" = "Import...";
+"Snippet Export" = "Export...";
+"Snippet More" = "Import / Export";
+"Snippet Show In Menu" = "Show in menu";
+"Snippet Off" = "Off";
+"Snippet Name Placeholder" = "Name";
+"Snippet Folder Shortcut" = "Shortcut for this folder";
+"Snippet Folder Shortcut Note" = "Opens only this folder's snippets, from any app";
+"Snippet Shortcut Hint" = "Select the folder \"%@\" to set its shortcut";
+"Crypto Output Name Placeholder" = "Filled in when you choose a file";
+"Crypto Drop Title" = "Drop a file or folder here";
+"Crypto Drop Note Empty" = "You can choose one at a time";
+"Crypto Drop Note" = "You can also drop a file here";
+"Crypto Drop Note Folder" = "The contents are packed into one file";
+"Crypto Drop Note Encrypted" = "This file is encrypted, so “Decrypt” was selected";
+"Crypto Drop Multiple" = "Choose one item at a time.";
+"Crypto Done Title" = "Encrypted";
+"Crypto Reveal In Finder" = "Show in Finder";
+"Crypto Recovery Title" = "Command to decrypt without Thoth";
+"Crypto Choose Next" = "Choose Another File…";
+"Password Regenerate" = "Generate again";
+"Transfer Title" = "Give to another Mac";
+"Transfer Give" = "Give to Another Mac…";
+"Transfer Receive" = "Receive from Another Mac…";
+"Transfer Hide" = "Hide";
+"Transfer Step 1" = "Take a photo of the QR code with your smartphone";
+"Transfer Step 2" = "On the other Mac, open “Manage Fingerprint Password” in Thoth";
+"Transfer Step 3" = "Click “Receive from Another Mac” and show the photo to its camera";
+"Transfer Warning" = "The photo contains your password. Delete it once the other Mac is set up.";
+"Transfer Too Long" = "This password is too long for a QR code.";
+"Transfer Card Title" = "Use the same password on another Mac";
+"Transfer Card Note" = "A photo of a QR code carries the password over.";
+"Fingerprint Title" = "Manage Fingerprint Password";
+"Fingerprint Generate" = "Generate Password…";
+"Camera QR Description" = "Show the photo of the QR code you took with your smartphone to this Mac's camera.";

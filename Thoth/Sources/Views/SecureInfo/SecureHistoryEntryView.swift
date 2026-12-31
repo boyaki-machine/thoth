@@ -134,6 +134,7 @@ final class SecureHistoryEntryView: NSView {
         valueField.isSelectable = true
         valueField.isEditable = false
         valueField.lineBreakMode = .byTruncatingTail
+        valueField.setContentHuggingPriority(.init(1), for: .horizontal)
         valueField.font = .monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
         valueField.translatesAutoresizingMaskIntoConstraints = false
         addSubview(valueField)
@@ -183,6 +184,8 @@ final class SecureHistoryEntryView: NSView {
         let stack = NSStackView(views: buttons)
         stack.orientation = .horizontal
         stack.spacing = 2
+        // 余った幅は値が受け持つ（行のボタン列と同じ）
+        stack.setHuggingPriority(.required, for: .horizontal)
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
         return stack

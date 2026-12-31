@@ -20,15 +20,12 @@ final class CPYHistorySubPanel: NSPanel {
     // MARK: - Layout
 
     private enum Layout {
-        static let minWidth: CGFloat  = 220
+        static let minWidth: CGFloat  = 240
         static let maxWidth: CGFloat  = 620
         static let maxTableH: CGFloat = 300
-        static let rowH: CGFloat      = 22
+        static let rowH: CGFloat      = 25
         static let corner: CGFloat    = 8
         static let vPad: CGFloat      = 4
-        static let fontSize: CGFloat  = NSFont.systemFontSize - 1
-        /// アイコン + 左右余白ぶんの固定幅（セルレイアウトと対応）
-        static let chromeWidth: CGFloat = 8 + 14 + 6 + 6 + 16
     }
 
     private static let cellID = NSUserInterfaceItemIdentifier("HistorySubClip")
@@ -46,11 +43,12 @@ final class CPYHistorySubPanel: NSPanel {
         let clip: CPYHistoryPickerPanel.ClipItem
         /// グループ内番号（番号開始値を加算済み。数字キーの対応にも使う）
         let number: Int
-        /// 番号をタイトルに前置して表示するか（「メニュー項目に番号を付ける」）
-        let showsNumber: Bool
+        /// 行に出す題名（番号の設定を反映済み）
+        let title: String
+        /// 右端に出す数字キーの札
+        let accessory: PickerRowAccessory
         /// ツールチップ（「ツールチップを表示」が有効な場合のみ非 nil）
         let toolTip: String?
-        /// サムネイル画像のキャッシュキー（画像/カラープレビュー表示が有効な場合のみ非 nil）
         /// サムネイル（画像・カラープレビュー）を出すか（設定を反映済み）
         let showsThumbnail: Bool
         /// 種別アイコンの表示（「アイコンを表示」）
@@ -115,13 +113,12 @@ final class CPYHistorySubPanel: NSPanel {
     /// 「メニュー項目タイトルの最大長」設定で切り詰められたタイトルに追従して
     /// パネル幅も伸縮する（極端な設定値に備えて上下限でクランプ）
     static func preferredWidth(for entries: [Entry]) -> CGFloat {
-        let attributes: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: Layout.fontSize)]
+        let attributes: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: NSFont.systemFontSize)]
         var maxTextWidth: CGFloat = 0
         for entry in entries {
-            let text = entry.showsNumber ? "\(entry.number). \(entry.clip.title)" : entry.clip.title
-            maxTextWidth = max(maxTextWidth, (text as NSString).size(withAttributes: attributes).width)
+            maxTextWidth = max(maxTextWidth, (entry.title as NSString).size(withAttributes: attributes).width)
         }
-        return min(max(maxTextWidth + Layout.chromeWidth, Layout.minWidth), Layout.maxWidth)
+        return min(max(maxTextWidth + PickerRowCell.Layout.chromeWidth, Layout.minWidth), Layout.maxWidth)
     }
 
     /// 次クリップへ移動。最下端では false を返す
@@ -242,49 +239,25 @@ extension CPYHistorySubPanel: NSTableViewDataSource, NSTableViewDelegate {
     func tableView(_ tableView: NSTableView,
                    viewFor tableColumn: NSTableColumn?,
                    row: Int) -> NSView? {
-        let cell = (tableView.makeView(withIdentifier: Self.cellID, owner: nil) as? NSTableCellView)
-                   ?? {
-                        let newCell = NSTableCellView()
-                        newCell.identifier = Self.cellID
-                        let iconView = NSImageView()
-                        iconView.translatesAutoresizingMaskIntoConstraints = false
-                        newCell.addSubview(iconView)
-                        newCell.imageView = iconView
-                        let textField = NSTextField(labelWithString: "")
-                        textField.lineBreakMode = .byTruncatingTail
-                        textField.translatesAutoresizingMaskIntoConstraints = false
-                        newCell.addSubview(textField)
-                        newCell.textField = textField
-                        NSLayoutConstraint.activate([
-                            iconView.leadingAnchor.constraint(equalTo: newCell.leadingAnchor, constant: 8),
-                            iconView.centerYAnchor.constraint(equalTo: newCell.centerYAnchor),
-                            iconView.widthAnchor.constraint(equalToConstant: 14),
-                            iconView.heightAnchor.constraint(equalToConstant: 14),
-                            textField.leadingAnchor.constraint(equalTo: iconView.trailingAnchor, constant: 6),
-                            textField.trailingAnchor.constraint(equalTo: newCell.trailingAnchor, constant: -6),
-                            textField.centerYAnchor.constraint(equalTo: newCell.centerYAnchor)
-                        ])
-                        return newCell
-                   }()
+        let cell = (tableView.makeView(withIdentifier: Self.cellID, owner: nil) as? PickerRowCell)
+                   ?? PickerRowCell(identifier: Self.cellID)
         let entry = entries[row]
-        // 「メニュー項目に番号を付ける」設定に応じてグループ内番号を前置する
-        cell.textField?.stringValue = entry.showsNumber ? "\(entry.number). \(entry.clip.title)" : entry.clip.title
-        cell.textField?.font        = .systemFont(ofSize: Layout.fontSize)
-        cell.toolTip = entry.toolTip
         // 画像サムネイル / カラープレビュー > 種別アイコン > なし、の優先順で表示する
+        let showsTypeIcon = entry.showsTypeIcon && !entry.showsThumbnail
+        cell.configure(title: entry.title, icon: showsTypeIcon ? Self.typeIcon(for: entry.clip) : nil,
+                       accessory: entry.accessory)
+        cell.toolTip = entry.toolTip
         if entry.showsThumbnail {
-            cell.imageView?.image = nil
-            cell.imageView?.contentTintColor = nil
+            cell.reserveThumbnail()
             ClipThumbnail.load(clipID: entry.clip.dataHash) { [weak cell] image in
                 cell?.imageView?.image = image
             }
-        } else if entry.showsTypeIcon {
-            cell.imageView?.image = Self.typeIcon(for: entry.clip)
-            cell.imageView?.contentTintColor = .secondaryLabelColor
-        } else {
-            cell.imageView?.image = nil
         }
         return cell
+    }
+
+    func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? {
+        return PickerRowView()
     }
 
     /// クリップの種別（テキスト / 画像 / PDF / ファイル / URL / RTF）に応じた SF Symbols アイコン

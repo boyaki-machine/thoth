@@ -37,15 +37,6 @@ extension CPYSnippetsEditorWindowController: NSOutlineViewDataSource {
         return ""
     }
 
-    func outlineView(_ outlineView: NSOutlineView, objectValueFor tableColumn: NSTableColumn?, byItem item: Any?) -> Any? {
-        if let folder = item as? SnippetFolderNode {
-            return folder.title
-        } else if let snippet = item as? SnippetNode {
-            return snippet.title
-        }
-        return ""
-    }
-
     // MARK: - Drag and Drop
     func outlineView(_ outlineView: NSOutlineView, pasteboardWriterForItem item: Any) -> NSPasteboardWriting? {
         let pasteboardItem = NSPasteboardItem()
@@ -96,7 +87,7 @@ extension CPYSnippetsEditorWindowController: NSOutlineViewDataSource {
             outlineView.reloadData()
             outlineView.selectRowIndexes(IndexSet(integer: outlineView.row(forItem: folder)), byExtendingSelection: false)
             saveFolderOrder()
-            changeItemFocus()
+            showSelectedItem()
             return true
         case .snippet:
             guard let fromFolder = folders.first(where: { $0.id == draggedData.folderIdentifier }) else { return false }
@@ -112,7 +103,7 @@ extension CPYSnippetsEditorWindowController: NSOutlineViewDataSource {
                 outlineView.reloadData()
                 outlineView.selectRowIndexes(NSIndexSet(index: outlineView.row(forItem: snippet)) as IndexSet, byExtendingSelection: false)
                 saveSnippetOrder(of: fromFolder)
-                changeItemFocus()
+                showSelectedItem()
                 return true
             } else {
                 // Move to other folder
@@ -125,7 +116,7 @@ extension CPYSnippetsEditorWindowController: NSOutlineViewDataSource {
                 // 移動先を先に保存する（移動先の並びにスニペットを含めることで、元のフォルダから移る）
                 saveSnippetOrder(of: toFolder)
                 saveSnippetOrder(of: fromFolder)
-                changeItemFocus()
+                showSelectedItem()
                 return true
             }
         }
@@ -134,35 +125,18 @@ extension CPYSnippetsEditorWindowController: NSOutlineViewDataSource {
 
 // MARK: - NSOutlineView Delegate
 extension CPYSnippetsEditorWindowController: NSOutlineViewDelegate {
-    func outlineView(_ outlineView: NSOutlineView, willDisplayCell cell: Any, for tableColumn: NSTableColumn?, item: Any) {
-        guard let cell = cell as? CPYSnippetsEditorCell else { return }
+    func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
+        let cell = (outlineView.makeView(withIdentifier: SnippetOutlineCell.cellID, owner: nil) as? SnippetOutlineCell)
+            ?? SnippetOutlineCell()
         if let folder = item as? SnippetFolderNode {
-            cell.iconType = .folder
-            cell.isItemEnabled = folder.enable
+            cell.configure(title: folder.title, isFolder: true, isEnabled: folder.enable)
         } else if let snippet = item as? SnippetNode {
-            cell.iconType = .none
-            cell.isItemEnabled = snippet.enable
+            cell.configure(title: snippet.title, isFolder: false, isEnabled: snippet.enable)
         }
+        return cell
     }
 
     func outlineViewSelectionDidChange(_ notification: Notification) {
-        changeItemFocus()
-    }
-
-    func control(_ control: NSControl, textShouldEndEditing fieldEditor: NSText) -> Bool {
-        guard isEditable else { return false }
-        let text = fieldEditor.string
-        guard !text.isEmpty else { return false }
-        guard let outlineView = control as? NSOutlineView else { return false }
-        guard let item = outlineView.item(atRow: outlineView.selectedRow) else { return false }
-        if let folder = item as? SnippetFolderNode {
-            folder.title = text
-            snippetStore.saveFolder(folder.record)
-        } else if let snippet = item as? SnippetNode, let folder = outlineView.parent(forItem: item) as? SnippetFolderNode {
-            snippet.title = text
-            snippetStore.saveSnippet(snippet.record, folderID: folder.id)
-        }
-        changeItemFocus()
-        return true
+        showSelectedItem()
     }
 }

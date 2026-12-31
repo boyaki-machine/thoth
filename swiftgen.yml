@@ -8,8 +8,3 @@ xcassets:
   outputs:
     templateName: swift4
     output: Thoth/Generated/AssetsImages.swift
-colors:
-  inputs: Thoth/Resources/colors.txt
-  outputs:
-    templateName: swift4
-    output: Thoth/Generated/Colors.swift

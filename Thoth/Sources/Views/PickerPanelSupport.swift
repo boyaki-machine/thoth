@@ -129,8 +129,8 @@ enum PickerPanelSupport {
         box.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(box)
         NSLayoutConstraint.activate([
-            box.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            box.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            box.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 6),
+            box.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -6),
             box.centerYAnchor.constraint(equalTo: view.centerYAnchor)
         ])
         return view

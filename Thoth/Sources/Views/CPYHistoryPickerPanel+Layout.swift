@@ -27,6 +27,10 @@ extension CPYHistoryPickerPanel {
         searchField.translatesAutoresizingMaskIntoConstraints = false
         effectView.addSubview(searchField)
 
+        PickerPanelSupport.addSearchKeyCap(searchKeyCap, over: searchField)
+        keyGuide.translatesAutoresizingMaskIntoConstraints = false
+        effectView.addSubview(keyGuide)
+
         divider.boxType = .separator
         divider.translatesAutoresizingMaskIntoConstraints = false
         effectView.addSubview(divider)
@@ -71,7 +75,10 @@ extension CPYHistoryPickerPanel {
             scrollView.topAnchor.constraint(equalTo: divider.bottomAnchor, constant: 2),
             scrollView.leadingAnchor.constraint(equalTo: effectView.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: effectView.trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: effectView.bottomAnchor, constant: -4)
+            scrollView.bottomAnchor.constraint(equalTo: keyGuide.topAnchor, constant: -4),
+            keyGuide.leadingAnchor.constraint(equalTo: effectView.leadingAnchor),
+            keyGuide.trailingAnchor.constraint(equalTo: effectView.trailingAnchor),
+            keyGuide.bottomAnchor.constraint(equalTo: effectView.bottomAnchor)
         ])
     }
 }

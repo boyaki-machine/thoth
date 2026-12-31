@@ -35,9 +35,8 @@
 "History Search Placeholder" = "搜索历史...";
 "Section Copy History" = "拷贝历史";
 "Section Settings" = "设置";
-"Preference Version Tab" = "版本";
 "Version Release Date" = "发布日期: %@";
-"Show Snippet Menu" = "显示片段菜单";
+"Show Snippet Menu" = "片段菜单";
 
 "Snippet" = "片断";
 
@@ -82,8 +81,6 @@
 "Secure Info Add Field" = "添加字段";
 
 "Secure Info Remove Field" = "删除字段";
-
-"Secure Info Toggle Mask" = "切换值的遮蔽";
 
 "Secure Info External Change" = "已在其他窗口中修改。";
 
@@ -137,43 +134,37 @@
 
 "Tools" = "工具";
 
-"Generate New Password" = "生成新密码";
+"Generate New Password" = "生成密码";
 
 "Password Generator" = "密码生成器";
 
-"Password Length" = "长度：";
+"Password Length" = "长度";
 
-"Character Types" = "字符类型：";
+"Character Types" = "字符类型";
 
-"Password Letters" = "字母 (a-z)";
+"Password Letters" = "字母";
 
-"Password Digits" = "数字 (0-9)";
+"Password Digits" = "数字";
 
 "Password Symbols" = "符号";
 
-"Password Distinguish Case" = "区分大小写";
+"Password Distinguish Case" = "混合大小写";
 
-"Easy To Type Password" = "易于输入的密码";
+"Easy To Type Password" = "排列得便于输入";
 
 "Value History" = "值的历史记录";
-
-"Generate Password" = "生成";
 
 "Copy Password" = "拷贝";
 
 "Close" = "关闭";
 
-"Encrypt Decrypt" = "加密 / 解密文件";
+"Encrypt Decrypt" = "加密 / 解密";
 
-"Crypto Target" = "对象：";
+"Crypto Choose" = "选择…";
 
-"Crypto Target Placeholder" = "选择文件或文件夹";
+"Crypto Output Name" = "存储为";
 
-"Crypto Choose" = "选择...";
-
-"Crypto Output Name" = "输出文件名：";
-
-"Crypto Key" = "密码：";
+"Crypto Key" = "密码";
 
 "Crypto Key Placeholder" = "加密密码";
 
@@ -181,13 +172,13 @@
 
 "Crypto Decrypt" = "解密";
 
-"Crypto Encrypting" = "正在加密...";
+"Crypto Encrypting" = "正在加密…";
 
-"Crypto Decrypting" = "正在解密...";
+"Crypto Decrypting" = "正在解密…";
 
 "Crypto Error Empty Password" = "请输入密码。";
 
-"Crypto Error Empty Output Name" = "请输入输出文件名。";
+"Crypto Error Empty Output Name" = "请输入文件名（不能包含“/”）。";
 
 "Crypto Error Input Not Found" = "请选择文件或文件夹。";
 
@@ -205,7 +196,7 @@
 
 "Crypto No Fingerprint Password" = "尚未注册指纹密码。请在管理窗口中注册。";
 
-"Crypto Manage Fingerprint Password" = "管理指纹密码...";
+"Crypto Manage Fingerprint Password" = "管理指纹密码…";
 
 "Crypto Register Update" = "注册 / 更新";
 
@@ -224,13 +215,10 @@
 "TOTP Default Field Label" = "一次性密码（TOTP）";
 "TOTP Registered At Format" = "注册于 %@";
 
-"Crypto Encrypted With Command" = "加密完成。在没有 Thoth 的环境中，也可以使用以下 openssl 命令解密：";
-"Crypto Copy Command" = "拷贝命令";
+"Crypto Copy Command" = "拷贝";
 
-"Crypto QR Caption" = "用智能手机拍摄二维码即可携带此密码";
-"Crypto Read QR Camera" = "读取二维码";
-"Crypto QR Scanned" = "已从二维码读取密码。请按「注册 / 更新」保存。";
-"Camera QR Title" = "请将二维码对准相机";
+"Crypto QR Scanned" = "已接收。点按“注册/更新”即可存储到这台 Mac。";
+"Camera QR Title" = "从另一台 Mac 接收";
 "Camera QR Guide" = "正在寻找二维码…";
 "Camera QR No Camera" = "这台 Mac 上没有可用的相机。";
 "Camera QR Permission Denied" = "相机访问被拒绝。请在 系统设置 > 隐私与安全性 > 相机 中允许 Thoth。";
@@ -239,7 +227,6 @@
 
 "Copied" = "已拷贝";
 
-"Beta Language" = "语言：";
 "Beta Language System Default" = "系统默认";
 "Beta Language Latin" = "Lingua Latina（拉丁语）";
 "Beta Language Hieroglyphs" = "𓂀 圣书体";
@@ -252,9 +239,7 @@
 
 "Updates Respect Message" = "本应用是 macOS 开源剪贴板扩展应用 Clipy 的衍生项目。向原版 Clipy 的开发者们，以及其前身 ClipMenu 的作者 naotaka 致以深深的敬意和感谢。本项目建立在前人的伟大成果之上。";
 
-"Updates Original Repository Link" = "原版 Clipy 仓库链接";
 "Third Party Licenses" = "第三方许可证";
-"Updates Third Party Licenses Button" = "第三方许可证";
 "Third Party Licenses Load Failed" = "无法加载第三方许可证列表。";
 "Library Unavailable Title" = "无法读取加密密钥";
 "Library Unavailable Message" = "Thoth 无法读取其加密密钥，因此本次运行不会向磁盘写入任何内容：剪贴板历史仅保存在内存中，片段也无法显示或编辑。已保存的数据不会被改动。请解锁登录钥匙串（或在提示时允许访问），然后重新启动 Thoth。";
@@ -294,3 +279,130 @@
 "Permission Guide Status Chosen Apps" = "✓ 设置完成。可以粘贴到所选的 App。";
 "Permission Guide Open Settings" = "打开系统设置";
 "Permission Guide Later" = "稍后";
+"Secure Info Always Mask" = "始终隐藏值";
+"Secure Info More Actions" = "更多操作";
+"Secure Info Autosaved" = "自动保存";
+"Secure Info Key Guide" = "J / K 移动　L 详细信息";
+"Secure Info Reveal Note Format" = "%d 秒后重新隐藏";
+"Secure Info Value Placeholder" = "输入值";
+"Secure Info Copied" = "已复制";
+"TOTP Remaining Format" = "剩余 %d 秒";
+"Key Guide Move" = "移动";
+"Key Guide Open" = "打开";
+"Key Guide Paste" = "粘贴";
+"Key Guide Close" = "关闭";
+"Open Secure Info" = "打开安全信息...";
+"TOTP Code And Remaining Format" = "%@ · 剩余 %d 秒";
+"Pref Window Title" = "偏好设置";
+"Pref General" = "通用";
+"Pref Menu" = "菜单";
+"Pref Shortcuts" = "快捷键";
+"Pref Exclude" = "排除的 App";
+"Pref Beta" = "Beta 功能";
+"Pref About" = "关于 Thoth";
+"Pref Behavior" = "行为";
+"Pref Launch At Login" = "登录时打开";
+"Pref Paste After Selection" = "选中后直接粘贴";
+"Pref Paste After Selection Note" = "关闭后，仅放入剪贴板";
+"Pref Appearance" = "外观";
+"Pref Status Icon" = "菜单栏图标";
+"Pref Icon Filled" = "实心";
+"Pref Icon Outline" = "轮廓";
+"Pref Icon None" = "无";
+"Pref Storage" = "保存";
+"Pref History Size" = "保存条数";
+"Pref History Order" = "排序方式";
+"Pref Order Last Used" = "最近使用";
+"Pref Order Created" = "复制顺序";
+"Pref Duplicate" = "再次复制相同内容时";
+"Pref Duplicate Move To Top" = "移到最前";
+"Pref Duplicate Keep Both" = "两条都保留";
+"Pref Duplicate Ignore" = "不记录";
+"Pref Store Types" = "保存的类型";
+"Pref Type Text" = "文本";
+"Pref Type RTF" = "富文本（RTF）";
+"Pref Type RTFD" = "带附件的富文本（RTFD）";
+"Pref Type Filenames" = "文件名";
+"Pref Type Image" = "图像";
+"Pref Unit Items" = "项";
+"Pref Unit Chars" = "字符";
+"Pref List" = "列表";
+"Pref Inline Items" = "不分组直接显示的条数";
+"Pref Group Items" = "每组条数";
+"Pref Title Length" = "每项显示的字符数";
+"Pref Numbers And Icons" = "编号与图标";
+"Pref Mark Numbers" = "显示编号";
+"Pref Numeric Keys" = "用数字键选择";
+"Pref Start With Zero" = "编号从 0 开始";
+"Pref Show Icons" = "显示图标";
+"Pref Preview" = "预览";
+"Pref Show Image" = "显示图像";
+"Pref Show Color" = "显示颜色代码的颜色";
+"Pref Show Tool Tip" = "显示工具提示";
+"Pref Clear Section" = "清除历史";
+"Pref Show Clear Item" = "在菜单中显示“清除历史”";
+"Pref Confirm Clear" = "清除前确认";
+"Pref Key Main" = "主菜单";
+"Pref Key Secure" = "安全菜单";
+"Pref Global Keys" = "在任何 App 中可用的快捷键";
+"Pref Window Keys" = "各窗口内的快捷键（不可更改）";
+"Pref Keys Menu" = "↑↓ 移动   → 打开   ⏎ 粘贴   / 搜索";
+"Pref Keys Secure" = "⌘1–9 复制   ⌘Y 显示   ⌘N 添加   ⇧⌘N 添加字段   ⌘F 搜索";
+"Pref Keys Snippet" = "⌘N 添加   ⇧⌘N 添加文件夹   ⌘⌫ 删除";
+"Pref Keys Crypto" = "⌘F 选择文件   ⌘E 加密   ⌘D 解密   ⌘T Touch ID";
+"Pref Keys Password" = "⏎ 重新生成   ⌘C 复制   ⌘K 传给另一台 Mac";
+"Pref Keys Hint" = "按住 ⌘ 可在按钮上看到该窗口的快捷键。片段文件夹的快捷键在片段编辑器中设置。";
+"Pref Exclude Note" = "在这些 App 中复制的内容不会保留在历史中。";
+"Pref Beta Note" = "升级 Thoth 时，这些设置可能不会保留。";
+"Pref Modifier Actions" = "选择时按住按键以改变动作";
+"Pref Paste Plain" = "无格式粘贴";
+"Pref Delete History" = "从历史中删除";
+"Pref Paste And Delete" = "粘贴后从历史中删除";
+"Pref Screenshot" = "屏幕截图";
+"Pref Save Screenshots" = "将屏幕截图保存到历史";
+"Pref Language" = "语言";
+"Pref Display Language" = "显示语言";
+"Pref Investigation" = "用于排查";
+"Pref Version Format" = "版本 %@";
+"Pref Respect" = "致敬 Clipy";
+"Pref Links" = "链接";
+"Pref Original Repository" = "原版 Clipy 仓库";
+"Pref Exclude Remove" = "移除";
+"Snippet Editor Title" = "片段";
+"Snippet Add" = "添加片段";
+"Snippet Add Folder" = "添加文件夹";
+"Snippet Import" = "导入...";
+"Snippet Export" = "导出...";
+"Snippet More" = "导入 / 导出";
+"Snippet Show In Menu" = "在菜单中显示";
+"Snippet Off" = "关";
+"Snippet Name Placeholder" = "名称";
+"Snippet Folder Shortcut" = "此文件夹的快捷键";
+"Snippet Folder Shortcut Note" = "在任何 App 中都可直接打开此文件夹的片段";
+"Snippet Shortcut Hint" = "选择文件夹“%@”可设置其快捷键";
+"Crypto Output Name Placeholder" = "选择后自动填入";
+"Crypto Drop Title" = "将文件或文件夹拖到这里";
+"Crypto Drop Note Empty" = "每次可选择一个";
+"Crypto Drop Note" = "也可以将文件拖到这里";
+"Crypto Drop Note Folder" = "文件夹内容将合并为一个文件";
+"Crypto Drop Note Encrypted" = "这是加密文件，已选择“解密”";
+"Crypto Drop Multiple" = "一次只能选择一个项目。";
+"Crypto Done Title" = "已加密";
+"Crypto Reveal In Finder" = "在访达中显示";
+"Crypto Recovery Title" = "无需 Thoth 即可解密的命令";
+"Crypto Choose Next" = "选择另一个文件…";
+"Password Regenerate" = "重新生成";
+"Transfer Title" = "传给另一台 Mac";
+"Transfer Give" = "传给另一台 Mac…";
+"Transfer Receive" = "从另一台 Mac 接收…";
+"Transfer Hide" = "隐藏";
+"Transfer Step 1" = "用智能手机给二维码拍照";
+"Transfer Step 2" = "在另一台 Mac 上打开 Thoth 的“管理指纹密码”";
+"Transfer Step 3" = "点按“从另一台 Mac 接收”，将照片对准 Mac 的摄像头";
+"Transfer Warning" = "照片中包含密码。登记完成后请删除。";
+"Transfer Too Long" = "密码太长，无法放入二维码。";
+"Transfer Card Title" = "在另一台 Mac 上使用相同密码";
+"Transfer Card Note" = "使用二维码照片来转移密码。";
+"Fingerprint Title" = "管理指纹密码";
+"Fingerprint Generate" = "生成密码…";
+"Camera QR Description" = "请将用智能手机拍摄的二维码照片对准这台 Mac 的摄像头。";

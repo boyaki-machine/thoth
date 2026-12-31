@@ -78,6 +78,27 @@ class SecureFieldRowLifecycleSpec: QuickSpec {
                 expect(field?.history.map { $0.value }) == ["old"]
             }
 
+            // 値を書き換えたあと伏せ字へ戻しても、行が前の値を持ち続けていると
+            // 表示とコピーが書き換える前のパスワードになる
+            it("値を書き換えた行は、表示し直しても新しい値を出し、コピーの対象も新しい値になる") {
+                let splitViewController = makeSplitViewController()
+                let detail = splitViewController.detailViewControllerForTesting
+                guard let row = detail.fieldRows.first(where: { $0.field.fieldID == "f2" }) else {
+                    fail("行が見つからない"); return
+                }
+                row.toggleReveal()
+                row.valueField.stringValue = "NewSecret"
+                row.controlTextDidChange(Notification(name: NSControl.textDidChangeNotification,
+                                                      object: row.valueField))
+                splitViewController.commitIfNeeded()
+                expect(detail.copyableValue(of: row.field)) == "NewSecret"
+
+                row.toggleReveal()
+                expect(row.valueField.stringValue) == SecureFieldRowView.maskedPlaceholder
+                row.toggleReveal()
+                expect(row.valueField.stringValue) == "NewSecret"
+            }
+
             // ラベルまで空にされると commitOutcome() の「ラベルも値も空なら除去」に
             // 掛かってフィールドごと消える
             it("捨てた行の書き戻しでフィールドが消えない") {

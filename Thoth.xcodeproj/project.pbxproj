@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		AA00090500000000ABCDEF01 /* ReliabilityFixesSpec+Panels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00090600000000ABCDEF01 /* ReliabilityFixesSpec+Panels.swift */; };
 		AA00090100000000ABCDEF01 /* PickerPanelSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00090200000000ABCDEF01 /* PickerPanelSupport.swift */; };
+		AA00A00B00000000ABCDEF01 /* PickerPanelParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A00A00000000ABCDEF01 /* PickerPanelParts.swift */; };
 		AA00090300000000ABCDEF01 /* ReliabilityFixesSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00090400000000ABCDEF01 /* ReliabilityFixesSpec.swift */; };
 		35D78C27C842051B3BDE3E38 /* Acknowledgements.md in Resources */ = {isa = PBXBuildFile; fileRef = 03308123532CF61D6AECF462 /* Acknowledgements.md */; };
 		6F92D636300240E900478ACF /* CPYTOTPImportViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F92D635300240E900478ACF /* CPYTOTPImportViewController.swift */; };
@@ -26,6 +27,7 @@
 		AA00002200000000ABCDEF01 /* SecureMenuService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00001200000000ABCDEF01 /* SecureMenuService.swift */; };
 		AA00750200000000ABCDEF01 /* SecureMenuService+Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00750100000000ABCDEF01 /* SecureMenuService+Keychain.swift */; };
 		AA00002400000000ABCDEF01 /* CPYSecurePickerPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00001400000000ABCDEF01 /* CPYSecurePickerPanel.swift */; };
+		AA00A00D00000000ABCDEF01 /* CPYSecurePickerPanel+Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A00C00000000ABCDEF01 /* CPYSecurePickerPanel+Layout.swift */; };
 		AA00004100000000ABCDEF01 /* MenuManager+MenuBuilding.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00003100000000ABCDEF01 /* MenuManager+MenuBuilding.swift */; };
 		AA00004200000000ABCDEF01 /* MenuManager+Popup.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00003200000000ABCDEF01 /* MenuManager+Popup.swift */; };
 		AA07040200000000ABCDEF07 /* MenuKeyTap.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA07040100000000ABCDEF07 /* MenuKeyTap.swift */; };
@@ -40,6 +42,11 @@
 		AA00004D00000000ABCDEF01 /* PasswordGenerateServiceSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00003D00000000ABCDEF01 /* PasswordGenerateServiceSpec.swift */; };
 		AA0000B100000000ABCDEF01 /* CryptoService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000A100000000ABCDEF01 /* CryptoService.swift */; };
 		AA0000B200000000ABCDEF01 /* CPYCryptoWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000A200000000ABCDEF01 /* CPYCryptoWindowController.swift */; };
+		AA00A02900000000ABCDEF01 /* CPYCryptoWindowController+Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A02800000000ABCDEF01 /* CPYCryptoWindowController+Layout.swift */; };
+		AA00A02700000000ABCDEF01 /* FileDropView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A02600000000ABCDEF01 /* FileDropView.swift */; };
+		AA00A02500000000ABCDEF01 /* CryptoForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A02400000000ABCDEF01 /* CryptoForm.swift */; };
+		AA00A02300000000ABCDEF01 /* DialogParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A02200000000ABCDEF01 /* DialogParts.swift */; };
+		AA00A02D00000000ABCDEF01 /* PasswordTransferView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A02C00000000ABCDEF01 /* PasswordTransferView.swift */; };
 		AA0000B300000000ABCDEF01 /* CryptoServiceSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000A300000000ABCDEF01 /* CryptoServiceSpec.swift */; };
 		AA0000B400000000ABCDEF01 /* CPYCryptoPasswordManagerWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000A400000000ABCDEF01 /* CPYCryptoPasswordManagerWindowController.swift */; };
 		AA0000C400000000ABCDEF01 /* PasteServiceTOTPSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000C300000000ABCDEF01 /* PasteServiceTOTPSpec.swift */; };
@@ -55,6 +62,7 @@
 		AA0000E200000000ABCDEF01 /* SecureInfoFieldTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000E100000000ABCDEF01 /* SecureInfoFieldTemplate.swift */; };
 		AA0000E400000000ABCDEF01 /* SecureInfoKeyAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000E300000000ABCDEF01 /* SecureInfoKeyAction.swift */; };
 		AA0000E600000000ABCDEF01 /* SecureInfoKeyActionSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000E500000000ABCDEF01 /* SecureInfoKeyActionSpec.swift */; };
+		AA00A00700000000ABCDEF01 /* ShortcutHintSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A00600000000ABCDEF01 /* ShortcutHintSpec.swift */; };
 		AA0000E800000000ABCDEF01 /* CPYSecureInfoSplitViewController+Keyboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000E700000000ABCDEF01 /* CPYSecureInfoSplitViewController+Keyboard.swift */; };
 		AA0000EA00000000ABCDEF01 /* SecureInfoCommitFlowSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000E900000000ABCDEF01 /* SecureInfoCommitFlowSpec.swift */; };
 		AA0000EE00000000ABCDEF01 /* SecureInfoUndoStack.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000ED00000000ABCDEF01 /* SecureInfoUndoStack.swift */; };
@@ -77,7 +85,10 @@
 		AA0000FF30000000ABCDEF01 /* SecureInfoHistorySpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000FF20000000ABCDEF01 /* SecureInfoHistorySpec.swift */; };
 		AA00010200000000ABCDEF01 /* CPYSecureInfoDetailViewController+BottomBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00010100000000ABCDEF01 /* CPYSecureInfoDetailViewController+BottomBar.swift */; };
 		AA00010600000000ABCDEF01 /* TabCapturingButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00010500000000ABCDEF01 /* TabCapturingButton.swift */; };
+		AA00A00100000000ABCDEF01 /* ShortcutHint.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A00000000000ABCDEF01 /* ShortcutHint.swift */; };
 		AA00011200000000ABCDEF01 /* SecureFieldRowView+Lifecycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00011100000000ABCDEF01 /* SecureFieldRowView+Lifecycle.swift */; };
+		AA00A00500000000ABCDEF01 /* SecureTOTPProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A00400000000ABCDEF01 /* SecureTOTPProgressView.swift */; };
+		AA00A00300000000ABCDEF01 /* SecureFieldRowView+Menu.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A00200000000ABCDEF01 /* SecureFieldRowView+Menu.swift */; };
 		AA00011600000000ABCDEF01 /* SecureFieldRowLifecycleSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00011500000000ABCDEF01 /* SecureFieldRowLifecycleSpec.swift */; };
 		AA00011800000000ABCDEF01 /* CPYSecureInfoSplitViewController+Sheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00011700000000ABCDEF01 /* CPYSecureInfoSplitViewController+Sheets.swift */; };
 		AA00012000000000ABCDEF01 /* ExcludeAppServiceSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00011900000000ABCDEF01 /* ExcludeAppServiceSpec.swift */; };
@@ -92,6 +103,9 @@
 		AA00700200000000ABCDEF01 /* SecureInfoCommitFlowSpec+EndToEnd.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00700100000000ABCDEF01 /* SecureInfoCommitFlowSpec+EndToEnd.swift */; };
 		AA00690200000000ABCDEF01 /* SecureMenuItemFieldSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00690100000000ABCDEF01 /* SecureMenuItemFieldSpec.swift */; };
 		AA00680200000000ABCDEF01 /* PreferencesLayoutSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00680100000000ABCDEF01 /* PreferencesLayoutSpec.swift */; };
+		AA00A02100000000ABCDEF01 /* SnippetEditorSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A02000000000ABCDEF01 /* SnippetEditorSpec.swift */; };
+		AA00A02B00000000ABCDEF01 /* CryptoWindowSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A02A00000000ABCDEF01 /* CryptoWindowSpec.swift */; };
+		AA00A02F00000000ABCDEF01 /* PasswordTransferSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A02E00000000ABCDEF01 /* PasswordTransferSpec.swift */; };
 		AA00670200000000ABCDEF01 /* DebugLogSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00670100000000ABCDEF01 /* DebugLogSpec.swift */; };
 		AA00650200000000ABCDEF01 /* ScreenshotWatcherSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00650100000000ABCDEF01 /* ScreenshotWatcherSpec.swift */; };
 		AA00630200000000ABCDEF01 /* ConcealedPasteRestoreSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00630100000000ABCDEF01 /* ConcealedPasteRestoreSpec.swift */; };
@@ -119,6 +133,8 @@
 		AA00059200000000ABCDEF01 /* AcknowledgementsSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00059100000000ABCDEF01 /* AcknowledgementsSpec.swift */; };
 		AA0005A200000000ABCDEF01 /* LetsMoveBundleSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0005A100000000ABCDEF01 /* LetsMoveBundleSpec.swift */; };
 		AA00058200000000ABCDEF01 /* CPYSnippetsEditorWindowController+OutlineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00058100000000ABCDEF01 /* CPYSnippetsEditorWindowController+OutlineView.swift */; };
+		AA00A01F00000000ABCDEF01 /* CPYSnippetsEditorWindowController+Transfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A01E00000000ABCDEF01 /* CPYSnippetsEditorWindowController+Transfer.swift */; };
+		AA00A01D00000000ABCDEF01 /* CPYSnippetsEditorWindowController+Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A01C00000000ABCDEF01 /* CPYSnippetsEditorWindowController+Layout.swift */; };
 		AA10CAFE0000000000000011 /* LegacyMigration.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10CAFE0000000000000012 /* LegacyMigration.swift */; };
 		AA20C0DE0000000000000001 /* CryptoPasswordQRService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA20C0DE0000000000000002 /* CryptoPasswordQRService.swift */; };
 		AA20C0DE0000000000000003 /* CPYCameraQRScannerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA20C0DE0000000000000004 /* CPYCameraQRScannerViewController.swift */; };
@@ -132,18 +148,14 @@
 		AA20C0DE0000000000000033 /* CPYHistoryPickerPanel+Rows.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA20C0DE0000000000000034 /* CPYHistoryPickerPanel+Rows.swift */; };
 		AA00770200000000ABCDEF01 /* CPYHistoryPickerPanel+Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00770100000000ABCDEF01 /* CPYHistoryPickerPanel+Layout.swift */; };
 		AA07020200000000ABCDEF07 /* PermissionGuidePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA07020100000000ABCDEF07 /* PermissionGuidePanel.swift */; };
-		AA20C0DE0000000000000035 /* CPYVersionPreferenceViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA20C0DE0000000000000036 /* CPYVersionPreferenceViewController.swift */; };
 		AA20C0DE0000000000000041 /* CPYHistoryPickerPanelSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA20C0DE0000000000000042 /* CPYHistoryPickerPanelSpec.swift */; };
 		AA20C0DE0000000000000043 /* CPYSecurePickerPanelSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA20C0DE0000000000000044 /* CPYSecurePickerPanelSpec.swift */; };
-		AA20C0DE0000000000000045 /* CPYVersionPreferenceViewControllerSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA20C0DE0000000000000046 /* CPYVersionPreferenceViewControllerSpec.swift */; };
-		AA00600200000000ABCDEF01 /* CPYUpdatesPreferenceViewControllerSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00600100000000ABCDEF01 /* CPYUpdatesPreferenceViewControllerSpec.swift */; };
 		AA20C0DE0000000000000047 /* CPYPreferencesWindowControllerSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA20C0DE0000000000000048 /* CPYPreferencesWindowControllerSpec.swift */; };
 		C5F1B7331FF74A2D00D2DA83 /* NSPasteboard+Deprecated.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5F1B7321FF74A2D00D2DA83 /* NSPasteboard+Deprecated.swift */; };
 		FA08EDF81D1FED7D000D1D13 /* HotKeyServiceSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA08EDF71D1FED7D000D1D13 /* HotKeyServiceSpec.swift */; };
 		FA0D5CE81DDCC61600AC9052 /* ClipService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0D5CE71DDCC61600AC9052 /* ClipService.swift */; };
 		FA10897D20EC22E200A3FEFC /* AssetsImages.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA10897B20EC22E200A3FEFC /* AssetsImages.swift */; };
 		FA10897E20EC22E200A3FEFC /* LocalizedStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA10897C20EC22E200A3FEFC /* LocalizedStrings.swift */; };
-		FA10898320EC2AFB00A3FEFC /* Colors.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA10898220EC2AFB00A3FEFC /* Colors.swift */; };
 		FA1189331E4CD58C00244F12 /* ExcludeAppService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1189321E4CD58C00244F12 /* ExcludeAppService.swift */; };
 		FA1DB4901DDCA5D9007F95C8 /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FA1DB48F1DDCA5D9007F95C8 /* Images.xcassets */; };
 		FA1DB4981DDCB2CB007F95C8 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = FA1DB4961DDCB2CB007F95C8 /* Localizable.strings */; };
@@ -163,27 +175,19 @@
 		FA1DB4D41DDCB479007F95C8 /* CPYClipData.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1DB4CE1DDCB479007F95C8 /* CPYClipData.swift */; };
 		FA1DB4D51DDCB479007F95C8 /* CPYDraggedData.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1DB4CF1DDCB479007F95C8 /* CPYDraggedData.swift */; };
 		FA1DB4E51DDCB49C007F95C8 /* CPYUtilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1DB4D91DDCB49C007F95C8 /* CPYUtilities.swift */; };
-		FA1DB4E71DDCB49C007F95C8 /* CPYDesignableButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1DB4DD1DDCB49C007F95C8 /* CPYDesignableButton.swift */; };
-		FA1DB4E81DDCB49C007F95C8 /* CPYDesignableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1DB4DE1DDCB49C007F95C8 /* CPYDesignableView.swift */; };
-		FA1DB4E91DDCB49C007F95C8 /* CPYSplitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1DB4E01DDCB49C007F95C8 /* CPYSplitView.swift */; };
-		FA1DB4EA1DDCB49C007F95C8 /* CPYSnippetsEditorCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1DB4E21DDCB49C007F95C8 /* CPYSnippetsEditorCell.swift */; };
 		FA1DB4EB1DDCB49C007F95C8 /* CPYPlaceHolderTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1DB4E41DDCB49C007F95C8 /* CPYPlaceHolderTextView.swift */; };
 		FA1DB5121DDCB4C0007F95C8 /* CPYPreferencesWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1DB4ED1DDCB4C0007F95C8 /* CPYPreferencesWindowController.swift */; };
-		FA1DB5131DDCB4C0007F95C8 /* CPYPreferencesWindowController.xib in Resources */ = {isa = PBXBuildFile; fileRef = FA1DB4EE1DDCB4C0007F95C8 /* CPYPreferencesWindowController.xib */; };
+		AA00A01300000000ABCDEF01 /* PreferencesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A01200000000ABCDEF01 /* PreferencesViewController.swift */; };
+		AA00A01100000000ABCDEF01 /* PreferencePaneViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A01000000000ABCDEF01 /* PreferencePaneViewController.swift */; };
+		AA00A00F00000000ABCDEF01 /* PreferenceControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A00E00000000ABCDEF01 /* PreferenceControls.swift */; };
 		FA1DB5141DDCB4C0007F95C8 /* CPYBetaPreferenceViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1DB4F21DDCB4C0007F95C8 /* CPYBetaPreferenceViewController.swift */; };
+		AA00A01B00000000ABCDEF01 /* CPYAboutPreferenceViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A01A00000000ABCDEF01 /* CPYAboutPreferenceViewController.swift */; };
+		AA00A01900000000ABCDEF01 /* CPYMenuPreferenceViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A01800000000ABCDEF01 /* CPYMenuPreferenceViewController.swift */; };
+		AA00A01700000000ABCDEF01 /* CPYHistoryPreferenceViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A01600000000ABCDEF01 /* CPYHistoryPreferenceViewController.swift */; };
+		AA00A01500000000ABCDEF01 /* CPYGeneralPreferenceViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A01400000000ABCDEF01 /* CPYGeneralPreferenceViewController.swift */; };
 		FA1DB5151DDCB4C0007F95C8 /* CPYExcludeAppPreferenceViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1DB4F31DDCB4C0007F95C8 /* CPYExcludeAppPreferenceViewController.swift */; };
 		FA1DB5161DDCB4C0007F95C8 /* CPYShortcutsPreferenceViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1DB4F41DDCB4C0007F95C8 /* CPYShortcutsPreferenceViewController.swift */; };
-		FA1DB5171DDCB4C0007F95C8 /* CPYTypePreferenceViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1DB4F51DDCB4C0007F95C8 /* CPYTypePreferenceViewController.swift */; };
-		FA1DB5181DDCB4C0007F95C8 /* CPYUpdatesPreferenceViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1DB4F61DDCB4C0007F95C8 /* CPYUpdatesPreferenceViewController.swift */; };
-		FA1DB5191DDCB4C0007F95C8 /* CPYBetaPreferenceViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = FA1DB4F71DDCB4C0007F95C8 /* CPYBetaPreferenceViewController.xib */; };
-		FA1DB51A1DDCB4C0007F95C8 /* CPYExcludeAppPreferenceViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = FA1DB4F91DDCB4C0007F95C8 /* CPYExcludeAppPreferenceViewController.xib */; };
-		FA1DB51B1DDCB4C0007F95C8 /* CPYGeneralPreferenceViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = FA1DB4FB1DDCB4C0007F95C8 /* CPYGeneralPreferenceViewController.xib */; };
-		FA1DB51C1DDCB4C0007F95C8 /* CPYMenuPreferenceViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = FA1DB4FD1DDCB4C0007F95C8 /* CPYMenuPreferenceViewController.xib */; };
-		FA1DB51D1DDCB4C0007F95C8 /* CPYShortcutsPreferenceViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = FA1DB4FF1DDCB4C0007F95C8 /* CPYShortcutsPreferenceViewController.xib */; };
-		FA1DB51E1DDCB4C0007F95C8 /* CPYTypePreferenceViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = FA1DB5011DDCB4C0007F95C8 /* CPYTypePreferenceViewController.xib */; };
-		FA1DB51F1DDCB4C0007F95C8 /* CPYUpdatesPreferenceViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = FA1DB5031DDCB4C0007F95C8 /* CPYUpdatesPreferenceViewController.xib */; };
 		FA1DB5201DDCB4C0007F95C8 /* CPYSnippetsEditorWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1DB50D1DDCB4C0007F95C8 /* CPYSnippetsEditorWindowController.swift */; };
-		FA1DB5221DDCB4C0007F95C8 /* CPYSnippetsEditorWindowController.xib in Resources */ = {isa = PBXBuildFile; fileRef = FA1DB50F1DDCB4C0007F95C8 /* CPYSnippetsEditorWindowController.xib */; };
 		FA3778931F3B691A003B5BAB /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA3778921F3B691A003B5BAB /* AppEnvironment.swift */; };
 		FA3778951F3B6920003B5BAB /* Environment.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA3778941F3B6920003B5BAB /* Environment.swift */; };
 		FA431F021E6718CE00ACFF56 /* Collection+Safe.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA431F011E6718CE00ACFF56 /* Collection+Safe.swift */; };
@@ -245,32 +249,11 @@
 /* Begin PBXFileReference section */
 		AA00090600000000ABCDEF01 /* ReliabilityFixesSpec+Panels.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "ReliabilityFixesSpec+Panels.swift"; sourceTree = "<group>"; };
 		AA00090200000000ABCDEF01 /* PickerPanelSupport.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PickerPanelSupport.swift; sourceTree = "<group>"; };
+		AA00A00A00000000ABCDEF01 /* PickerPanelParts.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PickerPanelParts.swift; sourceTree = "<group>"; };
 		AA00090400000000ABCDEF01 /* ReliabilityFixesSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ReliabilityFixesSpec.swift; sourceTree = "<group>"; };
 		026AB29B431D59F603D1F87A /* CPYThirdPartyLicensesWindowController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYThirdPartyLicensesWindowController.swift; sourceTree = "<group>"; };
 		03308123532CF61D6AECF462 /* Acknowledgements.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = Acknowledgements.md; sourceTree = "<group>"; };
-		314B299D1EC49AD5004DD070 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/CPYSnippetsEditorWindowController.xib; sourceTree = "<group>"; };
-		314B299E1EC49AEF004DD070 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/CPYSnippetsEditorWindowController.strings; sourceTree = "<group>"; };
-		314B299F1EC49BAF004DD070 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/CPYPreferencesWindowController.xib; sourceTree = "<group>"; };
-		314B29A11EC49D31004DD070 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/CPYPreferencesWindowController.strings; sourceTree = "<group>"; };
-		31ACA9F01EC5B85B00BD34C0 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/CPYPreferencesWindowController.strings; sourceTree = "<group>"; };
-		31ACA9F11EC5B85B00BD34C0 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/CPYBetaPreferenceViewController.strings; sourceTree = "<group>"; };
-		31ACA9F21EC5B85B00BD34C0 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/CPYExcludeAppPreferenceViewController.strings; sourceTree = "<group>"; };
-		31ACA9F31EC5B85B00BD34C0 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/CPYGeneralPreferenceViewController.strings; sourceTree = "<group>"; };
-		31ACA9F41EC5B85B00BD34C0 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/CPYMenuPreferenceViewController.strings; sourceTree = "<group>"; };
-		31ACA9F51EC5B85B00BD34C0 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/CPYShortcutsPreferenceViewController.strings; sourceTree = "<group>"; };
-		31ACA9F61EC5B85C00BD34C0 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/CPYTypePreferenceViewController.strings; sourceTree = "<group>"; };
-		31ACA9F71EC5B85C00BD34C0 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/CPYUpdatesPreferenceViewController.strings; sourceTree = "<group>"; };
-		31ACA9F81EC5B85C00BD34C0 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/CPYSnippetsEditorWindowController.strings; sourceTree = "<group>"; };
 		31ACA9F91EC5B85C00BD34C0 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/Localizable.strings; sourceTree = "<group>"; };
-		54ADE0FA2008F63F00239852 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/CPYPreferencesWindowController.strings"; sourceTree = "<group>"; };
-		54ADE0FB2008F64000239852 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/CPYBetaPreferenceViewController.strings"; sourceTree = "<group>"; };
-		54ADE0FC2008F64000239852 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/CPYExcludeAppPreferenceViewController.strings"; sourceTree = "<group>"; };
-		54ADE0FD2008F64000239852 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/CPYGeneralPreferenceViewController.strings"; sourceTree = "<group>"; };
-		54ADE0FE2008F64000239852 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/CPYMenuPreferenceViewController.strings"; sourceTree = "<group>"; };
-		54ADE0FF2008F64000239852 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/CPYShortcutsPreferenceViewController.strings"; sourceTree = "<group>"; };
-		54ADE1002008F64000239852 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/CPYTypePreferenceViewController.strings"; sourceTree = "<group>"; };
-		54ADE1012008F64100239852 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/CPYUpdatesPreferenceViewController.strings"; sourceTree = "<group>"; };
-		54ADE1022008F64100239852 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/CPYSnippetsEditorWindowController.strings"; sourceTree = "<group>"; };
 		54ADE1032008F64100239852 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		6F92D635300240E900478ACF /* CPYTOTPImportViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CPYTOTPImportViewController.swift; path = Thoth/Sources/Views/CPYTOTPImportViewController.swift; sourceTree = "<group>"; };
 		6F92D6373002411700478ACF /* TOTPService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TOTPService.swift; path = Thoth/Sources/Services/TOTPService.swift; sourceTree = "<group>"; };
@@ -282,21 +265,13 @@
 		6FCC01A1B2C3D4E5F6070808 /* ClipDataStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipDataStore.swift; sourceTree = "<group>"; };
 		6FCC01A1B2C3D4E5F607080A /* ClipDataStoreSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ClipDataStoreSpec.swift; path = ThothTests/ClipDataStoreSpec.swift; sourceTree = "<group>"; };
 		6FCC01A1B2C3D4E5F607080C /* NSAlert+Thoth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSAlert+Thoth.swift"; sourceTree = "<group>"; };
-		846004961FD5511800BA733E /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/CPYPreferencesWindowController.strings; sourceTree = "<group>"; };
-		846004971FD5511900BA733E /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/CPYBetaPreferenceViewController.strings; sourceTree = "<group>"; };
-		846004981FD5511900BA733E /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/CPYExcludeAppPreferenceViewController.strings; sourceTree = "<group>"; };
-		846004991FD5511900BA733E /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/CPYGeneralPreferenceViewController.strings; sourceTree = "<group>"; };
-		8460049A1FD5511900BA733E /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/CPYMenuPreferenceViewController.strings; sourceTree = "<group>"; };
-		8460049B1FD5511900BA733E /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/CPYShortcutsPreferenceViewController.strings; sourceTree = "<group>"; };
-		8460049C1FD5511900BA733E /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/CPYTypePreferenceViewController.strings; sourceTree = "<group>"; };
-		8460049D1FD5511A00BA733E /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/CPYUpdatesPreferenceViewController.strings; sourceTree = "<group>"; };
-		8460049E1FD5511A00BA733E /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/CPYSnippetsEditorWindowController.strings; sourceTree = "<group>"; };
 		8460049F1FD5511A00BA733E /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
 		AA00001100000000ABCDEF01 /* SecureMenuItem.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureMenuItem.swift; sourceTree = "<group>"; };
 		AA00760100000000ABCDEF01 /* SecureUserData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecureUserData.swift; sourceTree = "<group>"; };
 		AA00001200000000ABCDEF01 /* SecureMenuService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureMenuService.swift; sourceTree = "<group>"; };
 		AA00750100000000ABCDEF01 /* SecureMenuService+Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SecureMenuService+Keychain.swift"; sourceTree = "<group>"; };
 		AA00001400000000ABCDEF01 /* CPYSecurePickerPanel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYSecurePickerPanel.swift; sourceTree = "<group>"; };
+		AA00A00C00000000ABCDEF01 /* CPYSecurePickerPanel+Layout.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CPYSecurePickerPanel+Layout.swift"; sourceTree = "<group>"; };
 		AA00003100000000ABCDEF01 /* MenuManager+MenuBuilding.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "MenuManager+MenuBuilding.swift"; sourceTree = "<group>"; };
 		AA00003200000000ABCDEF01 /* MenuManager+Popup.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "MenuManager+Popup.swift"; sourceTree = "<group>"; };
 		AA07040100000000ABCDEF07 /* MenuKeyTap.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MenuKeyTap.swift; sourceTree = "<group>"; };
@@ -311,6 +286,11 @@
 		AA00003D00000000ABCDEF01 /* PasswordGenerateServiceSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PasswordGenerateServiceSpec.swift; sourceTree = "<group>"; };
 		AA0000A100000000ABCDEF01 /* CryptoService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CryptoService.swift; sourceTree = "<group>"; };
 		AA0000A200000000ABCDEF01 /* CPYCryptoWindowController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYCryptoWindowController.swift; sourceTree = "<group>"; };
+		AA00A02800000000ABCDEF01 /* CPYCryptoWindowController+Layout.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CPYCryptoWindowController+Layout.swift"; sourceTree = "<group>"; };
+		AA00A02600000000ABCDEF01 /* FileDropView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FileDropView.swift; sourceTree = "<group>"; };
+		AA00A02400000000ABCDEF01 /* CryptoForm.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CryptoForm.swift; sourceTree = "<group>"; };
+		AA00A02200000000ABCDEF01 /* DialogParts.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DialogParts.swift; sourceTree = "<group>"; };
+		AA00A02C00000000ABCDEF01 /* PasswordTransferView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PasswordTransferView.swift; sourceTree = "<group>"; };
 		AA0000A300000000ABCDEF01 /* CryptoServiceSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CryptoServiceSpec.swift; sourceTree = "<group>"; };
 		AA0000A400000000ABCDEF01 /* CPYCryptoPasswordManagerWindowController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYCryptoPasswordManagerWindowController.swift; sourceTree = "<group>"; };
 		AA0000C300000000ABCDEF01 /* PasteServiceTOTPSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PasteServiceTOTPSpec.swift; sourceTree = "<group>"; };
@@ -326,6 +306,7 @@
 		AA0000E100000000ABCDEF01 /* SecureInfoFieldTemplate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoFieldTemplate.swift; sourceTree = "<group>"; };
 		AA0000E300000000ABCDEF01 /* SecureInfoKeyAction.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoKeyAction.swift; sourceTree = "<group>"; };
 		AA0000E500000000ABCDEF01 /* SecureInfoKeyActionSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoKeyActionSpec.swift; sourceTree = "<group>"; };
+		AA00A00600000000ABCDEF01 /* ShortcutHintSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShortcutHintSpec.swift; sourceTree = "<group>"; };
 		AA0000E700000000ABCDEF01 /* CPYSecureInfoSplitViewController+Keyboard.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CPYSecureInfoSplitViewController+Keyboard.swift"; sourceTree = "<group>"; };
 		AA0000E900000000ABCDEF01 /* SecureInfoCommitFlowSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoCommitFlowSpec.swift; sourceTree = "<group>"; };
 		AA0000ED00000000ABCDEF01 /* SecureInfoUndoStack.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoUndoStack.swift; sourceTree = "<group>"; };
@@ -348,7 +329,10 @@
 		AA0000FF20000000ABCDEF01 /* SecureInfoHistorySpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoHistorySpec.swift; sourceTree = "<group>"; };
 		AA00010100000000ABCDEF01 /* CPYSecureInfoDetailViewController+BottomBar.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CPYSecureInfoDetailViewController+BottomBar.swift"; sourceTree = "<group>"; };
 		AA00010500000000ABCDEF01 /* TabCapturingButton.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TabCapturingButton.swift; sourceTree = "<group>"; };
+		AA00A00000000000ABCDEF01 /* ShortcutHint.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShortcutHint.swift; sourceTree = "<group>"; };
 		AA00011100000000ABCDEF01 /* SecureFieldRowView+Lifecycle.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "SecureFieldRowView+Lifecycle.swift"; sourceTree = "<group>"; };
+		AA00A00400000000ABCDEF01 /* SecureTOTPProgressView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureTOTPProgressView.swift; sourceTree = "<group>"; };
+		AA00A00200000000ABCDEF01 /* SecureFieldRowView+Menu.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "SecureFieldRowView+Menu.swift"; sourceTree = "<group>"; };
 		AA00011500000000ABCDEF01 /* SecureFieldRowLifecycleSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureFieldRowLifecycleSpec.swift; sourceTree = "<group>"; };
 		AA00011700000000ABCDEF01 /* CPYSecureInfoSplitViewController+Sheets.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CPYSecureInfoSplitViewController+Sheets.swift"; sourceTree = "<group>"; };
 		AA00011900000000ABCDEF01 /* ExcludeAppServiceSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ExcludeAppServiceSpec.swift; sourceTree = "<group>"; };
@@ -363,6 +347,9 @@
 		AA00700100000000ABCDEF01 /* SecureInfoCommitFlowSpec+EndToEnd.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SecureInfoCommitFlowSpec+EndToEnd.swift"; sourceTree = "<group>"; };
 		AA00690100000000ABCDEF01 /* SecureMenuItemFieldSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecureMenuItemFieldSpec.swift; sourceTree = "<group>"; };
 		AA00680100000000ABCDEF01 /* PreferencesLayoutSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesLayoutSpec.swift; sourceTree = "<group>"; };
+		AA00A02000000000ABCDEF01 /* SnippetEditorSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SnippetEditorSpec.swift; sourceTree = "<group>"; };
+		AA00A02A00000000ABCDEF01 /* CryptoWindowSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CryptoWindowSpec.swift; sourceTree = "<group>"; };
+		AA00A02E00000000ABCDEF01 /* PasswordTransferSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PasswordTransferSpec.swift; sourceTree = "<group>"; };
 		AA00670100000000ABCDEF01 /* DebugLogSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugLogSpec.swift; sourceTree = "<group>"; };
 		AA00650100000000ABCDEF01 /* ScreenshotWatcherSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotWatcherSpec.swift; sourceTree = "<group>"; };
 		AA00630100000000ABCDEF01 /* ConcealedPasteRestoreSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConcealedPasteRestoreSpec.swift; sourceTree = "<group>"; };
@@ -390,6 +377,8 @@
 		AA00059100000000ABCDEF01 /* AcknowledgementsSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AcknowledgementsSpec.swift; sourceTree = "<group>"; };
 		AA0005A100000000ABCDEF01 /* LetsMoveBundleSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LetsMoveBundleSpec.swift; sourceTree = "<group>"; };
 		AA00058100000000ABCDEF01 /* CPYSnippetsEditorWindowController+OutlineView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CPYSnippetsEditorWindowController+OutlineView.swift"; sourceTree = "<group>"; };
+		AA00A01E00000000ABCDEF01 /* CPYSnippetsEditorWindowController+Transfer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CPYSnippetsEditorWindowController+Transfer.swift"; sourceTree = "<group>"; };
+		AA00A01C00000000ABCDEF01 /* CPYSnippetsEditorWindowController+Layout.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CPYSnippetsEditorWindowController+Layout.swift"; sourceTree = "<group>"; };
 		AA10CAFE0000000000000001 /* la */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = la; path = la.lproj/Localizable.strings; sourceTree = "<group>"; };
 		AA10CAFE0000000000000002 /* egy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = egy; path = egy.lproj/Localizable.strings; sourceTree = "<group>"; };
 		AA10CAFE0000000000000012 /* LegacyMigration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyMigration.swift; sourceTree = "<group>"; };
@@ -411,19 +400,14 @@
 		AA20C0DE0000000000000034 /* CPYHistoryPickerPanel+Rows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CPYHistoryPickerPanel+Rows.swift"; path = "Thoth/Sources/Views/CPYHistoryPickerPanel+Rows.swift"; sourceTree = "<group>"; };
 		AA00770100000000ABCDEF01 /* CPYHistoryPickerPanel+Layout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CPYHistoryPickerPanel+Layout.swift"; path = "Thoth/Sources/Views/CPYHistoryPickerPanel+Layout.swift"; sourceTree = "<group>"; };
 		AA07020100000000ABCDEF07 /* PermissionGuidePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PermissionGuidePanel.swift; path = Thoth/Sources/Views/PermissionGuidePanel.swift; sourceTree = "<group>"; };
-		AA20C0DE0000000000000036 /* CPYVersionPreferenceViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CPYVersionPreferenceViewController.swift; path = Thoth/Sources/Preferences/Panels/CPYVersionPreferenceViewController.swift; sourceTree = "<group>"; };
 		AA20C0DE0000000000000042 /* CPYHistoryPickerPanelSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CPYHistoryPickerPanelSpec.swift; path = ThothTests/CPYHistoryPickerPanelSpec.swift; sourceTree = "<group>"; };
 		AA20C0DE0000000000000044 /* CPYSecurePickerPanelSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CPYSecurePickerPanelSpec.swift; path = ThothTests/CPYSecurePickerPanelSpec.swift; sourceTree = "<group>"; };
-		AA20C0DE0000000000000046 /* CPYVersionPreferenceViewControllerSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CPYVersionPreferenceViewControllerSpec.swift; path = ThothTests/CPYVersionPreferenceViewControllerSpec.swift; sourceTree = "<group>"; };
-		AA00600100000000ABCDEF01 /* CPYUpdatesPreferenceViewControllerSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CPYUpdatesPreferenceViewControllerSpec.swift; sourceTree = "<group>"; };
 		AA20C0DE0000000000000048 /* CPYPreferencesWindowControllerSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CPYPreferencesWindowControllerSpec.swift; path = ThothTests/CPYPreferencesWindowControllerSpec.swift; sourceTree = "<group>"; };
 		C5F1B7321FF74A2D00D2DA83 /* NSPasteboard+Deprecated.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSPasteboard+Deprecated.swift"; sourceTree = "<group>"; };
 		FA08EDF71D1FED7D000D1D13 /* HotKeyServiceSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HotKeyServiceSpec.swift; sourceTree = "<group>"; };
 		FA0D5CE71DDCC61600AC9052 /* ClipService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ClipService.swift; sourceTree = "<group>"; };
 		FA10897B20EC22E200A3FEFC /* AssetsImages.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AssetsImages.swift; sourceTree = "<group>"; };
 		FA10897C20EC22E200A3FEFC /* LocalizedStrings.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LocalizedStrings.swift; sourceTree = "<group>"; };
-		FA10898020EC297000A3FEFC /* colors.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = colors.txt; sourceTree = "<group>"; };
-		FA10898220EC2AFB00A3FEFC /* Colors.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Colors.swift; sourceTree = "<group>"; };
 		FA1189321E4CD58C00244F12 /* ExcludeAppService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ExcludeAppService.swift; sourceTree = "<group>"; };
 		FA1DB48F1DDCA5D9007F95C8 /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Images.xcassets; sourceTree = "<group>"; };
 		FA1DB4931DDCB22C007F95C8 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -446,17 +430,18 @@
 		FA1DB4CE1DDCB479007F95C8 /* CPYClipData.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYClipData.swift; sourceTree = "<group>"; };
 		FA1DB4CF1DDCB479007F95C8 /* CPYDraggedData.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYDraggedData.swift; sourceTree = "<group>"; };
 		FA1DB4D91DDCB49C007F95C8 /* CPYUtilities.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYUtilities.swift; sourceTree = "<group>"; };
-		FA1DB4DD1DDCB49C007F95C8 /* CPYDesignableButton.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYDesignableButton.swift; sourceTree = "<group>"; };
-		FA1DB4DE1DDCB49C007F95C8 /* CPYDesignableView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYDesignableView.swift; sourceTree = "<group>"; };
-		FA1DB4E01DDCB49C007F95C8 /* CPYSplitView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYSplitView.swift; sourceTree = "<group>"; };
-		FA1DB4E21DDCB49C007F95C8 /* CPYSnippetsEditorCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYSnippetsEditorCell.swift; sourceTree = "<group>"; };
 		FA1DB4E41DDCB49C007F95C8 /* CPYPlaceHolderTextView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYPlaceHolderTextView.swift; sourceTree = "<group>"; };
 		FA1DB4ED1DDCB4C0007F95C8 /* CPYPreferencesWindowController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYPreferencesWindowController.swift; sourceTree = "<group>"; };
+		AA00A01200000000ABCDEF01 /* PreferencesViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PreferencesViewController.swift; sourceTree = "<group>"; };
+		AA00A01000000000ABCDEF01 /* PreferencePaneViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PreferencePaneViewController.swift; sourceTree = "<group>"; };
+		AA00A00E00000000ABCDEF01 /* PreferenceControls.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PreferenceControls.swift; sourceTree = "<group>"; };
 		FA1DB4F21DDCB4C0007F95C8 /* CPYBetaPreferenceViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYBetaPreferenceViewController.swift; sourceTree = "<group>"; };
+		AA00A01A00000000ABCDEF01 /* CPYAboutPreferenceViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYAboutPreferenceViewController.swift; sourceTree = "<group>"; };
+		AA00A01800000000ABCDEF01 /* CPYMenuPreferenceViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYMenuPreferenceViewController.swift; sourceTree = "<group>"; };
+		AA00A01600000000ABCDEF01 /* CPYHistoryPreferenceViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYHistoryPreferenceViewController.swift; sourceTree = "<group>"; };
+		AA00A01400000000ABCDEF01 /* CPYGeneralPreferenceViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYGeneralPreferenceViewController.swift; sourceTree = "<group>"; };
 		FA1DB4F31DDCB4C0007F95C8 /* CPYExcludeAppPreferenceViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYExcludeAppPreferenceViewController.swift; sourceTree = "<group>"; };
 		FA1DB4F41DDCB4C0007F95C8 /* CPYShortcutsPreferenceViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYShortcutsPreferenceViewController.swift; sourceTree = "<group>"; };
-		FA1DB4F51DDCB4C0007F95C8 /* CPYTypePreferenceViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYTypePreferenceViewController.swift; sourceTree = "<group>"; };
-		FA1DB4F61DDCB4C0007F95C8 /* CPYUpdatesPreferenceViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYUpdatesPreferenceViewController.swift; sourceTree = "<group>"; };
 		FA1DB50D1DDCB4C0007F95C8 /* CPYSnippetsEditorWindowController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYSnippetsEditorWindowController.swift; sourceTree = "<group>"; };
 		FA3778921F3B691A003B5BAB /* AppEnvironment.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
 		FA3778941F3B6920003B5BAB /* Environment.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Environment.swift; sourceTree = "<group>"; };
@@ -466,20 +451,6 @@
 		F2D83199DFBA4C9E93185D60 /* CodeSignServiceSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeSignServiceSpec.swift; sourceTree = "<group>"; };
 		13DA4C0F62E04EAFB122D9F3 /* KeyedArchiveGuardSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyedArchiveGuardSpec.swift; sourceTree = "<group>"; };
 		FAA4BCCB2163DC9100FF5D18 /* AccessibilityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityService.swift; sourceTree = "<group>"; };
-		FAAA885C1E6853B80088FB34 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/CPYBetaPreferenceViewController.xib; sourceTree = "<group>"; };
-		FAAA88621E6858030088FB34 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/CPYBetaPreferenceViewController.strings; sourceTree = "<group>"; };
-		FAAA886C1E685DC70088FB34 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/CPYExcludeAppPreferenceViewController.xib; sourceTree = "<group>"; };
-		FAAA88701E685DD40088FB34 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/CPYExcludeAppPreferenceViewController.strings; sourceTree = "<group>"; };
-		FAAA88721E685E270088FB34 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/CPYGeneralPreferenceViewController.xib; sourceTree = "<group>"; };
-		FAAA88761E685E310088FB34 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/CPYGeneralPreferenceViewController.strings; sourceTree = "<group>"; };
-		FAAA88781E685F360088FB34 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/CPYMenuPreferenceViewController.xib; sourceTree = "<group>"; };
-		FAAA887C1E685F3F0088FB34 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/CPYMenuPreferenceViewController.strings; sourceTree = "<group>"; };
-		FAAA887E1E6862370088FB34 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/CPYShortcutsPreferenceViewController.xib; sourceTree = "<group>"; };
-		FAAA88821E6862400088FB34 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/CPYShortcutsPreferenceViewController.strings; sourceTree = "<group>"; };
-		FAAA88841E68627D0088FB34 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/CPYTypePreferenceViewController.xib; sourceTree = "<group>"; };
-		FAAA88881E6862850088FB34 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/CPYTypePreferenceViewController.strings; sourceTree = "<group>"; };
-		FAAA888A1E6862D20088FB34 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/CPYUpdatesPreferenceViewController.xib; sourceTree = "<group>"; };
-		FAAA888E1E6862D90088FB34 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/CPYUpdatesPreferenceViewController.strings; sourceTree = "<group>"; };
 		FAC0DCE81DE15FD900309C49 /* DataCleanService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DataCleanService.swift; sourceTree = "<group>"; };
 		FAC0DCEE1DE3255E00309C49 /* NSImage+NSColor.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "NSImage+NSColor.swift"; sourceTree = "<group>"; };
 		FAC0DCF01DE576F300309C49 /* PasteService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PasteService.swift; sourceTree = "<group>"; };
@@ -553,6 +524,8 @@
 				AA0000ED60000000ABCDEF01 /* SecureFieldRowView+Layout.swift */,
 				AA0000EDA0000000ABCDEF01 /* SecureFieldRowView+History.swift */,
 				AA00011100000000ABCDEF01 /* SecureFieldRowView+Lifecycle.swift */,
+				AA00A00400000000ABCDEF01 /* SecureTOTPProgressView.swift */,
+				AA00A00200000000ABCDEF01 /* SecureFieldRowView+Menu.swift */,
 				AA0000ED50000000ABCDEF01 /* SecureItemPasteboardType.swift */,
 				AA0000ED10000000ABCDEF01 /* CPYSecureInfoSplitViewController+Undo.swift */,
 				AA00011700000000ABCDEF01 /* CPYSecureInfoSplitViewController+Sheets.swift */,
@@ -578,7 +551,6 @@
 				FA1DB4961DDCB2CB007F95C8 /* Localizable.strings */,
 				AA20C0DE0000000000000008 /* InfoPlist.strings */,
 				FA1DB48F1DDCA5D9007F95C8 /* Images.xcassets */,
-				FA10898020EC297000A3FEFC /* colors.txt */,
 				03308123532CF61D6AECF462 /* Acknowledgements.md */,
 			);
 			path = Resources;
@@ -613,7 +585,6 @@
 			children = (
 				FA10897B20EC22E200A3FEFC /* AssetsImages.swift */,
 				FA10897C20EC22E200A3FEFC /* LocalizedStrings.swift */,
-				FA10898220EC2AFB00A3FEFC /* Colors.swift */,
 			);
 			path = Generated;
 			sourceTree = "<group>";
@@ -733,14 +704,22 @@
 				FA1DB4E31DDCB49C007F95C8 /* TextViews */,
 				AA0000D000000000ABCDEF01 /* SecureInfo */,
 				AA00001400000000ABCDEF01 /* CPYSecurePickerPanel.swift */,
+				AA00A00C00000000ABCDEF01 /* CPYSecurePickerPanel+Layout.swift */,
 				AA00003500000000ABCDEF01 /* CPYSecurePickerPanel+Keyboard.swift */,
 				AA00003600000000ABCDEF01 /* CPYSecurePickerPanel+TableView.swift */,
 				AA00003700000000ABCDEF01 /* CPYSecureSubPanel.swift */,
 				AA00090200000000ABCDEF01 /* PickerPanelSupport.swift */,
+				AA00A00A00000000ABCDEF01 /* PickerPanelParts.swift */,
 				AA00003C00000000ABCDEF01 /* CPYPasswordGeneratorWindowController.swift */,
 				026AB29B431D59F603D1F87A /* CPYThirdPartyLicensesWindowController.swift */,
 				AA0000A200000000ABCDEF01 /* CPYCryptoWindowController.swift */,
+				AA00A02800000000ABCDEF01 /* CPYCryptoWindowController+Layout.swift */,
+				AA00A02600000000ABCDEF01 /* FileDropView.swift */,
+				AA00A02400000000ABCDEF01 /* CryptoForm.swift */,
+				AA00A02200000000ABCDEF01 /* DialogParts.swift */,
+				AA00A02C00000000ABCDEF01 /* PasswordTransferView.swift */,
 				AA00010500000000ABCDEF01 /* TabCapturingButton.swift */,
+				AA00A00000000000ABCDEF01 /* ShortcutHint.swift */,
 				AA0000A400000000ABCDEF01 /* CPYCryptoPasswordManagerWindowController.swift */,
 			);
 			path = Views;
@@ -749,8 +728,6 @@
 		FA1DB4DC1DDCB49C007F95C8 /* DesignableView */ = {
 			isa = PBXGroup;
 			children = (
-				FA1DB4DD1DDCB49C007F95C8 /* CPYDesignableButton.swift */,
-				FA1DB4DE1DDCB49C007F95C8 /* CPYDesignableView.swift */,
 			);
 			path = DesignableView;
 			sourceTree = "<group>";
@@ -758,7 +735,6 @@
 		FA1DB4DF1DDCB49C007F95C8 /* SplitViews */ = {
 			isa = PBXGroup;
 			children = (
-				FA1DB4E01DDCB49C007F95C8 /* CPYSplitView.swift */,
 			);
 			path = SplitViews;
 			sourceTree = "<group>";
@@ -766,7 +742,6 @@
 		FA1DB4E11DDCB49C007F95C8 /* TableViewCell */ = {
 			isa = PBXGroup;
 			children = (
-				FA1DB4E21DDCB49C007F95C8 /* CPYSnippetsEditorCell.swift */,
 			);
 			path = TableViewCell;
 			sourceTree = "<group>";
@@ -783,7 +758,9 @@
 			isa = PBXGroup;
 			children = (
 				FA1DB4ED1DDCB4C0007F95C8 /* CPYPreferencesWindowController.swift */,
-				FA1DB4EE1DDCB4C0007F95C8 /* CPYPreferencesWindowController.xib */,
+				AA00A01200000000ABCDEF01 /* PreferencesViewController.swift */,
+				AA00A01000000000ABCDEF01 /* PreferencePaneViewController.swift */,
+				AA00A00E00000000ABCDEF01 /* PreferenceControls.swift */,
 				FA1DB4F11DDCB4C0007F95C8 /* Panels */,
 			);
 			path = Preferences;
@@ -793,17 +770,12 @@
 			isa = PBXGroup;
 			children = (
 				FA1DB4F21DDCB4C0007F95C8 /* CPYBetaPreferenceViewController.swift */,
+				AA00A01A00000000ABCDEF01 /* CPYAboutPreferenceViewController.swift */,
+				AA00A01800000000ABCDEF01 /* CPYMenuPreferenceViewController.swift */,
+				AA00A01600000000ABCDEF01 /* CPYHistoryPreferenceViewController.swift */,
+				AA00A01400000000ABCDEF01 /* CPYGeneralPreferenceViewController.swift */,
 				FA1DB4F31DDCB4C0007F95C8 /* CPYExcludeAppPreferenceViewController.swift */,
 				FA1DB4F41DDCB4C0007F95C8 /* CPYShortcutsPreferenceViewController.swift */,
-				FA1DB4F51DDCB4C0007F95C8 /* CPYTypePreferenceViewController.swift */,
-				FA1DB4F61DDCB4C0007F95C8 /* CPYUpdatesPreferenceViewController.swift */,
-				FA1DB4F71DDCB4C0007F95C8 /* CPYBetaPreferenceViewController.xib */,
-				FA1DB4F91DDCB4C0007F95C8 /* CPYExcludeAppPreferenceViewController.xib */,
-				FA1DB4FB1DDCB4C0007F95C8 /* CPYGeneralPreferenceViewController.xib */,
-				FA1DB4FD1DDCB4C0007F95C8 /* CPYMenuPreferenceViewController.xib */,
-				FA1DB4FF1DDCB4C0007F95C8 /* CPYShortcutsPreferenceViewController.xib */,
-				FA1DB5011DDCB4C0007F95C8 /* CPYTypePreferenceViewController.xib */,
-				FA1DB5031DDCB4C0007F95C8 /* CPYUpdatesPreferenceViewController.xib */,
 			);
 			path = Panels;
 			sourceTree = "<group>";
@@ -813,8 +785,9 @@
 			children = (
 				FA1DB50D1DDCB4C0007F95C8 /* CPYSnippetsEditorWindowController.swift */,
 				AA00058100000000ABCDEF01 /* CPYSnippetsEditorWindowController+OutlineView.swift */,
+				AA00A01E00000000ABCDEF01 /* CPYSnippetsEditorWindowController+Transfer.swift */,
+				AA00A01C00000000ABCDEF01 /* CPYSnippetsEditorWindowController+Layout.swift */,
 				AA00051700000000ABCDEF01 /* SnippetEditorNodes.swift */,
-				FA1DB50F1DDCB4C0007F95C8 /* CPYSnippetsEditorWindowController.xib */,
 			);
 			path = Snippets;
 			sourceTree = "<group>";
@@ -847,10 +820,8 @@
 				AA20C0DE0000000000000028 /* ClipFullTextIndexerSpec.swift */,
 				AA20C0DE0000000000000032 /* CPYHistorySubPanel.swift */,
 				AA20C0DE0000000000000034 /* CPYHistoryPickerPanel+Rows.swift */,
-				AA20C0DE0000000000000036 /* CPYVersionPreferenceViewController.swift */,
 				AA20C0DE0000000000000042 /* CPYHistoryPickerPanelSpec.swift */,
 				AA20C0DE0000000000000044 /* CPYSecurePickerPanelSpec.swift */,
-				AA20C0DE0000000000000046 /* CPYVersionPreferenceViewControllerSpec.swift */,
 				AA20C0DE0000000000000048 /* CPYPreferencesWindowControllerSpec.swift */,
 				6F92D6373002411700478ACF /* TOTPService.swift */,
 				6F92D635300240E900478ACF /* CPYTOTPImportViewController.swift */,
@@ -909,10 +880,12 @@
 				AA00700100000000ABCDEF01 /* SecureInfoCommitFlowSpec+EndToEnd.swift */,
 				AA00690100000000ABCDEF01 /* SecureMenuItemFieldSpec.swift */,
 				AA00680100000000ABCDEF01 /* PreferencesLayoutSpec.swift */,
+				AA00A02000000000ABCDEF01 /* SnippetEditorSpec.swift */,
+				AA00A02A00000000ABCDEF01 /* CryptoWindowSpec.swift */,
+				AA00A02E00000000ABCDEF01 /* PasswordTransferSpec.swift */,
 				AA00670100000000ABCDEF01 /* DebugLogSpec.swift */,
 				AA00650100000000ABCDEF01 /* ScreenshotWatcherSpec.swift */,
 				AA00630100000000ABCDEF01 /* ConcealedPasteRestoreSpec.swift */,
-				AA00600100000000ABCDEF01 /* CPYUpdatesPreferenceViewControllerSpec.swift */,
 				AA00620100000000ABCDEF01 /* CallerAppActivatorSpec.swift */,
 				AA07030100000000ABCDEF07 /* PastePermissionSpec.swift */,
 				AA07050100000000ABCDEF07 /* MenuKeyTapSpec.swift */,
@@ -932,6 +905,7 @@
 				AA0000FF20000000ABCDEF01 /* SecureInfoHistorySpec.swift */,
 				AA0000E900000000ABCDEF01 /* SecureInfoCommitFlowSpec.swift */,
 				AA0000E500000000ABCDEF01 /* SecureInfoKeyActionSpec.swift */,
+				AA00A00600000000ABCDEF01 /* ShortcutHintSpec.swift */,
 				AA00011900000000ABCDEF01 /* ExcludeAppServiceSpec.swift */,
 				AA00011500000000ABCDEF01 /* SecureFieldRowLifecycleSpec.swift */,
 				AA0000DF00000000ABCDEF01 /* SecureInfoViewSpec.swift */,
@@ -1072,22 +1046,13 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				FA1DB5131DDCB4C0007F95C8 /* CPYPreferencesWindowController.xib in Resources */,
 				FA6DD5141C7DEDB600317E73 /* BuildFile in Resources */,
-				FA1DB51E1DDCB4C0007F95C8 /* CPYTypePreferenceViewController.xib in Resources */,
 				FA1DB4901DDCA5D9007F95C8 /* Images.xcassets in Resources */,
 				35D78C27C842051B3BDE3E38 /* Acknowledgements.md in Resources */,
-				FA1DB51D1DDCB4C0007F95C8 /* CPYShortcutsPreferenceViewController.xib in Resources */,
-				FA1DB51F1DDCB4C0007F95C8 /* CPYUpdatesPreferenceViewController.xib in Resources */,
-				FA1DB51C1DDCB4C0007F95C8 /* CPYMenuPreferenceViewController.xib in Resources */,
-				FA1DB51B1DDCB4C0007F95C8 /* CPYGeneralPreferenceViewController.xib in Resources */,
-				FA1DB51A1DDCB4C0007F95C8 /* CPYExcludeAppPreferenceViewController.xib in Resources */,
-				FA1DB5191DDCB4C0007F95C8 /* CPYBetaPreferenceViewController.xib in Resources */,
 				FA6DD5151C7DEDB600317E73 /* BuildFile in Resources */,
 				FA1DB4981DDCB2CB007F95C8 /* Localizable.strings in Resources */,
 				AA20C0DE0000000000000007 /* InfoPlist.strings in Resources */,
 				FA1DB49F1DDCB417007F95C8 /* MainMenu.xib in Resources */,
-				FA1DB5221DDCB4C0007F95C8 /* CPYSnippetsEditorWindowController.xib in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1164,7 +1129,6 @@
 				AA20C0DE0000000000000033 /* CPYHistoryPickerPanel+Rows.swift in Sources */,
 				AA00770200000000ABCDEF01 /* CPYHistoryPickerPanel+Layout.swift in Sources */,
 				AA07020200000000ABCDEF07 /* PermissionGuidePanel.swift in Sources */,
-				AA20C0DE0000000000000035 /* CPYVersionPreferenceViewController.swift in Sources */,
 				6F92D636300240E900478ACF /* CPYTOTPImportViewController.swift in Sources */,
 				FAC0DCEF1DE3255E00309C49 /* NSImage+NSColor.swift in Sources */,
 				FA1DB4A61DDCB443007F95C8 /* MenuType.swift in Sources */,
@@ -1195,28 +1159,25 @@
 				C5F1B7331FF74A2D00D2DA83 /* NSPasteboard+Deprecated.swift in Sources */,
 				FA1DB4A31DDCB433007F95C8 /* Constants.swift in Sources */,
 				FA1DB4B41DDCB452007F95C8 /* NSBundle+Version.swift in Sources */,
-				FA1DB5171DDCB4C0007F95C8 /* CPYTypePreferenceViewController.swift in Sources */,
 				FA1DB4A21DDCB433007F95C8 /* AppDelegate.swift in Sources */,
 				FA1DB5141DDCB4C0007F95C8 /* CPYBetaPreferenceViewController.swift in Sources */,
+				AA00A01B00000000ABCDEF01 /* CPYAboutPreferenceViewController.swift in Sources */,
+				AA00A01900000000ABCDEF01 /* CPYMenuPreferenceViewController.swift in Sources */,
+				AA00A01700000000ABCDEF01 /* CPYHistoryPreferenceViewController.swift in Sources */,
+				AA00A01500000000ABCDEF01 /* CPYGeneralPreferenceViewController.swift in Sources */,
 				FA1DB4B91DDCB452007F95C8 /* NSMenuItem+Initialize.swift in Sources */,
 				FA0D5CE81DDCC61600AC9052 /* ClipService.swift in Sources */,
 				FA1DB4C91DDCB460007F95C8 /* MenuManager.swift in Sources */,
 				FA1DB4BD1DDCB452007F95C8 /* String+Substring.swift in Sources */,
 				FA1189331E4CD58C00244F12 /* ExcludeAppService.swift in Sources */,
-				FA1DB4E91DDCB49C007F95C8 /* CPYSplitView.swift in Sources */,
-				FA1DB4E81DDCB49C007F95C8 /* CPYDesignableView.swift in Sources */,
-				FA1DB5181DDCB4C0007F95C8 /* CPYUpdatesPreferenceViewController.swift in Sources */,
 				FA1DB4D41DDCB479007F95C8 /* CPYClipData.swift in Sources */,
 				FA1DB4B71DDCB452007F95C8 /* NSImage+Resize.swift in Sources */,
 				6FCC01A1B2C3D4E5F607080B /* NSAlert+Thoth.swift in Sources */,
 				FA1DB4D51DDCB479007F95C8 /* CPYDraggedData.swift in Sources */,
 				FA1DB5151DDCB4C0007F95C8 /* CPYExcludeAppPreferenceViewController.swift in Sources */,
-				FA1DB4EA1DDCB49C007F95C8 /* CPYSnippetsEditorCell.swift in Sources */,
 				FA1DB5161DDCB4C0007F95C8 /* CPYShortcutsPreferenceViewController.swift in Sources */,
 				FA431F021E6718CE00ACFF56 /* Collection+Safe.swift in Sources */,
 				FA10897D20EC22E200A3FEFC /* AssetsImages.swift in Sources */,
-				FA1DB4E71DDCB49C007F95C8 /* CPYDesignableButton.swift in Sources */,
-				FA10898320EC2AFB00A3FEFC /* Colors.swift in Sources */,
 				FA1DB4D21DDCB479007F95C8 /* CPYAppInfo.swift in Sources */,
 				FAE911B91DE045E2008A4BEC /* HotKeyService.swift in Sources */,
 				AA00002100000000ABCDEF01 /* SecureMenuItem.swift in Sources */,
@@ -1229,6 +1190,7 @@
 				AA00004B00000000ABCDEF01 /* PasswordGenerateService.swift in Sources */,
 				AA0000B100000000ABCDEF01 /* CryptoService.swift in Sources */,
 				AA00002400000000ABCDEF01 /* CPYSecurePickerPanel.swift in Sources */,
+				AA00A00D00000000ABCDEF01 /* CPYSecurePickerPanel+Layout.swift in Sources */,
 				AA00004100000000ABCDEF01 /* MenuManager+MenuBuilding.swift in Sources */,
 				AA00004200000000ABCDEF01 /* MenuManager+Popup.swift in Sources */,
 				AA07040200000000ABCDEF07 /* MenuKeyTap.swift in Sources */,
@@ -1236,6 +1198,7 @@
 				AA00004600000000ABCDEF01 /* CPYSecurePickerPanel+TableView.swift in Sources */,
 				AA00004700000000ABCDEF01 /* CPYSecureSubPanel.swift in Sources */,
 				AA00090100000000ABCDEF01 /* PickerPanelSupport.swift in Sources */,
+				AA00A00B00000000ABCDEF01 /* PickerPanelParts.swift in Sources */,
 				AA0000D200000000ABCDEF01 /* SecureInfoEditor.swift in Sources */,
 				AA0000EE00000000ABCDEF01 /* SecureInfoUndoStack.swift in Sources */,
 				AA0000EE40000000ABCDEF01 /* SecureFieldDropView.swift in Sources */,
@@ -1243,6 +1206,8 @@
 				AA0000EE60000000ABCDEF01 /* SecureFieldRowView+Layout.swift in Sources */,
 				AA0000EEA0000000ABCDEF01 /* SecureFieldRowView+History.swift in Sources */,
 				AA00011200000000ABCDEF01 /* SecureFieldRowView+Lifecycle.swift in Sources */,
+				AA00A00500000000ABCDEF01 /* SecureTOTPProgressView.swift in Sources */,
+				AA00A00300000000ABCDEF01 /* SecureFieldRowView+Menu.swift in Sources */,
 				AA0000EE50000000ABCDEF01 /* SecureItemPasteboardType.swift in Sources */,
 				AA0000EE10000000ABCDEF01 /* CPYSecureInfoSplitViewController+Undo.swift in Sources */,
 				AA00011800000000ABCDEF01 /* CPYSecureInfoSplitViewController+Sheets.swift in Sources */,
@@ -1261,14 +1226,25 @@
 				AA00004C00000000ABCDEF01 /* CPYPasswordGeneratorWindowController.swift in Sources */,
 				7D77EBDB30A3E0F6D1D09963 /* CPYThirdPartyLicensesWindowController.swift in Sources */,
 				AA0000B200000000ABCDEF01 /* CPYCryptoWindowController.swift in Sources */,
+				AA00A02900000000ABCDEF01 /* CPYCryptoWindowController+Layout.swift in Sources */,
+				AA00A02700000000ABCDEF01 /* FileDropView.swift in Sources */,
+				AA00A02500000000ABCDEF01 /* CryptoForm.swift in Sources */,
+				AA00A02300000000ABCDEF01 /* DialogParts.swift in Sources */,
+				AA00A02D00000000ABCDEF01 /* PasswordTransferView.swift in Sources */,
 				AA00010600000000ABCDEF01 /* TabCapturingButton.swift in Sources */,
+				AA00A00100000000ABCDEF01 /* ShortcutHint.swift in Sources */,
 				AA0000B400000000ABCDEF01 /* CPYCryptoPasswordManagerWindowController.swift in Sources */,
 				FA1DB5201DDCB4C0007F95C8 /* CPYSnippetsEditorWindowController.swift in Sources */,
 				AA00058200000000ABCDEF01 /* CPYSnippetsEditorWindowController+OutlineView.swift in Sources */,
+				AA00A01F00000000ABCDEF01 /* CPYSnippetsEditorWindowController+Transfer.swift in Sources */,
+				AA00A01D00000000ABCDEF01 /* CPYSnippetsEditorWindowController+Layout.swift in Sources */,
 				AA00051800000000ABCDEF01 /* SnippetEditorNodes.swift in Sources */,
 				FA10897E20EC22E200A3FEFC /* LocalizedStrings.swift in Sources */,
 				FA1DB4EB1DDCB49C007F95C8 /* CPYPlaceHolderTextView.swift in Sources */,
 				FA1DB5121DDCB4C0007F95C8 /* CPYPreferencesWindowController.swift in Sources */,
+				AA00A01300000000ABCDEF01 /* PreferencesViewController.swift in Sources */,
+				AA00A01100000000ABCDEF01 /* PreferencePaneViewController.swift in Sources */,
+				AA00A00F00000000ABCDEF01 /* PreferenceControls.swift in Sources */,
 				FAE911BB1DE054F1008A4BEC /* NSCoding+Archive.swift in Sources */,
 				FA3778951F3B6920003B5BAB /* Environment.swift in Sources */,
 			);
@@ -1283,8 +1259,6 @@
 				AA20C0DE0000000000000027 /* ClipFullTextIndexerSpec.swift in Sources */,
 				AA20C0DE0000000000000041 /* CPYHistoryPickerPanelSpec.swift in Sources */,
 				AA20C0DE0000000000000043 /* CPYSecurePickerPanelSpec.swift in Sources */,
-				AA20C0DE0000000000000045 /* CPYVersionPreferenceViewControllerSpec.swift in Sources */,
-				AA00600200000000ABCDEF01 /* CPYUpdatesPreferenceViewControllerSpec.swift in Sources */,
 				AA20C0DE0000000000000047 /* CPYPreferencesWindowControllerSpec.swift in Sources */,
 				6FCC01A1B2C3D4E5F6070801 /* ClipboardConcealSpec.swift in Sources */,
 				6FCC01A1B2C3D4E5F6070809 /* ClipDataStoreSpec.swift in Sources */,
@@ -1309,6 +1283,9 @@
 				AA00700200000000ABCDEF01 /* SecureInfoCommitFlowSpec+EndToEnd.swift in Sources */,
 				AA00690200000000ABCDEF01 /* SecureMenuItemFieldSpec.swift in Sources */,
 				AA00680200000000ABCDEF01 /* PreferencesLayoutSpec.swift in Sources */,
+				AA00A02100000000ABCDEF01 /* SnippetEditorSpec.swift in Sources */,
+				AA00A02B00000000ABCDEF01 /* CryptoWindowSpec.swift in Sources */,
+				AA00A02F00000000ABCDEF01 /* PasswordTransferSpec.swift in Sources */,
 				AA00670200000000ABCDEF01 /* DebugLogSpec.swift in Sources */,
 				AA00650200000000ABCDEF01 /* ScreenshotWatcherSpec.swift in Sources */,
 				AA00630200000000ABCDEF01 /* ConcealedPasteRestoreSpec.swift in Sources */,
@@ -1331,6 +1308,7 @@
 				AA0000FF30000000ABCDEF01 /* SecureInfoHistorySpec.swift in Sources */,
 				AA0000EA00000000ABCDEF01 /* SecureInfoCommitFlowSpec.swift in Sources */,
 				AA0000E600000000ABCDEF01 /* SecureInfoKeyActionSpec.swift in Sources */,
+				AA00A00700000000ABCDEF01 /* ShortcutHintSpec.swift in Sources */,
 				AA00012000000000ABCDEF01 /* ExcludeAppServiceSpec.swift in Sources */,
 				AA00011600000000ABCDEF01 /* SecureFieldRowLifecycleSpec.swift in Sources */,
 				AA0000E000000000ABCDEF01 /* SecureInfoViewSpec.swift in Sources */,
@@ -1379,114 +1357,6 @@
 				AA10CAFE0000000000000002 /* egy */,
 			);
 			name = Localizable.strings;
-			sourceTree = "<group>";
-		};
-		FA1DB4EE1DDCB4C0007F95C8 /* CPYPreferencesWindowController.xib */ = {
-			isa = PBXVariantGroup;
-			children = (
-				314B299F1EC49BAF004DD070 /* Base */,
-				314B29A11EC49D31004DD070 /* ja */,
-				31ACA9F01EC5B85B00BD34C0 /* it */,
-				846004961FD5511800BA733E /* de */,
-				54ADE0FA2008F63F00239852 /* zh-Hans */,
-			);
-			name = CPYPreferencesWindowController.xib;
-			sourceTree = "<group>";
-		};
-		FA1DB4F71DDCB4C0007F95C8 /* CPYBetaPreferenceViewController.xib */ = {
-			isa = PBXVariantGroup;
-			children = (
-				FAAA885C1E6853B80088FB34 /* Base */,
-				FAAA88621E6858030088FB34 /* ja */,
-				31ACA9F11EC5B85B00BD34C0 /* it */,
-				846004971FD5511900BA733E /* de */,
-				54ADE0FB2008F64000239852 /* zh-Hans */,
-			);
-			name = CPYBetaPreferenceViewController.xib;
-			sourceTree = "<group>";
-		};
-		FA1DB4F91DDCB4C0007F95C8 /* CPYExcludeAppPreferenceViewController.xib */ = {
-			isa = PBXVariantGroup;
-			children = (
-				FAAA886C1E685DC70088FB34 /* Base */,
-				FAAA88701E685DD40088FB34 /* ja */,
-				31ACA9F21EC5B85B00BD34C0 /* it */,
-				846004981FD5511900BA733E /* de */,
-				54ADE0FC2008F64000239852 /* zh-Hans */,
-			);
-			name = CPYExcludeAppPreferenceViewController.xib;
-			sourceTree = "<group>";
-		};
-		FA1DB4FB1DDCB4C0007F95C8 /* CPYGeneralPreferenceViewController.xib */ = {
-			isa = PBXVariantGroup;
-			children = (
-				FAAA88721E685E270088FB34 /* Base */,
-				FAAA88761E685E310088FB34 /* ja */,
-				31ACA9F31EC5B85B00BD34C0 /* it */,
-				846004991FD5511900BA733E /* de */,
-				54ADE0FD2008F64000239852 /* zh-Hans */,
-			);
-			name = CPYGeneralPreferenceViewController.xib;
-			sourceTree = "<group>";
-		};
-		FA1DB4FD1DDCB4C0007F95C8 /* CPYMenuPreferenceViewController.xib */ = {
-			isa = PBXVariantGroup;
-			children = (
-				FAAA88781E685F360088FB34 /* Base */,
-				FAAA887C1E685F3F0088FB34 /* ja */,
-				31ACA9F41EC5B85B00BD34C0 /* it */,
-				8460049A1FD5511900BA733E /* de */,
-				54ADE0FE2008F64000239852 /* zh-Hans */,
-			);
-			name = CPYMenuPreferenceViewController.xib;
-			sourceTree = "<group>";
-		};
-		FA1DB4FF1DDCB4C0007F95C8 /* CPYShortcutsPreferenceViewController.xib */ = {
-			isa = PBXVariantGroup;
-			children = (
-				FAAA887E1E6862370088FB34 /* Base */,
-				FAAA88821E6862400088FB34 /* ja */,
-				31ACA9F51EC5B85B00BD34C0 /* it */,
-				8460049B1FD5511900BA733E /* de */,
-				54ADE0FF2008F64000239852 /* zh-Hans */,
-			);
-			name = CPYShortcutsPreferenceViewController.xib;
-			sourceTree = "<group>";
-		};
-		FA1DB5011DDCB4C0007F95C8 /* CPYTypePreferenceViewController.xib */ = {
-			isa = PBXVariantGroup;
-			children = (
-				FAAA88841E68627D0088FB34 /* Base */,
-				FAAA88881E6862850088FB34 /* ja */,
-				31ACA9F61EC5B85C00BD34C0 /* it */,
-				8460049C1FD5511900BA733E /* de */,
-				54ADE1002008F64000239852 /* zh-Hans */,
-			);
-			name = CPYTypePreferenceViewController.xib;
-			sourceTree = "<group>";
-		};
-		FA1DB5031DDCB4C0007F95C8 /* CPYUpdatesPreferenceViewController.xib */ = {
-			isa = PBXVariantGroup;
-			children = (
-				FAAA888A1E6862D20088FB34 /* Base */,
-				FAAA888E1E6862D90088FB34 /* ja */,
-				31ACA9F71EC5B85C00BD34C0 /* it */,
-				8460049D1FD5511A00BA733E /* de */,
-				54ADE1012008F64100239852 /* zh-Hans */,
-			);
-			name = CPYUpdatesPreferenceViewController.xib;
-			sourceTree = "<group>";
-		};
-		FA1DB50F1DDCB4C0007F95C8 /* CPYSnippetsEditorWindowController.xib */ = {
-			isa = PBXVariantGroup;
-			children = (
-				314B299D1EC49AD5004DD070 /* Base */,
-				314B299E1EC49AEF004DD070 /* ja */,
-				31ACA9F81EC5B85C00BD34C0 /* it */,
-				8460049E1FD5511A00BA733E /* de */,
-				54ADE1022008F64100239852 /* zh-Hans */,
-			);
-			name = CPYSnippetsEditorWindowController.xib;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */

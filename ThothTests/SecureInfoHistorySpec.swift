@@ -13,14 +13,13 @@ import AppKit
 //
 // 履歴はこの画面では読み取り専用（削除も復元もしない）。
 
-// swiftlint:disable:next type_body_length
 class SecureInfoHistorySpec: QuickSpec {
 
     private typealias Row = SecureFieldRowView
     private typealias Entry = SecureHistoryEntryView
 
     override class func spec() {
-        buttonVisibilitySpecs()
+        availabilitySpecs()
         sortingSpecs()
         entryDisplaySpecs()
         expirySpecs()
@@ -46,74 +45,27 @@ class SecureInfoHistorySpec: QuickSpec {
         return entries([("old-1", 1_000), ("old-2", 2_000)])
     }
 
-    // MARK: - Button visibility
+    // MARK: - Availability
 
-    /// v1.2.1 で行を整理したばかりなので、🕘 は「履歴がある行」に限り、
-    /// さらに触れているときだけ出す
-    private static func buttonVisibilitySpecs() {
-        describe("🕘 を出す条件") {
+    private static func availabilitySpecs() {
+        describe("履歴を見られる行") {
 
-            it("履歴があってマウスが乗っていれば出す") {
-                expect(Row.showsHistoryButton(kind: .plain, historyCount: 1,
-                                              isHovered: true, hasFocus: false)) == true
+            it("履歴があれば見られ、無ければ見られない") {
+                expect(Row(field: passwordField(history: sampleHistory)).hasValueHistory) == true
+                expect(Row(field: passwordField(history: [])).hasValueHistory) == false
             }
 
-            it("その行を編集中でも出す") {
-                expect(Row.showsHistoryButton(kind: .plain, historyCount: 1,
-                                              isHovered: false, hasFocus: true)) == true
+            // TOTP の secret は極めて機微なため履歴を残さない設計。旧データにあっても見せない
+            it("履歴を残さない種別では、旧データに残っていても見せない") {
+                for kind in [SecureMenuItem.Field.Kind.totp, .note] {
+                    let field = SecureMenuItem.Field(label: "X", value: "a", kind: kind, history: sampleHistory)
+                    expect(Row(field: field).hasValueHistory) == false
+                }
             }
 
-            it("触れていなければ出さない") {
-                expect(Row.showsHistoryButton(kind: .plain, historyCount: 1,
-                                              isHovered: false, hasFocus: false)) == false
-            }
-
-            // 押しても何も出ないボタンを見せない
-            it("履歴が 0 件なら出さない") {
-                expect(Row.showsHistoryButton(kind: .plain, historyCount: 0,
-                                              isHovered: true, hasFocus: true)) == false
-            }
-
-            // TOTP の secret は「極めて機微なため履歴を残さない」設計。
-            // 旧データに残っていたとしても見せない
-            it("履歴を残さない種別では、件数があっても出さない") {
-                expect(Row.showsHistoryButton(kind: .totp, historyCount: 3,
-                                              isHovered: true, hasFocus: true)) == false
-                expect(Row.showsHistoryButton(kind: .note, historyCount: 3,
-                                              isHovered: true, hasFocus: true)) == false
-            }
-
-            it("URL の履歴は出す") {
-                expect(Row.showsHistoryButton(kind: .url, historyCount: 1,
-                                              isHovered: true, hasFocus: false)) == true
-            }
-
-            // 閲覧は破壊的でないので、削除ボタンと違い読み取り専用でも使える
+            // 閲覧は破壊的でないので読み取り専用でも使える
             it("読み取り専用でも閲覧できる") {
-                let row = Row(field: passwordField(history: sampleHistory), isReadOnly: true)
-                expect(row.hasValueHistory) == true
-                row.setHovered(true)
-                expect(row.historyButton.isEnabled) == true
-            }
-
-            // スタックの中ほどに居るため isHidden にすると幅が畳まれ、
-            // 現れた瞬間にコピー ⧉ が横へ動いてしまう
-            it("出し入れしてもコピーの位置が変わらない") {
-                let row = Row(field: passwordField(history: sampleHistory))
-                row.frame = NSRect(x: 0, y: 0, width: 420, height: 24)
-                row.layoutSubtreeIfNeeded()
-                let hiddenCopyFrame = row.copyButton.frame
-
-                row.setHovered(true)
-                row.layoutSubtreeIfNeeded()
-                expect(row.copyButton.frame) == hiddenCopyFrame
-                expect(row.historyButton.alphaValue) == 1
-            }
-
-            it("履歴の無い行にはボタン自体を並べない") {
-                let row = Row(field: passwordField(history: []))
-                expect(row.hasValueHistory) == false
-                expect(row.historyButton.superview is NSStackView) == false
+                expect(Row(field: passwordField(history: sampleHistory), isReadOnly: true).hasValueHistory) == true
             }
         }
     }
@@ -332,11 +284,14 @@ class SecureInfoHistorySpec: QuickSpec {
                 expect(row.isHistoryExpanded) == false
             }
 
-            it("展開中は 🕘 を出したままにする") {
+            it("展開中はメニューの項目に印を付ける") {
                 let row = Row(field: passwordField(history: sampleHistory))
+                func state() -> NSControl.StateValue? {
+                    return row.makeActionMenu()?.items.first { $0.title == L10n.valueHistory }?.state
+                }
+                expect(state()) == .off
                 row.setHistoryExpanded(true)
-                row.setHovered(false)
-                expect(row.historyButton.alphaValue) == 1
+                expect(state()) == .on
             }
         }
     }
@@ -354,12 +309,12 @@ class SecureInfoHistorySpec: QuickSpec {
                 return row.menu(for: event)
             }
 
-            it("履歴があれば先頭に「変更履歴」が並ぶ") {
+            it("履歴があれば「変更履歴」が並ぶ") {
                 let row = Row(field: passwordField(history: sampleHistory))
-                expect(menu(for: row)?.items.first?.title) == L10n.valueHistory
+                expect(menu(for: row)?.items.map { $0.title }).to(contain(L10n.valueHistory))
             }
 
-            // 🕘 が現れないのと揃える。押しても何も起きない項目を見せない
+            // 押しても何も起きない項目を見せない
             it("履歴が無ければ項目ごと出さない") {
                 let row = Row(field: passwordField(history: []))
                 let titles = menu(for: row)?.items.map { $0.isSeparatorItem ? "-" : $0.title }
@@ -380,7 +335,7 @@ class SecureInfoHistorySpec: QuickSpec {
 
             it("メニューから展開できる") {
                 let row = Row(field: passwordField(history: sampleHistory))
-                guard let item = menu(for: row)?.items.first else { return fail("no menu") }
+                guard let item = menu(for: row)?.items.first(where: { $0.title == L10n.valueHistory }) else { return fail("no menu") }
                 _ = item.target?.perform(item.action, with: item)
                 expect(row.isHistoryExpanded) == true
             }

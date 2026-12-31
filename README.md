@@ -72,10 +72,25 @@ Keeps a history of copied content that you can re-paste from a menu. Frequently 
 | Snippet menu | **⌘⇧B** |
 
 - The main menu and the copy history window appear as panels with a search box at the top (clicking the status bar icon also opens the main menu)
+- Sections are separated by a line and a bold heading, with the hotkey that opens that menu directly shown on the right (it follows the setting in Preferences)
 - Copy history is shown in groups of 10 (`0 - 9`, `10 - 19`, ...); hovering over a group shows its items in a submenu, where the number keys `0`–`9` select an item directly
 - Press `/` to move to the search box and narrow the history down incrementally. The search covers not only titles but the **full text of the copied content**, and hits stay in their original groups
 - Inside menus you can navigate with arrow keys or vim-style `hjkl` keys
 - The maximum history size, display format, excluded apps, etc. can be adjusted in Preferences (see [4. Settings](#4-settings))
+
+**Editing snippets:**
+
+Choose **Edit Snippets...** from the main menu. Pick an entry in the list on the left, then edit its name and content on the right. Changes are saved automatically.
+
+| Action | Key |
+|---|---|
+| Add a snippet / add a folder | `⌘N` / `⇧⌘N` |
+| Delete the selected entry (while in the list) | `⌘⌫` |
+| Finish typing and return to the list / close | `Esc` |
+
+- Turn off **Show in menu** to take an entry out of the menu without deleting it
+- Select a folder to assign a hotkey that opens only that folder's snippets
+- Import and export are under **⋯** below the list
 
 ### 2-2. Secure Items
 
@@ -91,7 +106,7 @@ Paste passwords, TOTP, and other sensitive values directly into any app **withou
 
 - Inside the menu you can navigate with arrow keys or vim-style `hjkl` keys
 - Press `/` to move to the search box and narrow items down incrementally. The search covers titles and labels plus **the values of unmasked text / URL fields and memo bodies** (masked values and TOTP secrets are excluded). The Secure Info window's search uses the same rules
-- The hotkey can be changed in **Preferences → Shortcuts → Secure Menu**
+- The hotkey can be changed in **Preferences → Shortcuts → Secure menu**
 
 | Feature | Detail |
 |---|---|
@@ -123,11 +138,11 @@ Pick an item in the left pane and edit its contents in the right pane.
 1. Click **+** at the bottom left to add an item, then enter its **title** (e.g. "GitHub", "AWS Console")
 2. Use **Add Field** at the bottom right to choose a kind (Text / Password / URL / Memo)
 3. Fill in the **label** (e.g. "Password") and the **value**
-4. To add TOTP, use **Add TOTP...** to import an otpauth URI / QR code
+4. To add TOTP, use **Add TOTP...** at the bottom of the **Add Field** menu to import an otpauth URI / QR code
 5. Use **Password Generator...** (**⌘G**) to create a password, then **Copy** it and paste it into the value field (reveal a masked field with 👁 first)
 6. Edits are saved automatically (**⌘S** saves explicitly)
 
-Export / Import live in the **⚙** menu at the bottom of the left pane, together with undo / redo.
+Export / Import live in the **⋯** menu at the bottom of the left pane, together with undo / redo.
 
 | Action | Key |
 |---|---|
@@ -136,9 +151,16 @@ Export / Import live in the **⚙** menu at the bottom of the left pane, togethe
 | Move to the right pane / back to the list | `l`, `→`, `Return` / `h`, `←` |
 | Search | `/` or `⌘F` |
 | Add / delete an item | `⌘N` / `⌘⌫` |
+| Copy the 1st–9th value from the top | `⌘1`–`⌘9` |
+| Show / hide a value | `⌘Y` |
+| Add a field | `⇧⌘N` |
 | Generate a password | `⌘G` |
 | Undo / redo | `⌘Z` / `⌘⇧Z` |
 | Save / close the window | `⌘S` / `⌘W`, `Esc` |
+
+**Hold ⌘ to see the keys available in the current window on its buttons.** This works in Secure Info as well as in the Preferences, snippet editor, encryption and password generation windows.
+
+The **⋯** on each row holds reordering, value history, deletion, and **Always Hide the Value** (which masks a text or URL value the same way as a password).
 
 **Step 2 — Paste a credential**
 
@@ -151,7 +173,7 @@ Export / Import live in the **⚙** menu at the bottom of the left pane, togethe
 
 - Values are read from Keychain only at the moment of authentication
 - Pasting a regular field temporarily uses the clipboard, but with a marker that keeps it out of history (`org.nspasteboard.ConcealedType`), and **about 2 seconds after the paste the clipboard is restored to its previous content** (so the pasted value cannot be pasted again with ⌘V; if you copy something else in the meantime, that is kept)
-- When Thoth cannot paste for you (the “Input "⌘ + V" after menu item selection” preference is off, or the pasting permission is missing), the value is left on the clipboard so you can paste it yourself, and cleared after 30 seconds
+- When Thoth cannot paste for you (the “Paste right after choosing” preference is off, or the pasting permission is missing), the value is left on the clipboard so you can paste it yourself, and cleared after 30 seconds
 - TOTP does not go through the clipboard; it is typed as keystrokes directly. Only when it cannot be typed because the pasting permission is missing is the code put on the clipboard, with the same marker, and cleared after 30 seconds
 - The Secure Info window shows values in plaintext, so it is protected as follows:
   - Touch ID / password authentication is required before it opens
@@ -167,13 +189,14 @@ Generates a random password with configurable rules. Randomness comes from the O
 
 **How to use:**
 
-Choose **Generate New Password** from the main menu (also launchable with the `p` key while the menu is open) to open the generator window.
+Choose **Generate Password** from the main menu (also launchable with the `p` key while the menu is open) to open the generator window.
 
 - **Length**: set with a slider or a numeric field
-- **Character types**: any combination of letters / digits / symbols / distinguish upper and lower case
-- **Easy-to-type password**: a mode that groups characters by type to reduce keyboard-type switching (e.g. on smartphones)
-- **Copy** puts the result on the clipboard (with a concealed marker; auto-cleared after a while)
-- A **QR code** of the generated password is shown below the result so you can photograph it with your smartphone (see ["Passing the fingerprint password via QR code" in 2-4](#passing-the-fingerprint-password-via-qr-code))
+- **Character types**: any combination of letters / digits / symbols / mix upper and lower case
+- **Arrange for easy typing**: a mode that groups characters by type to reduce keyboard-type switching (e.g. on smartphones)
+- **⟳** next to the password (`⏎`) generates another one
+- **Copy** (`⌘C`) puts the result on the clipboard (with a concealed marker; auto-cleared after a while)
+- **Give to Another Mac...** (`⌘K`) shows a QR code you can photograph with your smartphone and take to another Mac (see ["Passing the fingerprint password via QR code" in 2-4](#passing-the-fingerprint-password-via-qr-code))
 
 Password generation can also be invoked from the Secure Info window (**Password Generator...** / **⌘G**) and the fingerprint-password management window. The window is the same wherever it is opened from; you take the result with **Copy**.
 
@@ -185,10 +208,12 @@ Encrypts and decrypts files and folders with a password. Encryption is done enti
 
 Choose **Encrypt / Decrypt** from the main menu (also launchable with the `e` key while the menu is open) to open the window.
 
-1. Choose a target file / folder with the "Choose..." button
-2. Enter a password (you can also recall a registered fixed password via Touch ID using the fingerprint icon)
-3. Run **Encrypt** (⌘E) or **Decrypt** (⌘D)
-4. After encryption, an example openssl decryption command is shown in the window ("Copy Command" to grab it)
+1. Drop one file or folder on the frame, or pick it with **Choose...** (⌘F). Choosing an `.enc` file switches to **Decrypt** automatically
+2. Check the output name and enter a password (**Touch ID** (⌘T) recalls a registered fixed password)
+3. Press **Encrypt** (⌘E) or **Decrypt** (⌘D) at the bottom right
+4. After encryption, the window offers **Show in Finder** and the openssl command that decrypts the file without Thoth (**Copy** to grab it)
+
+- You can also choose **Encrypt** or **Decrypt** yourself at the top. Pressing the key of the other one (⌘E / ⌘D) switches to it
 
 - Encrypted files use the `.enc` extension
 - Folders are packed into a tar archive before encryption and unpacked automatically on decryption
@@ -199,15 +224,17 @@ This feature hands the fingerprint password (the fixed password recalled via Tou
 
 **How to use (sender → receiver):**
 
-1. Open the fingerprint password manager (Encrypt / Decrypt window → **Manage Fingerprint Password...**) and authenticate with Touch ID
-2. A **QR code generated live** from the password field appears below it
-3. **Photograph the QR code with your smartphone** and carry it over
-4. On the receiving Mac, open the same manager window and press **Read QR Code** (camera access permission is required on first use)
-5. Hold the QR code photo on your smartphone up to the camera — the decoded password fills the field
-6. Verify the content and press **Register / Update** to save
+1. Open **Manage Fingerprint Password...** from the Encrypt / Decrypt window and authenticate with Touch ID
+2. Press **Give to Another Mac...** (⌘K) and **take a photo of the QR code with your smartphone**
+3. On the receiving Mac, open the same **Manage Fingerprint Password** and press **Receive from Another Mac...** (⌘R; camera access permission is required on first use)
+4. Show the photo to the Mac's camera — the password fills the field
+5. Press **Register / Update** to save it (nothing is saved until you do)
 
+- The password is masked. 👁 (⌘Y) reveals it, and it is masked again after 30 seconds or when you leave Thoth
+- The QR code also appears only when you ask for it, and disappears after 30 seconds or when you leave Thoth
+- These windows and the password generator are kept out of screen sharing and screen recording (including screenshots)
 - The QR code embeds the password with a `thoth-cpw:v1:` prefix that is validated on reading, so unrelated QR codes (such as TOTP otpauth codes) are never imported by mistake
-- The password generator window ([2-3](#2-3-password-generation)) shows a QR code in the same format, enabling a "generate → photograph → read on another machine" flow for distributing a new shared password
+- The password generator window ([2-3](#2-3-password-generation)) can show a QR code in the same format, enabling a "generate → photograph → read on another machine" flow for distributing a new shared password
 
 > **Note:** The QR code represents the password itself. Handle the photo carefully (cloud sync, sharing, etc.) and delete it once the transfer is done.
 
@@ -340,18 +367,21 @@ xattr -p com.apple.quarantine /Applications/Thoth.app 2>/dev/null
 
 The Preferences window (menu bar icon → "Preferences") lets you adjust:
 
-| Category | Main settings |
+| Section | Main settings |
 |---|---|
-| **General** | Launch at login, maximum history size, behavior after pasting, etc. |
-| **Menu** | Number of items shown (inline / inside folders), numbering, icon/image/tooltip/color-preview display, maximum title length, etc. |
-| **Type** | Which data types (string / RTF / PDF / image / filenames / URL, etc.) are saved to history |
-| **Shortcuts** | Hotkey assignments for each menu (main / history / snippet / secure menu) |
-| **Original** | Tribute to the original Clipy project, with a link to its repository and the app version |
-| **Excluded** | Register apps to exclude from clipboard-history capture |
+| **General** | Launch at login, paste right after choosing, menu bar icon |
+| **History** | Number of items to keep and their order, what to do when the same content is copied again, types to keep (text / RTF / PDF / images / file names / URL, etc.) |
+| **Menu** | Number of items listed, characters shown, numbers and icons, images / colors / tool tips, clearing history |
+| **Shortcuts** | Hotkeys that open each menu (main / history / snippet / secure menu), and a list of the keys used inside each window |
+| **Excluded Apps** | Apps whose copies are not kept in history |
+| **Beta** | Actions while holding a key, saving screenshots to history, display language, debug information |
+| **About Thoth** | Version, tribute to the original Clipy with a link to its repository, third-party licenses |
+
+Pick a section in the list on the left, or press `⌘1`–`⌘7`.
 
 - **Excluded apps**: register apps whose content you don't want in history (e.g. password managers). Also, copies carrying a concealed marker such as `org.nspasteboard.ConcealedType` (e.g. copies from other password managers) are automatically kept out of history regardless of the exclude list.
 - **Save debug information (beta)**: turn this on only when helping to investigate a problem (off by default). While it is on, the steps of pasting and of showing the menus (such as "hotkey received", "authentication succeeded" or "the target app came to the front") are saved with timestamps to `~/Library/Logs/Thoth/debug.log`. **Copied content, secure item values or names, and the names of the apps you use are never saved.** "Show" lets you check the contents at any time, and turning it off deletes the file. Nothing is recorded while it is off.
-- **Secure item Export / Import**: from the **⚙** menu in the Secure Info window, you can export/import secure items and the fingerprint password as a JSON file. This is useful for using the same information across multiple machines (**the exported file is plaintext — handle with care**). The exported file schema is described in [docs/DESIGN.md](docs/DESIGN.md).
+- **Secure item Export / Import**: from the **⋯** menu in the Secure Info window, you can export/import secure items and the fingerprint password as a JSON file. This is useful for using the same information across multiple machines (**the exported file is plaintext — handle with care**). The exported file schema is described in [docs/DESIGN.md](docs/DESIGN.md).
 
 ---
 
@@ -359,7 +389,7 @@ The Preferences window (menu bar icon → "Preferences") lets you adjust:
 
 This app is provided under the MIT license. See the LICENSE file for details. Icons are copyrighted by their respective authors.
 
-The copyright notices of Clipy and ClipMenu, which Thoth is derived from ([LICENSE](LICENSE), [LICENSE_CLIPMENU](LICENSE_CLIPMENU)), and the third-party library licenses are listed in [NOTICE](NOTICE) (also viewable in-app via Preferences > Original > Third-Party Licenses; the distributed `Thoth.app` carries the same list).
+The copyright notices of Clipy and ClipMenu, which Thoth is derived from ([LICENSE](LICENSE), [LICENSE_CLIPMENU](LICENSE_CLIPMENU)), and the third-party library licenses are listed in [NOTICE](NOTICE) (also viewable in-app via Preferences > About Thoth > Third-Party Licenses; the distributed `Thoth.app` carries the same list).
 
 Every bundled dependency is under the MIT License (LetsMove is in the public domain), compatible with distributing Thoth under the MIT License. Moving from CocoaPods to Swift Package Manager in v1.5.1 does not change Thoth's license. v1.6.1–v1.6.2 also bundled Realm (Apache-2.0, including Intel's decimal floating-point library, JSON for Modern C++, and other third-party code), which v1.6.3 removed.
 
