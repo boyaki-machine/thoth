@@ -68,6 +68,8 @@
 
 "Secure Info Title Required" = "Geben Sie vor dem Speichern einen Titel ein. Ihre Änderungen bleiben erhalten.";
 
+"Snippet Export Removed Characters" = "Die Snippets wurden exportiert. Einige Steuerzeichen, die das Dateiformat nicht aufnehmen kann, wurden weggelassen.";
+
 "Secure Info Close Unsaved" = "Ihre Änderungen konnten nicht gesichert werden. Wenn Sie jetzt schließen, gehen sie verloren.";
 
 "Secure Info Discard And Close" = "Verwerfen und schließen";

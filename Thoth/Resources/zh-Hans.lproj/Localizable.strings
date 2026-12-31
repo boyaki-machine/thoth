@@ -68,6 +68,8 @@
 
 "Secure Info Title Required" = "保存前请输入标题。您的编辑已保留。";
 
+"Snippet Export Removed Characters" = "片段已导出。文件格式无法保存的部分控制字符已被移除。";
+
 "Secure Info Close Unsaved" = "您的编辑未能保存。如果现在关闭，这些编辑将会丢失。";
 
 "Secure Info Discard And Close" = "放弃并关闭";

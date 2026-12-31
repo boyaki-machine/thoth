@@ -68,6 +68,8 @@
 
 "Secure Info Title Required" = "Enter a title before saving. Your edits are kept.";
 
+"Snippet Export Removed Characters" = "The snippets were exported. Some control characters that the file format cannot hold were left out.";
+
 "Secure Info Close Unsaved" = "Your edits could not be saved. If you close now, they will be lost.";
 
 "Secure Info Discard And Close" = "Discard and Close";
