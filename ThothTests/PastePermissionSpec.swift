@@ -121,10 +121,10 @@ class PastePermissionSpec: QuickSpec {
         lazy var service = AccessibilityService(
             system: PastePermissionSystem(
                 isTrusted: { _ in true },
-                canControl: { [unowned self] in $0 != .allApplications && self.isAllowed },
-                askIfNeeded: { [unowned self] in self.asked += 1 },
-                isAsking: { [unowned self] in self.isAsking }),
-            askDetectionTimeout: 0.3, presentGuide: { [unowned self] in self.guides.append($0) })
+                canControl: { [weak self] in $0 != .allApplications && self?.isAllowed == true },
+                askIfNeeded: { [weak self] in self?.asked += 1 },
+                isAsking: { [weak self] in self?.isAsking == true }),
+            askDetectionTimeout: 0.3, presentGuide: { [weak self] in self?.guides.append($0) })
     }
 
     private static func askFirstSpecs() {
@@ -259,6 +259,8 @@ class PastePermissionSpec: QuickSpec {
                     parentItemID: "p", fieldValue: "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", fieldIndex: 0, kind: .totp))
                 expect(NSPasteboard.general.string(forType: .deprecatedString)?.count).toEventually(equal(6), timeout: .seconds(2))
                 expect(NSPasteboard.general.types).to(contain(Constants.Pasteboard.concealedType))
+                // 次のテストに案内が混ざらないように、出るまで待つ
+                expect(guides).toEventually(haveCount(1))
             }
         }
     }
