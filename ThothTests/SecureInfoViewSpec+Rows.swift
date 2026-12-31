@@ -136,6 +136,30 @@ extension SecureInfoViewSpec {
         }
     }
 
+    static func noteHeightSpecs() {
+        describe("複数行の欄の高さ") {
+
+            it("中身に合わせて伸び、掴み手で決めた高さが優先される") {
+                expect(NoteScrollView.height(content: 10, manual: nil)) == NoteScrollView.minimumHeight
+                expect(NoteScrollView.height(content: 200, manual: nil)) == 200
+                expect(NoteScrollView.height(content: 5_000, manual: nil)) == NoteScrollView.maximumAutomaticHeight
+                expect(NoteScrollView.height(content: 10, manual: 600)) == 600
+                expect(NoteScrollView.height(content: 10, manual: 5)) == NoteScrollView.minimumHeight
+            }
+
+            it("掴み手で決めた高さは、行を作り直しても残り、自動にも戻せる") {
+                let field = SecureMenuItem.Field(label: "Memo", value: "a", kind: .note)
+                let first = SecureFieldRowView(field: field, isReadOnly: false)
+                first.noteScrollView.setManualHeight(300)
+                let second = SecureFieldRowView(field: field, isReadOnly: false)
+                second.noteScrollView.updateHeight()
+                expect(second.noteScrollView.currentHeight) == 300
+                second.noteScrollView.setManualHeight(nil)
+                expect(second.noteScrollView.currentHeight) == NoteScrollView.minimumHeight
+            }
+        }
+    }
+
     // MARK: - URL opening
 
     /// ボタン 1 つで外部アプリが起動するため、開いてよいスキームを厳密に絞る

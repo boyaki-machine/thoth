@@ -22,6 +22,7 @@ import Cocoa
 /// | totp | コード + 残り時間の棒（毎秒更新） | コピー（コードのみ） |
 /// | url | 単一行 | 開く / コピー |
 /// | note | 複数行 | コピー |
+/// | secretNote | 複数行（•••） | 表示切替 / コピー |
 ///
 /// たまにしか使わない操作（いつも伏せ字にする・変更履歴・並べ替え・削除）は
 /// 末尾の ⋯ にまとめる。右クリックでも同じメニューが出る（+Menu.swift）。
@@ -32,13 +33,15 @@ final class SecureFieldRowView: NSView {
 
     /// レイアウト定数（組み立ては +Layout.swift）
     enum Layout {
+        /// 「セキュアメニューに出さない」の印の幅
+        static let hiddenMarkWidth: CGFloat = 18
+
         static let labelWidth: CGFloat    = 104
         static let spacing: CGFloat       = 12
         static let buttonSize: CGFloat    = 26
         static let buttonSpacing: CGFloat = 4
         /// 1 行の高さ。メモと、履歴を展開した行だけがこれより高くなる
         static let rowHeight: CGFloat     = 44
-        static let noteHeight: CGFloat    = 84
         /// 行の左端からラベルまで。並べ替えの掴み手 ≡ もこの中に収める
         static let leadingInset: CGFloat  = 18
         static let trailingInset: CGFloat = 8
@@ -84,6 +87,8 @@ final class SecureFieldRowView: NSView {
     var onEditingEnded: ((SecureFieldRowView) -> Void)?
     /// 「いつも伏せ字にする」が切り替えられた
     var onMaskToggled: ((SecureFieldRowView, Bool) -> Void)?
+    /// 「セキュアメニューに出さない」が切り替えられた
+    var onPickerVisibilityToggled: ((SecureFieldRowView, Bool) -> Void)?
     /// このフィールドの削除が要求された
     var onDelete: ((SecureFieldRowView) -> Void)?
     /// 平文表示が切り替えられた（自動解除タイマーの起動に使う）
@@ -115,6 +120,8 @@ final class SecureFieldRowView: NSView {
     /// 行全体を掴めるようにすると、値欄のテキスト選択ドラッグと衝突する
     let dragHandle = NSImageView()
     let labelField = NSTextField(labelWithString: "")
+    /// セキュアメニューに出さない設定だと分かる印
+    let hiddenMark = NSImageView()
     let valueField = NSTextField(labelWithString: "")
     let noteTextView = NSTextView()
     let revealButton = NSButton()
@@ -130,8 +137,11 @@ final class SecureFieldRowView: NSView {
     /// 次の行との区切り線。最後の行では詳細ペインが隠す
     let separatorLine = NSBox()
 
+    /// メモの打鍵の取り消し。伏せ字へ戻すときに、この行の分だけを捨てられるように分けて持つ
+    let noteUndoManager = UndoManager()
+
     /// メモ用のスクロールビュー（組み立ては +Layout.swift）
-    let noteScrollView = NSScrollView()
+    private(set) lazy var noteScrollView = NoteScrollView(fieldID: field.fieldID)
 
     // MARK: - Init
 
@@ -217,7 +227,7 @@ final class SecureFieldRowView: NSView {
 
     /// 値の欄に入力中なら終えさせる
     private func endValueEditing() {
-        guard valueField.currentEditor() != nil else { return }
+        guard valueField.currentEditor() != nil || window?.firstResponder === noteTextView else { return }
         window?.makeFirstResponder(nil)
     }
 
@@ -225,11 +235,16 @@ final class SecureFieldRowView: NSView {
         let editable = Self.isValueEditable(field: field, isRevealed: isRevealed, isReadOnly: isReadOnly)
         // 入力中のまま編集できるかどうかを切り替えると、macOS が英字入力の制限を解かず、
         // ほかの欄へ移っても日本語を打てなくなる。先に入力を終えさせる
-        if valueField.isEditable != editable { endValueEditing() }
+        let wasEditable = field.kind.isMultiline ? noteTextView.isEditable : valueField.isEditable
+        if wasEditable != editable { endValueEditing() }
         let displayed = Self.displayedValue(for: field, isRevealed: isRevealed)
         if field.kind.isMultiline {
             noteTextView.string = displayed
+            noteScrollView.needsLayout = true
             noteTextView.isEditable = editable
+            // 中身を入れ替えたあとに以前の打鍵を取り消すと、伏せ字に平文の断片が混ざる
+            noteUndoManager.removeAllActions()
+            if field.kind == .secretNote { noteTextView.font = Self.valueFont(for: field, isRevealed: isRevealed) }
         } else {
             valueField.stringValue = displayed
             valueField.isEditable = editable
@@ -430,7 +445,14 @@ extension SecureFieldRowView: NSTextFieldDelegate, NSTextViewDelegate {
 
     func textDidChange(_ notification: Notification) {
         guard (notification.object as? NSTextView) === noteTextView else { return }
+        // 伏せ字を値として書き戻さない
+        guard Self.isValueEditable(field: field, isRevealed: isRevealed, isReadOnly: isReadOnly) else { return }
+        noteScrollView.updateHeight()
         didEditValue(noteTextView.string)
+    }
+
+    func undoManager(for view: NSTextView) -> UndoManager? {
+        return noteUndoManager
     }
 
     func textDidEndEditing(_ notification: Notification) {

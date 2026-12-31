@@ -92,6 +92,8 @@ struct Constants {
     }
 
     struct UserDefaults {
+        /// 添付ファイルの保存先（既定の場所なら値を持たない）
+        static let secureAttachmentFolder = "kThothSecureAttachmentFolder"
         static let hotKeys = "kCPYPrefHotKeysKey"
         static let menuIconSize = "kCPYPrefMenuIconSizeKey"
         static let maxHistorySize = "kCPYPrefMaxHistorySizeKey"

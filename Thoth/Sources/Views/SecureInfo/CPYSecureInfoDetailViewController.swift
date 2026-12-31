@@ -46,6 +46,8 @@ final class CPYSecureInfoDetailViewController: NSViewController {
     var onEditingEnded: (() -> Void)?
     /// 「いつも伏せ字にする」が切り替えられた
     var onFieldMaskToggled: ((SecureMenuItem.Field, Bool) -> Void)?
+    /// 「セキュアメニューに出さない」が切り替えられた
+    var onFieldPickerVisibilityToggled: ((SecureMenuItem.Field, Bool) -> Void)?
     /// フィールドの削除が要求された
     var onFieldDeleteRequested: ((SecureMenuItem.Field) -> Void)?
     /// フィールドの移動が要求された（⋯ メニュー・ドラッグ&ドロップ）。
@@ -57,6 +59,13 @@ final class CPYSecureInfoDetailViewController: NSViewController {
     var onAddTOTPRequested: (() -> Void)?
     /// パスワード生成が要求された
     var onGeneratePasswordRequested: (() -> Void)?
+
+    /// 最下部の添付欄。操作の受け口は Split VC がつなぐ
+    let attachmentSection = SecureAttachmentSectionView()
+    /// 追加している途中のファイル
+    var pendingAttachments: (() -> [SecureAttachmentSectionView.Pending])?
+    var isAttachmentAvailable: ((SecureMenuItem.Field) -> Bool)?
+    var onFilesDropped: (([URL]) -> Void)?
 
     private let scrollView = NSScrollView()
     /// 行を並べる入れ物であり、並べ替えドラッグの受け皿
@@ -92,7 +101,16 @@ final class CPYSecureInfoDetailViewController: NSViewController {
     }
 
     override func loadView() {
-        view = NSView(frame: NSRect(x: 0, y: 0, width: 500, height: 520))
+        let rootView = SecureAttachmentDropView(frame: NSRect(x: 0, y: 0, width: 500, height: 520))
+        rootView.acceptsFiles = { [weak self] in self.map { $0.displayedItem != nil && !$0.isReadOnly } ?? false }
+        rootView.onFilesDropped = { [weak self] in self?.onFilesDropped?($0) }
+        rootView.onTargetChanged = { [weak self] isTarget in
+            guard let self = self else { return }
+            self.attachmentSection.isDropTarget = isTarget
+            // 行が多いと添付欄が隠れていて、どこに入るのか分からない
+            if isTarget { self.attachmentSection.scrollToVisible(self.attachmentSection.bounds) }
+        }
+        view = rootView
         setupUI()
         show(item: nil)
     }
@@ -137,6 +155,7 @@ final class CPYSecureInfoDetailViewController: NSViewController {
         rowBox.translatesAutoresizingMaskIntoConstraints = false
         documentView.addSubview(rowBox)
         documentView.addSubview(rowStackView)
+        documentView.addSubview(attachmentSection)
         setupDropView()
 
         scrollView.documentView = documentView
@@ -195,7 +214,10 @@ final class CPYSecureInfoDetailViewController: NSViewController {
             rowStackView.topAnchor.constraint(equalTo: documentView.topAnchor),
             rowStackView.leadingAnchor.constraint(equalTo: documentView.leadingAnchor),
             rowStackView.trailingAnchor.constraint(equalTo: documentView.trailingAnchor),
-            rowStackView.bottomAnchor.constraint(equalTo: documentView.bottomAnchor),
+            attachmentSection.topAnchor.constraint(equalTo: rowStackView.bottomAnchor, constant: Layout.padding - 4),
+            attachmentSection.leadingAnchor.constraint(equalTo: documentView.leadingAnchor),
+            attachmentSection.trailingAnchor.constraint(equalTo: documentView.trailingAnchor),
+            attachmentSection.bottomAnchor.constraint(equalTo: documentView.bottomAnchor),
             rowBox.topAnchor.constraint(equalTo: rowStackView.topAnchor),
             rowBox.leadingAnchor.constraint(equalTo: rowStackView.leadingAnchor),
             rowBox.trailingAnchor.constraint(equalTo: rowStackView.trailingAnchor),
@@ -267,8 +289,10 @@ final class CPYSecureInfoDetailViewController: NSViewController {
 
     /// 表示するアイテムを差し替える。nil で「選択なし」表示にする
     func show(item: SecureMenuItem?) {
+        if displayedItem?.itemID != item?.itemID { attachmentSection.clear() }
         displayedItem = item
         rebuildRows(for: item)
+        showAttachments(of: item)
 
         guard let item = item else {
             titleField.stringValue = ""
@@ -287,6 +311,16 @@ final class CPYSecureInfoDetailViewController: NSViewController {
         setBottomBarButtonsHidden(isReadOnly)
     }
 
+    /// 添付欄だけを並べ直す。上のフィールドに入力している途中でも、フォーカスを奪わない
+    func showAttachments(of item: SecureMenuItem?) {
+        guard item?.itemID == displayedItem?.itemID else { return }
+        displayedItem = item
+        guard let item = item else { return attachmentSection.clear() }
+        attachmentSection.show(item.attachmentFields,
+                               pending: pendingAttachments?().filter { $0.itemID == item.itemID } ?? [],
+                               isReadOnly: isReadOnly, isAvailable: { [weak self] in self?.isAttachmentAvailable?($0) ?? true })
+    }
+
     private func rebuildRows(for item: SecureMenuItem?) {
         hideCopiedLabel()
         stopTOTPTimer()
@@ -300,7 +334,7 @@ final class CPYSecureInfoDetailViewController: NSViewController {
             $0.removeFromSuperview()
         }
 
-        for field in item?.fields ?? [] {
+        for field in item?.regularFields ?? [] {
             let row = SecureFieldRowView(field: field, isReadOnly: isReadOnly)
             row.onCopy = { [weak self] row in self?.copyValue(of: row.field) }
             row.onOpenURL = { [weak self] row in self?.openURL(of: row.field) }
@@ -309,6 +343,9 @@ final class CPYSecureInfoDetailViewController: NSViewController {
             row.onEditingEnded = { [weak self] _ in self?.onEditingEnded?() }
             row.onMaskToggled = { [weak self] row, isPassword in
                 self?.onFieldMaskToggled?(row.field, isPassword)
+            }
+            row.onPickerVisibilityToggled = { [weak self] row, isHidden in
+                self?.onFieldPickerVisibilityToggled?(row.field, isHidden)
             }
             row.onDelete = { [weak self] row in self?.onFieldDeleteRequested?(row.field) }
             // 過去のパスワードも現在値と同じ経路でコピーする（秘匿マーカー付き + 自動クリア）

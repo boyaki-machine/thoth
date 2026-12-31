@@ -55,8 +55,13 @@ class SecureInfoKeyActionSpec: QuickSpec {
                 expect(action(0, character: "z", modifiers: .option)) == nil
             }
 
+            it("⌘⇧A でファイルを添付し、⌘, で設定を開く") {
+                expect(action(0, character: "a", modifiers: [.command, .shift])) == Action.attachFile
+                expect(action(0, character: ",", modifiers: .command)) == Action.openSettings
+            }
+
             // ⌘⇧ の分岐を足したことで、他の ⌘⇧ ショートカットが漏れ出さないこと
-            it("⌘⇧ は z と n 以外に割り当てない") {
+            it("⌘⇧ は z・n・a 以外に割り当てない") {
                 expect(action(0, character: "s", modifiers: [.command, .shift])) == nil
                 expect(action(KeyCode.delete, modifiers: [.command, .shift])) == nil
             }

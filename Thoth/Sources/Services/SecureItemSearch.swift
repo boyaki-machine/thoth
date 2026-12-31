@@ -45,6 +45,7 @@ enum SecureItemSearch {
     /// `Field.isValueSearchable` が真のもの（テキスト・URL・メモ）。
     /// **マスク（🔒）を掛けたフィールドの値と TOTP secret は対象外**にする。
     /// 値の断片で探す用途が無いうえ、秘密情報を検索窓へ打たせる動機を作らないため。
+    /// 添付ファイルは、ファイル名（ラベル）とメモを対象にする。
     /// どの種別の値を対象にするかは `Field.Kind.valueSearchability` に集約してある。
     ///
     /// 選択パネルに出ないフィールド（メモ）も対象に含める。選択パネルは
@@ -54,9 +55,7 @@ enum SecureItemSearch {
         var parts = [item.title]
         for field in item.fields {
             parts.append(field.label)
-            if field.isValueSearchable {
-                parts.append(field.value)
-            }
+            if let value = field.searchableValue { parts.append(value) }
         }
         return parts.joined(separator: "\n").lowercased()
     }

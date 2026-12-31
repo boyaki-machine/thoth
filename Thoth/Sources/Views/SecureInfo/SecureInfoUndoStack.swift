@@ -24,6 +24,8 @@ enum SecureInfoUndoAction: String, Equatable {
     case reorderItems
     /// ファイルからの取り込み
     case importItems
+    /// ファイルの添付・差し替え
+    case attach
 
     var localizedName: String {
         switch self {
@@ -32,6 +34,7 @@ enum SecureInfoUndoAction: String, Equatable {
         case .deleteItem:    return L10n.secureInfoActionDelete
         case .reorderItems:  return L10n.secureInfoActionReorder
         case .importItems:   return L10n.secureInfoActionImport
+        case .attach:        return L10n.secureInfoActionAttach
         }
     }
 }

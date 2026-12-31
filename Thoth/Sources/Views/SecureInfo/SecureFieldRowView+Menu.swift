@@ -29,6 +29,12 @@ extension SecureFieldRowView {
             mask.state = field.isPassword ? .on : .off
             menu.addItem(mask)
         }
+        // メモはもともとセキュアメニューに出ないので、効かない項目を見せない
+        if !isReadOnly && field.kind.isVisibleInPicker {
+            let hide = makeMenuItem(L10n.secureInfoHideInPicker, #selector(pickerVisibilityTapped))
+            hide.state = field.isHiddenInPicker ? .on : .off
+            menu.addItem(hide)
+        }
         // 履歴の閲覧は破壊的でないので読み取り専用でも出す。
         // 履歴が無い行では項目ごと出さない（押しても何も起きない項目を見せない）
         if hasValueHistory {
@@ -71,6 +77,10 @@ extension SecureFieldRowView {
 
     @objc func maskTapped() {
         onMaskToggled?(self, !field.isPassword)
+    }
+
+    @objc func pickerVisibilityTapped() {
+        onPickerVisibilityToggled?(self, !field.isHiddenInPicker)
     }
 
     @objc func deleteTapped() {

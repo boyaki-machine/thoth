@@ -102,9 +102,13 @@ extension CPYSecureInfoSplitViewController {
 
     /// 画面ロック・スリープを機に、編集内容を保存してからウィンドウを閉じる
     func closeForSecurity() {
+        isClosingForSecurity = true
+        defer { isClosingForSecurity = false }
         view.window?.makeFirstResponder(nil)
         commitIfNeeded()
         detailViewController.hideAllRevealedValues()
+        // シートが出たままだとウィンドウを閉じられない
+        presentedViewControllers?.compactMap { $0 as? SecureInfoSettingsViewController }.forEach { $0.closeForSecurity() }
         view.window?.performClose(nil)
     }
 }

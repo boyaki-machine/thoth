@@ -17,6 +17,17 @@ final class SecureTransferPasswordPrompt: NSObject, NSTextFieldDelegate {
         case export
         /// - Parameter failedBefore: 直前の入力で開けなかった場合 true（その旨を表示する）
         case `import`(failedBefore: Bool)
+        /// 添付ファイルのパスワードを変える。自動で作ることも選べる
+        /// - Parameter count: 暗号化し直すファイルの数
+        case attachments(count: Int)
+
+        /// 新しく決めるパスワードか（確認のため 2 回入力してもらう）
+        var setsNewPassword: Bool {
+            switch self {
+            case .export, .attachments: return true
+            case .import: return false
+            }
+        }
     }
 
     private static let fieldWidth: CGFloat = 280
@@ -26,6 +37,10 @@ final class SecureTransferPasswordPrompt: NSObject, NSTextFieldDelegate {
     let passwordField = NSSecureTextField()
     let confirmationField = NSSecureTextField()
     let problemLabel = NSTextField(wrappingLabelWithString: "")
+    /// 書き出しのパスワードを、パスワード生成の画面で作る
+    let generateButton = NSButton()
+    let automaticButton = NSButton(radioButtonWithTitle: L10n.secureAttachmentPasswordAutomatic, target: nil, action: nil)
+    let manualButton = NSButton(radioButtonWithTitle: L10n.secureAttachmentPasswordManual, target: nil, action: nil)
 
     init(purpose: Purpose) {
         self.purpose = purpose
@@ -38,7 +53,7 @@ final class SecureTransferPasswordPrompt: NSObject, NSTextFieldDelegate {
     func present(for window: NSWindow, onSubmit: @escaping (String) -> Void) {
         // completion が self を持つので、シートが閉じるまでこのオブジェクトは残る
         alert.beginSheetModal(for: window) { response in
-            let password = self.passwordField.stringValue
+            let password = self.chosenPassword
             // 入力欄に残さない（シートの後始末が遅れても平文を持ち続けないように）
             self.passwordField.stringValue = ""
             self.confirmationField.stringValue = ""
@@ -49,9 +64,34 @@ final class SecureTransferPasswordPrompt: NSObject, NSTextFieldDelegate {
 
     // MARK: - State
 
+    /// Thoth に作らせるか
+    var isAutomatic: Bool {
+        guard case .attachments = purpose else { return false }
+        return automaticButton.state == .on
+    }
+
+    var chosenPassword: String {
+        return isAutomatic ? SecureMenuService.makeAttachmentPassword() : passwordField.stringValue
+    }
+
+    /// 生成した値は入力欄へ自動では入れない。控えを取らないまま書き出すと、開けないバックアップになるため
+    @objc private func generateTapped() {
+        CPYPasswordGeneratorViewController().beginSheet(on: alert.window)
+    }
+
+    @objc private func choiceChanged() {
+        updateState()
+        if !isAutomatic { alert.window.makeFirstResponder(passwordField) }
+    }
+
     /// 入力の問題点の文言（純粋関数）。問題が無ければ nil
     static func problemMessage(for purpose: Purpose, password: String, confirmation: String) -> String? {
-        guard purpose == .export else { return nil }
+        guard purpose.setsNewPassword else { return nil }
+        if case .attachments = purpose {
+            let minimum = SecureMenuService.minimumAttachmentPasswordLength
+            guard password.count >= minimum else { return L10n.secureItemsPasswordTooShortFormat(minimum) }
+            guard SecureMenuService.containsAllKinds(password) else { return L10n.secureAttachmentPasswordKinds }
+        }
         switch SecureItemsTransfer.passwordProblem(password, confirmation: confirmation) {
         case .tooShort: return L10n.secureItemsPasswordTooShortFormat(SecureItemsTransfer.minimumPasswordLength)
         case .mismatch: return L10n.secureItemsPasswordMismatch
@@ -64,6 +104,13 @@ final class SecureTransferPasswordPrompt: NSObject, NSTextFieldDelegate {
     }
 
     private func updateState() {
+        passwordField.isEnabled = !isAutomatic
+        confirmationField.isEnabled = !isAutomatic
+        guard !isAutomatic else {
+            problemLabel.stringValue = " "
+            alert.buttons.first?.isEnabled = true
+            return
+        }
         let problem = Self.problemMessage(for: purpose, password: passwordField.stringValue,
                                           confirmation: confirmationField.stringValue)
         // 問題が無くても空白を入れて行を残し、入力の途中でシートの高さが変わらないようにする
@@ -82,6 +129,9 @@ final class SecureTransferPasswordPrompt: NSObject, NSTextFieldDelegate {
         case .import(let failedBefore):
             title = L10n.importSecureItems
             alert.informativeText = failedBefore ? L10n.secureItemsImportPasswordFailed : L10n.secureItemsImportPassword
+        case .attachments:
+            title = L10n.secureAttachmentPasswordChange
+            alert.informativeText = L10n.secureAttachmentPasswordChangeNote
         }
         alert.messageText = title
         alert.addButton(withTitle: title)
@@ -89,13 +139,35 @@ final class SecureTransferPasswordPrompt: NSObject, NSTextFieldDelegate {
 
         var views: [NSView] = [passwordField]
         configure(passwordField, label: L10n.secureItemsPassword)
-        if purpose == .export {
+        if purpose.setsNewPassword {
             configure(confirmationField, label: L10n.secureItemsPasswordConfirm)
             passwordField.nextKeyView = confirmationField
             problemLabel.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
             problemLabel.textColor = .secondaryLabelColor
             problemLabel.widthAnchor.constraint(equalToConstant: Self.fieldWidth).isActive = true
             views += [confirmationField, problemLabel]
+        }
+        if purpose == .export {
+            generateButton.title = "\(L10n.passwordGenerator)..."
+            generateButton.image = NSImage(systemSymbolName: "key", accessibilityDescription: nil)
+            generateButton.imagePosition = .imageLeading
+            generateButton.bezelStyle = .rounded
+            generateButton.toolTip = "⌘G"
+            generateButton.keyEquivalent = "g"
+            generateButton.keyEquivalentModifierMask = .command
+            generateButton.target = self
+            generateButton.action = #selector(generateTapped)
+            views.append(generateButton)
+        }
+
+        if case .attachments(let count) = purpose {
+            if count > 0 { alert.informativeText += "\n\n" + L10n.secureAttachmentPasswordReencryptFormat(count) }
+            automaticButton.state = .on
+            for button in [automaticButton, manualButton] {
+                button.target = self
+                button.action = #selector(choiceChanged)
+            }
+            views = [automaticButton, manualButton] + views
         }
 
         let stack = NSStackView(views: views)
@@ -104,7 +176,7 @@ final class SecureTransferPasswordPrompt: NSObject, NSTextFieldDelegate {
         stack.spacing = 8
         stack.frame = NSRect(origin: .zero, size: stack.fittingSize)
         alert.accessoryView = stack
-        alert.window.initialFirstResponder = passwordField
+        if !isAutomatic { alert.window.initialFirstResponder = passwordField }
     }
 
     private func configure(_ field: NSSecureTextField, label: String) {

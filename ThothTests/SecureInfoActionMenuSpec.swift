@@ -9,16 +9,15 @@ import AppKit
 // ウィンドウを閉じる導線。
 //
 // 削除ボタンがホバーでしか出ないぶん、「戻せる」ことは目に見えている必要がある。
-// ⚙ メニューに取り消しを置くのはそのため。
+// 上部に取り消しを置くのはそのため。
 
 class SecureInfoActionMenuSpec: QuickSpec {
 
-    private typealias ListVC = CPYSecureInfoListViewController
+    private typealias Bar = SecureInfoToolbar
 
     override class func spec() {
         menuTitleSpecs()
-        menuStructureSpecs()
-        menuActionSpecs()
+        toolbarSpecs()
         readOnlySpecs()
         bottomBarSpecs()
     }
@@ -29,17 +28,17 @@ class SecureInfoActionMenuSpec: QuickSpec {
         describe("取り消し項目の表示名") {
 
             it("何が戻るのかを名前に出す") {
-                expect(ListVC.undoTitle(for: .deleteItem)) == L10n.secureInfoUndoFormat(L10n.secureInfoActionDelete)
-                expect(ListVC.redoTitle(for: .importItems)) == L10n.secureInfoRedoFormat(L10n.secureInfoActionImport)
+                expect(Bar.undoTitle(for: .deleteItem)) == L10n.secureInfoUndoFormat(L10n.secureInfoActionDelete)
+                expect(Bar.redoTitle(for: .importItems)) == L10n.secureInfoRedoFormat(L10n.secureInfoActionImport)
             }
 
             it("戻せるものが無ければ操作名を空にする") {
-                expect(ListVC.undoTitle(for: nil)) == L10n.secureInfoUndoFormat("")
-                expect(ListVC.redoTitle(for: nil)) == L10n.secureInfoRedoFormat("")
+                expect(Bar.undoTitle(for: nil)) == L10n.secureInfoUndoFormat("")
+                expect(Bar.redoTitle(for: nil)) == L10n.secureInfoRedoFormat("")
             }
 
             it("すべての操作に名前がある") {
-                let actions: [SecureInfoUndoAction] = [.edit, .addItem, .deleteItem, .reorderItems, .importItems]
+                let actions: [SecureInfoUndoAction] = [.edit, .addItem, .deleteItem, .reorderItems, .importItems, .attach]
                 for action in actions {
                     expect(action.localizedName).toNot(beEmpty())
                 }
@@ -51,77 +50,45 @@ class SecureInfoActionMenuSpec: QuickSpec {
 
     // MARK: - Structure
 
-    private static func menuStructureSpecs() {
-        describe("⚙ メニューの構成") {
+    private static func toolbarSpecs() {
+        describe("上部の操作") {
 
-            func makeListViewController(canUndo: Bool = false, canRedo: Bool = false,
-                                        isReadOnly: Bool = false) -> ListVC {
-                let editor = SecureInfoEditor()
-                editor.setItems([SecureMenuItem(itemID: "s1", title: "GitHub")])
-                editor.isReadOnly = isReadOnly
-                let listViewController = ListVC(editor: editor)
-                _ = listViewController.view
-                listViewController.undoState = {
-                    (undo: canUndo ? .deleteItem : nil, redo: canRedo ? .edit : nil)
-                }
-                return listViewController
+            it("戻せるものが無ければ取り消しを無効にし、あれば何が戻るのかを示す") {
+                let toolbar = SecureInfoToolbar()
+                expect([toolbar.undoButton.isEnabled, toolbar.redoButton.isEnabled]) == [false, false]
+                toolbar.update(undo: .deleteItem, redo: .edit, isReadOnly: false)
+                expect([toolbar.undoButton.isEnabled, toolbar.redoButton.isEnabled]) == [true, true]
+                expect(toolbar.undoButton.toolTip).to(contain(L10n.secureInfoActionDelete))
             }
 
-            it("取り消し・やり直し・インポート・エクスポートが並ぶ") {
-                let menu = makeListViewController().makeActionMenu()
-                let titles = menu.items.map { $0.isSeparatorItem ? "-" : $0.title }
-                expect(titles) == [ListVC.undoTitle(for: nil), ListVC.redoTitle(for: nil), "-",
-                                   L10n.importSecureItems, L10n.exportSecureItems]
+            it("☰ メニューに、設定・読み込み・書き出しが並ぶ") {
+                let titles = SecureInfoToolbar().menuButton.menu?.items.dropFirst().map { $0.isSeparatorItem ? "-" : $0.title }
+                expect(titles) == [L10n.secureInfoToolbarSettings, "-", L10n.importSecureItems, L10n.exportSecureItems]
             }
 
-            it("⌘Z / ⌘⇧Z を項目に表示する") {
-                let menu = makeListViewController().makeActionMenu()
-                expect(menu.items[0].keyEquivalent) == "z"
-                expect(menu.items[1].keyEquivalent.lowercased()) == "z"
-                expect(menu.items[1].keyEquivalentModifierMask.contains(.shift)) == true
-            }
-
-            // 押しても何も起きない項目を有効に見せない。
-            // autoenablesItems に任せると、validateMenuItem 未実装で全部有効になる
-            it("戻せるものが無ければ取り消しを無効にする") {
-                let menu = makeListViewController(canUndo: false, canRedo: false).makeActionMenu()
-                expect(menu.autoenablesItems) == false
-                expect(menu.items[0].isEnabled) == false
-                expect(menu.items[1].isEnabled) == false
-            }
-
-            it("戻せるものがあれば有効にし、名前も出す") {
-                let menu = makeListViewController(canUndo: true, canRedo: true).makeActionMenu()
-                expect(menu.items[0].isEnabled) == true
-                expect(menu.items[0].title) == ListVC.undoTitle(for: .deleteItem)
-                expect(menu.items[1].isEnabled) == true
-                expect(menu.items[1].title) == ListVC.redoTitle(for: .edit)
-            }
-        }
-    }
-
-    // MARK: - Actions
-
-    private static func menuActionSpecs() {
-        describe("⚙ メニューの通知") {
-
-            it("各項目がそれぞれの要求を通知する") {
-                let editor = SecureInfoEditor()
-                editor.setItems([SecureMenuItem(itemID: "s1", title: "GitHub")])
-                let listViewController = ListVC(editor: editor)
-                _ = listViewController.view
-                listViewController.undoState = { (undo: .edit, redo: .edit) }
-
+            it("それぞれの操作を通知する") {
+                let toolbar = SecureInfoToolbar()
                 var fired: [String] = []
-                listViewController.onUndoRequested = { fired.append("undo") }
-                listViewController.onRedoRequested = { fired.append("redo") }
-                listViewController.onImportRequested = { fired.append("import") }
-                listViewController.onExportRequested = { fired.append("export") }
-
-                for item in listViewController.makeActionMenu().items where !item.isSeparatorItem {
+                toolbar.onUndo = { fired.append("undo") }
+                toolbar.onRedo = { fired.append("redo") }
+                toolbar.onSettings = { fired.append("settings") }
+                toolbar.onImport = { fired.append("import") }
+                toolbar.onExport = { fired.append("export") }
+                toolbar.update(undo: .edit, redo: .edit, isReadOnly: false)
+                [toolbar.undoButton, toolbar.redoButton].forEach { $0.performClick(nil) }
+                for item in toolbar.menuButton.menu?.items.dropFirst() ?? [] where !item.isSeparatorItem {
                     _ = item.target?.perform(item.action, with: item)
                 }
-                expect(fired) == ["undo", "redo", "import", "export"]
+                expect(fired) == ["undo", "redo", "settings", "import", "export"]
+            }
+
+            it("すべての操作がツールバーに並ぶ") {
+                let toolbar = SecureInfoToolbar()
+                let bar = toolbar.makeToolbar()
+                let views = toolbar.toolbarDefaultItemIdentifiers(bar).compactMap {
+                    toolbar.toolbar(bar, itemForItemIdentifier: $0, willBeInsertedIntoToolbar: true)?.view
+                }
+                expect(views) == [toolbar.undoButton, toolbar.redoButton, toolbar.menuButton]
             }
         }
     }
@@ -133,14 +100,19 @@ class SecureInfoActionMenuSpec: QuickSpec {
     private static func readOnlySpecs() {
         describe("読み取り専用のとき") {
 
-            it("インポートとエクスポートを無効にする") {
+            it("追加・削除と ☰ メニューを無効にする") {
+                let toolbar = SecureInfoToolbar()
+                toolbar.update(undo: nil, redo: nil, isReadOnly: true)
+                expect(toolbar.menuButton.isEnabled) == false
                 let editor = SecureInfoEditor()
+                editor.setItems([SecureMenuItem(title: "A")])
+                let list = CPYSecureInfoListViewController(editor: editor)
+                _ = list.view
+                list.reload()
+                expect([list.addButton.isEnabled, list.removeButton.isEnabled]) == [true, true]
                 editor.isReadOnly = true
-                let listViewController = ListVC(editor: editor)
-                _ = listViewController.view
-                let menu = listViewController.makeActionMenu()
-                expect(menu.items[3].isEnabled) == false
-                expect(menu.items[4].isEnabled) == false
+                list.reload()
+                expect([list.addButton.isEnabled, list.removeButton.isEnabled]) == [false, false]
             }
 
             it("Split VC 側でも入出力を受け付けない") {
@@ -168,7 +140,7 @@ class SecureInfoActionMenuSpec: QuickSpec {
             it("追加メニューに、すべての種別とワンタイムパスワードが並ぶ") {
                 let titles = makeDetail().addFieldButton.menu?.items.map { $0.isSeparatorItem ? "-" : $0.title }
                 expect(titles) == [L10n.secureInfoAddField]
-                    + SecureInfoFieldTemplate.allCases.map { $0.menuTitle } + ["-", L10n.addTOTP]
+                    + SecureInfoFieldTemplate.allCases.flatMap { $0 == .note ? ["-", $0.menuTitle] : [$0.menuTitle] } + ["-", L10n.addTOTP]
             }
 
             it("ワンタイムパスワードの項目で取り込みを要求する") {

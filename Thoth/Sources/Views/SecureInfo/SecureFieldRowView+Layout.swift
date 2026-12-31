@@ -27,6 +27,7 @@ extension SecureFieldRowView {
         labelField.delegate = self
         labelField.translatesAutoresizingMaskIntoConstraints = false
         addSubview(labelField)
+        setupHiddenMark()
 
         let valueContainer = makeValueContainer()
         let buttonStack = makeButtonStack()
@@ -37,16 +38,17 @@ extension SecureFieldRowView {
         valueContainerForHistory = valueContainer
         // 行の高さの基準。折りたたみ時は値エリアの下端が行の下端になる。
         // 展開すると無効化され、履歴パネルの下端が基準に変わる（+History.swift）
-        let bottomInset = field.kind.isMultiline ? Layout.verticalInset : 0
+        let topInset = field.kind.isMultiline ? Layout.verticalInset : 0
+        let bottomInset = field.kind.isMultiline ? NoteResizeHandle.height + 2 : 0
         collapsedBottomConstraint = valueContainer.bottomAnchor.constraint(equalTo: bottomAnchor,
                                                                            constant: -bottomInset)
 
         NSLayoutConstraint.activate([
             labelField.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Layout.leadingInset),
-            labelField.widthAnchor.constraint(equalToConstant: Layout.labelWidth),
+            labelField.widthAnchor.constraint(equalToConstant: Layout.labelWidth - (isMarkedHidden ? Layout.hiddenMarkWidth : 0)),
 
-            valueContainer.leadingAnchor.constraint(equalTo: labelField.trailingAnchor, constant: Layout.spacing),
-            valueContainer.topAnchor.constraint(equalTo: topAnchor, constant: bottomInset),
+            valueContainer.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Layout.leadingInset + Layout.labelWidth + Layout.spacing),
+            valueContainer.topAnchor.constraint(equalTo: topAnchor, constant: topInset),
             collapsedBottomConstraint!,
             valueContainer.trailingAnchor.constraint(equalTo: buttonStack.leadingAnchor, constant: -Layout.spacing),
 
@@ -55,6 +57,23 @@ extension SecureFieldRowView {
             // メモや履歴で行が高くなっても、ラベルとボタンは 1 行目にそろえたままにする
             labelField.centerYAnchor.constraint(equalTo: topAnchor, constant: Layout.rowHeight / 2),
             buttonStack.centerYAnchor.constraint(equalTo: topAnchor, constant: Layout.rowHeight / 2)
+        ])
+    }
+
+    /// もともと出ない種別（メモ）には付けない
+    private var isMarkedHidden: Bool { field.isHiddenInPicker && field.kind.isVisibleInPicker }
+
+    private func setupHiddenMark() {
+        hiddenMark.isHidden = !isMarkedHidden
+        hiddenMark.image = NSImage(systemSymbolName: "rectangle.slash", accessibilityDescription: L10n.secureInfoHiddenInPicker)
+        hiddenMark.symbolConfiguration = .init(pointSize: 10, weight: .regular)
+        hiddenMark.contentTintColor = .tertiaryLabelColor
+        hiddenMark.toolTip = L10n.secureInfoHiddenInPicker
+        hiddenMark.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(hiddenMark)
+        NSLayoutConstraint.activate([
+            hiddenMark.leadingAnchor.constraint(equalTo: labelField.trailingAnchor, constant: 2),
+            hiddenMark.centerYAnchor.constraint(equalTo: labelField.centerYAnchor)
         ])
     }
 
@@ -127,7 +146,13 @@ extension SecureFieldRowView {
         noteScrollView.drawsBackground = false
         noteScrollView.translatesAutoresizingMaskIntoConstraints = false
         addSubview(noteScrollView)
-        noteScrollView.heightAnchor.constraint(equalToConstant: Layout.noteHeight).isActive = true
+        let handle = NoteResizeHandle(target: noteScrollView)
+        addSubview(handle)
+        NSLayoutConstraint.activate([
+            handle.topAnchor.constraint(equalTo: noteScrollView.bottomAnchor),
+            handle.leadingAnchor.constraint(equalTo: noteScrollView.leadingAnchor),
+            handle.trailingAnchor.constraint(equalTo: noteScrollView.trailingAnchor)
+        ])
         return noteScrollView
     }
 

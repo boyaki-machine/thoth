@@ -10,7 +10,7 @@ For a user-facing overview see [../README.md](../README.md); for environment and
 
 ## 1. Export / Import File Schema
 
-Export in the Secure Info window (⋯ menu) writes the **user-configured sensitive information** (`SecureUserData`) as JSON. Import reads this file. Information the app generates automatically (encryption keys, etc.) is not included in the Export (see [4. Classification of Information](#4-classification-of-information-user-configured--app-generated)).
+Export in the Secure Info window (☰ menu) writes the **user-configured sensitive information** (`SecureUserData`) as JSON. Import reads this file. Information the app generates automatically (encryption keys, etc.) is not included in the Export (see [4. Classification of Information](#4-classification-of-information-user-configured--app-generated)).
 
 **The JSON is never written as is; the file is encrypted with the container in [2-1](#2-1-file-encryption-container-current-version-2)** (extension `.json.enc`, flag "file"). The user sets the password on each export (12 characters or more). Because v1.6.6 and earlier exported plaintext JSON, Import checks the leading magic and accepts plaintext JSON as well.
 
@@ -21,6 +21,7 @@ Export in the Secure Info window (⋯ menu) writes the **user-configured sensiti
 | `version` | Int | Schema version (currently `2`) |
 | `items` | `SecureMenuItem[]` | Array of secure items |
 | `cryptoPassword` | String? (optional) | The fixed file-encryption password (fingerprint password). Omitted if unregistered |
+| `attachmentPassword` | String? (optional) | The password shared by all attachments. Omitted if unused |
 
 ### `SecureMenuItem`
 
@@ -40,7 +41,8 @@ Export in the Secure Info window (⋯ menu) writes the **user-configured sensiti
 | `value` | String | The value. For TOTP, an otpauth URI / Base32 secret |
 | `isPassword` | Bool | Whether to mask the value |
 | `kind` | String | `"plain"` or `"totp"` (only these two values are ever written — see forward compatibility below) |
-| `contentKind` | String (optional) | Extended kind `"url"` / `"note"`. Added in v1.2.0. Omitted for the base kinds |
+| `contentKind` | String (optional) | Extended kind `"url"` / `"note"` / `"secretNote"` / `"attachment"`. Added in v1.2.0. Omitted for the base kinds |
+| `isHiddenInPicker` | Bool (optional) | Whether the field is hidden from the picker panel. Written only when `true` |
 | `history` | `FieldHistoryEntry[]` | Value change history (recorded for `plain` / `url` only; `totp` and `note` keep none) |
 | `createdAt` | Date | Creation timestamp |
 
@@ -52,6 +54,22 @@ Export in the Secure Info window (⋯ menu) writes the **user-configured sensiti
 | `totp` | `kind: "totp"` | `value` holds an otpauth URI / Base32 secret; a one-time code is generated on selection |
 | `url` | `kind: "plain"` + `contentKind: "url"` | Login URL. Can be opened in a browser |
 | `note` | `kind: "plain"` + `contentKind: "note"` | Multi-line memo such as a contract number or contact details |
+| `secretNote` | `kind: "plain"` + `contentKind: "secretNote"` | Multi-line value to be masked, such as an SSH private key |
+| `attachment` | `kind: "plain"` + `contentKind: "attachment"` | Attachment. `label` is the file name and `value` holds the information below (the file itself is stored separately) |
+
+#### `value` of an Attachment
+
+`thoth-attachment:1:` followed by this JSON.
+
+| Key | Type | Description |
+|---|---|---|
+| `fileID` | String | File name in the attachment folder (UUID; the actual name is `<fileID>.enc`) |
+| `size` | Int | Size before encryption (bytes) |
+| `updatedAt` | Date | When the file was attached or replaced |
+| `note` | String | Memo |
+| `password` | String | Password that opens the file (container in 2-1) |
+
+It is a string with a marker because v1.6.6 and earlier drop unknown keys (`contentKind`, `attachmentPassword`) when saving. The attachment is recognized again from the form of the value, and the shared password is restored from the copies kept with each file.
 
 ### `FieldHistoryEntry`
 
@@ -73,6 +91,7 @@ Writing an extended kind (`url` / `note`) directly into the `kind` key would mak
 - Older versions ignore `contentKind` as an unknown key and read the field as `kind: "plain"`.
 - **No value is lost.** TOTP secrets keep `kind: "totp"` as well.
 - However, re-saving in an older version drops `contentKind`, demoting URL / note fields to plain text (values survive). Editing a note in an older version's single-line field also flattens its newlines.
+- `isHiddenInPicker` is ignored in the same way: the field appears in the picker panel, but its value is unchanged. `secretNote` is read as masked plain text.
 
 ### Protection When Data Cannot Be Read
 
@@ -429,17 +448,52 @@ The pasteboard carries only the `fieldID` or the row number — **never a value*
 
 **Import / export**
 
-The logic lives in `SecureItemsTransfer` (UI-independent) and is reached from the ⋯ menu at the bottom of the left pane.
+The logic lives in `SecureItemsTransfer` (UI-independent) and is reached from the ☰ menu at the top of the window.
 
 **Neither runs when the Keychain cannot be read (`isKeychainAccessDenied`).** Import would merely be rejected by `saveAllItems`, but export would write a JSON file with zero items — inviting the user to overwrite an existing backup with an empty one.
 
 **Plaintext is never written to a file.** The JSON is encrypted in memory, without a temporary file (`CryptoService.sealData`). Before writing, it is decrypted with the same password to confirm that it comes back intact, because a backup that cannot be opened goes unnoticed until it is needed.
 
-That check lives **inside `SecureItemsTransfer.exportData(using:)`**. The caller-side gates (the ⋯ menu's enabled state, `allowsTransfer`) only consult a cached copy of the last read result, so they miss the case where the Keychain becomes unreadable while the save panel is open. The read has to be re-verified immediately before writing.
+That check lives **inside `SecureItemsTransfer.exportData(using:)`**. The caller-side gates (the enabled state of the button, `allowsTransfer`) only consult a cached copy of the last read result, so they miss the case where the Keychain becomes unreadable while the save panel is open. The read has to be re-verified immediately before writing.
 
 Import is the least reversible operation here, so undo remains available afterwards (`reloadItems(clearsUndoHistory: false)`).
 
 **Undo restores items only — not the fingerprint password.** Replacing it happens only after a confirmation that spells out "files encrypted with the current password will no longer open", so a partial undo is accepted here deliberately.
+**Importing from 1Password (1PUX)**
+
+A `.1pux` file is an **unencrypted ZIP** holding JSON (`export.data`) and attachments (`files/`) ([official description](https://support.1password.com/1pux-format/)). `OnePasswordImporter` (UI-independent) interprets it, and `OnePasswordImportFlow` runs the steps.
+
+- **Extracted files never touch the disk.** `unzip` would write plaintext to a temporary folder, so `ZipArchiveReader` extracts only the entries it needs, in memory. It verifies the checksum of each entry and refuses entries that claim an impossible compression ratio.
+- **Nothing unreadable is dropped silently.** Values of unknown types are kept as JSON in a masked field. The result reports how many items were malformed and how many attachments were missing from the file.
+- **IDs are computed from the original location (account, vault, item).** Importing again recognizes the same item instead of duplicating it. Even when updating, fields added in Thoth and picker visibility settings are kept.
+- **Attachments are saved before the items.** If that fails, the written files are removed and the import stops, so items never end up without their files. Files that no item refers to are attached to an item of their own.
+
+| 1Password value | Kind in Thoth | Picker panel |
+|---|---|---|
+| Username, string, phone, email, month/year | `plain` (`note` if it contains line breaks) | Shown |
+| Password, concealed value, card number | masked `plain` (`secretNote` if it contains line breaks) | Shown |
+| One-time password | `totp`; masked `plain` if no code can be generated (HOTP, for example) | Shown |
+| URL | `url` | Shown |
+| SSH key | `secretNote` for the private key, `plain` for the public key | Shown (not the fingerprint and key type) |
+| Notes, address | `note` | Hidden (by kind) |
+| Date, menu, gender, card type, linked item | `plain` | Hidden |
+| Leftover web form fields, tags, category, vault (when there are several), archived state, names of attachments whose file is missing | `plain` | Hidden |
+| Password history | Value history; entries beyond the limit of 10 go to a `secretNote` | Hidden |
+
+Icon images, password strength, item modification dates and account information are not imported. The item's creation date becomes `createdAt` of its fields. Favorites only affect the order (they come first).
+
+**Attachments**
+
+Secure info lives in a single Keychain entry, which cannot hold large files. The entry keeps only the information; `SecureAttachmentStore` encrypts the files with the container in 2-1 and puts them in the attachment folder.
+
+- **A written file is never overwritten.** Replacing a file or changing the password creates a file with a new `fileID`. The previous file survives an interruption, and `⌘Z` can bring it back.
+- **Files that are no longer used go to the Trash when the window closes.** Only files that were in use while the window was open are considered. Nothing is cleaned up when the saved contents cannot be read.
+- **Files are saved one at a time in the background, separately from what is being typed.** The field is added to the saved item, so half-typed values are not committed (`SecureInfoEditor.applySaved`).
+- **Changing the location copies and verifies the files, switches, and only then deletes the originals.** If the chosen folder cannot be found, an empty one is not created in its place, because it would conflict once the disk is connected again.
+- **The automatic password has 40 characters mixing four kinds.** Chosen from 90 characters, it has about 260 bits, so it is not weaker than the AES-256 key of the file.
+- **The password is also kept with the information of each file.** Files left over from an interrupted change, or created on another Mac, can still be opened. With Secure Enclave protection on, this copy is encrypted a second time (the memo is left searchable).
+- **An index (`index.json.enc`) is kept in the folder.** File names are UUIDs, so this shows which file is which with only the password, even without Thoth. Thoth itself never reads it.
+- **The settings are not in Preferences**, because Preferences opens without authentication. A revealed password is masked again after 30 seconds, and copying it leaves nothing in the history.
 
 **Value history (v1.2.2)**
 
@@ -478,9 +532,9 @@ The generator is not opened often, so the copy-and-paste round trip is an accept
 
 The third follows from `mergeFieldHistories` taking the incoming `field.history` as its base — intentional, so that deleting an entry from the popup survives a save. On the import path it shows up as "restoring an old backup rewinds the history".
 
-**Why undo also lives in the ⋯ menu**
+**Why undo is at the top of the window**
 
-Since the delete button only appears on hover, the fact that deletions *are* reversible has to be visible somewhere. The menu item is titled from `undoAction` (e.g. "Undo Delete Item") so it also says what will come back.
+Since the delete button only appears on hover, the fact that deletions *are* reversible has to be visible somewhere. The button's tooltip is built from `undoAction` (e.g. "Undo Delete Item") so it also says what will come back.
 
 **Keeping row values current**
 

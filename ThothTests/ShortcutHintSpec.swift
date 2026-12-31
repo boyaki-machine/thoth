@@ -177,7 +177,7 @@ class ShortcutHintSpec: QuickSpec {
                 fields[4] = SecureMenuItem.Field(label: "PW", value: "v", isPassword: true)
                 let detail = makeDetail(fields)
                 let hints = detail.shortcutHints
-                expect(hints.map { $0.key }) == (1...9).map { "⌘\($0)" } + ["⌘Y", "⇧⌘N", "⌘G"]
+                expect(hints.map { $0.key }) == (1...9).map { "⌘\($0)" } + ["⌘Y", "⇧⌘N", "⌘G", "⇧⌘A"]
                 expect(hints.first { $0.key == "⌘Y" }?.view) === detail.fieldRows[4].revealButton
             }
 

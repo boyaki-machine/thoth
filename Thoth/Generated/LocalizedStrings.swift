@@ -192,6 +192,56 @@ internal enum L10n {
   internal static let libraryUnavailableTitle = L10n.tr("Localizable", "Library Unavailable Title", fallback: "Encryption key unavailable")
   /// New Item
   internal static let newSecureItemTitle = L10n.tr("Localizable", "New Secure Item Title", fallback: "New Item")
+  /// Add New Items Only
+  internal static let onePasswordAddNewOnly = L10n.tr("Localizable", "OnePassword Add New Only", fallback: "Add New Items Only")
+  /// Archived
+  internal static let onePasswordArchived = L10n.tr("Localizable", "OnePassword Archived", fallback: "Archived")
+  /// Attachment
+  internal static let onePasswordAttachment = L10n.tr("Localizable", "OnePassword Attachment", fallback: "Attachment")
+  /// 1Password Attachments
+  internal static let onePasswordAttachmentsFolder = L10n.tr("Localizable", "OnePassword Attachments Folder", fallback: "1Password Attachments")
+  /// Category
+  internal static let onePasswordCategory = L10n.tr("Localizable", "OnePassword Category", fallback: "Category")
+  /// The .1pux file is not encrypted. Delete it after checking the imported items.
+  internal static let onePasswordDeleteExportFile = L10n.tr("Localizable", "OnePassword Delete Export File", fallback: "The .1pux file is not encrypted. Delete it after checking the imported items.")
+  /// %d item(s) in this file have already been imported. Update them with the contents of this file? Fields you added in Thoth are kept.
+  internal static func onePasswordExistingItemsFormat(_ p1: Int) -> String {
+    return L10n.tr("Localizable", "OnePassword Existing Items Format", p1, fallback: "%d item(s) in this file have already been imported. Update them with the contents of this file? Fields you added in Thoth are kept.")
+  }
+  /// Import from 1Password
+  internal static let onePasswordImportTitle = L10n.tr("Localizable", "OnePassword Import Title", fallback: "Import from 1Password")
+  /// This file could not be read as a 1Password export (.1pux).
+  internal static let onePasswordInvalidFile = L10n.tr("Localizable", "OnePassword Invalid File", fallback: "This file could not be read as a 1Password export (.1pux).")
+  /// %d attachment(s) were not included in the export file. Only their names were imported.
+  internal static func onePasswordMissingAttachmentsFormat(_ p1: Int) -> String {
+    return L10n.tr("Localizable", "OnePassword Missing Attachments Format", p1, fallback: "%d attachment(s) were not included in the export file. Only their names were imported.")
+  }
+  /// 1Password export files do not include passkeys. Before you cancel 1Password, register new passkeys elsewhere, such as in the Passwords app, on the sites that use them.
+  internal static let onePasswordPasskeysNotIncluded = L10n.tr("Localizable", "OnePassword Passkeys Not Included", fallback: "1Password export files do not include passkeys. Before you cancel 1Password, register new passkeys elsewhere, such as in the Passwords app, on the sites that use them.")
+  /// Password History
+  internal static let onePasswordPasswordHistory = L10n.tr("Localizable", "OnePassword Password History", fallback: "Password History")
+  /// Reading the file...
+  internal static let onePasswordReading = L10n.tr("Localizable", "OnePassword Reading", fallback: "Reading the file...")
+  /// %d attachment(s) were encrypted and saved. They are in the Attachments section of each item.
+  internal static func onePasswordSavedAttachmentsFormat(_ p1: Int) -> String {
+    return L10n.tr("Localizable", "OnePassword Saved Attachments Format", p1, fallback: "%d attachment(s) were encrypted and saved. They are in the Attachments section of each item.")
+  }
+  /// Encrypting and saving the attachments...
+  internal static let onePasswordSavingAttachments = L10n.tr("Localizable", "OnePassword Saving Attachments", fallback: "Encrypting and saving the attachments...")
+  /// State
+  internal static let onePasswordState = L10n.tr("Localizable", "OnePassword State", fallback: "State")
+  /// Tags
+  internal static let onePasswordTags = L10n.tr("Localizable", "OnePassword Tags", fallback: "Tags")
+  /// %d item(s) could not be read.
+  internal static func onePasswordUnreadableItemsFormat(_ p1: Int) -> String {
+    return L10n.tr("Localizable", "OnePassword Unreadable Items Format", p1, fallback: "%d item(s) could not be read.")
+  }
+  /// Update Them Too
+  internal static let onePasswordUpdateExisting = L10n.tr("Localizable", "OnePassword Update Existing", fallback: "Update Them Too")
+  /// Username
+  internal static let onePasswordUsername = L10n.tr("Localizable", "OnePassword Username", fallback: "Username")
+  /// Vault
+  internal static let onePasswordVault = L10n.tr("Localizable", "OnePassword Vault", fallback: "Vault")
   /// Open Secure Info...
   internal static let openSecureInfo = L10n.tr("Localizable", "Open Secure Info", fallback: "Open Secure Info...")
   /// Digits
@@ -444,10 +494,140 @@ internal enum L10n {
   internal static let sectionCopyHistory = L10n.tr("Localizable", "Section Copy History", fallback: "Copy History")
   /// Settings
   internal static let sectionSettings = L10n.tr("Localizable", "Section Settings", fallback: "Settings")
+  /// Attach
+  internal static let secureAttachmentAttach = L10n.tr("Localizable", "Secure Attachment Attach", fallback: "Attach")
+  /// Change...
+  internal static let secureAttachmentChange = L10n.tr("Localizable", "Secure Attachment Change", fallback: "Change...")
+  /// Delete Attachment
+  internal static let secureAttachmentDelete = L10n.tr("Localizable", "Secure Attachment Delete", fallback: "Delete Attachment")
+  /// Download...
+  internal static let secureAttachmentDownload = L10n.tr("Localizable", "Secure Attachment Download", fallback: "Download...")
+  /// Drag to the Finder to download
+  internal static let secureAttachmentDragHint = L10n.tr("Localizable", "Secure Attachment Drag Hint", fallback: "Drag to the Finder to download")
+  /// Edit Memo
+  internal static let secureAttachmentEditNote = L10n.tr("Localizable", "Secure Attachment Edit Note", fallback: "Edit Memo")
+  /// The attached file was not found in the attachment folder.
+  internal static let secureAttachmentFileNotFound = L10n.tr("Localizable", "Secure Attachment File Not Found", fallback: "The attached file was not found in the attachment folder.")
+  /// Location
+  internal static let secureAttachmentFolder = L10n.tr("Localizable", "Secure Attachment Folder", fallback: "Location")
+  /// Change Attachment Location
+  internal static let secureAttachmentFolderChange = L10n.tr("Localizable", "Secure Attachment Folder Change", fallback: "Change Attachment Location")
+  /// A folder named “%@” is created in the location you choose, and encrypted attachments are stored in it.
+  internal static func secureAttachmentFolderChooseFormat(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "Secure Attachment Folder Choose Format", String(describing: p1), fallback: "A folder named “%@” is created in the location you choose, and encrypted attachments are stored in it.")
+  }
+  /// Move
+  internal static let secureAttachmentFolderMove = L10n.tr("Localizable", "Secure Attachment Folder Move", fallback: "Move")
+  /// %d attachment(s) will be moved to the new location. Files in the previous location are deleted after the copies are verified.
+  internal static func secureAttachmentFolderMoveFormat(_ p1: Int) -> String {
+    return L10n.tr("Localizable", "Secure Attachment Folder Move Format", p1, fallback: "%d attachment(s) will be moved to the new location. Files in the previous location are deleted after the copies are verified.")
+  }
+  /// The attachment folder was not found. Check that the disk is connected and the folder has not been moved.
+  internal static let secureAttachmentFolderNotFound = L10n.tr("Localizable", "Secure Attachment Folder Not Found", fallback: "The attachment folder was not found. Check that the disk is connected and the folder has not been moved.")
+  /// Switch Without Moving
+  internal static let secureAttachmentFolderSwitchOnly = L10n.tr("Localizable", "Secure Attachment Folder Switch Only", fallback: "Switch Without Moving")
+  /// This folder is synced, for example by iCloud Drive. The files are encrypted, but they are also stored on the sync server.
+  internal static let secureAttachmentFolderSynced = L10n.tr("Localizable", "Secure Attachment Folder Synced", fallback: "This folder is synced, for example by iCloud Drive. The files are encrypted, but they are also stored on the sync server.")
+  /// Use This Location
+  internal static let secureAttachmentFolderUse = L10n.tr("Localizable", "Secure Attachment Folder Use", fallback: "Use This Location")
+  /// Not found
+  internal static let secureAttachmentMissing = L10n.tr("Localizable", "Secure Attachment Missing", fallback: "Not found")
+  /// File Name
+  internal static let secureAttachmentName = L10n.tr("Localizable", "Secure Attachment Name", fallback: "File Name")
+  /// Folders cannot be attached. Combine the contents into a single file, such as a ZIP archive, first.
+  internal static let secureAttachmentNotRegularFile = L10n.tr("Localizable", "Secure Attachment Not Regular File", fallback: "Folders cannot be attached. Combine the contents into a single file, such as a ZIP archive, first.")
+  /// Could not be saved. Check that the item has not been changed or deleted, then attach the file again.
+  internal static let secureAttachmentNotSaved = L10n.tr("Localizable", "Secure Attachment Not Saved", fallback: "Could not be saved. Check that the item has not been changed or deleted, then attach the file again.")
+  /// Add a memo
+  internal static let secureAttachmentNotePlaceholder = L10n.tr("Localizable", "Secure Attachment Note Placeholder", fallback: "Add a memo")
+  /// Let Thoth create one (40 characters, recommended)
+  internal static let secureAttachmentPasswordAutomatic = L10n.tr("Localizable", "Secure Attachment Password Automatic", fallback: "Let Thoth create one (40 characters, recommended)")
+  /// Change Password
+  internal static let secureAttachmentPasswordChange = L10n.tr("Localizable", "Secure Attachment Password Change", fallback: "Change Password")
+  /// Older copies, such as those in backups, keep the previous password.
+  internal static let secureAttachmentPasswordChangeNote = L10n.tr("Localizable", "Secure Attachment Password Change Note", fallback: "Older copies, such as those in backups, keep the previous password.")
+  /// Use uppercase and lowercase letters, numbers and symbols.
+  internal static let secureAttachmentPasswordKinds = L10n.tr("Localizable", "Secure Attachment Password Kinds", fallback: "Use uppercase and lowercase letters, numbers and symbols.")
+  /// Choose my own (20 or more characters)
+  internal static let secureAttachmentPasswordManual = L10n.tr("Localizable", "Secure Attachment Password Manual", fallback: "Choose my own (20 or more characters)")
+  /// Thoth creates the password automatically when you attach the first file. All attachments use the same password.
+  internal static let secureAttachmentPasswordNone = L10n.tr("Localizable", "Secure Attachment Password None", fallback: "Thoth creates the password automatically when you attach the first file. All attachments use the same password.")
+  /// All attachments use the same password. Thoth remembers it, so you normally do not need to enter it. If you also keep a copy outside Thoth, you can open the attachments even if the keychain is lost.
+  internal static let secureAttachmentPasswordNote = L10n.tr("Localizable", "Secure Attachment Password Note", fallback: "All attachments use the same password. Thoth remembers it, so you normally do not need to enter it. If you also keep a copy outside Thoth, you can open the attachments even if the keychain is lost.")
+  /// %d attachment(s) will be re-encrypted with the new password.
+  internal static func secureAttachmentPasswordReencryptFormat(_ p1: Int) -> String {
+    return L10n.tr("Localizable", "Secure Attachment Password Reencrypt Format", p1, fallback: "%d attachment(s) will be re-encrypted with the new password.")
+  }
+  /// Attachment Password
+  internal static let secureAttachmentPasswordSection = L10n.tr("Localizable", "Secure Attachment Password Section", fallback: "Attachment Password")
+  /// Rename
+  internal static let secureAttachmentRename = L10n.tr("Localizable", "Secure Attachment Rename", fallback: "Rename")
+  /// Replace File...
+  internal static let secureAttachmentReplace = L10n.tr("Localizable", "Secure Attachment Replace", fallback: "Replace File...")
+  /// Show Encrypted File in Finder
+  internal static let secureAttachmentRevealEncrypted = L10n.tr("Localizable", "Secure Attachment Reveal Encrypted", fallback: "Show Encrypted File in Finder")
+  /// Save Here
+  internal static let secureAttachmentSaveHere = L10n.tr("Localizable", "Secure Attachment Save Here", fallback: "Save Here")
+  /// Encrypting and saving...
+  internal static let secureAttachmentSaving = L10n.tr("Localizable", "Secure Attachment Saving", fallback: "Encrypting and saving...")
+  /// Show in Finder
+  internal static let secureAttachmentShowInFinder = L10n.tr("Localizable", "Secure Attachment Show In Finder", fallback: "Show in Finder")
+  /// Files larger than %d MB cannot be attached.
+  internal static func secureAttachmentTooLargeFormat(_ p1: Int) -> String {
+    return L10n.tr("Localizable", "Secure Attachment Too Large Format", p1, fallback: "Files larger than %d MB cannot be attached.")
+  }
+  /// Date attached (updated when the file is replaced)
+  internal static let secureAttachmentUpdatedAt = L10n.tr("Localizable", "Secure Attachment Updated At", fallback: "Date attached (updated when the file is replaced)")
+  /// Use Default
+  internal static let secureAttachmentUseDefaultFolder = L10n.tr("Localizable", "Secure Attachment Use Default Folder", fallback: "Use Default")
+  /// Attachments
+  internal static let secureAttachments = L10n.tr("Localizable", "Secure Attachments", fallback: "Attachments")
+  /// Attach Files...
+  internal static let secureAttachmentsAdd = L10n.tr("Localizable", "Secure Attachments Add", fallback: "Attach Files...")
+  /// Attachments are being saved. Open the settings again when this is finished.
+  internal static let secureAttachmentsBusy = L10n.tr("Localizable", "Secure Attachments Busy", fallback: "Attachments are being saved. Open the settings again when this is finished.")
+  /// Attachments are being saved. Close the window again when this is finished.
+  internal static let secureAttachmentsBusyClosing = L10n.tr("Localizable", "Secure Attachments Busy Closing", fallback: "Attachments are being saved. Close the window again when this is finished.")
+  /// Download All...
+  internal static let secureAttachmentsDownloadAll = L10n.tr("Localizable", "Secure Attachments Download All", fallback: "Download All...")
+  /// %d file(s) could not be downloaded.
+  internal static func secureAttachmentsDownloadFailedFormat(_ p1: Int) -> String {
+    return L10n.tr("Localizable", "Secure Attachments Download Failed Format", p1, fallback: "%d file(s) could not be downloaded.")
+  }
+  /// Decrypting and saving the files...
+  internal static let secureAttachmentsDownloading = L10n.tr("Localizable", "Secure Attachments Downloading", fallback: "Decrypting and saving the files...")
+  /// You can also drop files here. They do not appear in the Secure Menu.
+  internal static let secureAttachmentsDropHint = L10n.tr("Localizable", "Secure Attachments Drop Hint", fallback: "You can also drop files here. They do not appear in the Secure Menu.")
+  /// %d attachment(s) were not found in the previous folder and were not moved.
+  internal static func secureAttachmentsMoveMissingFormat(_ p1: Int) -> String {
+    return L10n.tr("Localizable", "Secure Attachments Move Missing Format", p1, fallback: "%d attachment(s) were not found in the previous folder and were not moved.")
+  }
+  /// Moving the attachments...
+  internal static let secureAttachmentsMoving = L10n.tr("Localizable", "Secure Attachments Moving", fallback: "Moving the attachments...")
+  /// The %d attachment(s) are not included in this file. When moving to another Mac, copy the attachment folder too.
+  internal static func secureAttachmentsNotExportedFormat(_ p1: Int) -> String {
+    return L10n.tr("Localizable", "Secure Attachments Not Exported Format", p1, fallback: "The %d attachment(s) are not included in this file. When moving to another Mac, copy the attachment folder too.")
+  }
+  /// Downloaded files are not encrypted. The original files you attached also stay where they were.
+  internal static let secureAttachmentsPlaintextNote = L10n.tr("Localizable", "Secure Attachments Plaintext Note", fallback: "Downloaded files are not encrypted. The original files you attached also stay where they were.")
+  /// %d attachment(s) could not be opened and keep the previous password. Thoth remembers it, so they work again once the files are found.
+  internal static func secureAttachmentsReencryptSkippedFormat(_ p1: Int) -> String {
+    return L10n.tr("Localizable", "Secure Attachments Reencrypt Skipped Format", p1, fallback: "%d attachment(s) could not be opened and keep the previous password. Thoth remembers it, so they work again once the files are found.")
+  }
+  /// Re-encrypting the attachments...
+  internal static let secureAttachmentsReencrypting = L10n.tr("Localizable", "Secure Attachments Reencrypting", fallback: "Re-encrypting the attachments...")
+  /// Stored Files
+  internal static let secureAttachmentsStored = L10n.tr("Localizable", "Secure Attachments Stored", fallback: "Stored Files")
+  /// %1$d file(s), %2$@
+  internal static func secureAttachmentsSummaryFormat(_ p1: Int, _ p2: Any) -> String {
+    return L10n.tr("Localizable", "Secure Attachments Summary Format", p1, String(describing: p2), fallback: "%1$d file(s), %2$@")
+  }
   /// Memo
   internal static let secureFieldDefaultLabelNote = L10n.tr("Localizable", "Secure Field Default Label Note", fallback: "Memo")
   /// Password
   internal static let secureFieldDefaultLabelPassword = L10n.tr("Localizable", "Secure Field Default Label Password", fallback: "Password")
+  /// Secret Memo
+  internal static let secureFieldDefaultLabelSecretNote = L10n.tr("Localizable", "Secure Field Default Label Secret Note", fallback: "Secret Memo")
   /// Text
   internal static let secureFieldDefaultLabelText = L10n.tr("Localizable", "Secure Field Default Label Text", fallback: "Text")
   /// URL
@@ -456,6 +636,8 @@ internal enum L10n {
   internal static let secureInfo = L10n.tr("Localizable", "Secure Info", fallback: "Secure Info")
   /// Add Item
   internal static let secureInfoActionAdd = L10n.tr("Localizable", "Secure Info Action Add", fallback: "Add Item")
+  /// Attach File
+  internal static let secureInfoActionAttach = L10n.tr("Localizable", "Secure Info Action Attach", fallback: "Attach File")
   /// Delete Item
   internal static let secureInfoActionDelete = L10n.tr("Localizable", "Secure Info Action Delete", fallback: "Delete Item")
   /// Edit
@@ -464,8 +646,6 @@ internal enum L10n {
   internal static let secureInfoActionImport = L10n.tr("Localizable", "Secure Info Action Import", fallback: "Import")
   /// Reorder
   internal static let secureInfoActionReorder = L10n.tr("Localizable", "Secure Info Action Reorder", fallback: "Reorder")
-  /// Actions
-  internal static let secureInfoActions = L10n.tr("Localizable", "Secure Info Actions", fallback: "Actions")
   /// Add Field
   internal static let secureInfoAddField = L10n.tr("Localizable", "Secure Info Add Field", fallback: "Add Field")
   /// Always Hide the Value
@@ -480,6 +660,10 @@ internal enum L10n {
   internal static let secureInfoCopyValue = L10n.tr("Localizable", "Secure Info Copy Value", fallback: "Copy")
   /// Changed in another window.
   internal static let secureInfoExternalChange = L10n.tr("Localizable", "Secure Info External Change", fallback: "Changed in another window.")
+  /// Hidden from the Secure Menu
+  internal static let secureInfoHiddenInPicker = L10n.tr("Localizable", "Secure Info Hidden In Picker", fallback: "Hidden from the Secure Menu")
+  /// 1Password import
+  internal static let secureInfoHideInPicker = L10n.tr("Localizable", "Secure Info Hide In Picker", fallback: "Hide from Secure Menu")
   /// J / K Move   L Details
   internal static let secureInfoKeyGuide = L10n.tr("Localizable", "Secure Info Key Guide", fallback: "J / K Move   L Details")
   /// More actions
@@ -502,6 +686,8 @@ internal enum L10n {
   internal static let secureInfoReload = L10n.tr("Localizable", "Secure Info Reload", fallback: "Reload")
   /// Remove Field
   internal static let secureInfoRemoveField = L10n.tr("Localizable", "Secure Info Remove Field", fallback: "Remove Field")
+  /// Drag to change the height (double-click to reset)
+  internal static let secureInfoResizeNote = L10n.tr("Localizable", "Secure Info Resize Note", fallback: "Drag to change the height (double-click to reset)")
   /// Hidden again in %d seconds
   internal static func secureInfoRevealNoteFormat(_ p1: Int) -> String {
     return L10n.tr("Localizable", "Secure Info Reveal Note Format", p1, fallback: "Hidden again in %d seconds")
@@ -510,8 +696,14 @@ internal enum L10n {
   internal static let secureInfoRevealValue = L10n.tr("Localizable", "Secure Info Reveal Value", fallback: "Show / hide the value")
   /// Failed to save to Keychain. Your edits are kept — press Command-S to try again. See Console.app for details (filter: SecureMenuService).
   internal static let secureInfoSaveFailed = L10n.tr("Localizable", "Secure Info Save Failed", fallback: "Failed to save to Keychain. Your edits are kept — press Command-S to try again. See Console.app for details (filter: SecureMenuService).")
+  /// Secure Info Settings
+  internal static let secureInfoSettings = L10n.tr("Localizable", "Secure Info Settings", fallback: "Secure Info Settings")
   /// Enter a title before saving. Your edits are kept.
   internal static let secureInfoTitleRequired = L10n.tr("Localizable", "Secure Info Title Required", fallback: "Enter a title before saving. Your edits are kept.")
+  /// Menu
+  internal static let secureInfoToolbarMenu = L10n.tr("Localizable", "Secure Info Toolbar Menu", fallback: "Menu")
+  /// Settings...
+  internal static let secureInfoToolbarSettings = L10n.tr("Localizable", "Secure Info Toolbar Settings", fallback: "Settings...")
   /// Undo %@
   internal static func secureInfoUndoFormat(_ p1: Any) -> String {
     return L10n.tr("Localizable", "Secure Info Undo Format", String(describing: p1), fallback: "Undo %@")

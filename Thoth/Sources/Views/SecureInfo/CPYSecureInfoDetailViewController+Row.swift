@@ -149,6 +149,7 @@ extension CPYSecureInfoDetailViewController {
         if let row = revealTargetRow { hints.append(ShortcutHint(row.revealButton, "⌘Y")) }
         hints.append(ShortcutHint(addFieldButton, "⇧⌘N"))
         hints.append(ShortcutHint(generatePasswordButton, "⌘G"))
+        hints.append(ShortcutHint(attachmentSection.attachButton, "⇧⌘A"))
         return hints
     }
 
