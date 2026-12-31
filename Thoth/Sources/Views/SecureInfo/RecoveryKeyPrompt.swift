@@ -69,7 +69,8 @@ final class RecoveryKeyEntryPrompt: NSObject, NSTextFieldDelegate {
         case recover
     }
 
-    private static let width: CGFloat = 300
+    /// 回復キーが 1 行に収まる幅
+    private static let width: CGFloat = 330
 
     let alert = NSAlert()
     let field = NSTextField()
@@ -89,15 +90,13 @@ final class RecoveryKeyEntryPrompt: NSObject, NSTextFieldDelegate {
         field.placeholderString = Self.placeholder
         field.font = .monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
         field.setAccessibilityLabel(L10n.vaultRecoveryKey)
-        field.usesSingleLineMode = false
-        field.cell?.wraps = true
+        field.usesSingleLineMode = true
         field.delegate = self
         field.limitToRomanInput()
         problemLabel.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
         problemLabel.textColor = .secondaryLabelColor
         NSLayoutConstraint.activate([
             field.widthAnchor.constraint(equalToConstant: Self.width),
-            field.heightAnchor.constraint(equalToConstant: 38),
             problemLabel.widthAnchor.constraint(equalToConstant: Self.width),
             // 入力の途中で文言が 2 行になっても、シートの高さを変えない
             problemLabel.heightAnchor.constraint(equalToConstant: 42)
@@ -143,6 +142,7 @@ private enum RecoveryKeyPromptLayout {
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 8
+        stack.edgeInsets = NSEdgeInsets(top: 8, left: 0, bottom: 0, right: 0)
         stack.frame = NSRect(origin: .zero, size: stack.fittingSize)
         return stack
     }

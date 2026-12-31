@@ -110,7 +110,7 @@ Paste passwords, TOTP, and other sensitive values directly into any app **withou
 
 | Feature | Detail |
 |---|---|
-| **Keychain storage** | All values are stored encrypted in the macOS login keychain and never synced to iCloud. The login keychain is protected by your login password, so choose one that is hard to guess |
+| **Keychain storage** | All values are stored encrypted in the macOS login keychain and never synced to iCloud. The login keychain is protected by your login password, so choose one that is hard to guess Turning on [Secure Enclave protection](#secure-enclave-protection-optional) adds encryption with a key that works only on this Mac |
 | **Biometric lock** | Touch ID (or login password) is required before the menu appears. Within 30 seconds of a successful authentication, re-authentication is skipped so you can pick ID / password / TOTP in a row |
 | **Two-level menu** | Select a parent item (e.g. "GitHub"), then a specific field (e.g. "Password") |
 | **Direct paste** | The selected value is pasted straight into the app you were using when you pressed the hotkey. It stays out of Thoth's copy history, and once the paste is done the clipboard goes back to what it held before. TOTP is typed as keystrokes directly, leaving no trace in any history |
@@ -182,6 +182,25 @@ The **⋯** on each row holds reordering, value history, deletion, and **Always 
   - The window is **excluded from screen sharing and screen recording** (so it cannot leak into a shared screen; as a trade-off it does not appear in screenshots either)
   - Screen lock and sleep close the window automatically, and its in-memory contents are discarded on close
   - Copying a value also uses the history-excluding marker and clears the clipboard after a short delay
+
+#### Secure Enclave protection (optional)
+
+This setting encrypts your secure info and fingerprint password with a key held in the Secure Enclave of this Mac (off by default). Turn it on from the **⋯** menu in the Secure Info window → **Protect with Secure Enclave...**. The number of authentications and the way you use Thoth stay the same.
+
+| What might happen | Off | On |
+|---|---|---|
+| Someone steals the keychain file or a backup and also learns your login password | Can be opened | Cannot be opened on another device |
+| Malware reads the keychain contents while you use the Mac | Plaintext may be read | Only ciphertext is read; using the key requires Touch ID or the login password |
+| Someone steals the Mac itself and knows your login password | Can be opened | Can be opened |
+| Malware reads the memory of Thoth right after you authenticate | May be read | May be read |
+
+- Save the **recovery key** shown when you turn it on in a password manager (such as Passwords on iPhone or Google Password Manager on Android). You need it when the key becomes unusable because of a hardware failure, a new Mac, or reinstalling macOS.
+- **Without the recovery key or an [exported file](#4-settings), nobody can open your secure info.** The recovery key alone is not enough either: the encrypted secure info left in the keychain of the Mac is also needed. Export a backup as well, in case you lose the whole Mac.
+- Do not keep the password or one-time password for the place where you saved the recovery key only in Thoth.
+- From the same menu you can check that the recovery key still works, or renew it.
+- While it is on, Thoth v1.6.6 and earlier cannot open your secure info (nothing is deleted). Turn it off before going back to an earlier version.
+- Backups made before you turned it on (such as Time Machine) still contain your secure info in the previous format.
+- When turned on under macOS 26 or later, a method that is hard to break even with a quantum computer (ML-KEM) is used as well.
 
 ### 2-3. Password Generation
 

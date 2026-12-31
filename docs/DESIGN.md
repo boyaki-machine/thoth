@@ -177,6 +177,43 @@ Conforms to RFC 6238.
 
 Base32 decoding does not perform RFC 4648 strict trailing-bit validation, so it accepts random secrets issued by real services (whose trailing bits may be non-zero) — matching the lenient behavior of major authenticator apps.
 
+### 2-5. Secure Enclave protection (SecureVault)
+
+When turned on in the settings (off by default), the contents of the `user-data` entry are replaced with the format below. While it is off, the format is unchanged (plain JSON).
+
+**What it protects against:** The file-based login keychain can be opened on any machine with the file and the login password. The in-app Touch ID check does not apply to reads that bypass the app. When protection is on, only ciphertext can be read, and the Secure Enclave demands user presence whenever the key is used.
+
+**Storage format:** `THVAULT` + a version byte (0x01), followed by this JSON.
+
+| Key | Contents |
+|---|---|
+| `vaultID` | A UUID that changes each time protection is turned on. Used as the salt for key derivation and as authenticated data |
+| `hasCryptoPassword` | Whether a fingerprint password is registered. Needed before authentication, so it is not encrypted (altering it makes the body unopenable) |
+| `macKey` | The data key wrapped with the key of this Mac: the Secure Enclave P-256 key blob and ephemeral public key, plus the ML-KEM-1024 key blob and ciphertext when created on macOS 26 or later |
+| `recovery` | The data key wrapped with the recovery key |
+| `body` | `SecureUserData` encrypted with the data key |
+
+- All encryption is AES-256-GCM and key derivation is HKDF-SHA256. The key that wraps for this Mac is derived from the results of **both** P-256 key agreement and ML-KEM, so breaking one of them is not enough.
+- The Secure Enclave keys carry `.privateKeyUsage` and `.userPresence`. `.biometryCurrentSet` is not used, because re-enrolling a fingerprint would make the data unopenable.
+- The recovery key is 160 random bits, written as 32 characters of Crockford Base32 plus 4 check characters derived with SHA-256. It is long enough that no PBKDF2-style stretching is needed. Thoth does not store it.
+
+**Why a single entry:** If the body and the keys lived in separate entries, an interrupted update could leave a mismatched pair that cannot be opened.
+
+**Why it is not JSON:** Earlier versions fill in missing keys when decoding. Given JSON, they would interpret it as zero items and erase the contents on the next save. If it cannot be parsed as JSON, they treat it as `errSecDecode` and refuse to write (see [Protection when data cannot be read](#protection-when-data-cannot-be-read)).
+
+**Double encryption of values:** Masked values, TOTP secrets, their histories and the fingerprint password are each encrypted once more inside `body`. The picker panel receives them as ciphertext and opens only what is pasted (and the TOTP being displayed), which reduces how much plaintext is held in memory. The set matches the fields whose values are not searchable (`isValueSearchable`); encrypting searchable values would mean opening them on every search. The Secure Info window needs plaintext for editing and for history comparison, so it opens everything while it is shown.
+
+**Lifetime of the opened key (`SecureVaultSession`):** The service holds it only during the authentication grace period (30 seconds). The Secure Info window, the fingerprint password manager and the picker panel each hold it while they are open, so the number of authentications does not increase. The service keeps only a weak reference, so the key leaves memory once the windows let go of it.
+
+**Safeguards when switching and saving:**
+
+- Before turning protection on, the user takes the recovery key from where it was saved and enters it. The new format is written to a separate entry (`user-data-staged`), read back, and confirmed to open with **both** the key of this Mac and the recovery key and to match the original before it replaces the live entry.
+- Each save is opened and compared before writing and read back afterwards. On a mismatch the previous contents are restored.
+- When protection is on and the key cannot be opened, writes are refused. The entry is never overwritten with plaintext JSON.
+- Turning protection on deletes leftover plaintext entries in older formats, including those from the Clipy era.
+- When the key of this Mac cannot open the data (`needsRecoveryKey`), the app asks for the recovery key and creates a new key. This is distinguished from an authentication failure (`LAErrorDomain`).
+- Renewing the recovery key also replaces the data key. The previous recovery key cannot open data saved after the renewal.
+
 ---
 
 ## 3. Interoperability Conventions for Other Platforms
@@ -205,7 +242,7 @@ The information this app stores in the Keychain is consolidated into **two entri
 
 | Classification | Keychain entry | Content (JSON schema) | Export | Cross-device |
 |---|---|---|---|---|
-| **User-configured** | service: `io.github.boyaki-machine.Thoth.SecureMenu`<br>account: `user-data` | `SecureUserData`<br>`{version, items, cryptoPassword}` | Included | Possible |
+| **User-configured** | service: `io.github.boyaki-machine.Thoth.SecureMenu`<br>account: `user-data` | `SecureUserData`<br>`{version, items, cryptoPassword}`<br>(encrypted when [Secure Enclave protection](#2-5-secure-enclave-protection-securevault) is on) | Included | Possible |
 | **App-generated** | service: `io.github.boyaki-machine.Thoth.Database`<br>account: `app-keys` | `AppGeneratedKeys`<br>`{version, realmEncryptionKey, clipDataEncryptionKey}`<br>(realmEncryptionKey was for Realm up to v1.6.2; unused now, but kept when the entry is rewritten) | Excluded | Not possible (device-specific) |
 
 In addition, a self-signed certificate for code-signature stabilization (`kSecClassIdentity`, CN: `Thoth Local Signing`) is stored in the Keychain (see "Code Signing" in [DEVELOPMENT.md](DEVELOPMENT.md)).

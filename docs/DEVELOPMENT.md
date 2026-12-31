@@ -125,6 +125,7 @@ Business logic is concentrated in the services layer. Stateful services are obta
 | `ScreenshotWatcher` | The "Save screenshots in history" beta feature. Watches the screenshot folder with FSEvents and identifies screenshots by the `kMDItemIsScreenCapture` extended attribute (no Spotlight) |
 | `SecureMenuService` | Keychain management of secure items and the fingerprint password, plus biometric auth |
 | `SecureItemSearch` | Filtering of secure items (search rules shared by the Secure Info window and the picker panel) |
+| `SecureVault` / `SecureEnclaveKeyProvider` / `RecoveryKey` | Storage format, Mac key and recovery key of the Secure Enclave protection (switching lives in `SecureMenuService+Vault.swift`) |
 | `SecureItemsTransfer` | Import / export of secure items (JSON encrypted with a password) |
 | `ClipFullTextIndexer` | Full-text index and search filter for the clip history |
 | `CryptoPasswordQRCodec` | QR encoding / decoding of the fingerprint password |
@@ -179,7 +180,7 @@ Success is indicated by `** TEST SUCCEEDED **` at the end (or **Product → Test
 | Encryption (storage layer) | `FieldCipherSpec` (key derivation, ciphertext format, tamper and mix-up detection; pinned against values computed independently of the Swift implementation) |
 | Startup decisions | `LibraryMigrationSpec` (store creation and verification, startup decisions, deleting the old Realm files once migrated and keeping them otherwise), `LibraryUnavailableSpec` (behavior when the encryption key is unavailable) |
 | Thumbnails | `ClipThumbnailSpec` (actual downscaling, round-trip through the storage layer, regeneration after migration) |
-| Secure items | `SecureMenuServiceSpec`, `SecureItemsTransferSpec` (import / export), `SecureItemSearchSpec` (shared filtering rules; both screens agree) |
+| Secure items | `SecureMenuServiceSpec`, `SecureItemsTransferSpec` (import / export), `SecureItemSearchSpec` (shared filtering rules; both screens agree), `SecureVaultSpec` / `SecureVaultServiceSpec` / `RecoveryKeyPromptSpec` (Secure Enclave protection: format, switching, recovery, sheets) |
 | Secure picker panel | `CPYSecurePickerPanelSpec` (filtering, row composition, sub-panel, paging, the `s` shortcut) |
 | History panel | `CPYHistoryPickerPanelSpec` (row structure / settings / sub-panel key handling), `ClipFullTextIndexerSpec` (full-text index and search filter) |
 | Preferences window | `PreferencesLayoutSpec` (layout of every section in every language: nothing sticks out, nothing overlaps, text fits), `CPYPreferencesWindowControllerSpec` (key mapping, reading and writing settings) |

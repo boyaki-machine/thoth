@@ -92,6 +92,7 @@
 		AA0000FE00000000ABCDEF01 /* SecureItemsTransferSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000FD00000000ABCDEF01 /* SecureItemsTransferSpec.swift */; };
 		AA0803EE00000000ABCDEF01 /* SecureItemsTransferSpec+Encryption.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0803ED00000000ABCDEF01 /* SecureItemsTransferSpec+Encryption.swift */; };
 		AA0811EE00000000ABCDEF01 /* SecureVaultServiceSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0811ED00000000ABCDEF01 /* SecureVaultServiceSpec.swift */; };
+		AA0813EE00000000ABCDEF01 /* RecoveryKeyPromptSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0813ED00000000ABCDEF01 /* RecoveryKeyPromptSpec.swift */; };
 		AA0810EE00000000ABCDEF01 /* SecureVaultSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0810ED00000000ABCDEF01 /* SecureVaultSpec.swift */; };
 		AA0000FF10000000ABCDEF01 /* SecureInfoActionMenuSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000FF00000000ABCDEF01 /* SecureInfoActionMenuSpec.swift */; };
 		AA0000FF30000000ABCDEF01 /* SecureInfoHistorySpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000FF20000000ABCDEF01 /* SecureInfoHistorySpec.swift */; };
@@ -348,6 +349,7 @@
 		AA0000FD00000000ABCDEF01 /* SecureItemsTransferSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureItemsTransferSpec.swift; sourceTree = "<group>"; };
 		AA0803ED00000000ABCDEF01 /* SecureItemsTransferSpec+Encryption.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "SecureItemsTransferSpec+Encryption.swift"; sourceTree = "<group>"; };
 		AA0811ED00000000ABCDEF01 /* SecureVaultServiceSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureVaultServiceSpec.swift; sourceTree = "<group>"; };
+		AA0813ED00000000ABCDEF01 /* RecoveryKeyPromptSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RecoveryKeyPromptSpec.swift; sourceTree = "<group>"; };
 		AA0810ED00000000ABCDEF01 /* SecureVaultSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureVaultSpec.swift; sourceTree = "<group>"; };
 		AA0000FF00000000ABCDEF01 /* SecureInfoActionMenuSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoActionMenuSpec.swift; sourceTree = "<group>"; };
 		AA0000FF20000000ABCDEF01 /* SecureInfoHistorySpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoHistorySpec.swift; sourceTree = "<group>"; };
@@ -906,6 +908,7 @@
 				AA0000FD00000000ABCDEF01 /* SecureItemsTransferSpec.swift */,
 				AA0803ED00000000ABCDEF01 /* SecureItemsTransferSpec+Encryption.swift */,
 				AA0811ED00000000ABCDEF01 /* SecureVaultServiceSpec.swift */,
+				AA0813ED00000000ABCDEF01 /* RecoveryKeyPromptSpec.swift */,
 				AA0810ED00000000ABCDEF01 /* SecureVaultSpec.swift */,
 				AA0001A300000000ABCDEF01 /* SecureItemSearchSpec.swift */,
 				AA00050300000000ABCDEF01 /* LoginItemServiceSpec.swift */,
@@ -1321,6 +1324,7 @@
 				AA0000FE00000000ABCDEF01 /* SecureItemsTransferSpec.swift in Sources */,
 				AA0803EE00000000ABCDEF01 /* SecureItemsTransferSpec+Encryption.swift in Sources */,
 				AA0811EE00000000ABCDEF01 /* SecureVaultServiceSpec.swift in Sources */,
+				AA0813EE00000000ABCDEF01 /* RecoveryKeyPromptSpec.swift in Sources */,
 				AA0810EE00000000ABCDEF01 /* SecureVaultSpec.swift in Sources */,
 				AA0001A400000000ABCDEF01 /* SecureItemSearchSpec.swift in Sources */,
 				AA00050400000000ABCDEF01 /* LoginItemServiceSpec.swift in Sources */,
