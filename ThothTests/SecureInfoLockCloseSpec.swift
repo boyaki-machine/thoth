@@ -181,6 +181,8 @@ class SecureInfoLockCloseSpec: QuickSpec {
                 controller.presentPasswordGenerator()
                 // 読めないデータに置き換わると、上書きを防ぐために保存が拒否される
                 let query = [kSecClass: kSecClassGenericPassword, kSecAttrService: "io.github.boyaki-machine.ThothTests.Attachment"] as CFDictionary
+                // 読めないデータは deleteAllItems では消えず、ほかのテストまで失敗させるので、ここで必ず消す
+                defer { SecItemDelete(query) }
                 expect(SecItemUpdate(query, [kSecValueData: Data("broken".utf8)] as CFDictionary)) == errSecSuccess
                 controller.closeForSecurity()
                 expect(window.isVisible) == true
