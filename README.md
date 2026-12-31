@@ -290,7 +290,7 @@ No pre-built binary is provided; build from source. See [docs/DEVELOPMENT.md](do
 
 On macOS earlier than 27.3, turn on Thoth in Privacy & Security > Accessibility. If you granted the permission before updating to 27.3, it stays in effect.
 
-> **About the access indicator in the menu bar:** macOS 27.3 and later shows apps that have used this permission in the menu bar. For Thoth, it appears when you paste and when you open the snippet menu (for the `hjkl` keys). macOS keeps these entries as a history, so they stay for a while after Thoth has finished, and even after you quit Thoth.
+> **About the access indicator in the menu bar:** macOS 27.3 and later shows apps that have used this permission in the menu bar. For Thoth, it appears when you paste and when you open the snippet menu (for the `hjkl` keys). macOS keeps these entries as a history, so they stay after Thoth has finished, and even after you quit Thoth. They are cleared when you lock the screen.
 
 > Desktop folder access is requested **only if you enable the "Save screenshots in history" feature** (disabled by default). If you don't use it, you can deny the request — clipboard history, snippets, secure items, encryption, password generation, and all other features work unaffected.
 

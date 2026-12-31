@@ -446,7 +446,7 @@ macOS 27.3 で、支援技術以外のアプリの「アクセシビリティ」
 - `AXIsProcessTrusted()` は、**1 つでもアプリを許可していれば true** になります。貼り付けの前には、`kAXTrustedCheckOptionTargetBundleIdentifier` で貼り付け先を指定して調べます（`AccessibilityService.pastePermission(for:)`）。許可が無ければ送らずに案内を出します。
 - この定数は macOS 27.3 の SDK にしかありません。古い Xcode でもビルドできるよう `#if compiler(>=6.4.4)` で囲んでいますが、その場合は貼り付け先ごとの確認が入りません。**配布用のビルドには Xcode 27.3 以降を使ってください。**
 - 調査用のデバッグ情報（ベータ機能）には、許可の有無だけを記録します（アプリ名は記録しません）。
-- 27.3 は、この許可の利用をメニューバーに表示します。CGEvent tap は**無効にしていても、残っているだけで「アクセス中」**と数えられるため、スニペットメニューを開いている間だけ作ります（`MenuKeyTap`）。使い終わった後の「アクセスしました」という履歴は macOS が残すもので、アプリからは消せません。発行元の記録は `log show --predicate 'process == "AXVisualSupportAgent"'` で見られます（27.3.1 で確認）。
+- 27.3 は、この許可の利用をメニューバーに表示します。CGEvent tap は**無効にしていても、残っているだけで「アクセス中」**と数えられるため、スニペットメニューを開いている間だけ作ります（`MenuKeyTap`）。使い終わった後の「アクセスしました」という履歴は macOS が残すもので、アプリを終了しても残り、画面をロックすると消えます（記録は `Clearing the usage history: lock`）。アプリから消す方法は見つかっていません。発行元の記録は `log show --predicate 'process == "AXVisualSupportAgent"'` で見られます（27.3.1 で確認）。
 
 ### 権限のエントリ増殖について
 
