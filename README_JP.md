@@ -319,7 +319,7 @@ openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -salt \
 
 ## 3. インストール方法・実行方法
 
-配布バイナリは提供していないため、ソースからビルドして使用します。ビルド手順の詳細は [docs/DEVELOPMENT_JP.md](docs/DEVELOPMENT_JP.md) を参照してください。
+[Releases](https://github.com/boyaki-machine/Thoth/releases) から DMG をダウンロードしてインストールします。v1.7.0 以降の DMG は、Developer ID で署名し、Apple の公証を受けています。ソースからビルドして使うこともできます。
 
 ### 動作環境
 
@@ -327,12 +327,17 @@ openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -salt \
 |---|---|
 | **macOS** | **15.0（Sequoia）以降**（macOS 27 で動作を確認） |
 | **CPU** | **Apple Silicon（M1 以降の M シリーズ）専用**。arm64 だけでビルドしているため、Intel Mac では起動できません（Rosetta 2 は Intel 用のアプリを Apple Silicon で動かす仕組みで、その逆はできません） |
-| **ビルド環境** | Xcode 27 系（詳細は [docs/DEVELOPMENT_JP.md](docs/DEVELOPMENT_JP.md)） |
+| **ビルド環境**（ソースからビルドする場合） | Xcode 27 系（詳細は [docs/DEVELOPMENT_JP.md](docs/DEVELOPMENT_JP.md)） |
 
 > v1.4.0 で対応 OS を macOS 15.0 以降に引き上げました。v1.3.1 以前は macOS 11.0 以降が対象です（こちらも Apple Silicon 専用）。
 > v1.4.x 以前から更新する場合は、先に v1.5.1〜v1.6.2 のいずれかを一度起動して履歴・スニペットを移行してください（v1.6.3 以降は v1.4.x 以前の保存形式を読めません）。
 
-**概略:**
+**DMG から入れる:**
+
+1. [Releases](https://github.com/boyaki-machine/Thoth/releases) から `Thoth-<バージョン>.dmg` をダウンロードして開く
+2. `Thoth.app` を `Applications` フォルダへドラッグして起動
+
+**ソースからビルドする**（詳細は [docs/DEVELOPMENT_JP.md](docs/DEVELOPMENT_JP.md)）**:**
 
 1. リポジトリを clone
 2. ビルド（`Thoth.xcodeproj` を Xcode で開くか、CLI で `xcodebuild`。依存ライブラリと開発ツールはビルド時に自動で取得されます）
@@ -340,9 +345,9 @@ openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -salt \
 
 **初回起動時の注意:**
 
-- 自分でビルドしたアプリや、公証（notarization）を受けていない DMG のアプリは、他の Mac にコピーして初回起動すると Gatekeeper に「開発元を確認できません」等でブロックされます（下記「初回起動時の Gatekeeper アラートへの対応」を参照して許可してください。初回のみ）。
+- 自分でビルドしたアプリや、公証（notarization）を受けていない DMG（v1.6.6 以前）のアプリは、他の Mac にコピーして初回起動すると Gatekeeper に「開発元を確認できません」等でブロックされます（下記「初回起動時の Gatekeeper アラートへの対応」を参照して許可してください。初回のみ）。
 - 上記のアプリは起動時にデバイス固有の証明書で自身を自動的に再署名し、その後アプリを再起動します（セキュアアイテムをバージョンをまたいで読み出せるようにするため）。初回のみ macOS の確認ダイアログが表示されることがあるので「常に許可」を選択してください。
-- Developer ID 署名・公証済みの DMG（`make dmg` で作成）のアプリは、ブロックも再署名もされません。ただし、**それまで使っていた自己署名の版から更新したときは、初回だけ**、キーチェーンの使用許可を求めるダイアログが項目ごとに出ます。ログインパスワードを入力して「常に許可」を選択してください（保存済みのデータはそのまま使えます）。
+- Developer ID 署名・公証済みの DMG（v1.7.0 以降）のアプリは、ブロックも再署名もされません。ただし、**それまで使っていた自己署名の版から更新したときは、初回だけ**、キーチェーンの使用許可を求めるダイアログが項目ごとに出ます。ログインパスワードを入力して「常に許可」を選択してください（保存済みのデータはそのまま使えます）。
 - 初回起動後（自己署名の版から更新したときも）、**貼り付けの権限の付与**が必要です（以後のバージョンアップでは再付与不要）。Thoth が手順を表示するので、それに沿って設定してください（下記「貼り付けの権限の設定」）。
 - 詳細は [docs/DEVELOPMENT_JP.md](docs/DEVELOPMENT_JP.md) の「コード署名と貼り付けの権限」を参照してください。
 
@@ -409,7 +414,7 @@ xattr -dr com.apple.quarantine /Applications/Thoth.app
 xattr -p com.apple.quarantine /Applications/Thoth.app 2>/dev/null
 ```
 
-> **補足:** これらの操作が必要なのは公証を受けていないためです。Developer ID 署名・公証済みの DMG から入れた場合は不要です（作り方は [docs/DEVELOPMENT_JP.md](docs/DEVELOPMENT_JP.md) の「配布用 DMG の作成」を参照）。
+> **補足:** これらの操作が必要なのは公証を受けていないためです。Developer ID 署名・公証済みの DMG から入れた場合は不要です。
 
 ---
 

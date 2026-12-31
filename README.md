@@ -319,7 +319,7 @@ openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -salt \
 
 ## 3. Installation & Running
 
-No pre-built binary is provided; build from source. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for detailed build steps.
+Download the DMG from [Releases](https://github.com/boyaki-machine/Thoth/releases). DMGs from v1.7.0 on are signed with a Developer ID and notarized by Apple. You can also build from source.
 
 ### Requirements
 
@@ -327,12 +327,17 @@ No pre-built binary is provided; build from source. See [docs/DEVELOPMENT.md](do
 |---|---|
 | **macOS** | **15.0 (Sequoia) or later** (verified on macOS 27) |
 | **CPU** | **Apple silicon (M1 or later M-series) only.** The app is built for arm64 only, so it does not launch on Intel Macs (Rosetta 2 runs Intel apps on Apple silicon, not the other way round) |
-| **Build environment** | Xcode 27 (see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)) |
+| **Build environment** (when building from source) | Xcode 27 (see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)) |
 
 > v1.4.0 raised the minimum to macOS 15.0. v1.3.1 and earlier support macOS 11.0 or later (also Apple silicon only).
 > When updating from v1.4.x or earlier, launch any of v1.5.1–v1.6.2 once first to migrate the history and snippets (v1.6.3 and later cannot read the storage format of v1.4.x and earlier).
 
-**Outline:**
+**Install from the DMG:**
+
+1. Download `Thoth-<version>.dmg` from [Releases](https://github.com/boyaki-machine/Thoth/releases) and open it
+2. Drag `Thoth.app` to the `Applications` folder and launch it
+
+**Build from source** (see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for details)**:**
 
 1. Clone the repository
 2. Build (open `Thoth.xcodeproj` in Xcode, or use `xcodebuild` from the CLI; dependencies and development tools are fetched automatically during the build)
@@ -340,9 +345,9 @@ No pre-built binary is provided; build from source. See [docs/DEVELOPMENT.md](do
 
 **First-launch notes:**
 
-- An app you built yourself, or one from a DMG that is not notarized by Apple, triggers a Gatekeeper block ("cannot verify the developer", etc.) when copied to another Mac and launched. See "Handling the Gatekeeper alert on first launch" below to allow it (first launch only).
+- An app you built yourself, or one from a DMG that is not notarized by Apple (v1.6.6 or earlier), triggers a Gatekeeper block ("cannot verify the developer", etc.) when copied to another Mac and launched. See "Handling the Gatekeeper alert on first launch" below to allow it (first launch only).
 - On launch, such an app re-signs itself with a device-specific certificate and then relaunches (so that secure items remain readable across versions). A macOS confirmation dialog may appear on the first launch only — choose "Always Allow".
-- An app from a Developer ID signed and notarized DMG (built with `make dmg`) is neither blocked nor re-signed. However, **the first time you update from a self-signed version**, macOS asks for permission to use each keychain item. Enter your login password and choose "Always Allow" (your saved data stays as it is).
+- An app from a Developer ID signed and notarized DMG (v1.7.0 or later) is neither blocked nor re-signed. However, **the first time you update from a self-signed version**, macOS asks for permission to use each keychain item. Enter your login password and choose "Always Allow" (your saved data stays as it is).
 - After the first launch (and after updating from a self-signed version), you must grant **the pasting permission** (no need to re-grant on later version updates). Thoth shows the steps; follow them (see "Setting up the pasting permission" below).
 - See "Code Signing and the Pasting Permission" in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for details.
 
@@ -409,7 +414,7 @@ Then double-click `Thoth.app` to launch it normally. To check whether the attrib
 xattr -p com.apple.quarantine /Applications/Thoth.app 2>/dev/null
 ```
 
-> **Note:** These steps are needed only because the app is not notarized. They are not needed for an app installed from a Developer ID signed and notarized DMG (see "Building a Distribution DMG" in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)).
+> **Note:** These steps are needed only because the app is not notarized. They are not needed for an app installed from a Developer ID signed and notarized DMG.
 
 ---
 
