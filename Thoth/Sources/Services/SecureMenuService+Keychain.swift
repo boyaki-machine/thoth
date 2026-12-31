@@ -46,7 +46,7 @@ extension SecureMenuService {
                 query[kSecUseAuthenticationContext as String] = context
             }
             var result: AnyObject?
-            let status = SecItemCopyMatching(query as CFDictionary, &result)
+            let status = copyMatching(query as CFDictionary, &result)
             if status == errSecSuccess {
                 return (status, result as? Data)
             }

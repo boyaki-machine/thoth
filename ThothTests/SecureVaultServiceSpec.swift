@@ -97,6 +97,27 @@ class SecureVaultServiceSpec: QuickSpec {
                 expect(service.loadAllItems().count) == 1
             }
 
+            it("控えを取るときだけ読めなければ、何も変えない") {
+                let before = raw
+                authenticate()
+                var reads = 0
+                service.copyMatching = { query, result in
+                    guard (query as NSDictionary)[kSecReturnData] != nil else { return SecItemCopyMatching(query, result) }
+                    reads += 1
+                    return reads == 2 ? errSecInteractionNotAllowed : SecItemCopyMatching(query, result)
+                }
+                expect { try service.enableVault(recoveryKey: RecoveryKey()) }
+                    .to(throwError(SecureMenuService.VaultChangeError.unreadable))
+                expect(raw) == before
+            }
+
+            it("今の形式を読めなければ、平文で上書きしない") {
+                let before = raw
+                service.copyMatching = { _, _ in errSecInteractionNotAllowed }
+                expect(service.writeUserData(SecureUserData())) == false
+                expect(raw) == before
+            }
+
             it("Mac の鍵で開けると確かめられなければ、元のまま変えない") {
                 let before = raw
                 macKeys.isUsable = false

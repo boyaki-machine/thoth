@@ -235,7 +235,7 @@ final class SecureInfoSettingsViewController: PreferencePaneViewController {
 
     private func confirmMove(to destination: SecureAttachmentStore) {
         let current = SecureAttachmentStore.current
-        guard let window = view.window, destination.folder.standardizedFileURL != current.folder.standardizedFileURL else { return }
+        guard let window = view.window, !destination.isSameLocation(as: current) else { return }
         let fileIDs = host.usedFileIDs()
         let plan = MovePlan(movable: fileIDs.filter(current.contains).count, alreadyThere: fileIDs.filter(destination.contains).count,
                             isSynced: SecureAttachmentStore.isSynced(destination.folder))
@@ -266,7 +266,7 @@ final class SecureInfoSettingsViewController: PreferencePaneViewController {
             case .success(let missing):
                 // 切り替えてから元を消す。逆にすると、途中で止まったときに見つからなくなる
                 SecureAttachmentStore.setCurrent(destination)
-                current.delete(fileIDs.filter(destination.contains))
+                current.moveToTrash(fileIDs.filter(destination.contains))
                 if !fileIDs.isEmpty { current.removeFolderIfUnused() }
                 self?.host.onFolderChanged()
                 self?.rebuild()

@@ -46,6 +46,8 @@ final class SecureMenuService {
     /// Keychain エントリの service 名。テストでは専用の名前を注入して本番データと分離する。
     /// キーチェーンのサービス名（SecureMenuService+Keychain.swift から使うため private にしない。外から使わないこと）
     let keychainService: String
+    /// キーチェーンの読み出し。読めない状態をテストで再現するために差し替える
+    var copyMatching: (CFDictionary, UnsafeMutablePointer<CFTypeRef?>?) -> OSStatus = SecItemCopyMatching
 
     /// 直近の `loadAllItems()` がアクセス拒否等で失敗した場合 true（「アイテム 0 件」との区別に使う）。
     /// ad-hoc 署名ビルドではバイナリが変わるたびに Keychain の ACL 上は「別アプリ」と
@@ -222,6 +224,11 @@ final class SecureMenuService {
         // 強化した保護がオンなら、その形式のまま書く。平文の JSON で上書きしない
         if status == errSecSuccess, let current = current, SecureVault.isVault(current) {
             return writeVault(userData, replacing: current)
+        }
+        // 今の形式が分からないまま書くと、強化した保護のデータを平文で置き換えるおそれがある
+        guard status == errSecSuccess || status == errSecItemNotFound else {
+            NSLog("[SecureMenuService] writeUserData: rejected because the entry is not readable (status \(status))")
+            return false
         }
         guard let data = try? JSONEncoder().encode(userData) else { return false }
         return writeUserDataEntry(data)

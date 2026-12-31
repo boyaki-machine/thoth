@@ -191,7 +191,11 @@ extension SecureMenuService {
         guard status == errSecSuccess || status == errSecItemNotFound else { throw VaultChangeError.unreadable }
         guard isWithinAuthenticationGrace else { throw SecureVault.VaultError.authenticationRequired }
         let userData = loaded ?? SecureUserData()
-        let previous = readEntry(account: Self.userDataKey).data
+        // 失敗したときに戻す控え。読めなかったのを「無い」とみなすと、巻き戻しでエントリごと消してしまう
+        let (previousStatus, previous) = readEntry(account: Self.userDataKey)
+        guard previousStatus == errSecItemNotFound || (previousStatus == errSecSuccess && previous != nil) else {
+            throw VaultChangeError.unreadable
+        }
 
         let created = try SecureVault.create(userData, recoveryKey: recoveryKey, macKeys: macKeys)
         let data = try created.vault.serialized()

@@ -21,6 +21,12 @@ extension Notification.Name {
 }
 
 /// クリップボード履歴の保存層
+/// 掃除に使う、履歴の日時と `.data` の場所
+struct ClipReference: Equatable {
+    let updateTime: Int
+    let dataPath: String
+}
+
 protocol HistoryStore: AnyObject {
     /// 内容から決まる識別子（CPYClipData.hash）から、保存に使う id を作る。
     /// 同じ内容なら同じ id になる（「同じ内容を上書き」の判定に使う）。
@@ -29,6 +35,9 @@ protocol HistoryStore: AnyObject {
     /// 全履歴を日時順に返す（ascending が true なら古い順）
     func clips(ascending: Bool) -> [ClipRecord]
     func clip(id: String) -> ClipRecord?
+    /// 全履歴の日時と `.data` の場所を新しい順に返す。中身は復号しない（掃除用）
+    /// - Returns: **読み出せなければ nil**。「履歴が無い」と取り違えると、参照されている `.data` まで消してしまう
+    func clipReferences() -> [ClipReference]?
 
     var isEmpty: Bool { get }
 

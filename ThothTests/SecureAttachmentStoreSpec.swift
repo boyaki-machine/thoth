@@ -150,6 +150,17 @@ class SecureAttachmentStoreSpec: QuickSpec {
                 expect(harness.store.contains(file.fileID)) == true
             }
 
+            it("別の名前で同じ場所を指しているときは、移さずに失敗し、本体を残す") {
+                guard let file = try? harness.store.save(Data([1]), password: "dummy-password") else { return fail("save failed") }
+                let link = harness.root.appendingPathComponent("link")
+                try? FileManager.default.createSymbolicLink(at: link, withDestinationURL: harness.store.folder)
+                let destination = Store(folder: link)
+                expect(harness.store.isSameLocation(as: destination)) == true
+                expect(harness.store.isSameLocation(as: Store(folder: harness.root.appendingPathComponent("new")))) == false
+                expect { try harness.store.copyFiles([file.fileID], to: destination) }.to(throwError())
+                expect(harness.store.contains(file.fileID)) == true
+            }
+
             it("途中で失敗したら、写した分を消して元を残す") {
                 // 名前の順に写すので、最後の 1 つで失敗させる
                 let files = (0..<3).compactMap { _ in try? harness.store.save(Data([1]), password: "dummy-password") }.sorted { $0.fileID < $1.fileID }

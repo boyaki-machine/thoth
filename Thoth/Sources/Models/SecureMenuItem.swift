@@ -139,6 +139,13 @@ struct SecureMenuItem: Codable, Equatable {
                          createdAt: createdAt)
         }
 
+        /// 同じフィールドの、別に持っていた変更履歴を加える。旧値が同じものは重ねない
+        func mergingHistory(of other: Field) -> Field {
+            let known = Set(history.map(\.value))
+            return updating(history: (history + other.history.filter { !known.contains($0.value) })
+                .sorted { $0.replacedAt < $1.replacedAt })
+        }
+
         // 保存形式（JSON のキー）。Field の中に置く必要がある（Kind と同じ理由で入れ子を許す）
         private enum CodingKeys: String, CodingKey { // swiftlint:disable:this nesting
             case fieldID, label, value, isPassword, kind, history, createdAt

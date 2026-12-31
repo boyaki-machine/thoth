@@ -50,17 +50,18 @@ final class DataCleanService {
     func cleanDatasNow(directory: String = CPYUtilities.applicationSupportFolder()) {
         let historyStore = AppEnvironment.current.historyStore
         let maxHistorySize = AppEnvironment.current.defaults.integer(forKey: Constants.UserDefaults.maxHistorySize)
-        let clips = historyStore.clips(ascending: false)
-        if let cutoff = Self.overflowCutoff(updateTimesNewestFirst: clips.map(\.updateTime), maxHistorySize: maxHistorySize) {
+        guard let references = historyStore.clipReferences() else { return }
+        if let cutoff = Self.overflowCutoff(updateTimesNewestFirst: references.map(\.updateTime), maxHistorySize: maxHistorySize) {
             // サムネイルは履歴と一緒に消える
             historyStore.deleteClips(olderThan: cutoff)
         }
         // 保存層が使えない起動中（鍵が読めない等）の履歴はメモリ上だけなので、ディスクの .data は
         // どれも「参照されていない」ように見える。ここで消すと、原因が解消しても履歴を貼り付けられなくなる
+        // 履歴を読み出せないときも同じ
         guard AppEnvironment.current.isLibraryUsable,
-              let fileNames = try? FileManager.default.contentsOfDirectory(atPath: directory) else { return }
-        let referencedPaths = historyStore.clips(ascending: false).map(\.dataPath)
-        Self.orphanDataFileNames(fileNames: fileNames, referencedPaths: referencedPaths)
+              let fileNames = try? FileManager.default.contentsOfDirectory(atPath: directory),
+              let remaining = historyStore.clipReferences() else { return }
+        Self.orphanDataFileNames(fileNames: fileNames, referencedPaths: remaining.map(\.dataPath))
             .forEach { CPYUtilities.deleteData(at: (directory as NSString).appendingPathComponent($0)) }
     }
 

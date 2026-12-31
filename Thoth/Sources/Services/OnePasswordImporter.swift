@@ -200,10 +200,7 @@ enum OnePasswordImporter {
         merged.fields = item.fields.map { field in
             guard let current = existing.fields.first(where: { $0.fieldID == field.fieldID }) else { return field }
             // 1Password の履歴に無い、Thoth で変えたときの旧値も残す
-            let known = Set(field.history.map(\.value))
-            let history = (field.history + current.history.filter { !known.contains($0.value) })
-                .sorted { $0.replacedAt < $1.replacedAt }
-            return field.updating(isHiddenInPicker: current.isHiddenInPicker, history: history)
+            return field.mergingHistory(of: current).updating(isHiddenInPicker: current.isHiddenInPicker)
         }
         let importedIDs = Set(item.fields.map(\.fieldID))
         merged.fields += existing.fields.filter { !importedIDs.contains($0.fieldID) }
