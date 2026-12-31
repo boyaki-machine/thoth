@@ -13,6 +13,7 @@ class PasswordTransferSpec: QuickSpec {
         autoHideSpecs()
         generatorSpecs()
         managerSpecs()
+        romanInputSpecs()
     }
 
     // MARK: - Helpers
@@ -195,6 +196,50 @@ class PasswordTransferSpec: QuickSpec {
                     expect(controller.isRevealed) == false
                     expect(controller.receivedRow.isHidden) == false
                 }
+            }
+        }
+    }
+
+    // MARK: - Roman input
+
+    /// 欄に入ったときに、実際に使われるフィールドエディタの制限を返す
+    private static func inputLocales(of field: NSTextField, in window: NSWindow) -> [String]? {
+        window.makeFirstResponder(field)
+        return (field.currentEditor() as? NSTextView)?.allowedInputSourceLocales
+    }
+
+    private static func romanInputSpecs() {
+        describe("半角しか入れない欄") {
+            let roman = [NSAllRomanInputSourcesLocaleIdentifier]
+
+            it("入ると英字入力だけになり、ふつうの欄へ移ると制限が消える") {
+                let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 100),
+                                      styleMask: .titled, backing: .buffered, defer: true)
+                window.isReleasedWhenClosed = false
+                let limited = NSTextField(frame: NSRect(x: 0, y: 0, width: 100, height: 22))
+                let free = NSTextField(frame: NSRect(x: 0, y: 40, width: 100, height: 22))
+                [limited, free].forEach { window.contentView?.addSubview($0) }
+                limited.limitToRomanInput()
+                expect(inputLocales(of: limited, in: window)) == roman
+                expect(inputLocales(of: free, in: window)) == nil
+            }
+
+            it("平文にした指紋パスワードの欄 → 英字入力だけになる") {
+                withWindow(CPYCryptoPasswordManagerViewController()) { controller in
+                    controller.unlock(password: sample)
+                    controller.setRevealed(true)
+                    guard let window = controller.view.window else { return fail("ウィンドウがない") }
+                    expect(inputLocales(of: controller.plainField, in: window)) == roman
+                }
+            }
+
+            it("セキュア情報の値 → URL だけを制限し、テキストでは日本語も打てる") {
+                func locales(_ kind: SecureMenuItem.Field.Kind) -> [String]? {
+                    let row = SecureFieldRowView(field: .init(label: "a", value: "b", kind: kind))
+                    return (row.valueField.cell as? NSTextFieldCell)?.allowedInputSourceLocales
+                }
+                expect(locales(.url)) == roman
+                expect(locales(.plain)) == nil
             }
         }
     }

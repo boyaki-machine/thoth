@@ -232,6 +232,17 @@ enum DialogLayout {
     }
 }
 
+extension NSTextField {
+
+    /// 半角の英数字と記号しか入れない欄にする。フォーカスがある間だけ日本語入力などが英字入力に替わり、
+    /// 離れると元に戻る（伏せ字の欄 `NSSecureTextField` は、もとからこう動く）。
+    /// 日本語を打てなくなるので、日本語を入れうる欄には使わない。貼り付けは妨げない
+    func limitToRomanInput(_ isLimited: Bool = true) {
+        let cell = self.cell as? NSTextFieldCell
+        cell?.allowedInputSourceLocales = isLimited ? [NSAllRomanInputSourcesLocaleIdentifier] : nil
+    }
+}
+
 extension NSViewController {
 
     /// 区切りの出し入れのあと、ウィンドウの高さを中身に合わせる。上端は動かさない

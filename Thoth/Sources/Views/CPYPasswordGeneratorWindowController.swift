@@ -286,6 +286,7 @@ fileprivate extension CPYPasswordGeneratorViewController {
     private func makeLengthRow() -> NSView {
         lengthField.integerValue = Self.defaultLength
         lengthField.alignment = .right
+        lengthField.limitToRomanInput()
         lengthField.target = self
         lengthField.action = #selector(lengthFieldChanged)
         lengthField.widthAnchor.constraint(equalToConstant: 52).isActive = true

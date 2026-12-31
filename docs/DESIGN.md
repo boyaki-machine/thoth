@@ -458,6 +458,12 @@ The picker panels (main menu, secure menu) are driven by single-character keys, 
 
 Each window decides keys in a pure-function enum (`CryptoKeyAction`, `SnippetEditorKeyAction`, `PreferencesKeyAction`, etc.) called from a local key monitor limited to that window. Keys are left alone while an input method is composing or a shortcut is being recorded.
 
+**Fields that take only half-width characters**
+
+Number, URL and TOTP URI fields, and the revealed fingerprint password, are limited to Roman input while focused (`NSTextField.limitToRomanInput()`, which sets AppKit's `allowedInputSourceLocales`). This is how `NSSecureTextField` already behaves; the previous input source comes back when focus leaves.
+
+Japanese cannot be typed in a limited field, so fields that may hold Japanese are left alone. Masked values in Secure Info are not limited, since they may be Japanese text such as the answer to a security question.
+
 **Windows that can show a password in plaintext**
 
 The password generator, the fingerprint password manager and the TOTP import sheet also use `NSWindow.sharingType = .none`, like the Secure Info window. Revealed text and QR codes are watched by `AutoHideTimer` and removed after 30 seconds (`SecureFieldRowView.revealTimeout`) or when Thoth becomes inactive. A QR code is the password itself, so its image is created only when "Give to Another Mac..." is pressed and discarded when hidden.

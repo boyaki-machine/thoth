@@ -62,6 +62,7 @@ final class PreferenceNumberField: NSTextField, PreferenceControl, NSTextFieldDe
         super.init(frame: .zero)
         alignment = .right
         delegate = self
+        limitToRomanInput()
         widthAnchor.constraint(equalToConstant: 58).isActive = true
     }
 

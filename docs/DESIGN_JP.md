@@ -458,6 +458,12 @@ v1.2.1 では確認ダイアログを廃止し、🗑 を**ボタンスタック
 
 キーの判定は、画面ごとに純粋関数の enum（`CryptoKeyAction` / `SnippetEditorKeyAction` / `PreferencesKeyAction` など）に置き、ウィンドウに限ったローカルのキーモニタから呼びます。日本語の変換中や、ショートカットの割り当て中は横取りしません。
 
+**半角しか入れない欄**
+
+数字・URL・TOTP の URI・平文にした指紋パスワードの欄は、フォーカスがある間だけ英字入力に限ります（`NSTextField.limitToRomanInput()`。中身は AppKit の `allowedInputSourceLocales`）。伏せ字の欄（`NSSecureTextField`）と同じ動きで、離れると元の入力に戻ります。
+
+限った欄では日本語を打てなくなるため、日本語が入りうる欄には使いません。セキュア情報のパスワード（伏せ字）は、「秘密の質問」の答えのような日本語の値もありうるので対象外です。
+
 **パスワードを平文で出せる画面**
 
 パスワード生成・指紋パスワード管理・TOTP の取り込みにも、セキュア情報ウィンドウと同じく `NSWindow.sharingType = .none` を掛けます。平文の表示と QR コードは `AutoHideTimer` が見張り、30 秒（`SecureFieldRowView.revealTimeout`）たつか Thoth が非アクティブになると消します。QR コードはパスワードそのものなので、「ほかの Mac に渡す...」を押したときだけ画像を作り、消すときは画像ごと捨てます。

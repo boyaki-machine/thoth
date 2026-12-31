@@ -86,6 +86,7 @@ fileprivate extension CPYTOTPImportViewController {
         titleLabel.font = .systemFont(ofSize: NSFont.systemFontSize, weight: .semibold)
         let descriptionLabel = DialogLayout.note(L10n.totpImportDescription)
         inputField.placeholderString = L10n.totpImportPlaceholder
+        inputField.limitToRomanInput()
         inputField.lineBreakMode = .byTruncatingTail
         statusLabel.isHidden = true
 

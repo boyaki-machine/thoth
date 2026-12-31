@@ -354,6 +354,7 @@ fileprivate extension CPYCryptoPasswordManagerViewController {
             field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         }
         // 長いパスワードは折り返して、全体を確かめられるようにする
+        plainField.limitToRomanInput()
         plainField.usesSingleLineMode = false
         plainField.maximumNumberOfLines = Layout.maxLines
         plainField.cell?.wraps = true

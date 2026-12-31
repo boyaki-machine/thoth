@@ -219,6 +219,7 @@ final class SecureFieldRowView: NSView {
         } else {
             valueField.stringValue = displayed
             valueField.isEditable = editable
+            valueField.limitToRomanInput(field.kind == .url)
             valueField.font = Self.valueFont(for: field, isRevealed: isRevealed)
             revealNoteLabel.isHidden = !isRevealed
         }
