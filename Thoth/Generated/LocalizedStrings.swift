@@ -288,12 +288,22 @@ internal enum L10n {
   internal static let secureInfoActions = L10n.tr("Localizable", "Secure Info Actions", fallback: "Actions")
   /// Add Field
   internal static let secureInfoAddField = L10n.tr("Localizable", "Secure Info Add Field", fallback: "Add Field")
+  /// Always Hide the Value
+  internal static let secureInfoAlwaysMask = L10n.tr("Localizable", "Secure Info Always Mask", fallback: "Always Hide the Value")
   /// View secure info
   internal static let secureInfoAuthenticationReason = L10n.tr("Localizable", "Secure Info Authentication Reason", fallback: "View secure info")
+  /// Saved automatically
+  internal static let secureInfoAutosaved = L10n.tr("Localizable", "Secure Info Autosaved", fallback: "Saved automatically")
+  /// Copied
+  internal static let secureInfoCopied = L10n.tr("Localizable", "Secure Info Copied", fallback: "Copied")
   /// Copy
   internal static let secureInfoCopyValue = L10n.tr("Localizable", "Secure Info Copy Value", fallback: "Copy")
   /// Changed in another window.
   internal static let secureInfoExternalChange = L10n.tr("Localizable", "Secure Info External Change", fallback: "Changed in another window.")
+  /// J / K Move   L Details
+  internal static let secureInfoKeyGuide = L10n.tr("Localizable", "Secure Info Key Guide", fallback: "J / K Move   L Details")
+  /// More actions
+  internal static let secureInfoMoreActions = L10n.tr("Localizable", "Secure Info More Actions", fallback: "More actions")
   /// Move Down
   internal static let secureInfoMoveDown = L10n.tr("Localizable", "Secure Info Move Down", fallback: "Move Down")
   /// Drag to reorder
@@ -312,18 +322,22 @@ internal enum L10n {
   internal static let secureInfoReload = L10n.tr("Localizable", "Secure Info Reload", fallback: "Reload")
   /// Remove Field
   internal static let secureInfoRemoveField = L10n.tr("Localizable", "Secure Info Remove Field", fallback: "Remove Field")
+  /// Hidden again in %d seconds
+  internal static func secureInfoRevealNoteFormat(_ p1: Int) -> String {
+    return L10n.tr("Localizable", "Secure Info Reveal Note Format", p1, fallback: "Hidden again in %d seconds")
+  }
   /// Show / hide the value
   internal static let secureInfoRevealValue = L10n.tr("Localizable", "Secure Info Reveal Value", fallback: "Show / hide the value")
   /// Failed to save to Keychain. Your edits are kept — press Command-S to try again. See Console.app for details (filter: SecureMenuService).
   internal static let secureInfoSaveFailed = L10n.tr("Localizable", "Secure Info Save Failed", fallback: "Failed to save to Keychain. Your edits are kept — press Command-S to try again. See Console.app for details (filter: SecureMenuService).")
   /// Enter a title before saving. Your edits are kept.
   internal static let secureInfoTitleRequired = L10n.tr("Localizable", "Secure Info Title Required", fallback: "Enter a title before saving. Your edits are kept.")
-  /// Mask / unmask the value
-  internal static let secureInfoToggleMask = L10n.tr("Localizable", "Secure Info Toggle Mask", fallback: "Mask / unmask the value")
   /// Undo %@
   internal static func secureInfoUndoFormat(_ p1: Any) -> String {
     return L10n.tr("Localizable", "Secure Info Undo Format", String(describing: p1), fallback: "Undo %@")
   }
+  /// Enter a value
+  internal static let secureInfoValuePlaceholder = L10n.tr("Localizable", "Secure Info Value Placeholder", fallback: "Enter a value")
   /// Title (e.g. Gmail)
   internal static let secureItemTitlePlaceholder = L10n.tr("Localizable", "Secure Item Title Placeholder", fallback: "Title (e.g. Gmail)")
   /// Secure Items
@@ -379,6 +393,10 @@ internal enum L10n {
   /// Registered %@
   internal static func totpRegisteredAtFormat(_ p1: Any) -> String {
     return L10n.tr("Localizable", "TOTP Registered At Format", String(describing: p1), fallback: "Registered %@")
+  }
+  /// %d s left
+  internal static func totpRemainingFormat(_ p1: Int) -> String {
+    return L10n.tr("Localizable", "TOTP Remaining Format", p1, fallback: "%d s left")
   }
   /// Link to the original Clipy repository
   internal static let updatesOriginalRepositoryLink = L10n.tr("Localizable", "Updates Original Repository Link", fallback: "Link to the original Clipy repository")

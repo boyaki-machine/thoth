@@ -83,7 +83,6 @@
 
 "Secure Info Remove Field" = "Rimuovi campo";
 
-"Secure Info Toggle Mask" = "Maschera / mostra il valore";
 
 "Secure Info External Change" = "Modificato in un'altra finestra.";
 
@@ -294,3 +293,11 @@
 "Permission Guide Status Chosen Apps" = "✓ Fatto. Thoth può inserire nelle app scelte.";
 "Permission Guide Open Settings" = "Apri Impostazioni di Sistema";
 "Permission Guide Later" = "Più tardi";
+"Secure Info Always Mask" = "Nascondi sempre il valore";
+"Secure Info More Actions" = "Altre azioni";
+"Secure Info Autosaved" = "Salvataggio automatico";
+"Secure Info Key Guide" = "J / K Sposta   L Dettagli";
+"Secure Info Reveal Note Format" = "Nascosto di nuovo dopo %d secondi";
+"Secure Info Value Placeholder" = "Inserisci un valore";
+"Secure Info Copied" = "Copiato";
+"TOTP Remaining Format" = "%d s rimanenti";

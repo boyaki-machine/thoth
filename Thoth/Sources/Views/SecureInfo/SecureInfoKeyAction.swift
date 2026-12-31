@@ -19,6 +19,9 @@ import AppKit
 /// | `h` / `←` | 一覧へフォーカスを戻す |
 /// | `/` / `⌘F` | 検索欄へフォーカスを移す |
 /// | `⌘N` | アイテムを追加 |
+/// | `⇧⌘N` | フィールドを追加するメニューを開く |
+/// | `⌘1`–`⌘9` | 上から数えた番号のフィールドをコピー |
+/// | `⌘Y` | 伏せ字の表示 / 非表示（編集中の行、無ければ最初の伏せ字） |
 /// | `⌘Delete` | 選択中アイテムを削除 |
 /// | `⌘S` | 明示保存 |
 /// | `⌘G` | パスワード生成シートを開く |
@@ -34,6 +37,9 @@ enum SecureInfoKeyAction: Equatable {
     case reorderDown
     case reorderUp
     case addItem
+    case addField
+    case copyField(number: Int)
+    case toggleReveal
     case deleteItem
     case save
     case generatePassword

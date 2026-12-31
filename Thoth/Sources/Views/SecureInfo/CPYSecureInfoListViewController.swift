@@ -23,7 +23,7 @@ final class CPYSecureInfoListViewController: NSViewController {
     /// ドラッグ&ドロップで並べ替えが要求された（移動先は保存順に対する添字）
     var onReorderRequested: ((_ itemID: String, _ toIndex: Int) -> Void)?
 
-    /// ウィンドウ全体にかかる操作（⚙ メニュー）の要求
+    /// ウィンドウ全体にかかる操作（⋯ メニュー）の要求
     var onUndoRequested: (() -> Void)?
     var onRedoRequested: (() -> Void)?
     var onImportRequested: (() -> Void)?
@@ -104,12 +104,12 @@ final class CPYSecureInfoListViewController: NSViewController {
             addButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -Layout.padding),
             addButton.widthAnchor.constraint(equalToConstant: Layout.buttonSize),
             addButton.heightAnchor.constraint(equalToConstant: Layout.buttonSize),
-            removeButton.leadingAnchor.constraint(equalTo: addButton.trailingAnchor, constant: 2),
+            removeButton.leadingAnchor.constraint(equalTo: addButton.trailingAnchor, constant: 8),
             removeButton.centerYAnchor.constraint(equalTo: addButton.centerYAnchor),
             removeButton.widthAnchor.constraint(equalToConstant: Layout.buttonSize),
             removeButton.heightAnchor.constraint(equalToConstant: Layout.buttonSize),
 
-            actionButton.leadingAnchor.constraint(equalTo: removeButton.trailingAnchor, constant: 8),
+            actionButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -Layout.padding),
             actionButton.centerYAnchor.constraint(equalTo: addButton.centerYAnchor),
             actionButton.widthAnchor.constraint(equalToConstant: Layout.buttonSize),
             actionButton.heightAnchor.constraint(equalToConstant: Layout.buttonSize)
@@ -119,16 +119,16 @@ final class CPYSecureInfoListViewController: NSViewController {
     /// アイテムの追加・削除ボタンを組み立てる
     private func setupItemButtons() {
         addButton.image = NSImage(systemSymbolName: "plus", accessibilityDescription: nil)
-        addButton.toolTip = L10n.addSecureItem
+        addButton.toolTip = ShortcutHint.toolTip(L10n.addSecureItem, "⌘N")
         addButton.target = self
         addButton.action = #selector(addItemTapped)
 
         removeButton.image = NSImage(systemSymbolName: "minus", accessibilityDescription: nil)
-        removeButton.toolTip = L10n.deleteSecureItem
+        removeButton.toolTip = ShortcutHint.toolTip(L10n.deleteSecureItem, "⌘⌫")
         removeButton.target = self
         removeButton.action = #selector(removeItemTapped)
 
-        actionButton.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: nil)
+        actionButton.image = NSImage(systemSymbolName: "ellipsis", accessibilityDescription: nil)
         actionButton.toolTip = L10n.secureInfoActions
         actionButton.target = self
         actionButton.action = #selector(actionMenuTapped)
@@ -136,9 +136,15 @@ final class CPYSecureInfoListViewController: NSViewController {
         for button in [addButton, removeButton, actionButton] {
             button.bezelStyle = .smallSquare
             button.isBordered = false
+            button.contentTintColor = .secondaryLabelColor
             button.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(button)
         }
+    }
+
+    /// ⌘ を押している間に出す札
+    var shortcutHints: [ShortcutHint] {
+        return [ShortcutHint(searchField, "⌘F"), ShortcutHint(addButton, "⌘N"), ShortcutHint(removeButton, "⌘⌫")]
     }
 
     @objc private func addItemTapped() {
@@ -157,9 +163,9 @@ final class CPYSecureInfoListViewController: NSViewController {
         menu.popUp(positioning: nil, at: origin, in: actionButton)
     }
 
-    /// ⚙ メニューを組み立てる。
+    /// ⋯ メニューを組み立てる。
     /// 取り消し／やり直しをここにも置くのは、⌘Z が効くこと自体を見せるため
-    /// （削除ボタンがホバーでしか出ないぶん、戻せる手段は目に見えている必要がある）
+    /// （フィールドの削除は確認を挟まないぶん、戻せる手段は目に見えている必要がある）
     func makeActionMenu() -> NSMenu {
         let state = undoState?() ?? (undo: nil, redo: nil)
         let menu = NSMenu()

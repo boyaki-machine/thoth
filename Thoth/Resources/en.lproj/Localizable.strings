@@ -83,7 +83,6 @@
 
 "Secure Info Remove Field" = "Remove Field";
 
-"Secure Info Toggle Mask" = "Mask / unmask the value";
 
 "Secure Info External Change" = "Changed in another window.";
 
@@ -294,3 +293,11 @@
 "Permission Guide Status Chosen Apps" = "✓ Done. Thoth can paste into the apps you chose.";
 "Permission Guide Open Settings" = "Open System Settings";
 "Permission Guide Later" = "Later";
+"Secure Info Always Mask" = "Always Hide the Value";
+"Secure Info More Actions" = "More actions";
+"Secure Info Autosaved" = "Saved automatically";
+"Secure Info Key Guide" = "J / K Move   L Details";
+"Secure Info Reveal Note Format" = "Hidden again in %d seconds";
+"Secure Info Value Placeholder" = "Enter a value";
+"Secure Info Copied" = "Copied";
+"TOTP Remaining Format" = "%d s left";

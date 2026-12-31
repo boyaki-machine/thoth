@@ -79,7 +79,6 @@
 
 "Secure Info Remove Field" = "Campum tollere";
 
-"Secure Info Toggle Mask" = "Valorem tegere / detegere";
 
 "Secure Info External Change" = "In alia fenestra mutatum est.";
 
@@ -284,3 +283,11 @@
 "Permission Guide Status Chosen Apps" = "✓ Perfectum est. Thoth in applicationes electas inserere potest.";
 "Permission Guide Open Settings" = "Optiones Systematis aperi";
 "Permission Guide Later" = "Postea";
+"Secure Info Always Mask" = "Valorem semper celare";
+"Secure Info More Actions" = "Actiones aliae";
+"Secure Info Autosaved" = "Sponte servatur";
+"Secure Info Key Guide" = "J / K Movere   L Singula";
+"Secure Info Reveal Note Format" = "Post %d secundas iterum celatur";
+"Secure Info Value Placeholder" = "Valorem inscribe";
+"Secure Info Copied" = "Exscriptum";
+"TOTP Remaining Format" = "%d s restant";

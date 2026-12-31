@@ -22,6 +22,8 @@ final class CPYSecureInfoDetailViewController: NSViewController {
     enum Layout {
         static let padding: CGFloat    = 20
         static let rowSpacing: CGFloat = 10
+        /// フィールドを囲む枠の角丸
+        static let boxCornerRadius: CGFloat = 9
     }
 
     /// 表示更新の間隔（秒）。TOTP のコード更新と、平文表示の期限切れ確認を兼ねる
@@ -42,11 +44,11 @@ final class CPYSecureInfoDetailViewController: NSViewController {
     var onFieldEdited: ((SecureMenuItem.Field, _ label: String?, _ value: String?) -> Void)?
     /// 編集が終わった。保存のきっかけに使う
     var onEditingEnded: (() -> Void)?
-    /// マスク指定（🔒）が切り替えられた
+    /// 「いつも伏せ字にする」が切り替えられた
     var onFieldMaskToggled: ((SecureMenuItem.Field, Bool) -> Void)?
     /// フィールドの削除が要求された
     var onFieldDeleteRequested: ((SecureMenuItem.Field) -> Void)?
-    /// フィールドの移動が要求された（右クリックメニュー・ドラッグ&ドロップ）。
+    /// フィールドの移動が要求された（⋯ メニュー・ドラッグ&ドロップ）。
     /// 移動先は現在の並びに対する添字
     var onFieldMoveRequested: ((_ fieldID: String, _ toIndex: Int) -> Void)?
     /// 追加するフィールドの種別が選ばれた
@@ -59,19 +61,21 @@ final class CPYSecureInfoDetailViewController: NSViewController {
     private let scrollView = NSScrollView()
     /// 行を並べる入れ物であり、並べ替えドラッグの受け皿
     let dropView = SecureFieldDropView()
-    /// タイトル行と各フィールドを見分けやすくする区切り線
-    let titleSeparator = NSBox()
+    /// フィールド行をひとまとまりに見せる枠
+    let rowBox = NSBox()
+    /// コピーしたことを知らせる短い表示。タイトルの右に少しの間だけ出す
+    let copiedLabel = NSTextField(labelWithString: "")
+    var copiedLabelTimer: Timer?
     /// 他の画面で変更が起きたことを知らせるバー（未保存の編集がある間だけ出す）
     let externalChangeBanner = NSStackView()
     let externalChangeReloadButton = NSButton()
     private var onExternalChangeReload: (() -> Void)?
     let addFieldButton = NSPopUpButton()
-    let addTOTPButton = NSButton()
     let generatePasswordButton = NSButton()
     /// ボトムバー左側（追加系）をまとめる入れ物
     let bottomBarStackView = NSStackView()
-    /// ウィンドウを閉じるボタン。Esc / ⌘W と同じ操作をマウスからも行えるようにする
-    let closeButton = NSButton()
+    /// ボトムバー右端の案内。ふだんは自動保存の説明、⌘ を押している間はキーの説明
+    let guideLabel = NSTextField(labelWithString: "")
     let totpService = TOTPService()
     var totpTimer: Timer?
 
@@ -84,6 +88,7 @@ final class CPYSecureInfoDetailViewController: NSViewController {
 
     deinit {
         stopTOTPTimer()
+        copiedLabelTimer?.invalidate()
     }
 
     override func loadView() {
@@ -105,7 +110,7 @@ final class CPYSecureInfoDetailViewController: NSViewController {
     }
 
     private func setupUI() {
-        titleField.font = .systemFont(ofSize: NSFont.systemFontSize + 4, weight: .semibold)
+        titleField.font = .systemFont(ofSize: 20, weight: .semibold)
         titleField.lineBreakMode = .byTruncatingTail
         titleField.isBordered = false
         titleField.drawsBackground = false
@@ -116,12 +121,21 @@ final class CPYSecureInfoDetailViewController: NSViewController {
 
         rowStackView.orientation = .vertical
         rowStackView.alignment = .leading
-        rowStackView.spacing = Layout.rowSpacing
+        rowStackView.spacing = 0
         rowStackView.translatesAutoresizingMaskIntoConstraints = false
 
         // 上詰めのための座標反転に加えて、並べ替えドラッグの受け皿も兼ねる
         let documentView = dropView
         documentView.translatesAutoresizingMaskIntoConstraints = false
+        // 枠は塗らない。並べ替えの挿入位置の線は受け皿側が描くため、塗ると隠れてしまう
+        rowBox.boxType = .custom
+        rowBox.titlePosition = .noTitle
+        rowBox.fillColor = .clear
+        rowBox.borderColor = .separatorColor
+        rowBox.cornerRadius = Layout.boxCornerRadius
+        rowBox.contentViewMargins = .zero
+        rowBox.translatesAutoresizingMaskIntoConstraints = false
+        documentView.addSubview(rowBox)
         documentView.addSubview(rowStackView)
         setupDropView()
 
@@ -138,9 +152,14 @@ final class CPYSecureInfoDetailViewController: NSViewController {
         placeholderLabel.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(placeholderLabel)
 
-        titleSeparator.boxType = .separator
-        titleSeparator.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(titleSeparator)
+        copiedLabel.stringValue = L10n.secureInfoCopied
+        copiedLabel.font = .systemFont(ofSize: NSFont.smallSystemFontSize, weight: .semibold)
+        copiedLabel.textColor = .controlAccentColor
+        copiedLabel.isHidden = true
+        copiedLabel.setContentHuggingPriority(.required, for: .horizontal)
+        copiedLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        copiedLabel.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(copiedLabel)
 
         setupBottomBar()
         setupExternalChangeBanner()
@@ -152,26 +171,22 @@ final class CPYSecureInfoDetailViewController: NSViewController {
 
             titleField.topAnchor.constraint(equalTo: view.topAnchor, constant: Layout.padding),
             titleField.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: Layout.padding),
-            titleField.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -Layout.padding),
+            titleField.trailingAnchor.constraint(equalTo: copiedLabel.leadingAnchor, constant: -Layout.rowSpacing),
+            copiedLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -Layout.padding),
+            copiedLabel.centerYAnchor.constraint(equalTo: titleField.centerYAnchor),
 
-            titleSeparator.topAnchor.constraint(equalTo: titleField.bottomAnchor, constant: Layout.rowSpacing),
-            titleSeparator.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: Layout.padding),
-            titleSeparator.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -Layout.padding),
-
-            scrollView.topAnchor.constraint(equalTo: titleSeparator.bottomAnchor, constant: Layout.rowSpacing),
+            scrollView.topAnchor.constraint(equalTo: titleField.bottomAnchor, constant: Layout.rowSpacing),
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: Layout.padding),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -Layout.padding),
             scrollView.bottomAnchor.constraint(equalTo: bottomBarStackView.topAnchor, constant: -Layout.rowSpacing),
 
-            // 「閉じる」は選択の有無に関わらず出すので、こちらを下端の基準にする
-            closeButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -Layout.padding),
-            closeButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -Layout.padding),
-
             bottomBarStackView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: Layout.padding),
-            bottomBarStackView.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor),
-            // 幅が足りないときは「閉じる」を押しのけず、こちらが縮む
-            bottomBarStackView.trailingAnchor.constraint(lessThanOrEqualTo: closeButton.leadingAnchor,
-                                                         constant: -Layout.rowSpacing),
+            bottomBarStackView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -Layout.padding),
+            guideLabel.centerYAnchor.constraint(equalTo: bottomBarStackView.centerYAnchor),
+            guideLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -Layout.padding),
+            // 幅が足りないときは、ボタンではなく案内のほうが縮む
+            guideLabel.leadingAnchor.constraint(greaterThanOrEqualTo: bottomBarStackView.trailingAnchor,
+                                                constant: Layout.rowSpacing),
 
             // 横方向はスクロールさせず、内容の幅を可視領域に合わせる。
             // scrollView 自体の幅に合わせると、縦スクローラーが出たときに
@@ -181,6 +196,10 @@ final class CPYSecureInfoDetailViewController: NSViewController {
             rowStackView.leadingAnchor.constraint(equalTo: documentView.leadingAnchor),
             rowStackView.trailingAnchor.constraint(equalTo: documentView.trailingAnchor),
             rowStackView.bottomAnchor.constraint(equalTo: documentView.bottomAnchor),
+            rowBox.topAnchor.constraint(equalTo: rowStackView.topAnchor),
+            rowBox.leadingAnchor.constraint(equalTo: rowStackView.leadingAnchor),
+            rowBox.trailingAnchor.constraint(equalTo: rowStackView.trailingAnchor),
+            rowBox.bottomAnchor.constraint(equalTo: rowStackView.bottomAnchor),
             // 内容が可視領域より短くても、ドキュメントビューを縮めて上詰めを保つ
             documentView.heightAnchor.constraint(greaterThanOrEqualToConstant: 0),
 
@@ -254,7 +273,6 @@ final class CPYSecureInfoDetailViewController: NSViewController {
         guard let item = item else {
             titleField.stringValue = ""
             titleField.isHidden = true
-            titleSeparator.isHidden = true
             scrollView.isHidden = true
             setBottomBarButtonsHidden(true)
             placeholderLabel.stringValue = L10n.secureInfoNoSelection
@@ -264,13 +282,13 @@ final class CPYSecureInfoDetailViewController: NSViewController {
         titleField.stringValue = item.title
         titleField.isEditable = !isReadOnly
         titleField.isHidden = false
-        titleSeparator.isHidden = false
         scrollView.isHidden = false
         placeholderLabel.isHidden = true
         setBottomBarButtonsHidden(isReadOnly)
     }
 
     private func rebuildRows(for item: SecureMenuItem?) {
+        hideCopiedLabel()
         stopTOTPTimer()
         // 行ビューは使い捨て。前のアイテムの表示状態を持ち越さないよう毎回作り直す。
         // **外す前に必ず prepareForRemoval() を通すこと。** 外しただけの行は
@@ -310,6 +328,9 @@ final class CPYSecureInfoDetailViewController: NSViewController {
             rowStackView.addArrangedSubview(row)
             row.widthAnchor.constraint(equalTo: rowStackView.widthAnchor).isActive = true
         }
+
+        rowBox.isHidden = fieldRows.isEmpty
+        fieldRows.last?.separatorLine.isHidden = true
 
         refreshTOTPRows()
         startRefreshTimerIfNeeded()

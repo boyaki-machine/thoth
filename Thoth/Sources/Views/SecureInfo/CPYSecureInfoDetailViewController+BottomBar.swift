@@ -12,11 +12,11 @@ import Cocoa
 // 右ペイン下端の操作列。
 //
 // ```
-// [フィールドを追加▾] [TOTP追加...] [パスワード生成...]      [閉じる]
+// [＋ フィールドを追加▾] [パスワード生成...]            自動で保存されます
 // ```
 //
-// 左側の 3 つは横並びの `NSStackView` にまとめる。個別に leading 制約で
-// 数珠つなぎにすると、ウィンドウを縮めたときに「閉じる」へめり込む。
+// ウィンドウを閉じるボタンは置かない。閉じる操作は macOS の標準
+// （左上のボタン・⌘W・Esc）だけで足り、下端は追加系の操作に絞る。
 extension CPYSecureInfoDetailViewController {
 
     /// フィールド追加メニューとボトムバーを組み立てる
@@ -24,7 +24,9 @@ extension CPYSecureInfoDetailViewController {
         addFieldButton.pullsDown = true
         let menu = NSMenu()
         // pullsDown のポップアップは先頭項目がボタンの表示名になる
-        menu.addItem(NSMenuItem(title: L10n.secureInfoAddField, action: nil, keyEquivalent: ""))
+        let titleItem = NSMenuItem(title: L10n.secureInfoAddField, action: nil, keyEquivalent: "")
+        titleItem.image = NSImage(systemSymbolName: "plus", accessibilityDescription: nil)
+        menu.addItem(titleItem)
         for template in SecureInfoFieldTemplate.allCases {
             let menuItem = NSMenuItem(title: template.menuTitle,
                                       action: #selector(addFieldSelected(_:)), keyEquivalent: "")
@@ -32,17 +34,20 @@ extension CPYSecureInfoDetailViewController {
             menuItem.representedObject = template.rawValue
             menu.addItem(menuItem)
         }
+        // TOTP は値を打ち込むのではなく取り込み画面を開くので、線で分ける
+        menu.addItem(NSMenuItem.separator())
+        let totpItem = NSMenuItem(title: L10n.addTOTP, action: #selector(addTOTPSelected), keyEquivalent: "")
+        totpItem.target = self
+        menu.addItem(totpItem)
         addFieldButton.menu = menu
-
-        addTOTPButton.title = L10n.addTOTP
-        addTOTPButton.bezelStyle = .rounded
-        addTOTPButton.target = self
-        addTOTPButton.action = #selector(addTOTPSelected)
+        addFieldButton.toolTip = "⇧⌘N"
 
         // 廃止した管理ウィンドウの編集シートと同じ文言・同じ役割。
         // あちらは生成値を手でコピペさせていたが、こちらは選択中のフィールドへ直接入れる
         generatePasswordButton.title = "\(L10n.passwordGenerator)..."
         generatePasswordButton.bezelStyle = .rounded
+        generatePasswordButton.image = NSImage(systemSymbolName: "key", accessibilityDescription: nil)
+        generatePasswordButton.imagePosition = .imageLeading
         generatePasswordButton.toolTip = "⌘G"
         generatePasswordButton.target = self
         generatePasswordButton.action = #selector(generatePasswordSelected)
@@ -50,35 +55,41 @@ extension CPYSecureInfoDetailViewController {
         bottomBarStackView.orientation = .horizontal
         bottomBarStackView.spacing = Layout.rowSpacing
         bottomBarStackView.translatesAutoresizingMaskIntoConstraints = false
-        [addFieldButton, addTOTPButton, generatePasswordButton].forEach {
+        [addFieldButton, generatePasswordButton].forEach {
             bottomBarStackView.addArrangedSubview($0)
         }
         view.addSubview(bottomBarStackView)
 
-        closeButton.title = L10n.close
-        closeButton.bezelStyle = .rounded
-        closeButton.target = self
-        closeButton.action = #selector(closeWindowSelected)
-        // 既定ボタンにはしない。Return は右ペインへフォーカスを移す操作に
-        // 割り当て済みで、既定ボタンにすると横取りされる
-        closeButton.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(closeButton)
+        guideLabel.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        guideLabel.alignment = .right
+        guideLabel.lineBreakMode = .byTruncatingTail
+        guideLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        guideLabel.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(guideLabel)
+        updateGuide(showsKeys: false)
+    }
+
+    /// 右端の案内を切り替える
+    func updateGuide(showsKeys: Bool) {
+        guideLabel.stringValue = showsKeys ? L10n.secureInfoKeyGuide : L10n.secureInfoAutosaved
+        guideLabel.textColor = showsKeys ? .labelColor : .secondaryLabelColor
     }
 
     /// ボトムバーの追加系ボタンをまとめて出し入れする。
-    /// `NSStackView` の管理下なので、隠したぶんは並びから畳まれる。
-    /// 「閉じる」はスタックの外にあり、選択が無くても押せる
+    /// 選択が無いとき・読み取り専用のときは、自動保存の案内も出さない
     func setBottomBarButtonsHidden(_ hidden: Bool) {
         addFieldButton.isHidden = hidden
-        addTOTPButton.isHidden = hidden
         generatePasswordButton.isHidden = hidden
+        guideLabel.isHidden = hidden
+    }
+
+    /// フィールド追加のメニューを開く（⇧⌘N）
+    func openAddFieldMenu() {
+        guard !addFieldButton.isHidden else { NSSound.beep(); return }
+        addFieldButton.performClick(nil)
     }
 
     // MARK: - Actions
-
-    @objc func closeWindowSelected() {
-        view.window?.performClose(self)
-    }
 
     @objc func addFieldSelected(_ sender: NSMenuItem) {
         guard let raw = sender.representedObject as? String,

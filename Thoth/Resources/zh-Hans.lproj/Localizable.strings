@@ -83,7 +83,6 @@
 
 "Secure Info Remove Field" = "删除字段";
 
-"Secure Info Toggle Mask" = "切换值的遮蔽";
 
 "Secure Info External Change" = "已在其他窗口中修改。";
 
@@ -294,3 +293,11 @@
 "Permission Guide Status Chosen Apps" = "✓ 设置完成。可以粘贴到所选的 App。";
 "Permission Guide Open Settings" = "打开系统设置";
 "Permission Guide Later" = "稍后";
+"Secure Info Always Mask" = "始终隐藏值";
+"Secure Info More Actions" = "更多操作";
+"Secure Info Autosaved" = "自动保存";
+"Secure Info Key Guide" = "J / K 移动　L 详细信息";
+"Secure Info Reveal Note Format" = "%d 秒后重新隐藏";
+"Secure Info Value Placeholder" = "输入值";
+"Secure Info Copied" = "已复制";
+"TOTP Remaining Format" = "剩余 %d 秒";

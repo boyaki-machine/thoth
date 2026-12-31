@@ -87,7 +87,6 @@
 
 "Secure Info Remove Field" = "𓎛𓆓 𓎼𓂋𓎛";
 
-"Secure Info Toggle Mask" = "𓂀 / 𓂋𓐍 𓏛";
 
 "Secure Info External Change" = "𓎛𓈖𓂝 𓅓 𓉐 𓎡𓏏";
 
@@ -292,3 +291,11 @@
 "Permission Guide Status Chosen Apps" = "✓ 𓄤 Done. Thoth can paste into the apps you chose.";
 "Permission Guide Open Settings" = "𓂋 Open System Settings";
 "Permission Guide Later" = "Later";
+"Secure Info Always Mask" = "𓂋𓐍 𓏛 𓎛𓎛";
+"Secure Info More Actions" = "𓁹𓂋𓏛 𓎡𓏏";
+"Secure Info Autosaved" = "𓅘 𓊃𓏛";
+"Secure Info Key Guide" = "J / K 𓂻   L 𓂋𓐍𓏛";
+"Secure Info Reveal Note Format" = "𓂋𓐍 %d";
+"Secure Info Value Placeholder" = "𓏞 𓏛";
+"Secure Info Copied" = "𓏛𓏥 𓄤";
+"TOTP Remaining Format" = "%d 𓇳";

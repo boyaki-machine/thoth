@@ -6,116 +6,139 @@ import AppKit
 // MARK: - Secure Field Row Interaction Tests
 //
 // フィールド行の「触り方」に関する部分。
-// 削除ボタンをコピーの隣から引き剥がした構造と、右クリックメニューの構成を固定する。
+// 並べ替えの掴み手の出し入れと、⋯ / 右クリックで出るメニューの構成を固定する。
 
 class SecureFieldRowInteractionSpec: QuickSpec {
 
     private typealias Row = SecureFieldRowView
 
     override class func spec() {
-        deleteButtonVisibilitySpecs()
-        deleteButtonLayoutSpecs()
+        dragHandleSpecs()
+        layoutSpecs()
+        totpSpecs()
         contextMenuSpecs()
     }
 
-    // MARK: - Delete button visibility
+    // MARK: - Drag handle
 
-    /// 誤爆対策の中身。既定では隠し、行に触れているときだけ出す
-    private static func deleteButtonVisibilitySpecs() {
-        describe("削除ボタンを出す条件") {
-
-            it("触れていなければ出さない") {
-                expect(Row.showsDeleteButton(isReadOnly: false, isHovered: false, hasFocus: false)) == false
-            }
-
-            it("マウスが乗っていれば出す") {
-                expect(Row.showsDeleteButton(isReadOnly: false, isHovered: true, hasFocus: false)) == true
-            }
-
-            // マウスを使わない操作でも削除へ到達できるようにする
-            it("その行を編集中なら出す") {
-                expect(Row.showsDeleteButton(isReadOnly: false, isHovered: false, hasFocus: true)) == true
-            }
-
-            it("読み取り専用ではどの状態でも出さない") {
-                for hovered in [true, false] {
-                    for focused in [true, false] {
-                        expect(Row.showsDeleteButton(isReadOnly: true, isHovered: hovered, hasFocus: focused)) == false
-                    }
-                }
-            }
-
-            it("生成直後は隠れている") {
-                let row = Row(field: SecureMenuItem.Field(label: "ID", value: "a"))
-                expect(row.deleteButton.isHidden) == true
-                expect(row.isHovered) == false
-            }
+    private static func dragHandleSpecs() {
+        describe("並べ替えの掴み手") {
 
             it("マウスが乗ると現れ、離れると隠れる") {
                 let row = Row(field: SecureMenuItem.Field(label: "ID", value: "a"))
+                expect(row.dragHandle.alphaValue) == 0
                 row.setHovered(true)
-                expect(row.deleteButton.isHidden) == false
+                expect(row.dragHandle.alphaValue) == 1
                 row.setHovered(false)
-                expect(row.deleteButton.isHidden) == true
+                expect(row.dragHandle.alphaValue) == 0
             }
 
-            it("読み取り専用ではマウスが乗っても現れない") {
+            it("読み取り専用では組み立てない") {
                 let row = Row(field: SecureMenuItem.Field(label: "ID", value: "a"), isReadOnly: true)
-                row.setHovered(true)
-                expect(row.deleteButton.isHidden) == true
+                expect(row.dragHandle.superview) == nil
             }
         }
     }
 
-    // MARK: - Delete button layout
+    // MARK: - Layout
 
-    private static func deleteButtonLayoutSpecs() {
-        describe("削除ボタンの分離") {
+    private static func layoutSpecs() {
+        describe("行の配置") {
 
-            // スタックの一員のまま isHidden にすると幅が畳まれ、マウスを乗せるたびに
-            // 他のボタンが横へ動く。狙って押せなくなるので構造として分けてある
-            it("ボタンスタックには入れない") {
-                let row = Row(field: SecureMenuItem.Field(label: "ID", value: "a"))
-                expect(row.deleteButton.superview is NSStackView) == false
-                expect(row.copyButton.superview is NSStackView) == true
-                expect(row.deleteButton.superview) === row
+            func laidOutRow(_ field: SecureMenuItem.Field, width: CGFloat = 460) -> Row {
+                let row = Row(field: field)
+                row.widthAnchor.constraint(equalToConstant: width).isActive = true
+                row.layoutSubtreeIfNeeded()
+                row.frame.size = row.fittingSize
+                row.layoutSubtreeIfNeeded()
+                return row
             }
 
-            it("読み取り専用では削除ボタンを組み立てない") {
-                let row = Row(field: SecureMenuItem.Field(label: "ID", value: "a"), isReadOnly: true)
-                expect(row.deleteButton.superview) == nil
+            func frame(of view: NSView, in row: Row) -> CGRect {
+                return view.convert(view.bounds, to: row)
             }
 
-            // コピー ⧉ と隣り合わせにしない。押し間違いの直接の原因だった
-            it("コピーとの間に区切りの余白がある") {
-                let row = Row(field: SecureMenuItem.Field(label: "ID", value: "a"))
-                row.frame = NSRect(x: 0, y: 0, width: 420, height: 24)
-                row.setHovered(true)
-                row.layoutSubtreeIfNeeded()
-
-                let gap = row.deleteButton.frame.minX - row.copyButton.frame.maxX
-                expect(gap) >= 8
+            it("掴み手・ラベル・値・ボタンが重ならず、行からはみ出さない") {
+                let row = laidOutRow(SecureMenuItem.Field(label: "とても長いラベルの名前です", isPassword: true,
+                                                          longValue: true))
+                let frames = [row.dragHandle, row.labelField, row.valueField, row.revealButton,
+                              row.copyButton, row.moreButton].map { frame(of: $0, in: row) }
+                for (left, right) in zip(frames, frames.dropFirst()) {
+                    expect(left.maxX) <= right.minX
+                }
+                for item in frames { expect(row.bounds.contains(item)) == true }
             }
 
-            // 隠れているあいだも位置は動かない（現れた瞬間に他が横滑りしない）
-            it("表示・非表示で他のボタンの位置が変わらない") {
-                let row = Row(field: SecureMenuItem.Field(label: "ID", value: "a"))
-                row.frame = NSRect(x: 0, y: 0, width: 420, height: 24)
-                row.layoutSubtreeIfNeeded()
-                let hiddenCopyFrame = row.copyButton.frame
+            // 値が短いときにボタンが値のほうへ寄ると、行ごとに位置がばらついて狙いにくい
+            it("値の長さや種別によらず、ボタンが右端にそろう") {
+                let fields = [SecureMenuItem.Field(label: "ID", value: "a"),
+                              SecureMenuItem.Field(label: "PW", value: "a", isPassword: true),
+                              SecureMenuItem.Field(label: "T", value: "x", kind: .totp),
+                              SecureMenuItem.Field(label: "M", value: "a", kind: .note)]
+                let detail = CPYSecureInfoDetailViewController()
+                let window = NSWindow(contentViewController: detail)
+                window.isReleasedWhenClosed = false
+                window.setContentSize(NSSize(width: 540, height: 480))
+                detail.show(item: SecureMenuItem(title: "A", fields: fields))
+                window.layoutIfNeeded()
+                for row in detail.fieldRows {
+                    expect(frame(of: row.moreButton, in: row).maxX)
+                        .to(beCloseTo(row.bounds.maxX - Row.Layout.trailingInset, within: 0.5))
+                }
+            }
 
-                row.setHovered(true)
+            // 👁 を押した瞬間にボタンが動くと、続けて押したときに別のボタンを押してしまう
+            it("値を表示してもボタンの位置が変わらない") {
+                let row = laidOutRow(SecureMenuItem.Field(label: "PW", isPassword: true, longValue: true))
+                let before = frame(of: row.copyButton, in: row)
+                row.toggleReveal()
                 row.layoutSubtreeIfNeeded()
-                expect(row.copyButton.frame) == hiddenCopyFrame
+                expect(row.revealNoteLabel.isHidden) == false
+                expect(frame(of: row.copyButton, in: row)) == before
+            }
+
+            it("ワンタイムパスワードは、コード・棒・残り秒数が重ならずに並ぶ") {
+                let row = laidOutRow(SecureMenuItem.Field(label: "TOTP", value: "x", kind: .totp))
+                row.updateTOTPDisplay(code: "123456", remainingSeconds: 18, period: 30)
+                row.layoutSubtreeIfNeeded()
+                let frames = [row.valueField, row.totpProgressView, row.totpRemainingLabel, row.copyButton]
+                    .map { frame(of: $0, in: row) }
+                for (left, right) in zip(frames, frames.dropFirst()) {
+                    expect(left.maxX) <= right.minX
+                }
+            }
+        }
+    }
+
+    // MARK: - TOTP
+
+    private static func totpSpecs() {
+        describe("ワンタイムパスワードの残り時間") {
+
+            it("残り時間の棒は 0 から 1 に収まる") {
+                expect(Row.totpRemainingFraction(remainingSeconds: 15, period: 30)) == 0.5
+                expect(Row.totpRemainingFraction(remainingSeconds: 40, period: 30)) == 1
+                expect(Row.totpRemainingFraction(remainingSeconds: -1, period: 30)) == 0
+                expect(Row.totpRemainingFraction(remainingSeconds: 10, period: 0)) == 0
+            }
+
+            it("コードを作れないときは棒と残り秒数を出さない") {
+                let row = Row(field: SecureMenuItem.Field(label: "T", value: "x", kind: .totp))
+                row.updateTOTPDisplay(code: nil, remainingSeconds: 0)
+                expect(row.totpProgressView.isHidden) == true
+                expect(row.totpRemainingLabel.isHidden) == true
+                row.updateTOTPDisplay(code: "123456", remainingSeconds: 18, period: 30)
+                expect(row.totpProgressView.isHidden) == false
+                expect(row.totpRemainingLabel.stringValue) == L10n.totpRemainingFormat(18)
             }
         }
     }
 
     // MARK: - Context menu
 
-    /// ホバーでしか出ない削除の導線を補うメニュー
+    /// たまにしか使わない操作をまとめたメニュー
     private static func contextMenuSpecs() {
-        describe("右クリックメニュー") {
+        describe("行のメニュー（⋯ / 右クリック）") {
 
             func menu(for row: Row) -> NSMenu? {
                 let event = NSEvent.mouseEvent(with: .rightMouseDown, location: .zero,
@@ -125,10 +148,11 @@ class SecureFieldRowInteractionSpec: QuickSpec {
                 return row.menu(for: event)
             }
 
-            it("上へ移動・下へ移動・削除が並ぶ") {
+            it("いつも伏せ字にする・上へ移動・下へ移動・削除が並ぶ") {
                 let row = Row(field: SecureMenuItem.Field(label: "ID", value: "a"))
                 let titles = menu(for: row)?.items.map { $0.isSeparatorItem ? "-" : $0.title }
-                expect(titles) == [L10n.secureInfoMoveUp, L10n.secureInfoMoveDown, "-", L10n.secureInfoRemoveField]
+                expect(titles) == [L10n.secureInfoAlwaysMask, "-",
+                                   L10n.secureInfoMoveUp, L10n.secureInfoMoveDown, "-", L10n.secureInfoRemoveField]
             }
 
             it("読み取り専用ではメニューを出さない") {
@@ -141,8 +165,8 @@ class SecureFieldRowInteractionSpec: QuickSpec {
                 let row = Row(field: SecureMenuItem.Field(label: "ID", value: "a"))
                 row.onMove = { _, offset in reported.append(offset) }
                 guard let items = menu(for: row)?.items else { return fail("no menu") }
-                _ = items[0].target?.perform(items[0].action, with: items[0])
-                _ = items[1].target?.perform(items[1].action, with: items[1])
+                _ = items[2].target?.perform(items[2].action, with: items[2])
+                _ = items[3].target?.perform(items[3].action, with: items[3])
                 expect(reported) == [-1, 1]
             }
 
@@ -151,9 +175,48 @@ class SecureFieldRowInteractionSpec: QuickSpec {
                 let row = Row(field: SecureMenuItem.Field(fieldID: "f1", label: "ID", value: "a"))
                 row.onDelete = { deleted = $0.field.fieldID }
                 guard let items = menu(for: row)?.items else { return fail("no menu") }
-                _ = items[3].target?.perform(items[3].action, with: items[3])
+                guard let item = items.last else { return fail("no item") }
+                _ = item.target?.perform(item.action, with: item)
                 expect(deleted) == "f1"
             }
+
+            it("いつも伏せ字にするは、いまの設定に印を付け、逆の状態を通知する") {
+                var reported: [Bool] = []
+                for isPassword in [false, true] {
+                    let row = Row(field: SecureMenuItem.Field(label: "ID", value: "a", isPassword: isPassword))
+                    row.onMaskToggled = { reported.append($1) }
+                    guard let item = menu(for: row)?.items.first else { return fail("no menu") }
+                    expect(item.title) == L10n.secureInfoAlwaysMask
+                    expect(item.state) == (isPassword ? .on : .off)
+                    _ = item.target?.perform(item.action, with: item)
+                }
+                expect(reported) == [true, false]
+            }
+
+            // TOTP とメモは伏せ字の設定を持たない。効かない項目を見せない
+            it("伏せ字の設定を持たない種別では、その項目を出さない") {
+                for kind in [SecureMenuItem.Field.Kind.totp, .note] {
+                    let row = Row(field: SecureMenuItem.Field(label: "X", value: "a", kind: kind))
+                    let titles = menu(for: row)?.items.map { $0.title } ?? []
+                    expect(titles).toNot(contain(L10n.secureInfoAlwaysMask))
+                    expect(titles).to(contain(L10n.secureInfoRemoveField))
+                }
+            }
+
+            it("⋯ ボタンは、出せる操作がある行にだけ並ぶ") {
+                let editable = Row(field: SecureMenuItem.Field(label: "ID", value: "a"))
+                expect(editable.moreButton.superview is NSStackView) == true
+                let readOnly = Row(field: SecureMenuItem.Field(label: "ID", value: "a"), isReadOnly: true)
+                expect(readOnly.moreButton.superview is NSStackView) == false
+            }
         }
+    }
+}
+
+private extension SecureMenuItem.Field {
+    /// 幅の足りない場面を作るための、長い値のフィールド
+    init(label: String, isPassword: Bool, longValue: Bool) {
+        self.init(label: label, value: longValue ? String(repeating: "Sample-0000-", count: 12) : "a",
+                  isPassword: isPassword)
     }
 }

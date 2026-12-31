@@ -22,20 +22,6 @@ import Cocoa
 // その操作で現在値が自動的に履歴へ入る）。
 extension SecureFieldRowView {
 
-    /// 🕘 を見せるか（純粋関数のためユニットテスト可能）。
-    ///
-    /// - 履歴を残さない種別（TOTP / メモ）では出さない
-    ///   （TOTP の secret は「極めて機微なため履歴を残さない」設計で、
-    ///   旧データに残っていたとしても見せない）
-    /// - **履歴が 1 件も無ければ出さない。** 押しても何も出ないボタンを見せない
-    /// - 削除ボタンと同じくホバー中か編集中だけ出す。ただし読み取り専用でも
-    ///   閲覧はできる（破壊的な操作ではないため、削除ボタンとは条件が違う）
-    static func showsHistoryButton(kind: SecureMenuItem.Field.Kind, historyCount: Int,
-                                   isHovered: Bool, hasFocus: Bool) -> Bool {
-        guard kind.retainsValueHistory, historyCount > 0 else { return false }
-        return isHovered || hasFocus
-    }
-
     /// 履歴を新しい順に並べる（純粋関数）。
     /// 保存時は末尾に追記されるが、見たいのはたいてい直近の値
     static func sortedHistory(_ history: [SecureMenuItem.FieldHistoryEntry])
@@ -43,22 +29,9 @@ extension SecureFieldRowView {
         return history.sorted { $0.replacedAt > $1.replacedAt }
     }
 
-    /// この行が履歴を持っているか（右クリックメニューの有効判定にも使う）
+    /// この行が履歴を持っているか（⋯ メニューに出すかの判定に使う）
     var hasValueHistory: Bool {
         return field.kind.retainsValueHistory && !field.history.isEmpty
-    }
-
-    /// 🕘 の出し入れ。スタックの中ほどに居るので `isHidden` は使わない
-    /// （幅が畳まれてコピー ⧉ が横へ動いてしまう）。透明にしつつ押せなくする
-    func updateHistoryButtonVisibility() {
-        let shows = Self.showsHistoryButton(kind: field.kind,
-                                            historyCount: field.history.count,
-                                            isHovered: isHovered,
-                                            hasFocus: hasEditingFocus)
-        // 展開中は畳む導線を残しておく必要があるので出したままにする
-        let visible = shows || isHistoryExpanded
-        historyButton.alphaValue = visible ? 1 : 0
-        historyButton.isEnabled = visible
     }
 
     // MARK: - Expansion
@@ -81,8 +54,6 @@ extension SecureFieldRowView {
             historyPanel = nil
         }
         applyHistoryHeightConstraints()
-        historyButton.image = NSImage(systemSymbolName: expanded ? "clock.fill" : "clock.arrow.circlepath",
-                                      accessibilityDescription: nil)
         onHistoryToggled?(self)
     }
 
@@ -118,13 +89,12 @@ extension SecureFieldRowView {
 
         // 値エリアの真下に、値の左端をそろえて差し込む
         NSLayoutConstraint.activate([
-            panel.topAnchor.constraint(equalTo: valueContainerForHistory.bottomAnchor,
-                                       constant: Layout.historyGap),
+            panel.topAnchor.constraint(equalTo: valueContainerForHistory.bottomAnchor),
             panel.leadingAnchor.constraint(equalTo: valueContainerForHistory.leadingAnchor),
-            panel.trailingAnchor.constraint(equalTo: trailingAnchor)
+            panel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Layout.trailingInset)
         ])
         historyPanel = panel
-        expandedBottomConstraint = panel.bottomAnchor.constraint(equalTo: bottomAnchor)
+        expandedBottomConstraint = panel.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -Layout.verticalInset)
     }
 
     // MARK: - Reveal discipline

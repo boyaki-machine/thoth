@@ -48,13 +48,13 @@ extension SecureInfoViewSpec {
             }
 
             it("TOTP の表示は桁区切りと残り秒数を含む") {
-                expect(Row.totpDisplayString(code: "123456", remainingSeconds: 18)) == "123 456 · 18s"
-                expect(Row.totpDisplayString(code: "12345678", remainingSeconds: 5)) == "1234 5678 · 5s"
+                expect(Row.totpDisplayString(code: "123456")) == "123 456"
+                expect(Row.totpDisplayString(code: "12345678")) == "1234 5678"
             }
 
             // 境界値: secret を解釈できない場合でも画面が壊れない
             it("コードを生成できない TOTP はプレースホルダーを表示する") {
-                expect(Row.totpDisplayString(code: nil, remainingSeconds: 0)) == "------"
+                expect(Row.totpDisplayString(code: nil)) == "------"
             }
 
             it("マスクを持つ行だけ表示切替が効く") {
@@ -111,12 +111,10 @@ extension SecureInfoViewSpec {
                 expect(note.noteTextView.textContainer?.widthTracksTextView) == true
             }
 
-            // メモの行にはマスク切替も表示切替も並ばない
-            it("メモの行にマスク関連のボタンを出さない") {
+            it("メモの行に表示切替を出さない") {
                 let field = SecureMenuItem.Field(label: "M", value: "line1\nline2", isPassword: true, kind: .note)
                 let row = SecureFieldRowView(field: field)
                 expect(row.noteTextView.string) == "line1\nline2"
-                expect(row.maskButton.superview is NSStackView) == false
                 expect(row.revealButton.superview is NSStackView) == false
                 // 切り替えようとしても何も起きない
                 row.toggleReveal()
@@ -267,7 +265,8 @@ extension SecureInfoViewSpec {
                 detail.show(item: sampleItems()[1])
                 detail.refreshTOTPRows()
                 let totpRow = detail.fieldRows.first { $0.field.isTOTP }
-                expect(totpRow?.valueField.stringValue).to(match(#"^\d{3} \d{3} · \d{1,2}s$"#))
+                expect(totpRow?.valueField.stringValue).to(match(#"^\d{3} \d{3}$"#))
+                expect(totpRow?.totpRemainingLabel.stringValue).to(match(#"\d"#))
                 // secret は画面に出ない
                 expect(totpRow?.valueField.stringValue).toNot(contain("JBSWY3DPEHPK3PXP"))
             }

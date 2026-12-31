@@ -37,6 +37,11 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
     var detailViewControllerForTesting: CPYSecureInfoDetailViewController { detailViewController }
 
     var keyMonitor: Any?
+    /// ⌘ を押している間、ボタンへ重ねるキーの札
+    private lazy var shortcutHints = ShortcutHintController { [weak self] in
+        guard let self = self else { return [] }
+        return self.listViewController.shortcutHints + self.detailViewController.shortcutHints
+    }
     private var fallbackCommitTimer: Timer?
     // 監視トークンは登録したセンターごとに分けて持つ。
     // まとめて持つと解除時にどのセンターへ返せばよいか分からなくなる
@@ -178,7 +183,7 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
     /// フィールドを削除する。
     ///
     /// **確認ダイアログは出さない。** 毎回出しても惰性で通してしまい、通したあとに
-    /// 取り返す手段が無い方が問題だった。代わりに 🗑 をホバー中だけ見せて誤爆を減らし、
+    /// 取り返す手段が無い方が問題だった。代わりに ⋯ メニューの中へ入れて誤爆を減らし、
     /// 消してしまっても ⌘Z で戻せるようにしてある（控えは直後の `commitIfNeeded()` が積む）。
     /// アイテムの削除は影響が大きく、消えたものが画面から見えなくなるため確認を残している
     private func removeField(_ field: SecureMenuItem.Field) {
@@ -194,7 +199,7 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
         moveField(fieldID: row.field.fieldID, toIndex: index + offset)
     }
 
-    /// フィールドを指定位置へ動かす（右クリックメニュー・ドラッグ&ドロップ・Ctrl+j / Ctrl+k）
+    /// フィールドを指定位置へ動かす（⋯ メニュー・ドラッグ&ドロップ・Ctrl+j / Ctrl+k）
     func moveField(fieldID: String, toIndex: Int) {
         guard editor.moveField(fieldID: fieldID, toIndex: toIndex) else { NSSound.beep(); return }
         detailViewController.show(item: editor.draft)
@@ -403,11 +408,14 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
         super.viewDidAppear()
         installKeyMonitor()
         installCommitObservers()
+        shortcutHints.onVisibilityChanged = { [weak self] in self?.detailViewController.updateGuide(showsKeys: $0) }
+        shortcutHints.attach(to: view.window)
         hasShownCommitFailure = false
     }
 
     override func viewWillDisappear() {
         super.viewWillDisappear()
+        shortcutHints.detach()
         if let keyMonitor = keyMonitor {
             NSEvent.removeMonitor(keyMonitor)
             self.keyMonitor = nil

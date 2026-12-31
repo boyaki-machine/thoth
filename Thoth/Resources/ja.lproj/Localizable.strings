@@ -53,7 +53,7 @@
 
 "Secure Menu Authentication Reason" = "セキュアメニューにアクセス";
 
-"Secure Info" = "セキュア情報確認";
+"Secure Info" = "セキュア情報";
 
 "Secure Info Authentication Reason" = "セキュア情報を表示";
 
@@ -83,7 +83,6 @@
 
 "Secure Info Remove Field" = "フィールドを削除";
 
-"Secure Info Toggle Mask" = "値のマスクを切り替え";
 
 "Secure Info External Change" = "他の画面で変更されました。";
 
@@ -155,7 +154,7 @@
 
 "Easy To Type Password" = "入力しやすいパスワード";
 
-"Value History" = "変更履歴";
+"Value History" = "変更履歴を見る";
 
 "Generate Password" = "パスワード生成";
 
@@ -294,3 +293,11 @@
 "Permission Guide Status Chosen Apps" = "✓ 設定できました。選んだアプリに貼り付けられます。";
 "Permission Guide Open Settings" = "システム設定を開く";
 "Permission Guide Later" = "あとで";
+"Secure Info Always Mask" = "いつも伏せ字にする";
+"Secure Info More Actions" = "その他の操作";
+"Secure Info Autosaved" = "自動で保存されます";
+"Secure Info Key Guide" = "J / K 移動　L 詳細へ";
+"Secure Info Reveal Note Format" = "%d 秒で伏せ字に戻ります";
+"Secure Info Value Placeholder" = "値を入力";
+"Secure Info Copied" = "コピーしました";
+"TOTP Remaining Format" = "残り %d 秒";
