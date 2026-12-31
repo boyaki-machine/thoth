@@ -80,6 +80,11 @@ final class SecureTransferPasswordPrompt: NSObject, NSTextFieldDelegate {
     /// 入力の問題点の文言（純粋関数）。問題が無ければ nil
     static func problemMessage(for purpose: Purpose, password: String, confirmation: String) -> String? {
         guard purpose.setsNewPassword else { return nil }
+        if case .attachments = purpose {
+            let minimum = SecureMenuService.minimumAttachmentPasswordLength
+            guard password.count >= minimum else { return L10n.secureItemsPasswordTooShortFormat(minimum) }
+            guard SecureMenuService.containsAllKinds(password) else { return L10n.secureAttachmentPasswordKinds }
+        }
         switch SecureItemsTransfer.passwordProblem(password, confirmation: confirmation) {
         case .tooShort: return L10n.secureItemsPasswordTooShortFormat(SecureItemsTransfer.minimumPasswordLength)
         case .mismatch: return L10n.secureItemsPasswordMismatch

@@ -153,11 +153,9 @@ final class SecureInfoEditor {
     /// - Returns: 追加したフィールド（読み取り専用・未選択の場合は nil）
     @discardableResult
     func addField(kind: SecureMenuItem.Field.Kind, label: String,
-                  value: String = "", isPassword: Bool = false,
-                  isHiddenInPicker: Bool = false) -> SecureMenuItem.Field? {
+                  value: String = "", isPassword: Bool = false) -> SecureMenuItem.Field? {
         guard !isReadOnly, var current = draft else { return nil }
-        let field = SecureMenuItem.Field(label: label, value: value, isPassword: isPassword, kind: kind,
-                                         isHiddenInPicker: isHiddenInPicker)
+        let field = SecureMenuItem.Field(label: label, value: value, isPassword: isPassword, kind: kind)
         current.fields.insert(field, at: current.regularFields.count)
         draft = current
         isDirty = true

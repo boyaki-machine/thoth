@@ -13,10 +13,13 @@ import UniformTypeIdentifiers
 final class SecureAttachmentRowView: NSView {
 
     private enum Layout {
-        static let height: CGFloat = 50
+        static let minimumHeight: CGFloat = 50
+        static let verticalPadding: CGFloat = 8
         static let sidePadding: CGFloat = 12
         static let iconSize: CGFloat = 30
         static let buttonSize: CGFloat = 22
+        /// 名前とメモの 1 行目を合わせた高さ。メモが伸びても、アイコンとボタンはここにそろえる
+        static let firstLinesHeight: CGFloat = 34
         static let spacing: CGFloat = 10
         static let dragThreshold: CGFloat = 4
     }
@@ -38,7 +41,7 @@ final class SecureAttachmentRowView: NSView {
 
     let iconView = PassthroughImageView()
     let nameField = NSTextField(string: "")
-    let noteField = NSTextField(string: "")
+    let noteField = GrowingTextField(string: "")
     let sizeLabel = NSTextField(labelWithString: "")
     let dateLabel = NSTextField(labelWithString: "")
     let downloadButton = NSButton()
@@ -150,12 +153,17 @@ final class SecureAttachmentRowView: NSView {
             field.drawsBackground = false
             field.isEditable = !isReadOnly
             field.isSelectable = true
-            field.lineBreakMode = .byTruncatingMiddle
-            field.cell?.isScrollable = true
             field.delegate = self
             field.setContentHuggingPriority(.init(1), for: .horizontal)
             field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         }
+        nameField.lineBreakMode = .byTruncatingMiddle
+        nameField.cell?.isScrollable = true
+        noteField.lineBreakMode = .byWordWrapping
+        noteField.cell?.wraps = true
+        noteField.cell?.isScrollable = false
+        noteField.setContentCompressionResistancePriority(.required, for: .vertical)
+        noteField.setContentHuggingPriority(.required, for: .vertical)
         for label in [sizeLabel, dateLabel] {
             label.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
             label.textColor = .secondaryLabelColor
@@ -175,6 +183,7 @@ final class SecureAttachmentRowView: NSView {
         details.setHuggingPriority(.required, for: .horizontal)
         let row = NSStackView(views: [iconView, texts, details, downloadButton, moreButton])
         row.spacing = Layout.spacing
+        row.alignment = .top
         row.setCustomSpacing(4, after: downloadButton)
         row.translatesAutoresizingMaskIntoConstraints = false
         separatorLine.boxType = .separator
@@ -182,14 +191,15 @@ final class SecureAttachmentRowView: NSView {
         addSubview(row)
         addSubview(separatorLine)
         NSLayoutConstraint.activate([
-            heightAnchor.constraint(equalToConstant: Layout.height),
+            heightAnchor.constraint(greaterThanOrEqualToConstant: Layout.minimumHeight),
             iconView.widthAnchor.constraint(equalToConstant: Layout.iconSize),
-            iconView.heightAnchor.constraint(equalToConstant: Layout.iconSize),
+            iconView.heightAnchor.constraint(equalToConstant: Layout.firstLinesHeight),
             nameField.widthAnchor.constraint(equalTo: texts.widthAnchor),
             noteField.widthAnchor.constraint(equalTo: texts.widthAnchor),
             row.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Layout.sidePadding),
             row.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Layout.sidePadding),
-            row.centerYAnchor.constraint(equalTo: centerYAnchor),
+            row.topAnchor.constraint(equalTo: topAnchor, constant: Layout.verticalPadding),
+            row.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -Layout.verticalPadding),
             separatorLine.leadingAnchor.constraint(equalTo: leadingAnchor),
             separatorLine.trailingAnchor.constraint(equalTo: trailingAnchor),
             separatorLine.bottomAnchor.constraint(equalTo: bottomAnchor)
@@ -205,7 +215,7 @@ final class SecureAttachmentRowView: NSView {
         button.isBordered = false
         button.contentTintColor = .secondaryLabelColor
         button.widthAnchor.constraint(equalToConstant: Layout.buttonSize).isActive = true
-        button.heightAnchor.constraint(equalToConstant: Layout.buttonSize).isActive = true
+        button.heightAnchor.constraint(equalToConstant: Layout.firstLinesHeight).isActive = true
     }
 
     // MARK: - Drag out
@@ -238,6 +248,13 @@ extension SecureAttachmentRowView: NSTextFieldDelegate {
     func controlTextDidChange(_ notification: Notification) {
         guard (notification.object as? NSTextField) === noteField else { return }
         onNoteEdited?(field, noteField.stringValue)
+    }
+
+    /// メモでは Return で改行する。書き終わりは Tab か、ほかの場所のクリック
+    func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
+        guard control === noteField, commandSelector == #selector(NSResponder.insertNewline(_:)) else { return false }
+        textView.insertNewlineIgnoringFieldEditor(nil)
+        return true
     }
 
     func controlTextDidEndEditing(_ notification: Notification) {

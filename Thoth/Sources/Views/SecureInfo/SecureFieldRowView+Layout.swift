@@ -38,7 +38,8 @@ extension SecureFieldRowView {
         valueContainerForHistory = valueContainer
         // 行の高さの基準。折りたたみ時は値エリアの下端が行の下端になる。
         // 展開すると無効化され、履歴パネルの下端が基準に変わる（+History.swift）
-        let bottomInset = field.kind.isMultiline ? Layout.verticalInset : 0
+        let topInset = field.kind.isMultiline ? Layout.verticalInset : 0
+        let bottomInset = field.kind.isMultiline ? NoteResizeHandle.height + 2 : 0
         collapsedBottomConstraint = valueContainer.bottomAnchor.constraint(equalTo: bottomAnchor,
                                                                            constant: -bottomInset)
 
@@ -47,7 +48,7 @@ extension SecureFieldRowView {
             labelField.widthAnchor.constraint(equalToConstant: Layout.labelWidth - (isMarkedHidden ? Layout.hiddenMarkWidth : 0)),
 
             valueContainer.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Layout.leadingInset + Layout.labelWidth + Layout.spacing),
-            valueContainer.topAnchor.constraint(equalTo: topAnchor, constant: bottomInset),
+            valueContainer.topAnchor.constraint(equalTo: topAnchor, constant: topInset),
             collapsedBottomConstraint!,
             valueContainer.trailingAnchor.constraint(equalTo: buttonStack.leadingAnchor, constant: -Layout.spacing),
 
@@ -145,7 +146,13 @@ extension SecureFieldRowView {
         noteScrollView.drawsBackground = false
         noteScrollView.translatesAutoresizingMaskIntoConstraints = false
         addSubview(noteScrollView)
-        noteScrollView.heightAnchor.constraint(equalToConstant: Layout.noteHeight).isActive = true
+        let handle = NoteResizeHandle(target: noteScrollView)
+        addSubview(handle)
+        NSLayoutConstraint.activate([
+            handle.topAnchor.constraint(equalTo: noteScrollView.bottomAnchor),
+            handle.leadingAnchor.constraint(equalTo: noteScrollView.leadingAnchor),
+            handle.trailingAnchor.constraint(equalTo: noteScrollView.trailingAnchor)
+        ])
         return noteScrollView
     }
 

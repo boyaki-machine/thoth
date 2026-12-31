@@ -42,7 +42,6 @@ final class SecureFieldRowView: NSView {
         static let buttonSpacing: CGFloat = 4
         /// 1 行の高さ。メモと、履歴を展開した行だけがこれより高くなる
         static let rowHeight: CGFloat     = 44
-        static let noteHeight: CGFloat    = 84
         /// 行の左端からラベルまで。並べ替えの掴み手 ≡ もこの中に収める
         static let leadingInset: CGFloat  = 18
         static let trailingInset: CGFloat = 8
@@ -142,7 +141,7 @@ final class SecureFieldRowView: NSView {
     let noteUndoManager = UndoManager()
 
     /// メモ用のスクロールビュー（組み立ては +Layout.swift）
-    let noteScrollView = NSScrollView()
+    private(set) lazy var noteScrollView = NoteScrollView(fieldID: field.fieldID)
 
     // MARK: - Init
 
@@ -241,6 +240,7 @@ final class SecureFieldRowView: NSView {
         let displayed = Self.displayedValue(for: field, isRevealed: isRevealed)
         if field.kind.isMultiline {
             noteTextView.string = displayed
+            noteScrollView.needsLayout = true
             noteTextView.isEditable = editable
             // 中身を入れ替えたあとに以前の打鍵を取り消すと、伏せ字に平文の断片が混ざる
             noteUndoManager.removeAllActions()
@@ -447,6 +447,7 @@ extension SecureFieldRowView: NSTextFieldDelegate, NSTextViewDelegate {
         guard (notification.object as? NSTextView) === noteTextView else { return }
         // 伏せ字を値として書き戻さない
         guard Self.isValueEditable(field: field, isRevealed: isRevealed, isReadOnly: isReadOnly) else { return }
+        noteScrollView.updateHeight()
         didEditValue(noteTextView.string)
     }
 

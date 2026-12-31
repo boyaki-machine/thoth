@@ -173,6 +173,7 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
         detailViewController.onGeneratePasswordRequested = { [weak self] in
             self?.presentPasswordGenerator()
         }
+        listViewController.onAddItemRequested = { [weak self] in self?.addItem() }
         listViewController.onDeleteItemRequested = { [weak self] in
             self?.confirmDeleteSelectedItem()
         }
@@ -188,8 +189,7 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
     private func addField(_ template: SecureInfoFieldTemplate) {
         guard editor.draft != nil else { NSSound.beep(); return }
         guard editor.addField(kind: template.kind, label: template.defaultLabel,
-                              isPassword: template.isPassword,
-                              isHiddenInPicker: template.isHiddenInPicker) != nil else { return }
+                              isPassword: template.isPassword) != nil else { return }
         detailViewController.show(item: editor.draft)
         commitIfNeeded()
     }

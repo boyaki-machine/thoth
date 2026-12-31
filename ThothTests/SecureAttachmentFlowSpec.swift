@@ -130,6 +130,31 @@ class SecureAttachmentFlowSpec: QuickSpec {
                 expect(try saved[0].attachment.map(harness.store.open)) == Data("plain content".utf8)
             }
 
+            it("メモは Return で改行でき、行数に合わせて欄が伸びる") {
+                attach("a.txt")
+                let row = section.rows[0]
+                let editor = NSTextView()
+                expect(row.control(row.noteField, textView: editor, doCommandBy: #selector(NSResponder.insertNewline(_:)))) == true
+                expect(editor.string) == "\n"
+                expect(row.control(row.nameField, textView: editor, doCommandBy: #selector(NSResponder.insertNewline(_:)))) == false
+                row.noteField.stringValue = "1"
+                let single = row.noteField.intrinsicContentSize.height
+                row.noteField.stringValue = "1\n2\n3"
+                expect(row.noteField.intrinsicContentSize.height) > single * 2
+                // 日本語の混ざった長いメモでも、最後の行まで描ける高さになる
+                row.noteField.frame.size.width = 200
+                row.noteField.stringValue = "原本は書庫の 2 段目にある。更新の期限が近づいたら担当者に連絡する。\nabc\n3 行目"
+                let needed = row.noteField.cell?.cellSize(forBounds: NSRect(x: 0, y: 0, width: 200, height: 10_000)).height ?? .infinity
+                expect(row.noteField.intrinsicContentSize.height) >= needed
+                row.onNoteEdited?(row.field, "1\n2\n3")
+                row.onEditingEnded?()
+                expect(saved[0].attachment?.note) == "1\n2\n3"
+            }
+
+            it("取り出す先は、ダウンロードフォルダから始まる") {
+                expect(CPYSecureInfoSplitViewController.downloadsFolder?.lastPathComponent) == "Downloads"
+            }
+
             it("取り出す先に同じ名前があれば、上書きせず番号を付ける") {
                 attach("a.txt")
                 let urls = CPYSecureInfoSplitViewController.destinations(for: saved + saved, in: harness.root).map(\.url.lastPathComponent)
@@ -244,18 +269,34 @@ class SecureAttachmentFlowSpec: QuickSpec {
 
             it("はじめは自動で作る。自分で決めるときは 2 回の入力がそろうまで進めない") {
                 let prompt = SecureTransferPasswordPrompt(purpose: .attachments(count: 2))
-                expect(prompt.chosenPassword.count) == 32
+                expect(prompt.chosenPassword.count) == 40
                 expect(prompt.alert.buttons.first?.isEnabled) == true
                 expect(prompt.passwordField.isEnabled) == false
 
                 prompt.manualButton.performClick(nil)
                 expect(prompt.isAutomatic) == false
                 expect(prompt.alert.buttons.first?.isEnabled) == false
-                prompt.passwordField.stringValue = "correct horse battery"
-                prompt.confirmationField.stringValue = "correct horse battery"
-                prompt.controlTextDidChange(Notification(name: NSControl.textDidChangeNotification))
+                func type(_ password: String, confirmation: String) {
+                    prompt.passwordField.stringValue = password
+                    prompt.confirmationField.stringValue = confirmation
+                    prompt.controlTextDidChange(Notification(name: NSControl.textDidChangeNotification))
+                }
+                type("Correct-Horse-Battery-1", confirmation: "Correct-Horse")
+                expect(prompt.alert.buttons.first?.isEnabled) == false
+                type("Correct-Horse-Battery-1", confirmation: "Correct-Horse-Battery-1")
                 expect(prompt.alert.buttons.first?.isEnabled) == true
-                expect(prompt.chosenPassword) == "correct horse battery"
+                expect(prompt.chosenPassword) == "Correct-Horse-Battery-1"
+            }
+
+            it("自分で決めるときは、20 文字以上で 4 種類の文字を求める") {
+                func problem(_ password: String) -> String? {
+                    return SecureTransferPasswordPrompt.problemMessage(for: .attachments(count: 0), password: password, confirmation: password)
+                }
+                expect(problem("Aa1!Aa1!Aa1!Aa1!Aa1")) == L10n.secureItemsPasswordTooShortFormat(20)
+                expect(problem("Aa1!Aa1!Aa1!Aa1!Aa1!")) == nil
+                for password in ["aa1!aa1!aa1!aa1!aa1!", "AA1!AA1!AA1!AA1!AA1!", "Aab!Aab!Aab!Aab!Aab!", "Aa1 Aa1 Aa1 Aa1 Aa1 "] {
+                    expect(problem(password)) == L10n.secureAttachmentPasswordKinds
+                }
             }
         }
     }

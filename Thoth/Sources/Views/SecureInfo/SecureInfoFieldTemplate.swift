@@ -15,17 +15,17 @@ enum SecureInfoFieldTemplate: String, CaseIterable {
     case text
     case password
     case url
-    case note
     case secretNote
-    /// 貼り付けずに見るだけの情報。セキュアメニューに出さない設定で追加する
+    case note
+    /// 貼り付けずに見るだけの情報。中身はメモと同じ種別で、複数行を書け、セキュアメニューに出ない
     case reference
 
     /// 追加されるフィールドの種別
     var kind: SecureMenuItem.Field.Kind {
         switch self {
-        case .text, .password, .reference: return .plain
+        case .text, .password: return .plain
         case .url:  return .url
-        case .note: return .note
+        case .note, .reference: return .note
         case .secretNote: return .secretNote
         }
     }
@@ -37,9 +37,6 @@ enum SecureInfoFieldTemplate: String, CaseIterable {
         case .text, .url, .note, .reference: return false
         }
     }
-
-    /// 追加直後からセキュアメニューに出さないか
-    var isHiddenInPicker: Bool { self == .reference }
 
     /// 追加されるフィールドの初期ラベル。
     /// 空ラベルのままだと「ラベルも値も空のフィールドは保存しない」規則で

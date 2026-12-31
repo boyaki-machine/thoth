@@ -64,6 +64,7 @@
 		AA0000DE00000000ABCDEF01 /* SecureFieldRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000DD00000000ABCDEF01 /* SecureFieldRowView.swift */; };
 		AA0000E000000000ABCDEF01 /* SecureInfoViewSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000DF00000000ABCDEF01 /* SecureInfoViewSpec.swift */; };
 		AA0000E200000000ABCDEF01 /* SecureInfoFieldTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000E100000000ABCDEF01 /* SecureInfoFieldTemplate.swift */; };
+		AA0922F000000000ABCDEF01 /* MultilineTextViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0922EF00000000ABCDEF01 /* MultilineTextViews.swift */; };
 		AA0918F000000000ABCDEF01 /* SecureInfoSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0918EF00000000ABCDEF01 /* SecureInfoSettingsViewController.swift */; };
 		AA0917F000000000ABCDEF01 /* SecureInfoToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0917EF00000000ABCDEF01 /* SecureInfoToolbar.swift */; };
 		AA0916F000000000ABCDEF01 /* SecureAttachmentSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0916EF00000000ABCDEF01 /* SecureAttachmentSectionView.swift */; };
@@ -344,6 +345,7 @@
 		AA0000DD00000000ABCDEF01 /* SecureFieldRowView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureFieldRowView.swift; sourceTree = "<group>"; };
 		AA0000DF00000000ABCDEF01 /* SecureInfoViewSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoViewSpec.swift; sourceTree = "<group>"; };
 		AA0000E100000000ABCDEF01 /* SecureInfoFieldTemplate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoFieldTemplate.swift; sourceTree = "<group>"; };
+		AA0922EF00000000ABCDEF01 /* MultilineTextViews.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MultilineTextViews.swift; sourceTree = "<group>"; };
 		AA0918EF00000000ABCDEF01 /* SecureInfoSettingsViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoSettingsViewController.swift; sourceTree = "<group>"; };
 		AA0917EF00000000ABCDEF01 /* SecureInfoToolbar.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoToolbar.swift; sourceTree = "<group>"; };
 		AA0916EF00000000ABCDEF01 /* SecureAttachmentSectionView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureAttachmentSectionView.swift; sourceTree = "<group>"; };
@@ -613,6 +615,7 @@
 				AA0000E700000000ABCDEF01 /* CPYSecureInfoSplitViewController+Keyboard.swift */,
 				AA0000E300000000ABCDEF01 /* SecureInfoKeyAction.swift */,
 				AA0000E100000000ABCDEF01 /* SecureInfoFieldTemplate.swift */,
+				AA0922EF00000000ABCDEF01 /* MultilineTextViews.swift */,
 				AA0918EF00000000ABCDEF01 /* SecureInfoSettingsViewController.swift */,
 				AA0917EF00000000ABCDEF01 /* SecureInfoToolbar.swift */,
 				AA0916EF00000000ABCDEF01 /* SecureAttachmentSectionView.swift */,
@@ -1344,6 +1347,7 @@
 				AA0000E800000000ABCDEF01 /* CPYSecureInfoSplitViewController+Keyboard.swift in Sources */,
 				AA0000E400000000ABCDEF01 /* SecureInfoKeyAction.swift in Sources */,
 				AA0000E200000000ABCDEF01 /* SecureInfoFieldTemplate.swift in Sources */,
+				AA0922F000000000ABCDEF01 /* MultilineTextViews.swift in Sources */,
 				AA0918F000000000ABCDEF01 /* SecureInfoSettingsViewController.swift in Sources */,
 				AA0917F000000000ABCDEF01 /* SecureInfoToolbar.swift in Sources */,
 				AA0916F000000000ABCDEF01 /* SecureAttachmentSectionView.swift in Sources */,

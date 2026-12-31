@@ -540,14 +540,16 @@ internal enum L10n {
   internal static let secureAttachmentNotSaved = L10n.tr("Localizable", "Secure Attachment Not Saved", fallback: "Could not be saved. Check that the item has not been changed or deleted, then attach the file again.")
   /// Add a memo
   internal static let secureAttachmentNotePlaceholder = L10n.tr("Localizable", "Secure Attachment Note Placeholder", fallback: "Add a memo")
-  /// Let Thoth create one (recommended)
-  internal static let secureAttachmentPasswordAutomatic = L10n.tr("Localizable", "Secure Attachment Password Automatic", fallback: "Let Thoth create one (recommended)")
+  /// Let Thoth create one (40 characters, recommended)
+  internal static let secureAttachmentPasswordAutomatic = L10n.tr("Localizable", "Secure Attachment Password Automatic", fallback: "Let Thoth create one (40 characters, recommended)")
   /// Change Password
   internal static let secureAttachmentPasswordChange = L10n.tr("Localizable", "Secure Attachment Password Change", fallback: "Change Password")
   /// Older copies, such as those in backups, keep the previous password.
   internal static let secureAttachmentPasswordChangeNote = L10n.tr("Localizable", "Secure Attachment Password Change Note", fallback: "Older copies, such as those in backups, keep the previous password.")
-  /// Choose my own
-  internal static let secureAttachmentPasswordManual = L10n.tr("Localizable", "Secure Attachment Password Manual", fallback: "Choose my own")
+  /// Use uppercase and lowercase letters, numbers and symbols.
+  internal static let secureAttachmentPasswordKinds = L10n.tr("Localizable", "Secure Attachment Password Kinds", fallback: "Use uppercase and lowercase letters, numbers and symbols.")
+  /// Choose my own (20 or more characters)
+  internal static let secureAttachmentPasswordManual = L10n.tr("Localizable", "Secure Attachment Password Manual", fallback: "Choose my own (20 or more characters)")
   /// Thoth creates the password automatically when you attach the first file. All attachments use the same password.
   internal static let secureAttachmentPasswordNone = L10n.tr("Localizable", "Secure Attachment Password None", fallback: "Thoth creates the password automatically when you attach the first file. All attachments use the same password.")
   /// All attachments use the same password. Thoth remembers it, so you normally do not need to enter it. If you also keep a copy outside Thoth, you can open the attachments even if the keychain is lost.
@@ -686,6 +688,8 @@ internal enum L10n {
   internal static let secureInfoReload = L10n.tr("Localizable", "Secure Info Reload", fallback: "Reload")
   /// Remove Field
   internal static let secureInfoRemoveField = L10n.tr("Localizable", "Secure Info Remove Field", fallback: "Remove Field")
+  /// Drag to change the height (double-click to reset)
+  internal static let secureInfoResizeNote = L10n.tr("Localizable", "Secure Info Resize Note", fallback: "Drag to change the height (double-click to reset)")
   /// Hidden again in %d seconds
   internal static func secureInfoRevealNoteFormat(_ p1: Int) -> String {
     return L10n.tr("Localizable", "Secure Info Reveal Note Format", p1, fallback: "Hidden again in %d seconds")
@@ -698,12 +702,10 @@ internal enum L10n {
   internal static let secureInfoSettings = L10n.tr("Localizable", "Secure Info Settings", fallback: "Secure Info Settings")
   /// Enter a title before saving. Your edits are kept.
   internal static let secureInfoTitleRequired = L10n.tr("Localizable", "Secure Info Title Required", fallback: "Enter a title before saving. Your edits are kept.")
-  /// Item
-  internal static let secureInfoToolbarAddItem = L10n.tr("Localizable", "Secure Info Toolbar Add Item", fallback: "Item")
-  /// Settings
-  internal static let secureInfoToolbarSettings = L10n.tr("Localizable", "Secure Info Toolbar Settings", fallback: "Settings")
-  /// Import / Export
-  internal static let secureInfoToolbarTransfer = L10n.tr("Localizable", "Secure Info Toolbar Transfer", fallback: "Import / Export")
+  /// Menu
+  internal static let secureInfoToolbarMenu = L10n.tr("Localizable", "Secure Info Toolbar Menu", fallback: "Menu")
+  /// Settings...
+  internal static let secureInfoToolbarSettings = L10n.tr("Localizable", "Secure Info Toolbar Settings", fallback: "Settings...")
   /// Undo %@
   internal static func secureInfoUndoFormat(_ p1: Any) -> String {
     return L10n.tr("Localizable", "Secure Info Undo Format", String(describing: p1), fallback: "Undo %@")

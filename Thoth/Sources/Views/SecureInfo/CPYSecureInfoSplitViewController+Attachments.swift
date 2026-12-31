@@ -163,9 +163,15 @@ extension CPYSecureInfoSplitViewController {
 
     // MARK: - Download
 
+    /// 取り出す先の初期値。指定しないと、前に開いた場所（設定で選んだ保存先など）になる
+    static var downloadsFolder: URL? {
+        return FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
+    }
+
     private func presentDownload(of field: SecureMenuItem.Field) {
         guard let attachment = field.attachment, let window = view.window else { return }
         let panel = NSSavePanel()
+        panel.directoryURL = Self.downloadsFolder
         panel.nameFieldStringValue = SecureAttachmentStore.safeName(field.label)
         panel.message = L10n.secureAttachmentsPlaintextNote
         panel.beginSheetModal(for: window) { [weak self] response in
@@ -180,6 +186,7 @@ extension CPYSecureInfoSplitViewController {
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
+        panel.directoryURL = Self.downloadsFolder
         panel.message = L10n.secureAttachmentsPlaintextNote
         panel.prompt = L10n.secureAttachmentSaveHere
         panel.beginSheetModal(for: window) { [weak self] response in

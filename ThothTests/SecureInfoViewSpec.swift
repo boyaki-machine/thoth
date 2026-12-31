@@ -14,6 +14,7 @@ class SecureInfoViewSpec: QuickSpec {
     override class func spec() {
         viewIntegrationSpecs()
         fieldRowSpecs()
+        noteHeightSpecs()
         editabilitySpecs()
         openableURLSpecs()
         detailRowBuildingSpecs()

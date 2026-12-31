@@ -33,7 +33,7 @@ extension CPYSecureInfoDetailViewController {
             menuItem.target = self
             menuItem.representedObject = template.rawValue
             // 選択パネルに出すものと、見るだけのものを線で分ける
-            if template.isHiddenInPicker { menu.addItem(NSMenuItem.separator()) }
+            if template == .note { menu.addItem(NSMenuItem.separator()) }
             menu.addItem(menuItem)
         }
         // TOTP は値を打ち込むのではなく取り込み画面を開くので、線で分ける

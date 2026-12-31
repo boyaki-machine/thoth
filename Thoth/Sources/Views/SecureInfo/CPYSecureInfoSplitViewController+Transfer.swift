@@ -20,7 +20,6 @@ extension CPYSecureInfoSplitViewController {
 
     /// 上部のボタンを、それぞれの処理につなぐ
     func connectToolbar() {
-        toolbar.onAddItem = { [weak self] in self?.addItem() }
         toolbar.onUndo = { [weak self] in self?.performUndo() }
         toolbar.onRedo = { [weak self] in self?.performRedo() }
         toolbar.onImport = { [weak self] in self?.presentImport() }

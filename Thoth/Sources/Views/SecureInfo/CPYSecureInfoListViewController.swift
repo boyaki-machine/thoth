@@ -16,6 +16,8 @@ final class CPYSecureInfoListViewController: NSViewController {
 
     /// 選択が変わったときに呼ばれる（絞り込みで選択が隠れた場合は nil）
     var onSelectionChange: ((SecureMenuItem?) -> Void)?
+    /// アイテムの新規追加が要求された
+    var onAddItemRequested: (() -> Void)?
     /// 選択中アイテムの削除が要求された
     var onDeleteItemRequested: (() -> Void)?
     /// ドラッグ&ドロップで並べ替えが要求された（移動先は保存順に対する添字）
@@ -24,6 +26,7 @@ final class CPYSecureInfoListViewController: NSViewController {
     private let editor: SecureInfoEditor
     let searchField = NSSearchField()
     let tableView   = NSTableView()
+    let addButton    = NSButton()
     let removeButton = NSButton()
     private let scrollView = NSScrollView()
 
@@ -74,7 +77,7 @@ final class CPYSecureInfoListViewController: NSViewController {
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(scrollView)
 
-        setupRemoveButton()
+        setupItemButtons()
 
         NSLayoutConstraint.activate([
             searchField.topAnchor.constraint(equalTo: view.topAnchor, constant: Layout.padding),
@@ -85,39 +88,53 @@ final class CPYSecureInfoListViewController: NSViewController {
             scrollView.topAnchor.constraint(equalTo: searchField.bottomAnchor, constant: Layout.padding),
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: removeButton.topAnchor, constant: -4),
+            scrollView.bottomAnchor.constraint(equalTo: addButton.topAnchor, constant: -4),
 
-            removeButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: Layout.padding),
-            removeButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -Layout.padding),
+            addButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: Layout.padding),
+            addButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -Layout.padding),
+            addButton.widthAnchor.constraint(equalToConstant: Layout.buttonSize),
+            addButton.heightAnchor.constraint(equalToConstant: Layout.buttonSize),
+            removeButton.leadingAnchor.constraint(equalTo: addButton.trailingAnchor, constant: 8),
+            removeButton.centerYAnchor.constraint(equalTo: addButton.centerYAnchor),
             removeButton.widthAnchor.constraint(equalToConstant: Layout.buttonSize),
             removeButton.heightAnchor.constraint(equalToConstant: Layout.buttonSize)
         ])
     }
 
-    /// 削除ボタンを組み立てる。追加は、ほかの操作と一緒に上部に並べる（`SecureInfoToolbar`）
-    private func setupRemoveButton() {
-        removeButton.image = NSImage(systemSymbolName: "trash", accessibilityDescription: L10n.deleteSecureItem)
-        removeButton.toolTip = ShortcutHint.toolTip(L10n.deleteSecureItem, "⌘⌫")
-        removeButton.target = self
-        removeButton.action = #selector(removeItemTapped)
-        removeButton.bezelStyle = .smallSquare
-        removeButton.isBordered = false
-        removeButton.contentTintColor = .secondaryLabelColor
-        removeButton.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(removeButton)
+    /// アイテムの追加・削除ボタンを組み立てる
+    private func setupItemButtons() {
+        for (button, symbol, title, key, action) in [
+            (addButton, "plus", L10n.addSecureItem, "⌘N", #selector(addItemTapped)),
+            (removeButton, "minus", L10n.deleteSecureItem, "⌘⌫", #selector(removeItemTapped))
+        ] {
+            button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)
+            button.toolTip = ShortcutHint.toolTip(title, key)
+            button.target = self
+            button.action = action
+            button.bezelStyle = .smallSquare
+            button.isBordered = false
+            button.contentTintColor = .secondaryLabelColor
+            button.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(button)
+        }
     }
 
     /// ⌘ を押している間に出す札
     var shortcutHints: [ShortcutHint] {
-        return [ShortcutHint(searchField, "⌘F"), ShortcutHint(removeButton, "⌘⌫")]
+        return [ShortcutHint(searchField, "⌘F"), ShortcutHint(addButton, "⌘N"), ShortcutHint(removeButton, "⌘⌫")]
+    }
+
+    @objc private func addItemTapped() {
+        onAddItemRequested?()
     }
 
     @objc private func removeItemTapped() {
         onDeleteItemRequested?()
     }
 
-    /// 削除ボタンの有効状態を更新する
+    /// 追加・削除ボタンの有効状態を更新する
     func updateButtonStates(isReadOnly: Bool) {
+        addButton.isEnabled = !isReadOnly
         removeButton.isEnabled = !isReadOnly && editor.selectedItem != nil
     }
 

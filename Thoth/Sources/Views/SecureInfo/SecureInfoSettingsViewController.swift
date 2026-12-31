@@ -136,7 +136,7 @@ final class SecureInfoSettingsViewController: PreferencePaneViewController {
         passwordField.isSelectable = false
         passwordField.font = .monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
         passwordField.lineBreakMode = .byTruncatingMiddle
-        passwordField.widthAnchor.constraint(lessThanOrEqualToConstant: 260).isActive = true
+        passwordField.widthAnchor.constraint(lessThanOrEqualToConstant: 300).isActive = true
     }
 
     /// 設定が変わった後に、画面を組み立て直す

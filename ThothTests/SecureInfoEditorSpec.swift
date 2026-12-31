@@ -239,11 +239,10 @@ class SecureInfoEditorSpec: QuickSpec {
                 }
             }
 
-            it("参照用テキストだけが、はじめからセキュアメニューに出ない") {
-                expect(SecureInfoFieldTemplate.allCases.filter(\.isHiddenInPicker)) == [.reference]
-                let editor = makeEditor()
-                editor.beginEditing(itemID: "github")
-                expect(editor.addField(kind: .plain, label: "x", isHiddenInPicker: true)?.isHiddenInPicker) == true
+            it("参照用テキストは、複数行を書けて、セキュアメニューに出ない") {
+                expect(SecureInfoFieldTemplate.reference.kind.isMultiline) == true
+                expect(SecureInfoFieldTemplate.reference.kind.isVisibleInPicker) == false
+                expect(SecureInfoFieldTemplate.reference.isPassword) == false
             }
 
             // TOTP は取り込みが必要なので雛形には含めない

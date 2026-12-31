@@ -10,7 +10,7 @@ For a user-facing overview see [../README.md](../README.md); for environment and
 
 ## 1. Export / Import File Schema
 
-Export in the Secure Info window (**Import / Export** at the top) writes the **user-configured sensitive information** (`SecureUserData`) as JSON. Import reads this file. Information the app generates automatically (encryption keys, etc.) is not included in the Export (see [4. Classification of Information](#4-classification-of-information-user-configured--app-generated)).
+Export in the Secure Info window (☰ menu) writes the **user-configured sensitive information** (`SecureUserData`) as JSON. Import reads this file. Information the app generates automatically (encryption keys, etc.) is not included in the Export (see [4. Classification of Information](#4-classification-of-information-user-configured--app-generated)).
 
 **The JSON is never written as is; the file is encrypted with the container in [2-1](#2-1-file-encryption-container-current-version-2)** (extension `.json.enc`, flag "file"). The user sets the password on each export (12 characters or more). Because v1.6.6 and earlier exported plaintext JSON, Import checks the leading magic and accepts plaintext JSON as well.
 
@@ -448,7 +448,7 @@ The pasteboard carries only the `fieldID` or the row number — **never a value*
 
 **Import / export**
 
-The logic lives in `SecureItemsTransfer` (UI-independent) and is reached from **Import / Export** at the top of the window.
+The logic lives in `SecureItemsTransfer` (UI-independent) and is reached from the ☰ menu at the top of the window.
 
 **Neither runs when the Keychain cannot be read (`isKeychainAccessDenied`).** Import would merely be rejected by `saveAllItems`, but export would write a JSON file with zero items — inviting the user to overwrite an existing backup with an empty one.
 
@@ -490,6 +490,7 @@ Secure info lives in a single Keychain entry, which cannot hold large files. The
 - **Files that are no longer used go to the Trash when the window closes.** Only files that were in use while the window was open are considered. Nothing is cleaned up when the saved contents cannot be read.
 - **Files are saved one at a time in the background, separately from what is being typed.** The field is added to the saved item, so half-typed values are not committed (`SecureInfoEditor.applySaved`).
 - **Changing the location copies and verifies the files, switches, and only then deletes the originals.** If the chosen folder cannot be found, an empty one is not created in its place, because it would conflict once the disk is connected again.
+- **The automatic password has 40 characters mixing four kinds.** Chosen from 90 characters, it has about 260 bits, so it is not weaker than the AES-256 key of the file.
 - **The password is also kept with the information of each file.** Files left over from an interrupted change, or created on another Mac, can still be opened. With Secure Enclave protection on, this copy is encrypted a second time (the memo is left searchable).
 - **An index (`index.json.enc`) is kept in the folder.** File names are UUIDs, so this shows which file is which with only the password, even without Thoth. Thoth itself never reads it.
 - **The settings are not in Preferences**, because Preferences opens without authentication. A revealed password is masked again after 30 seconds, and copying it leaves nothing in the history.

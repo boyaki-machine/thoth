@@ -81,10 +81,13 @@ class SecureAttachmentSpec: QuickSpec {
                 expect(SecureUserData().currentAttachmentPassword) == nil
             }
 
-            it("自動で作るものは、毎回違う 32 文字になる") {
+            it("自動で作るものは、4 種類の文字をすべて含む 40 文字で、毎回違う") {
                 let passwords = (0..<20).map { _ in SecureMenuService.makeAttachmentPassword() }
                 expect(Set(passwords).count) == 20
-                expect(passwords.allSatisfy { $0.count == 32 }) == true
+                expect(passwords.allSatisfy { $0.count == 40 && SecureMenuService.containsAllKinds($0) }) == true
+                let characters = Set(SecureMenuService.attachmentPasswordCharacters.joined())
+                expect(characters.count) == 90
+                expect(passwords.allSatisfy { $0.allSatisfy(characters.contains) }) == true
             }
 
             it("1 度作ったら同じものを使い続け、アイテムの保存でも消えない") {

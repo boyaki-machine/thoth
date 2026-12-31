@@ -61,26 +61,25 @@ class SecureInfoActionMenuSpec: QuickSpec {
                 expect(toolbar.undoButton.toolTip).to(contain(L10n.secureInfoActionDelete))
             }
 
-            it("読み込みと書き出しがメニューに並ぶ") {
-                let titles = SecureInfoToolbar().transferButton.menu?.items.dropFirst().map(\.title)
-                expect(titles) == [L10n.importSecureItems, L10n.exportSecureItems]
+            it("☰ メニューに、設定・読み込み・書き出しが並ぶ") {
+                let titles = SecureInfoToolbar().menuButton.menu?.items.dropFirst().map { $0.isSeparatorItem ? "-" : $0.title }
+                expect(titles) == [L10n.secureInfoToolbarSettings, "-", L10n.importSecureItems, L10n.exportSecureItems]
             }
 
             it("それぞれの操作を通知する") {
                 let toolbar = SecureInfoToolbar()
                 var fired: [String] = []
-                toolbar.onAddItem = { fired.append("add") }
                 toolbar.onUndo = { fired.append("undo") }
                 toolbar.onRedo = { fired.append("redo") }
                 toolbar.onSettings = { fired.append("settings") }
                 toolbar.onImport = { fired.append("import") }
                 toolbar.onExport = { fired.append("export") }
                 toolbar.update(undo: .edit, redo: .edit, isReadOnly: false)
-                [toolbar.addButton, toolbar.undoButton, toolbar.redoButton, toolbar.settingsButton].forEach { $0.performClick(nil) }
-                for item in toolbar.transferButton.menu?.items.dropFirst() ?? [] {
+                [toolbar.undoButton, toolbar.redoButton].forEach { $0.performClick(nil) }
+                for item in toolbar.menuButton.menu?.items.dropFirst() ?? [] where !item.isSeparatorItem {
                     _ = item.target?.perform(item.action, with: item)
                 }
-                expect(fired) == ["add", "undo", "redo", "settings", "import", "export"]
+                expect(fired) == ["undo", "redo", "settings", "import", "export"]
             }
 
             it("すべての操作がツールバーに並ぶ") {
@@ -89,7 +88,7 @@ class SecureInfoActionMenuSpec: QuickSpec {
                 let views = toolbar.toolbarDefaultItemIdentifiers(bar).compactMap {
                     toolbar.toolbar(bar, itemForItemIdentifier: $0, willBeInsertedIntoToolbar: true)?.view
                 }
-                expect(views) == [toolbar.addButton, toolbar.undoButton, toolbar.redoButton, toolbar.transferButton, toolbar.settingsButton]
+                expect(views) == [toolbar.undoButton, toolbar.redoButton, toolbar.menuButton]
             }
         }
     }
@@ -101,10 +100,19 @@ class SecureInfoActionMenuSpec: QuickSpec {
     private static func readOnlySpecs() {
         describe("読み取り専用のとき") {
 
-            it("追加・入出力・設定を無効にする") {
+            it("追加・削除と ☰ メニューを無効にする") {
                 let toolbar = SecureInfoToolbar()
                 toolbar.update(undo: nil, redo: nil, isReadOnly: true)
-                expect([toolbar.addButton, toolbar.transferButton, toolbar.settingsButton].map(\.isEnabled)) == [false, false, false]
+                expect(toolbar.menuButton.isEnabled) == false
+                let editor = SecureInfoEditor()
+                editor.setItems([SecureMenuItem(title: "A")])
+                let list = CPYSecureInfoListViewController(editor: editor)
+                _ = list.view
+                list.reload()
+                expect([list.addButton.isEnabled, list.removeButton.isEnabled]) == [true, true]
+                editor.isReadOnly = true
+                list.reload()
+                expect([list.addButton.isEnabled, list.removeButton.isEnabled]) == [false, false]
             }
 
             it("Split VC 側でも入出力を受け付けない") {
@@ -132,7 +140,7 @@ class SecureInfoActionMenuSpec: QuickSpec {
             it("追加メニューに、すべての種別とワンタイムパスワードが並ぶ") {
                 let titles = makeDetail().addFieldButton.menu?.items.map { $0.isSeparatorItem ? "-" : $0.title }
                 expect(titles) == [L10n.secureInfoAddField]
-                    + SecureInfoFieldTemplate.allCases.flatMap { $0 == .reference ? ["-", $0.menuTitle] : [$0.menuTitle] } + ["-", L10n.addTOTP]
+                    + SecureInfoFieldTemplate.allCases.flatMap { $0 == .note ? ["-", $0.menuTitle] : [$0.menuTitle] } + ["-", L10n.addTOTP]
             }
 
             it("ワンタイムパスワードの項目で取り込みを要求する") {
