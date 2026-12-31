@@ -372,17 +372,7 @@ extension MenuManager {
         labelItem.isEnabled = false
         folderMenu.addItem(labelItem)
         // Snippets
-        var index = firstIndexOfMenuItems()
-        let defaults = AppEnvironment.current.defaults
-        let isMarkWithNumber = defaults.bool(forKey: Constants.UserDefaults.menuItemsAreMarkedWithNumbers)
-        let isShowIcon = defaults.bool(forKey: Constants.UserDefaults.showIconInTheMenu)
-        folder.snippets
-            .filter { $0.enable }
-            .forEach { snippet in
-                let subMenuItem = makeSnippetMenuItem(snippet, listNumber: index, isMarkWithNumber: isMarkWithNumber, isShowIcon: isShowIcon)
-                folderMenu.addItem(subMenuItem)
-                index += 1
-            }
+        addSnippets(of: folder, to: folderMenu)
         folderMenu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
         menuTrackingDidEnd()
     }

@@ -758,6 +758,8 @@ internal enum L10n {
   internal static let snippetEditorTitle = L10n.tr("Localizable", "Snippet Editor Title", fallback: "Snippets")
   /// Export...
   internal static let snippetExport = L10n.tr("Localizable", "Snippet Export", fallback: "Export...")
+  /// The snippets were exported. Some control characters that the file format cannot hold were left out.
+  internal static let snippetExportRemovedCharacters = L10n.tr("Localizable", "Snippet Export Removed Characters", fallback: "The snippets were exported. Some control characters that the file format cannot hold were left out.")
   /// Shortcut for this folder
   internal static let snippetFolderShortcut = L10n.tr("Localizable", "Snippet Folder Shortcut", fallback: "Shortcut for this folder")
   /// Opens only this folder's snippets, from any app

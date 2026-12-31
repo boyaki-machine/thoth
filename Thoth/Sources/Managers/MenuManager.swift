@@ -184,7 +184,7 @@ extension MenuManager {
         // メイン・履歴・セキュアは NSMenu ではなくパネルで表示するので、構築するものは無い
         guard type == .snippet else { return }
         snippetMenu.removeAllItems()
-        addSnippetItems(snippetMenu, separateMenu: false)
+        addSnippetItems(snippetMenu)
     }
 
     func menuItemTitle(_ title: String, listNumber: NSInteger, isMarkWithNumber: Bool) -> String {

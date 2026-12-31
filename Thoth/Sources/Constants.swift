@@ -70,11 +70,6 @@ struct Constants {
     }
 
     struct Common {
-        static let index = "index"
-        static let title = "title"
-        static let snippets = "snippets"
-        static let content = "content"
-        static let selector = "selector"
         static let draggedDataType = "public.data"
     }
 
@@ -95,7 +90,6 @@ struct Constants {
         /// 添付ファイルの保存先（既定の場所なら値を持たない）
         static let secureAttachmentFolder = "kThothSecureAttachmentFolder"
         static let hotKeys = "kCPYPrefHotKeysKey"
-        static let menuIconSize = "kCPYPrefMenuIconSizeKey"
         static let maxHistorySize = "kCPYPrefMaxHistorySizeKey"
         static let storeTypes = "kCPYPrefStoreTypesKey"
         static let inputPasteCommand = "kCPYPrefInputPasteCommandKey"
@@ -141,7 +135,6 @@ struct Constants {
     }
 
     struct Xml {
-        static let type = "type"
         static let rootElement = "folders"
         static let folderElement = "folder"
         static let snippetElement = "snippet"
