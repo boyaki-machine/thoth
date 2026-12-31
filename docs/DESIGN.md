@@ -460,9 +460,9 @@ Each window decides keys in a pure-function enum (`CryptoKeyAction`, `SnippetEdi
 
 **Fields that take only half-width characters**
 
-Number, URL and TOTP URI fields, and the revealed fingerprint password, are limited to Roman input while focused (`NSTextField.limitToRomanInput()`, which sets AppKit's `allowedInputSourceLocales`). This is how `NSSecureTextField` already behaves; the previous input source comes back when focus leaves.
+Number, URL, password (masked values in Secure Info and the revealed fingerprint password) and TOTP URI fields are limited to Roman input while focused (`NSTextField.limitToRomanInput()`, which sets AppKit's `allowedInputSourceLocales`). This is how `NSSecureTextField` already behaves; the previous input source comes back when focus leaves.
 
-Japanese cannot be typed in a limited field, so fields that may hold Japanese are left alone. Masked values in Secure Info are not limited, since they may be Japanese text such as the answer to a security question.
+Japanese cannot be typed in a limited field, so fields that may hold Japanese are left alone. To keep a Japanese value masked in Secure Info (such as the answer to a security question), turn off **Always Hide the Value** while typing it, or paste it.
 
 **Windows that can show a password in plaintext**
 

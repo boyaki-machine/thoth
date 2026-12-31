@@ -210,6 +210,11 @@ final class SecureFieldRowView: NSView {
         return !isReadOnly
     }
 
+    /// 値の欄を英字入力に限るか（純粋関数）。URL と、伏せ字にする値（パスワード）が対象
+    static func takesRomanInputOnly(_ field: SecureMenuItem.Field) -> Bool {
+        return field.kind == .url || (field.kind.allowsPasswordToggle && field.isPassword)
+    }
+
     private func updateValueDisplay() {
         let displayed = Self.displayedValue(for: field, isRevealed: isRevealed)
         let editable = Self.isValueEditable(field: field, isRevealed: isRevealed, isReadOnly: isReadOnly)
@@ -219,7 +224,7 @@ final class SecureFieldRowView: NSView {
         } else {
             valueField.stringValue = displayed
             valueField.isEditable = editable
-            valueField.limitToRomanInput(field.kind == .url)
+            valueField.limitToRomanInput(Self.takesRomanInputOnly(field))
             valueField.font = Self.valueFont(for: field, isRevealed: isRevealed)
             revealNoteLabel.isHidden = !isRevealed
         }

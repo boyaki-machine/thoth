@@ -233,13 +233,15 @@ class PasswordTransferSpec: QuickSpec {
                 }
             }
 
-            it("セキュア情報の値 → URL だけを制限し、テキストでは日本語も打てる") {
-                func locales(_ kind: SecureMenuItem.Field.Kind) -> [String]? {
-                    let row = SecureFieldRowView(field: .init(label: "a", value: "b", kind: kind))
+            it("セキュア情報の値 → URL とパスワードを制限し、テキストとメモでは日本語も打てる") {
+                func locales(_ kind: SecureMenuItem.Field.Kind, isPassword: Bool = false) -> [String]? {
+                    let row = SecureFieldRowView(field: .init(label: "a", value: "b", isPassword: isPassword, kind: kind))
                     return (row.valueField.cell as? NSTextFieldCell)?.allowedInputSourceLocales
                 }
                 expect(locales(.url)) == roman
+                expect(locales(.plain, isPassword: true)) == roman
                 expect(locales(.plain)) == nil
+                expect(SecureFieldRowView.takesRomanInputOnly(.init(label: "a", value: "b", isPassword: true, kind: .note))) == false
             }
         }
     }
