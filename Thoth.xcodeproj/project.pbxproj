@@ -42,6 +42,10 @@
 		AA00004D00000000ABCDEF01 /* PasswordGenerateServiceSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00003D00000000ABCDEF01 /* PasswordGenerateServiceSpec.swift */; };
 		AA0000B100000000ABCDEF01 /* CryptoService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000A100000000ABCDEF01 /* CryptoService.swift */; };
 		AA0000B200000000ABCDEF01 /* CPYCryptoWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000A200000000ABCDEF01 /* CPYCryptoWindowController.swift */; };
+		AA00A02900000000ABCDEF01 /* CPYCryptoWindowController+Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A02800000000ABCDEF01 /* CPYCryptoWindowController+Layout.swift */; };
+		AA00A02700000000ABCDEF01 /* FileDropView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A02600000000ABCDEF01 /* FileDropView.swift */; };
+		AA00A02500000000ABCDEF01 /* CryptoForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A02400000000ABCDEF01 /* CryptoForm.swift */; };
+		AA00A02300000000ABCDEF01 /* DialogParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A02200000000ABCDEF01 /* DialogParts.swift */; };
 		AA0000B300000000ABCDEF01 /* CryptoServiceSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000A300000000ABCDEF01 /* CryptoServiceSpec.swift */; };
 		AA0000B400000000ABCDEF01 /* CPYCryptoPasswordManagerWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000A400000000ABCDEF01 /* CPYCryptoPasswordManagerWindowController.swift */; };
 		AA0000C400000000ABCDEF01 /* PasteServiceTOTPSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000C300000000ABCDEF01 /* PasteServiceTOTPSpec.swift */; };
@@ -99,6 +103,7 @@
 		AA00690200000000ABCDEF01 /* SecureMenuItemFieldSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00690100000000ABCDEF01 /* SecureMenuItemFieldSpec.swift */; };
 		AA00680200000000ABCDEF01 /* PreferencesLayoutSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00680100000000ABCDEF01 /* PreferencesLayoutSpec.swift */; };
 		AA00A02100000000ABCDEF01 /* SnippetEditorSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A02000000000ABCDEF01 /* SnippetEditorSpec.swift */; };
+		AA00A02B00000000ABCDEF01 /* CryptoWindowSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A02A00000000ABCDEF01 /* CryptoWindowSpec.swift */; };
 		AA00670200000000ABCDEF01 /* DebugLogSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00670100000000ABCDEF01 /* DebugLogSpec.swift */; };
 		AA00650200000000ABCDEF01 /* ScreenshotWatcherSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00650100000000ABCDEF01 /* ScreenshotWatcherSpec.swift */; };
 		AA00630200000000ABCDEF01 /* ConcealedPasteRestoreSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00630100000000ABCDEF01 /* ConcealedPasteRestoreSpec.swift */; };
@@ -279,6 +284,10 @@
 		AA00003D00000000ABCDEF01 /* PasswordGenerateServiceSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PasswordGenerateServiceSpec.swift; sourceTree = "<group>"; };
 		AA0000A100000000ABCDEF01 /* CryptoService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CryptoService.swift; sourceTree = "<group>"; };
 		AA0000A200000000ABCDEF01 /* CPYCryptoWindowController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYCryptoWindowController.swift; sourceTree = "<group>"; };
+		AA00A02800000000ABCDEF01 /* CPYCryptoWindowController+Layout.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CPYCryptoWindowController+Layout.swift"; sourceTree = "<group>"; };
+		AA00A02600000000ABCDEF01 /* FileDropView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FileDropView.swift; sourceTree = "<group>"; };
+		AA00A02400000000ABCDEF01 /* CryptoForm.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CryptoForm.swift; sourceTree = "<group>"; };
+		AA00A02200000000ABCDEF01 /* DialogParts.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DialogParts.swift; sourceTree = "<group>"; };
 		AA0000A300000000ABCDEF01 /* CryptoServiceSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CryptoServiceSpec.swift; sourceTree = "<group>"; };
 		AA0000A400000000ABCDEF01 /* CPYCryptoPasswordManagerWindowController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYCryptoPasswordManagerWindowController.swift; sourceTree = "<group>"; };
 		AA0000C300000000ABCDEF01 /* PasteServiceTOTPSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PasteServiceTOTPSpec.swift; sourceTree = "<group>"; };
@@ -336,6 +345,7 @@
 		AA00690100000000ABCDEF01 /* SecureMenuItemFieldSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecureMenuItemFieldSpec.swift; sourceTree = "<group>"; };
 		AA00680100000000ABCDEF01 /* PreferencesLayoutSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesLayoutSpec.swift; sourceTree = "<group>"; };
 		AA00A02000000000ABCDEF01 /* SnippetEditorSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SnippetEditorSpec.swift; sourceTree = "<group>"; };
+		AA00A02A00000000ABCDEF01 /* CryptoWindowSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CryptoWindowSpec.swift; sourceTree = "<group>"; };
 		AA00670100000000ABCDEF01 /* DebugLogSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugLogSpec.swift; sourceTree = "<group>"; };
 		AA00650100000000ABCDEF01 /* ScreenshotWatcherSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotWatcherSpec.swift; sourceTree = "<group>"; };
 		AA00630100000000ABCDEF01 /* ConcealedPasteRestoreSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConcealedPasteRestoreSpec.swift; sourceTree = "<group>"; };
@@ -699,6 +709,10 @@
 				AA00003C00000000ABCDEF01 /* CPYPasswordGeneratorWindowController.swift */,
 				026AB29B431D59F603D1F87A /* CPYThirdPartyLicensesWindowController.swift */,
 				AA0000A200000000ABCDEF01 /* CPYCryptoWindowController.swift */,
+				AA00A02800000000ABCDEF01 /* CPYCryptoWindowController+Layout.swift */,
+				AA00A02600000000ABCDEF01 /* FileDropView.swift */,
+				AA00A02400000000ABCDEF01 /* CryptoForm.swift */,
+				AA00A02200000000ABCDEF01 /* DialogParts.swift */,
 				AA00010500000000ABCDEF01 /* TabCapturingButton.swift */,
 				AA00A00000000000ABCDEF01 /* ShortcutHint.swift */,
 				AA0000A400000000ABCDEF01 /* CPYCryptoPasswordManagerWindowController.swift */,
@@ -862,6 +876,7 @@
 				AA00690100000000ABCDEF01 /* SecureMenuItemFieldSpec.swift */,
 				AA00680100000000ABCDEF01 /* PreferencesLayoutSpec.swift */,
 				AA00A02000000000ABCDEF01 /* SnippetEditorSpec.swift */,
+				AA00A02A00000000ABCDEF01 /* CryptoWindowSpec.swift */,
 				AA00670100000000ABCDEF01 /* DebugLogSpec.swift */,
 				AA00650100000000ABCDEF01 /* ScreenshotWatcherSpec.swift */,
 				AA00630100000000ABCDEF01 /* ConcealedPasteRestoreSpec.swift */,
@@ -1205,6 +1220,10 @@
 				AA00004C00000000ABCDEF01 /* CPYPasswordGeneratorWindowController.swift in Sources */,
 				7D77EBDB30A3E0F6D1D09963 /* CPYThirdPartyLicensesWindowController.swift in Sources */,
 				AA0000B200000000ABCDEF01 /* CPYCryptoWindowController.swift in Sources */,
+				AA00A02900000000ABCDEF01 /* CPYCryptoWindowController+Layout.swift in Sources */,
+				AA00A02700000000ABCDEF01 /* FileDropView.swift in Sources */,
+				AA00A02500000000ABCDEF01 /* CryptoForm.swift in Sources */,
+				AA00A02300000000ABCDEF01 /* DialogParts.swift in Sources */,
 				AA00010600000000ABCDEF01 /* TabCapturingButton.swift in Sources */,
 				AA00A00100000000ABCDEF01 /* ShortcutHint.swift in Sources */,
 				AA0000B400000000ABCDEF01 /* CPYCryptoPasswordManagerWindowController.swift in Sources */,
@@ -1258,6 +1277,7 @@
 				AA00690200000000ABCDEF01 /* SecureMenuItemFieldSpec.swift in Sources */,
 				AA00680200000000ABCDEF01 /* PreferencesLayoutSpec.swift in Sources */,
 				AA00A02100000000ABCDEF01 /* SnippetEditorSpec.swift in Sources */,
+				AA00A02B00000000ABCDEF01 /* CryptoWindowSpec.swift in Sources */,
 				AA00670200000000ABCDEF01 /* DebugLogSpec.swift in Sources */,
 				AA00650200000000ABCDEF01 /* ScreenshotWatcherSpec.swift in Sources */,
 				AA00630200000000ABCDEF01 /* ConcealedPasteRestoreSpec.swift in Sources */,

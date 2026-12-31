@@ -82,7 +82,6 @@
 
 "Secure Info Remove Field" = "Feld entfernen";
 
-
 "Secure Info External Change" = "In einem anderen Fenster geändert.";
 
 "Secure Info Reload" = "Neu laden";
@@ -163,15 +162,11 @@
 
 "Encrypt Decrypt" = "Verschlüsseln / Entschlüsseln";
 
-"Crypto Target" = "Ziel:";
+"Crypto Choose" = "Auswählen…";
 
-"Crypto Target Placeholder" = "Datei oder Ordner auswählen";
+"Crypto Output Name" = "Sichern als";
 
-"Crypto Choose" = "Auswählen...";
-
-"Crypto Output Name" = "Ausgabename:";
-
-"Crypto Key" = "Passwort:";
+"Crypto Key" = "Passwort";
 
 "Crypto Key Placeholder" = "Verschlüsselungspasswort";
 
@@ -179,13 +174,13 @@
 
 "Crypto Decrypt" = "Entschlüsseln";
 
-"Crypto Encrypting" = "Wird verschlüsselt...";
+"Crypto Encrypting" = "Wird verschlüsselt…";
 
-"Crypto Decrypting" = "Wird entschlüsselt...";
+"Crypto Decrypting" = "Wird entschlüsselt…";
 
 "Crypto Error Empty Password" = "Bitte geben Sie ein Passwort ein.";
 
-"Crypto Error Empty Output Name" = "Bitte geben Sie einen Namen für die Ausgabedatei ein.";
+"Crypto Error Empty Output Name" = "Geben Sie einen Dateinamen ohne „/“ ein.";
 
 "Crypto Error Input Not Found" = "Bitte wählen Sie eine Datei oder einen Ordner aus.";
 
@@ -203,7 +198,7 @@
 
 "Crypto No Fingerprint Password" = "Kein Fingerabdruck-Passwort registriert. Bitte registrieren Sie eines in der Verwaltung.";
 
-"Crypto Manage Fingerprint Password" = "Fingerabdruck-Passwort verwalten...";
+"Crypto Manage Fingerprint Password" = "Fingerabdruck-Passwort verwalten…";
 
 "Crypto Register Update" = "Registrieren / Aktualisieren";
 
@@ -222,8 +217,7 @@
 "TOTP Default Field Label" = "Einmalpasswort (TOTP)";
 "TOTP Registered At Format" = "Registriert am %@";
 
-"Crypto Encrypted With Command" = "Verschlüsselt. Die Datei kann auch ohne Thoth mit dem folgenden openssl-Befehl entschlüsselt werden:";
-"Crypto Copy Command" = "Befehl kopieren";
+"Crypto Copy Command" = "Kopieren";
 
 "Crypto QR Caption" = "Mit dem Smartphone scannen, um dieses Passwort mitzunehmen.";
 "Crypto Read QR Camera" = "QR-Code lesen";
@@ -390,3 +384,14 @@
 "Snippet Folder Shortcut" = "Kurzbefehl für diesen Ordner";
 "Snippet Folder Shortcut Note" = "Öffnet aus jeder App nur die Snippets dieses Ordners";
 "Snippet Shortcut Hint" = "Wählen Sie den Ordner „%@“, um seinen Kurzbefehl festzulegen";
+"Crypto Output Name Placeholder" = "Wird bei der Auswahl ausgefüllt";
+"Crypto Drop Title" = "Datei oder Ordner hier ablegen";
+"Crypto Drop Note Empty" = "Jeweils ein Element";
+"Crypto Drop Note" = "Sie können auch hier eine Datei ablegen";
+"Crypto Drop Note Folder" = "Der Inhalt wird in eine Datei gepackt";
+"Crypto Drop Note Encrypted" = "Verschlüsselte Datei – „Entschlüsseln“ wurde gewählt";
+"Crypto Drop Multiple" = "Bitte nur ein Element auf einmal wählen.";
+"Crypto Done Title" = "Verschlüsselt";
+"Crypto Reveal In Finder" = "Im Finder zeigen";
+"Crypto Recovery Title" = "Befehl zum Entschlüsseln ohne Thoth";
+"Crypto Choose Next" = "Weitere Datei auswählen…";

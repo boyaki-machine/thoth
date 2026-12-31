@@ -82,7 +82,6 @@
 
 "Secure Info Remove Field" = "Rimuovi campo";
 
-
 "Secure Info External Change" = "Modificato in un'altra finestra.";
 
 "Secure Info Reload" = "Ricarica";
@@ -163,15 +162,11 @@
 
 "Encrypt Decrypt" = "Cifra / Decifra";
 
-"Crypto Target" = "Oggetto:";
+"Crypto Choose" = "Scegli…";
 
-"Crypto Target Placeholder" = "Scegli un file o una cartella";
+"Crypto Output Name" = "Salva come";
 
-"Crypto Choose" = "Scegli...";
-
-"Crypto Output Name" = "Nome di output:";
-
-"Crypto Key" = "Password:";
+"Crypto Key" = "Password";
 
 "Crypto Key Placeholder" = "Password di cifratura";
 
@@ -179,13 +174,13 @@
 
 "Crypto Decrypt" = "Decifra";
 
-"Crypto Encrypting" = "Cifratura in corso...";
+"Crypto Encrypting" = "Cifratura in corso…";
 
-"Crypto Decrypting" = "Decifratura in corso...";
+"Crypto Decrypting" = "Decifratura in corso…";
 
 "Crypto Error Empty Password" = "Inserisci una password.";
 
-"Crypto Error Empty Output Name" = "Inserisci un nome per il file di output.";
+"Crypto Error Empty Output Name" = "Inserisci un nome senza \"/\".";
 
 "Crypto Error Input Not Found" = "Scegli un file o una cartella.";
 
@@ -203,7 +198,7 @@
 
 "Crypto No Fingerprint Password" = "Nessuna password con impronta digitale registrata. Registrane una dal gestore.";
 
-"Crypto Manage Fingerprint Password" = "Gestisci password con impronta digitale...";
+"Crypto Manage Fingerprint Password" = "Gestisci password impronta…";
 
 "Crypto Register Update" = "Registra / Aggiorna";
 
@@ -222,8 +217,7 @@
 "TOTP Default Field Label" = "Password monouso (TOTP)";
 "TOTP Registered At Format" = "Registrato il %@";
 
-"Crypto Encrypted With Command" = "Cifratura completata. Il file può essere decifrato anche senza Thoth con il seguente comando openssl:";
-"Crypto Copy Command" = "Copia comando";
+"Crypto Copy Command" = "Copia";
 
 "Crypto QR Caption" = "Scansiona con lo smartphone per portare con te questa password.";
 "Crypto Read QR Camera" = "Leggi codice QR";
@@ -390,3 +384,14 @@
 "Snippet Folder Shortcut" = "Scorciatoia per questa cartella";
 "Snippet Folder Shortcut Note" = "Apre solo gli snippet di questa cartella, da qualsiasi app";
 "Snippet Shortcut Hint" = "Seleziona la cartella \"%@\" per impostarne la scorciatoia";
+"Crypto Output Name Placeholder" = "Compilato alla scelta";
+"Crypto Drop Title" = "Trascina qui un file o una cartella";
+"Crypto Drop Note Empty" = "Uno alla volta";
+"Crypto Drop Note" = "Puoi anche trascinare qui un file";
+"Crypto Drop Note Folder" = "Il contenuto viene raccolto in un unico file";
+"Crypto Drop Note Encrypted" = "File cifrato: è stato scelto \"Decifra\"";
+"Crypto Drop Multiple" = "Scegli un elemento alla volta.";
+"Crypto Done Title" = "Cifrato";
+"Crypto Reveal In Finder" = "Mostra nel Finder";
+"Crypto Recovery Title" = "Comando per decifrare senza Thoth";
+"Crypto Choose Next" = "Scegli un altro file…";

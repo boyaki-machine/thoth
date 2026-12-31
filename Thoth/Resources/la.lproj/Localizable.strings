@@ -78,7 +78,6 @@
 
 "Secure Info Remove Field" = "Campum tollere";
 
-
 "Secure Info External Change" = "In alia fenestra mutatum est.";
 
 "Secure Info Reload" = "Relegere";
@@ -159,15 +158,11 @@
 
 "Encrypt Decrypt" = "Occultare / Revelare";
 
-"Crypto Target" = "Obiectum:";
+"Crypto Choose" = "Eligere…";
 
-"Crypto Target Placeholder" = "Plicam aut thecam elige";
+"Crypto Output Name" = "Nomen";
 
-"Crypto Choose" = "Eligere...";
-
-"Crypto Output Name" = "Nomen exitus:";
-
-"Crypto Key" = "Signum arcanum:";
+"Crypto Key" = "Signum arcanum";
 
 "Crypto Key Placeholder" = "Signum arcanum occultationis";
 
@@ -175,13 +170,13 @@
 
 "Crypto Decrypt" = "Revelare";
 
-"Crypto Encrypting" = "Occultatur...";
+"Crypto Encrypting" = "Occultatur…";
 
-"Crypto Decrypting" = "Revelatur...";
+"Crypto Decrypting" = "Revelatur…";
 
 "Crypto Error Empty Password" = "Quaeso signum arcanum scribe.";
 
-"Crypto Error Empty Output Name" = "Quaeso nomen plicae exitus scribe.";
+"Crypto Error Empty Output Name" = "Scribe nomen plicae sine «/».";
 
 "Crypto Error Input Not Found" = "Quaeso plicam aut thecam elige.";
 
@@ -199,7 +194,7 @@
 
 "Crypto No Fingerprint Password" = "Nullum signum arcanum digiti registratum. In administratione registra.";
 
-"Crypto Manage Fingerprint Password" = "Signum arcanum digiti administrare...";
+"Crypto Manage Fingerprint Password" = "Signum arcanum digiti administrare…";
 
 "Crypto Register Update" = "Registrare / Renovare";
 
@@ -218,8 +213,7 @@
 "TOTP Default Field Label" = "Signum arcanum unius temporis (TOTP)";
 "TOTP Registered At Format" = "Registratum %@";
 
-"Crypto Encrypted With Command" = "Occultatum. Sine Thoth quoque hoc mandato openssl revelari potest:";
-"Crypto Copy Command" = "Mandatum exscribere";
+"Crypto Copy Command" = "Exscribere";
 
 "Crypto QR Caption" = "Codicem QR telephono photographa ut signum secretum transferas.";
 "Crypto Read QR Camera" = "Codicem QR legere";
@@ -380,3 +374,14 @@
 "Snippet Folder Shortcut" = "Compendium huius fasciculi";
 "Snippet Folder Shortcut Note" = "Ex omni applicatione huius fasciculi fragmenta aperit";
 "Snippet Shortcut Hint" = "Fasciculum \"%@\" elige ut compendium statuas";
+"Crypto Output Name Placeholder" = "Post electionem sponte scribitur";
+"Crypto Drop Title" = "Plicam aut thecam huc trahe";
+"Crypto Drop Note Empty" = "Singula eliguntur";
+"Crypto Drop Note" = "Huc quoque plicam trahere potes";
+"Crypto Drop Note Folder" = "Omnia in unam plicam colliguntur";
+"Crypto Drop Note Encrypted" = "Plica occultata est; «Revelare» electum est";
+"Crypto Drop Multiple" = "Unum tantum simul elige.";
+"Crypto Done Title" = "Occultatum";
+"Crypto Reveal In Finder" = "In Finder monstrare";
+"Crypto Recovery Title" = "Mandatum ad revelandum sine Thoth";
+"Crypto Choose Next" = "Aliam plicam eligere…";

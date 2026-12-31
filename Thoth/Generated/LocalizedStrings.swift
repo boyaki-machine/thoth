@@ -64,22 +64,36 @@ internal enum L10n {
   internal static let copied = L10n.tr("Localizable", "Copied", fallback: "Copied")
   /// Copy
   internal static let copyPassword = L10n.tr("Localizable", "Copy Password", fallback: "Copy")
-  /// Choose...
-  internal static let cryptoChoose = L10n.tr("Localizable", "Crypto Choose", fallback: "Choose...")
-  /// Copy Command
-  internal static let cryptoCopyCommand = L10n.tr("Localizable", "Crypto Copy Command", fallback: "Copy Command")
+  /// Choose…
+  internal static let cryptoChoose = L10n.tr("Localizable", "Crypto Choose", fallback: "Choose…")
+  /// Choose Another File…
+  internal static let cryptoChooseNext = L10n.tr("Localizable", "Crypto Choose Next", fallback: "Choose Another File…")
+  /// Copy
+  internal static let cryptoCopyCommand = L10n.tr("Localizable", "Crypto Copy Command", fallback: "Copy")
   /// Decrypt
   internal static let cryptoDecrypt = L10n.tr("Localizable", "Crypto Decrypt", fallback: "Decrypt")
-  /// Decrypting...
-  internal static let cryptoDecrypting = L10n.tr("Localizable", "Crypto Decrypting", fallback: "Decrypting...")
+  /// Decrypting…
+  internal static let cryptoDecrypting = L10n.tr("Localizable", "Crypto Decrypting", fallback: "Decrypting…")
+  /// Encrypted
+  internal static let cryptoDoneTitle = L10n.tr("Localizable", "Crypto Done Title", fallback: "Encrypted")
+  /// Choose one item at a time.
+  internal static let cryptoDropMultiple = L10n.tr("Localizable", "Crypto Drop Multiple", fallback: "Choose one item at a time.")
+  /// You can also drop a file here
+  internal static let cryptoDropNote = L10n.tr("Localizable", "Crypto Drop Note", fallback: "You can also drop a file here")
+  /// You can choose one at a time
+  internal static let cryptoDropNoteEmpty = L10n.tr("Localizable", "Crypto Drop Note Empty", fallback: "You can choose one at a time")
+  /// This file is encrypted, so “Decrypt” was selected
+  internal static let cryptoDropNoteEncrypted = L10n.tr("Localizable", "Crypto Drop Note Encrypted", fallback: "This file is encrypted, so “Decrypt” was selected")
+  /// The contents are packed into one file
+  internal static let cryptoDropNoteFolder = L10n.tr("Localizable", "Crypto Drop Note Folder", fallback: "The contents are packed into one file")
+  /// Drop a file or folder here
+  internal static let cryptoDropTitle = L10n.tr("Localizable", "Crypto Drop Title", fallback: "Drop a file or folder here")
   /// Encrypt
   internal static let cryptoEncrypt = L10n.tr("Localizable", "Crypto Encrypt", fallback: "Encrypt")
-  /// Encrypted. It can also be decrypted without Thoth using the openssl command below:
-  internal static let cryptoEncryptedWithCommand = L10n.tr("Localizable", "Crypto Encrypted With Command", fallback: "Encrypted. It can also be decrypted without Thoth using the openssl command below:")
-  /// Encrypting...
-  internal static let cryptoEncrypting = L10n.tr("Localizable", "Crypto Encrypting", fallback: "Encrypting...")
-  /// Please enter an output file name.
-  internal static let cryptoErrorEmptyOutputName = L10n.tr("Localizable", "Crypto Error Empty Output Name", fallback: "Please enter an output file name.")
+  /// Encrypting…
+  internal static let cryptoEncrypting = L10n.tr("Localizable", "Crypto Encrypting", fallback: "Encrypting…")
+  /// Enter a file name without “/”.
+  internal static let cryptoErrorEmptyOutputName = L10n.tr("Localizable", "Crypto Error Empty Output Name", fallback: "Enter a file name without “/”.")
   /// Please enter a password.
   internal static let cryptoErrorEmptyPassword = L10n.tr("Localizable", "Crypto Error Empty Password", fallback: "Please enter a password.")
   /// Operation failed. Check the password or file and try again.
@@ -96,28 +110,30 @@ internal enum L10n {
   internal static let cryptoFingerprintFailed = L10n.tr("Localizable", "Crypto Fingerprint Failed", fallback: "Authentication failed.")
   /// Authenticate to use the fingerprint password
   internal static let cryptoFingerprintReason = L10n.tr("Localizable", "Crypto Fingerprint Reason", fallback: "Authenticate to use the fingerprint password")
-  /// Password:
-  internal static let cryptoKey = L10n.tr("Localizable", "Crypto Key", fallback: "Password:")
+  /// Password
+  internal static let cryptoKey = L10n.tr("Localizable", "Crypto Key", fallback: "Password")
   /// Encryption password
   internal static let cryptoKeyPlaceholder = L10n.tr("Localizable", "Crypto Key Placeholder", fallback: "Encryption password")
-  /// Manage Fingerprint Password...
-  internal static let cryptoManageFingerprintPassword = L10n.tr("Localizable", "Crypto Manage Fingerprint Password", fallback: "Manage Fingerprint Password...")
+  /// Manage Fingerprint Password…
+  internal static let cryptoManageFingerprintPassword = L10n.tr("Localizable", "Crypto Manage Fingerprint Password", fallback: "Manage Fingerprint Password…")
   /// No fingerprint password is registered. Register one from the manager.
   internal static let cryptoNoFingerprintPassword = L10n.tr("Localizable", "Crypto No Fingerprint Password", fallback: "No fingerprint password is registered. Register one from the manager.")
-  /// Output name:
-  internal static let cryptoOutputName = L10n.tr("Localizable", "Crypto Output Name", fallback: "Output name:")
+  /// Save as
+  internal static let cryptoOutputName = L10n.tr("Localizable", "Crypto Output Name", fallback: "Save as")
+  /// Filled in when you choose a file
+  internal static let cryptoOutputNamePlaceholder = L10n.tr("Localizable", "Crypto Output Name Placeholder", fallback: "Filled in when you choose a file")
   /// Scan with your smartphone to carry this password.
   internal static let cryptoQRCaption = L10n.tr("Localizable", "Crypto QR Caption", fallback: "Scan with your smartphone to carry this password.")
   /// Password read from QR. Press Register / Update to save it.
   internal static let cryptoQRScanned = L10n.tr("Localizable", "Crypto QR Scanned", fallback: "Password read from QR. Press Register / Update to save it.")
   /// Read QR Code
   internal static let cryptoReadQRCamera = L10n.tr("Localizable", "Crypto Read QR Camera", fallback: "Read QR Code")
+  /// Command to decrypt without Thoth
+  internal static let cryptoRecoveryTitle = L10n.tr("Localizable", "Crypto Recovery Title", fallback: "Command to decrypt without Thoth")
   /// Register / Update
   internal static let cryptoRegisterUpdate = L10n.tr("Localizable", "Crypto Register Update", fallback: "Register / Update")
-  /// Target:
-  internal static let cryptoTarget = L10n.tr("Localizable", "Crypto Target", fallback: "Target:")
-  /// Choose a file or folder
-  internal static let cryptoTargetPlaceholder = L10n.tr("Localizable", "Crypto Target Placeholder", fallback: "Choose a file or folder")
+  /// Show in Finder
+  internal static let cryptoRevealInFinder = L10n.tr("Localizable", "Crypto Reveal In Finder", fallback: "Show in Finder")
   /// Delete Item
   internal static let deleteItem = L10n.tr("Localizable", "Delete Item", fallback: "Delete Item")
   /// Delete Item

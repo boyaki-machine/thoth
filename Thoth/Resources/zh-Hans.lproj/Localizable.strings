@@ -82,7 +82,6 @@
 
 "Secure Info Remove Field" = "删除字段";
 
-
 "Secure Info External Change" = "已在其他窗口中修改。";
 
 "Secure Info Reload" = "重新载入";
@@ -163,15 +162,11 @@
 
 "Encrypt Decrypt" = "加密 / 解密";
 
-"Crypto Target" = "对象：";
+"Crypto Choose" = "选择…";
 
-"Crypto Target Placeholder" = "选择文件或文件夹";
+"Crypto Output Name" = "存储为";
 
-"Crypto Choose" = "选择...";
-
-"Crypto Output Name" = "输出文件名：";
-
-"Crypto Key" = "密码：";
+"Crypto Key" = "密码";
 
 "Crypto Key Placeholder" = "加密密码";
 
@@ -179,13 +174,13 @@
 
 "Crypto Decrypt" = "解密";
 
-"Crypto Encrypting" = "正在加密...";
+"Crypto Encrypting" = "正在加密…";
 
-"Crypto Decrypting" = "正在解密...";
+"Crypto Decrypting" = "正在解密…";
 
 "Crypto Error Empty Password" = "请输入密码。";
 
-"Crypto Error Empty Output Name" = "请输入输出文件名。";
+"Crypto Error Empty Output Name" = "请输入文件名（不能包含“/”）。";
 
 "Crypto Error Input Not Found" = "请选择文件或文件夹。";
 
@@ -203,7 +198,7 @@
 
 "Crypto No Fingerprint Password" = "尚未注册指纹密码。请在管理窗口中注册。";
 
-"Crypto Manage Fingerprint Password" = "管理指纹密码...";
+"Crypto Manage Fingerprint Password" = "管理指纹密码…";
 
 "Crypto Register Update" = "注册 / 更新";
 
@@ -222,8 +217,7 @@
 "TOTP Default Field Label" = "一次性密码（TOTP）";
 "TOTP Registered At Format" = "注册于 %@";
 
-"Crypto Encrypted With Command" = "加密完成。在没有 Thoth 的环境中，也可以使用以下 openssl 命令解密：";
-"Crypto Copy Command" = "拷贝命令";
+"Crypto Copy Command" = "拷贝";
 
 "Crypto QR Caption" = "用智能手机拍摄二维码即可携带此密码";
 "Crypto Read QR Camera" = "读取二维码";
@@ -390,3 +384,14 @@
 "Snippet Folder Shortcut" = "此文件夹的快捷键";
 "Snippet Folder Shortcut Note" = "在任何 App 中都可直接打开此文件夹的片段";
 "Snippet Shortcut Hint" = "选择文件夹“%@”可设置其快捷键";
+"Crypto Output Name Placeholder" = "选择后自动填入";
+"Crypto Drop Title" = "将文件或文件夹拖到这里";
+"Crypto Drop Note Empty" = "每次可选择一个";
+"Crypto Drop Note" = "也可以将文件拖到这里";
+"Crypto Drop Note Folder" = "文件夹内容将合并为一个文件";
+"Crypto Drop Note Encrypted" = "这是加密文件，已选择“解密”";
+"Crypto Drop Multiple" = "一次只能选择一个项目。";
+"Crypto Done Title" = "已加密";
+"Crypto Reveal In Finder" = "在访达中显示";
+"Crypto Recovery Title" = "无需 Thoth 即可解密的命令";
+"Crypto Choose Next" = "选择另一个文件…";

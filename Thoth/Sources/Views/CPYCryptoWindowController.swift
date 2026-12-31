@@ -12,7 +12,7 @@ import Cocoa
 
 // MARK: - Window Controller
 
-/// ファイル・フォルダの暗号化／復号化ダイアログウィンドウのコントローラ。
+/// ファイル・フォルダの暗号化／復号ウィンドウのコントローラ。
 /// アプリ起動中に一度だけ生成されるシングルトン。
 final class CPYCryptoWindowController: NSWindowController {
 
@@ -39,43 +39,50 @@ final class CPYCryptoWindowController: NSWindowController {
 
 // MARK: - View Controller
 
-/// 暗号化／復号化ダイアログ。
+/// 暗号化／復号の画面。
 ///
-/// ## レイアウト
-/// ```
-/// 対象: [ /path/to/file      ] [選択...]
-/// 出力ファイル名: [ file.enc          ]
-/// パスワード:     [ ••••••••          ]
-///                        [暗号化] [復号化] [閉じる]
-/// ```
+/// 上で処理を選び、ファイルかフォルダを 1 つ受け取って、右下の 1 つのボタンで実行する。
+/// 暗号化が済むと、同じ場所に完了の表示と、Thoth が無くても復号できるコマンドを出す。
 ///
+/// 並べ方は `+Layout`、入力とキーの規則は `CryptoForm` / `CryptoKeyAction`、
 /// 暗号化の中身は `CryptoService`（AES-256-CBC + PBKDF2 + HMAC。インプロセスで実行）を参照。
 final class CPYCryptoViewController: NSViewController {
 
     private let service = CryptoService()
 
-    private let inputPathField    = NSTextField()
+    // 同じクラスの拡張（+Layout）から使うため internal
+    let modeControl = NSSegmentedControl()
+    /// 切り替えの左右に重ねる透明な目印。キーの札を、押す側それぞれに出すために使う
+    let modeAnchors = [NSView(), NSView()]
+    let dropView = FileDropView()
+    let outputNameField = NSTextField()
+    let passwordField = NSSecureTextField()
     // Tab でフォーカスを受け取れるよう、ボタンは TabCapturingButton を使う
-    private let chooseButton      = TabCapturingButton()
-    private let outputNameField   = NSTextField()
-    private let passwordField     = NSSecureTextField()
-    private let fingerprintButton = TabCapturingButton()
-    private let statusLabel       = NSTextField(labelWithString: "")
-    /// 暗号化成功後に表示する openssl 復号コマンド例（選択・コピー可能）
-    private let recoveryCommandField = NSTextField(wrappingLabelWithString: "")
-    private let copyCommandButton = TabCapturingButton()
-    private let manageButton      = TabCapturingButton()
-    private let encryptButton     = TabCapturingButton()
-    private let decryptButton     = TabCapturingButton()
-    private let closeButton       = TabCapturingButton()
+    let fingerprintButton = TabCapturingButton()
+    let statusLabel = NSTextField(wrappingLabelWithString: "")
+    let manageButton = TabCapturingButton()
+    let runButton = PrimaryActionButton()
+    let resultLabel = NSTextField(labelWithString: "")
+    let resultNoteLabel = NSTextField(labelWithString: "")
+    let revealButton = TabCapturingButton()
+    /// 暗号化に成功した後に出す openssl の復号コマンド（選択・コピー可能）
+    let recoveryCommandField = NSTextField(wrappingLabelWithString: "")
+    let copyCommandButton = TabCapturingButton()
+    let nextButton = TabCapturingButton()
+    /// 入力の画面と完了の画面。どちらか一方だけを見せる
+    var formSections = [NSView]()
+    var resultSections = [NSView]()
 
+    private(set) var mode = CryptoMode.encrypt
+    private var isModeChosenByUser = false
     /// 選択中の入力パス
-    private var inputURL: URL?
+    private(set) var inputURL: URL?
+    private var isInputFolder = false
+    private(set) var isRunning = false
+    /// 完了の画面を出しているとき、保存したファイル
+    private(set) var finishedURL: URL?
 
-    /// Tab キーによるフォーカス循環の順序。テキストフィールドとボタンを含む。
-    private lazy var focusOrder: [NSResponder] = [chooseButton, outputNameField, passwordField,
-                                                  fingerprintButton, manageButton,
-                                                  encryptButton, decryptButton, closeButton]
+    private lazy var hintController = ShortcutHintController { [weak self] in self?.shortcutHints ?? [] }
     /// `viewDidAppear` で登録し `viewWillDisappear` で解除するローカルイベントモニター
     private var keyEventMonitor: Any?
 
@@ -90,53 +97,31 @@ final class CPYCryptoViewController: NSViewController {
     }()
 
     override func loadView() {
-        // 高さは復号コマンド例（3 行程度）の表示領域を含む
-        view = NSView(frame: NSRect(x: 0, y: 0, width: 520, height: 320))
+        view = NSView()
         setupUI()
+        updateForm()
     }
 
     override func viewDidAppear() {
         super.viewDidAppear()
-        view.window?.makeFirstResponder(chooseButton)
+        view.window?.makeFirstResponder(dropView.chooseButton)
+        hintController.attach(to: view.window)
+        guard keyEventMonitor == nil else { return }
         keyEventMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self = self, event.window === self.view.window else { return event }
-            let mods = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
-            if event.keyCode == 48 { // Tab / Shift+Tab → フォーカスを循環
-                guard mods.isEmpty || mods == .shift else { return event }
-                self.moveFocus(backward: mods == .shift)
-                return nil
-            }
-            // Return / Enter: ボタンにフォーカスがあればそのボタンを押下する
-            if event.keyCode == 36 || event.keyCode == 76, mods.isEmpty,
-               let focusedButton = self.view.window?.firstResponder as? TabCapturingButton {
-                focusedButton.performClick(nil)
-                return nil
-            }
-            return event
+            return self.handleKey(event) ? nil : event
         }
     }
 
     override func viewWillDisappear() {
         super.viewWillDisappear()
+        hintController.detach()
         if let monitor = keyEventMonitor {
             NSEvent.removeMonitor(monitor)
             keyEventMonitor = nil
         }
         // シングルトンのウィンドウなので、閉じたあとまでパスワードを持ち越さない
         passwordField.stringValue = ""
-    }
-
-    /// Tab / Shift+Tab でフォーカスを次（前）の要素へ循環させる
-    private func moveFocus(backward: Bool) {
-        guard let window = view.window else { return }
-        let currentResponder = window.firstResponder
-        // テキストフィールド編集中は field editor が firstResponder になるため currentEditor でも判定する
-        let currentIndex = focusOrder.firstIndex { responder in
-            responder === currentResponder || (responder as? NSTextField)?.currentEditor() != nil
-        } ?? 0
-        let offset = backward ? focusOrder.count - 1 : 1
-        let nextResponder = focusOrder[(currentIndex + offset) % focusOrder.count]
-        window.makeFirstResponder(nextResponder)
     }
 
     /// Esc キーでウィンドウを閉じる
@@ -146,23 +131,106 @@ final class CPYCryptoViewController: NSViewController {
 
     /// フォームを初期状態に戻す
     func resetForm() {
+        // 処理の途中で開き直しても、進み具合の表示を消さない
+        guard !isRunning else { return }
+        mode = .encrypt
+        isModeChosenByUser = false
         inputURL = nil
-        inputPathField.stringValue = ""
+        isInputFolder = false
+        finishedURL = nil
         outputNameField.stringValue = ""
         passwordField.stringValue = ""
-        statusLabel.stringValue = ""
-        showRecoveryCommand(nil)
-        setControlsEnabled(true)
+        showStatus("", isError: false)
+        updateForm()
         // ファイル選択パネルを事前生成してウォームアップし、初回表示の遅延を抑える
         _ = openPanel
         // 初期フォーカスをファイル選択ボタンに置く
-        view.window?.makeFirstResponder(chooseButton)
+        view.window?.makeFirstResponder(dropView.chooseButton)
+    }
+
+    // MARK: - Display
+
+    /// 入力に合わせて表示を作り直す
+    private func updateForm() {
+        let isFinished = finishedURL != nil
+        modeControl.selectedSegment = mode.rawValue
+        modeControl.isEnabled = !isRunning
+        formSections.forEach { $0.isHidden = isFinished }
+        resultSections.forEach { $0.isHidden = !isFinished }
+        statusLabel.isHidden = isFinished || statusLabel.stringValue.isEmpty
+
+        updateDropView()
+        dropView.isEnabled = !isRunning
+        [outputNameField, passwordField].forEach { $0.isEnabled = !isRunning }
+        [fingerprintButton, manageButton].forEach { $0.isEnabled = !isRunning }
+        runButton.configure(title: mode.title, key: mode.key)
+        updateRunButton()
+        resizeWindowToFitContent()
+    }
+
+    private func updateDropView() {
+        guard let url = inputURL else {
+            dropView.show(symbol: "doc", title: L10n.cryptoDropTitle, note: L10n.cryptoDropNoteEmpty)
+            return
+        }
+        let name = url.lastPathComponent
+        if isInputFolder {
+            dropView.show(symbol: "folder", title: name, note: L10n.cryptoDropNoteFolder)
+        } else if CryptoForm.isEncryptedFile(url, isFolder: false), mode == .decrypt {
+            dropView.show(symbol: "lock", title: name, note: L10n.cryptoDropNoteEncrypted)
+        } else {
+            dropView.show(symbol: "doc", title: name, note: L10n.cryptoDropNote)
+        }
+    }
+
+    private func updateRunButton() {
+        let isFilled = inputURL != nil && !outputNameField.stringValue.isEmpty && !passwordField.stringValue.isEmpty
+        runButton.isEnabled = isFilled && !isRunning
+    }
+
+    func showStatus(_ message: String, isError: Bool) {
+        statusLabel.stringValue = message
+        statusLabel.textColor = isError ? .systemRed : .secondaryLabelColor
+        statusLabel.isHidden = message.isEmpty || finishedURL != nil
+        resizeWindowToFitContent()
+    }
+
+    /// 暗号化の完了を出す
+    private func showResult(url: URL, command: String) {
+        finishedURL = url
+        // 完了の画面では使わないので、残さない
+        passwordField.stringValue = ""
+        resultLabel.stringValue = L10n.cryptoDoneTitle
+        resultNoteLabel.stringValue = url.lastPathComponent
+        resultNoteLabel.toolTip = url.path
+        recoveryCommandField.stringValue = command
+        updateForm()
+        view.window?.makeFirstResponder(revealButton)
     }
 
     // MARK: - Actions
 
-    @objc private func chooseInput() {
-        guard let window = view.window else { return }
+    @objc func modeChanged() {
+        guard let mode = CryptoMode(rawValue: modeControl.selectedSegment) else { return }
+        select(mode)
+    }
+
+    /// 利用者の操作で処理を切り替える。完了の画面からは、新しい入力へ戻る
+    func select(_ newMode: CryptoMode) {
+        guard !isRunning else { return }
+        if finishedURL != nil { resetForm() }
+        if let url = inputURL {
+            outputNameField.stringValue = CryptoForm.outputName(current: outputNameField.stringValue,
+                                                                for: url, from: mode, to: newMode)
+        }
+        mode = newMode
+        isModeChosenByUser = true
+        showStatus("", isError: false)
+        updateForm()
+    }
+
+    @objc func chooseInput() {
+        guard !isRunning, let window = view.window, window.attachedSheet == nil else { return }
         // NSOpenPanel はフォルダをハイライトして Return を押すと中にナビゲートしてしまい、
         // 選択が確定しない。Return をローカルで捕捉し、選択があればその場で確定する。
         var keyMonitor: Any?
@@ -181,27 +249,26 @@ final class CPYCryptoViewController: NSViewController {
         }
     }
 
-    private func updateInput(url: URL) {
+    @objc func chooseNextInput() {
+        resetForm()
+        chooseInput()
+    }
+
+    func updateInput(url: URL) {
+        guard !isRunning else { return }
+        var isDirectory: ObjCBool = false
+        FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory)
+        isInputFolder = isDirectory.boolValue
         inputURL = url
-        inputPathField.stringValue = url.path
-        // 出力ファイル名のデフォルトを設定する
-        if url.pathExtension == CryptoService.encryptedExtension {
-            // 暗号化ファイルが選ばれた場合は復号時の既定名（.enc を除いた名前）
-            outputNameField.stringValue = url.deletingPathExtension().lastPathComponent
-        } else {
-            outputNameField.stringValue = "\(url.lastPathComponent).\(CryptoService.encryptedExtension)"
-        }
+        mode = CryptoForm.mode(for: url, isFolder: isInputFolder, current: mode, isChosenByUser: isModeChosenByUser)
+        outputNameField.stringValue = CryptoForm.defaultOutputName(for: url, mode: mode)
+        showStatus("", isError: false)
+        updateForm()
+        view.window?.makeFirstResponder(passwordField)
     }
 
-    @objc private func encryptAction() {
-        performCrypto(isEncrypt: true)
-    }
-
-    @objc private func decryptAction() {
-        performCrypto(isEncrypt: false)
-    }
-
-    private func performCrypto(isEncrypt: Bool) {
+    @objc func runAction() {
+        guard !isRunning, finishedURL == nil else { return }
         guard let inputURL = inputURL else {
             showStatus(L10n.cryptoErrorInputNotFound, isError: true)
             return
@@ -218,49 +285,44 @@ final class CPYCryptoViewController: NSViewController {
         }
         let outputURL = inputURL.deletingLastPathComponent().appendingPathComponent(outputName)
 
-        // フォルダ暗号化かどうか（復号コマンド例に tar 展開を含めるかの判定）
-        var isDirectory: ObjCBool = false
-        FileManager.default.fileExists(atPath: inputURL.path, isDirectory: &isDirectory)
-        let isFolder = isDirectory.boolValue
-
-        setControlsEnabled(false)
-        showRecoveryCommand(nil)
-        showStatus(isEncrypt ? L10n.cryptoEncrypting : L10n.cryptoDecrypting, isError: false)
-        let completion: (Result<URL, Error>) -> Void = { [weak self] result in
-            guard let self = self else { return }
-            self.setControlsEnabled(true)
-            switch result {
-            case .success(let url):
-                if isEncrypt {
-                    // ウィンドウは閉じず、openssl での復号コマンド例を表示する
-                    // （アプリが無い環境での復旧手順をその場で確認・コピーできるように）
-                    self.showStatus(L10n.cryptoEncryptedWithCommand, isError: false)
-                    self.showRecoveryCommand(CryptoService.opensslDecryptCommand(
-                        encryptedPath: url.path,
-                        outputName: inputURL.lastPathComponent,
-                        isFolder: isFolder))
-                } else {
-                    // 復号はウィンドウを閉じ、生成物を Finder で選択表示する
-                    self.view.window?.performClose(self)
-                    NSWorkspace.shared.activateFileViewerSelecting([url])
+        isRunning = true
+        showStatus(mode == .encrypt ? L10n.cryptoEncrypting : L10n.cryptoDecrypting, isError: false)
+        updateForm()
+        let command = { [isInputFolder] (url: URL) in
+            CryptoService.opensslDecryptCommand(encryptedPath: url.path, outputName: inputURL.lastPathComponent,
+                                                isFolder: isInputFolder)
+        }
+        if mode == .encrypt {
+            service.encrypt(inputURL: inputURL, outputURL: outputURL, password: password) { [weak self] result in
+                self?.finish(result) { self?.showResult(url: $0, command: command($0)) }
+            }
+        } else {
+            service.decrypt(inputURL: inputURL, outputURL: outputURL, password: password) { [weak self] result in
+                // 復号はウィンドウを閉じ、生成物を Finder で選択表示する
+                self?.finish(result) {
+                    self?.view.window?.performClose(self)
+                    NSWorkspace.shared.activateFileViewerSelecting([$0])
                 }
-            case .failure(let error):
-                self.showStatus(error.localizedDescription, isError: true)
             }
         }
-        if isEncrypt {
-            service.encrypt(inputURL: inputURL, outputURL: outputURL, password: password, completion: completion)
-        } else {
-            service.decrypt(inputURL: inputURL, outputURL: outputURL, password: password, completion: completion)
+    }
+
+    private func finish(_ result: Result<URL, Error>, onSuccess: (URL) -> Void) {
+        isRunning = false
+        switch result {
+        case .success(let url):
+            showStatus("", isError: false)
+            updateForm()
+            onSuccess(url)
+        case .failure(let error):
+            showStatus(error.localizedDescription, isError: true)
+            updateForm()
         }
     }
 
-    @objc private func closeWindow() {
-        view.window?.performClose(self)
-    }
-
-    /// 指紋アイコン押下: Touch ID 認証後、登録済みの固定パスワードをパスワード欄に入力する
-    @objc private func fingerprintAuthenticate() {
+    /// Touch ID 認証後、登録済みの固定パスワードをパスワード欄に入力する
+    @objc func fingerprintAuthenticate() {
+        guard !isRunning else { return }
         let service = AppEnvironment.current.secureMenuService
         guard service.hasCryptoPassword() else {
             showStatus(L10n.cryptoNoFingerprintPassword, isError: true)
@@ -275,6 +337,7 @@ final class CPYCryptoViewController: NSViewController {
                 return
             }
             self.passwordField.stringValue = password
+            self.updateRunButton()
             self.showStatus(L10n.cryptoFingerprintApplied, isError: false)
         }
     }
@@ -290,199 +353,88 @@ final class CPYCryptoViewController: NSViewController {
 
     /// 指紋パスワード管理をシートとして表示する（呼び出し元が明確なためモーダル。
     /// シートの間はこのウィンドウは操作不能になり、閉じるとフォーカスが戻る）
-    @objc private func openFingerprintPasswordManager() {
+    @objc func openFingerprintPasswordManager() {
         presentAsSheet(CPYCryptoPasswordManagerViewController())
     }
 
-    private func setControlsEnabled(_ enabled: Bool) {
-        [chooseButton, encryptButton, decryptButton, fingerprintButton, manageButton].forEach { $0.isEnabled = enabled }
+    @objc func revealInFinder() {
+        guard let url = finishedURL else { return }
+        NSWorkspace.shared.activateFileViewerSelecting([url])
     }
 
-    private func showStatus(_ message: String, isError: Bool) {
-        statusLabel.stringValue = message
-        statusLabel.textColor = isError ? .systemRed : .secondaryLabelColor
-    }
-
-    /// openssl 復号コマンド例の表示／非表示を切り替える（nil で非表示）
-    private func showRecoveryCommand(_ command: String?) {
-        recoveryCommandField.stringValue = command ?? ""
-        recoveryCommandField.isHidden = (command == nil)
-        copyCommandButton.isHidden = (command == nil)
-    }
-
-    /// 復号コマンド例をクリップボードにコピーする
+    /// 復号コマンドをクリップボードにコピーする
     /// （パスワードはプレースホルダーのため秘匿情報は含まれず、通常コピーでよい）
-    @objc private func copyRecoveryCommand() {
+    @objc func copyRecoveryCommand() {
         AppEnvironment.current.pasteService.copyToPasteboard(with: recoveryCommandField.stringValue)
-        showStatus(L10n.copied, isError: false)
-    }
-}
-
-// MARK: - UI Setup
-
-fileprivate extension CPYCryptoViewController {
-
-    func setupUI() {
-        let inputLabel = NSTextField(labelWithString: L10n.cryptoTarget)
-        inputLabel.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(inputLabel)
-
-        inputPathField.placeholderString = L10n.cryptoTargetPlaceholder
-        inputPathField.isEditable = false
-        inputPathField.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(inputPathField)
-
-        chooseButton.title = L10n.cryptoChoose
-        chooseButton.bezelStyle = .rounded
-        chooseButton.setCommandKey("f")
-        chooseButton.toolTip = "⌘F"
-        chooseButton.target = self
-        chooseButton.action = #selector(chooseInput)
-        chooseButton.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(chooseButton)
-
-        let outputLabel = NSTextField(labelWithString: L10n.cryptoOutputName)
-        outputLabel.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(outputLabel)
-
-        outputNameField.placeholderString = "output.\(CryptoService.encryptedExtension)"
-        outputNameField.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(outputNameField)
-
-        let passwordLabel = NSTextField(labelWithString: L10n.cryptoKey)
-        passwordLabel.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(passwordLabel)
-
-        passwordField.placeholderString = L10n.cryptoKeyPlaceholder
-        passwordField.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(passwordField)
-
-        // 指紋認証で固定パスワードを入力するボタン
-        fingerprintButton.image = NSImage(systemSymbolName: "touchid", accessibilityDescription: L10n.cryptoFingerprint)
-        fingerprintButton.bezelStyle = .rounded
-        fingerprintButton.toolTip = L10n.cryptoFingerprint
-        fingerprintButton.target = self
-        fingerprintButton.action = #selector(fingerprintAuthenticate)
-        fingerprintButton.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(fingerprintButton)
-
-        statusLabel.translatesAutoresizingMaskIntoConstraints = false
-        statusLabel.lineBreakMode = .byTruncatingMiddle
-        statusLabel.textColor = .secondaryLabelColor
-        view.addSubview(statusLabel)
-
-        // openssl 復号コマンド例（暗号化成功後のみ表示。選択してコピー可能）
-        recoveryCommandField.font = NSFont.monospacedSystemFont(ofSize: 11, weight: .regular)
-        recoveryCommandField.textColor = .secondaryLabelColor
-        recoveryCommandField.isSelectable = true
-        recoveryCommandField.isHidden = true
-        recoveryCommandField.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(recoveryCommandField)
-
-        copyCommandButton.title = L10n.cryptoCopyCommand
-        copyCommandButton.bezelStyle = .rounded
-        copyCommandButton.controlSize = .small
-        copyCommandButton.isHidden = true
-        copyCommandButton.target = self
-        copyCommandButton.action = #selector(copyRecoveryCommand)
-        copyCommandButton.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(copyCommandButton)
-
-        // 左下: 指紋パスワード管理
-        manageButton.title = L10n.cryptoManageFingerprintPassword
-        manageButton.bezelStyle = .rounded
-        manageButton.target = self
-        manageButton.action = #selector(openFingerprintPasswordManager)
-        manageButton.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(manageButton)
-
-        // どのボタンも既定（Enter）にはせず、Cmd+E / Cmd+D をショートカットに割り当てる
-        encryptButton.title = L10n.cryptoEncrypt
-        encryptButton.bezelStyle = .rounded
-        encryptButton.setCommandKey("e")
-        encryptButton.toolTip = "⌘E"
-        encryptButton.target = self
-        encryptButton.action = #selector(encryptAction)
-
-        decryptButton.title = L10n.cryptoDecrypt
-        decryptButton.bezelStyle = .rounded
-        decryptButton.setCommandKey("d")
-        decryptButton.toolTip = "⌘D"
-        decryptButton.target = self
-        decryptButton.action = #selector(decryptAction)
-
-        closeButton.title = L10n.close
-        closeButton.bezelStyle = .rounded
-        closeButton.target = self
-        closeButton.action = #selector(closeWindow)
-
-        [encryptButton, decryptButton, closeButton].forEach { button in
-            button.translatesAutoresizingMaskIntoConstraints = false
-            view.addSubview(button)
+        copyCommandButton.title = L10n.copied
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+            self?.copyCommandButton.title = L10n.cryptoCopyCommand
         }
-
-        activateConstraints(inputLabel: inputLabel, outputLabel: outputLabel, passwordLabel: passwordLabel)
-    }
-
-    private func activateConstraints(inputLabel: NSTextField, outputLabel: NSTextField, passwordLabel: NSTextField) {
-        let labelWidth: CGFloat = 96
-        NSLayoutConstraint.activate([
-            inputLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 20),
-            inputLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            inputLabel.widthAnchor.constraint(equalToConstant: labelWidth),
-            inputPathField.centerYAnchor.constraint(equalTo: inputLabel.centerYAnchor),
-            inputPathField.leadingAnchor.constraint(equalTo: inputLabel.trailingAnchor, constant: 8),
-            chooseButton.centerYAnchor.constraint(equalTo: inputLabel.centerYAnchor),
-            chooseButton.leadingAnchor.constraint(equalTo: inputPathField.trailingAnchor, constant: 8),
-            chooseButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-
-            outputLabel.topAnchor.constraint(equalTo: inputLabel.bottomAnchor, constant: 16),
-            outputLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            outputLabel.widthAnchor.constraint(equalToConstant: labelWidth),
-            outputNameField.centerYAnchor.constraint(equalTo: outputLabel.centerYAnchor),
-            outputNameField.leadingAnchor.constraint(equalTo: outputLabel.trailingAnchor, constant: 8),
-            outputNameField.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-
-            passwordLabel.topAnchor.constraint(equalTo: outputLabel.bottomAnchor, constant: 16),
-            passwordLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            passwordLabel.widthAnchor.constraint(equalToConstant: labelWidth),
-            passwordField.centerYAnchor.constraint(equalTo: passwordLabel.centerYAnchor),
-            passwordField.leadingAnchor.constraint(equalTo: passwordLabel.trailingAnchor, constant: 8),
-            fingerprintButton.centerYAnchor.constraint(equalTo: passwordLabel.centerYAnchor),
-            fingerprintButton.leadingAnchor.constraint(equalTo: passwordField.trailingAnchor, constant: 8),
-            fingerprintButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            fingerprintButton.widthAnchor.constraint(equalToConstant: 44),
-
-            statusLabel.topAnchor.constraint(equalTo: passwordLabel.bottomAnchor, constant: 16),
-            statusLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            statusLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-
-            recoveryCommandField.topAnchor.constraint(equalTo: statusLabel.bottomAnchor, constant: 8),
-            recoveryCommandField.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            recoveryCommandField.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            copyCommandButton.topAnchor.constraint(equalTo: recoveryCommandField.bottomAnchor, constant: 6),
-            copyCommandButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-
-            manageButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            manageButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -16),
-
-            closeButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            closeButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -16),
-            decryptButton.trailingAnchor.constraint(equalTo: closeButton.leadingAnchor, constant: -8),
-            decryptButton.bottomAnchor.constraint(equalTo: closeButton.bottomAnchor),
-            encryptButton.trailingAnchor.constraint(equalTo: decryptButton.leadingAnchor, constant: -8),
-            encryptButton.bottomAnchor.constraint(equalTo: closeButton.bottomAnchor)
-        ])
     }
 }
 
-// MARK: - Command Key Shortcut
+// MARK: - Keys
 
-fileprivate extension NSButton {
-    /// Command + 指定文字 でボタンを押せるショートカットを設定する。
-    /// Enter（既定ボタン）を占有せず、テキスト入力中でも文字入力と衝突しない。
-    func setCommandKey(_ character: String) {
-        keyEquivalent = character
-        keyEquivalentModifierMask = [.command]
+extension CPYCryptoViewController {
+
+    var shortcutHints: [ShortcutHint] {
+        return [ShortcutHint(modeAnchors[0], CryptoMode.encrypt.key),
+                ShortcutHint(modeAnchors[1], CryptoMode.decrypt.key),
+                ShortcutHint(dropView.chooseButton, "⌘F"),
+                ShortcutHint(fingerprintButton, "⌘T"),
+                ShortcutHint(nextButton, "⌘F")]
+    }
+
+    /// Tab で移る順序。使えない・見えていないものは飛ばす
+    private var focusOrder: [NSView] {
+        let views: [NSControl] = [dropView.chooseButton, outputNameField, passwordField, fingerprintButton,
+                                  manageButton, runButton, revealButton, copyCommandButton, nextButton]
+        return views.filter { $0.isEnabled && !$0.isHiddenOrHasHiddenAncestor }
+    }
+
+    /// - Returns: キーをここで使い切ったか
+    fileprivate func handleKey(_ event: NSEvent) -> Bool {
+        let flags = event.modifierFlags.intersection([.command, .shift, .option, .control])
+        if event.keyCode == 48, flags.isEmpty || flags == .shift { // Tab / Shift+Tab
+            moveFocus(backward: flags == .shift)
+            return true
+        }
+        // Return / Enter: ボタンにフォーカスがあればそのボタンを押下する
+        if event.keyCode == 36 || event.keyCode == 76, flags.isEmpty,
+           let focusedButton = view.window?.firstResponder as? NSButton {
+            focusedButton.performClick(nil)
+            return true
+        }
+        guard let action = CryptoKeyAction.action(character: event.charactersIgnoringModifiers?.lowercased(),
+                                                  modifiers: flags, mode: mode,
+                                                  isFinished: finishedURL != nil) else { return false }
+        switch action {
+        case .chooseFile:
+            if finishedURL != nil { resetForm() }
+            chooseInput()
+        case .touchID:              fingerprintAuthenticate()
+        case .switchMode(let mode): select(mode)
+        case .run:                  runAction()
+        }
+        return true
+    }
+
+    /// Tab / Shift+Tab でフォーカスを次（前）の要素へ循環させる
+    private func moveFocus(backward: Bool) {
+        let order = focusOrder
+        guard let window = view.window, !order.isEmpty else { return }
+        // テキストフィールド編集中は field editor が firstResponder になるため currentEditor でも判定する
+        let current = order.firstIndex { $0 === window.firstResponder || ($0 as? NSTextField)?.currentEditor() != nil }
+        let next = current.map { ($0 + (backward ? order.count - 1 : 1)) % order.count } ?? 0
+        window.makeFirstResponder(order[next])
+    }
+}
+
+// MARK: - NSTextFieldDelegate
+
+extension CPYCryptoViewController: NSTextFieldDelegate {
+
+    func controlTextDidChange(_ obj: Notification) {
+        updateRunButton()
     }
 }

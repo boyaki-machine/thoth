@@ -82,7 +82,6 @@
 
 "Secure Info Remove Field" = "フィールドを削除";
 
-
 "Secure Info External Change" = "他の画面で変更されました。";
 
 "Secure Info Reload" = "再読込";
@@ -163,29 +162,25 @@
 
 "Encrypt Decrypt" = "暗号化・復号";
 
-"Crypto Target" = "対象:";
+"Crypto Choose" = "選択…";
 
-"Crypto Target Placeholder" = "ファイルまたはフォルダを選択";
+"Crypto Output Name" = "保存名";
 
-"Crypto Choose" = "選択...";
-
-"Crypto Output Name" = "出力ファイル名:";
-
-"Crypto Key" = "パスワード:";
+"Crypto Key" = "パスワード";
 
 "Crypto Key Placeholder" = "暗号化パスワード";
 
 "Crypto Encrypt" = "暗号化";
 
-"Crypto Decrypt" = "復号化";
+"Crypto Decrypt" = "復号";
 
-"Crypto Encrypting" = "暗号化中...";
+"Crypto Encrypting" = "暗号化しています…";
 
-"Crypto Decrypting" = "復号化中...";
+"Crypto Decrypting" = "復号しています…";
 
 "Crypto Error Empty Password" = "パスワードを入力してください。";
 
-"Crypto Error Empty Output Name" = "出力ファイル名を入力してください。";
+"Crypto Error Empty Output Name" = "保存名を入力してください（「/」は使えません）。";
 
 "Crypto Error Input Not Found" = "ファイルまたはフォルダを選択してください。";
 
@@ -203,7 +198,7 @@
 
 "Crypto No Fingerprint Password" = "指紋パスワードが未登録です。管理画面から登録してください。";
 
-"Crypto Manage Fingerprint Password" = "指紋パスワード管理...";
+"Crypto Manage Fingerprint Password" = "指紋パスワード管理…";
 
 "Crypto Register Update" = "登録・更新";
 
@@ -222,8 +217,7 @@
 "TOTP Default Field Label" = "ワンタイムパスワードTOTP";
 "TOTP Registered At Format" = "%@ 登録";
 
-"Crypto Encrypted With Command" = "暗号化が完了しました。Thoth が無い環境でも、以下の openssl コマンドで復号できます:";
-"Crypto Copy Command" = "コマンドをコピー";
+"Crypto Copy Command" = "コピー";
 
 "Crypto QR Caption" = "スマートフォンで撮影してパスワードを持ち運べます";
 "Crypto Read QR Camera" = "QRコード読取り";
@@ -390,3 +384,14 @@
 "Snippet Folder Shortcut" = "このフォルダのショートカット";
 "Snippet Folder Shortcut Note" = "どのアプリからでも、このフォルダのスニペットだけを直接開けます";
 "Snippet Shortcut Hint" = "フォルダ「%@」のショートカットは、フォルダを選ぶと設定できます";
+"Crypto Output Name Placeholder" = "選ぶと自動で入ります";
+"Crypto Drop Title" = "ファイルかフォルダをここにドロップ";
+"Crypto Drop Note Empty" = "一度に 1 つ選べます";
+"Crypto Drop Note" = "ここへドロップしても選べます";
+"Crypto Drop Note Folder" = "フォルダの中身をまとめて、1 つのファイルにします";
+"Crypto Drop Note Encrypted" = "暗号化されたファイルなので「復号」を選びました";
+"Crypto Drop Multiple" = "一度に選べるのは 1 つだけです。";
+"Crypto Done Title" = "暗号化しました";
+"Crypto Reveal In Finder" = "Finder で表示";
+"Crypto Recovery Title" = "Thoth がなくても復号できるコマンド";
+"Crypto Choose Next" = "続けて別のファイルを選ぶ";

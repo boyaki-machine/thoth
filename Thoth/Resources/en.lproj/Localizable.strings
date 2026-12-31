@@ -82,7 +82,6 @@
 
 "Secure Info Remove Field" = "Remove Field";
 
-
 "Secure Info External Change" = "Changed in another window.";
 
 "Secure Info Reload" = "Reload";
@@ -163,15 +162,11 @@
 
 "Encrypt Decrypt" = "Encrypt / Decrypt";
 
-"Crypto Target" = "Target:";
+"Crypto Choose" = "Choose…";
 
-"Crypto Target Placeholder" = "Choose a file or folder";
+"Crypto Output Name" = "Save as";
 
-"Crypto Choose" = "Choose...";
-
-"Crypto Output Name" = "Output name:";
-
-"Crypto Key" = "Password:";
+"Crypto Key" = "Password";
 
 "Crypto Key Placeholder" = "Encryption password";
 
@@ -179,13 +174,13 @@
 
 "Crypto Decrypt" = "Decrypt";
 
-"Crypto Encrypting" = "Encrypting...";
+"Crypto Encrypting" = "Encrypting…";
 
-"Crypto Decrypting" = "Decrypting...";
+"Crypto Decrypting" = "Decrypting…";
 
 "Crypto Error Empty Password" = "Please enter a password.";
 
-"Crypto Error Empty Output Name" = "Please enter an output file name.";
+"Crypto Error Empty Output Name" = "Enter a file name without “/”.";
 
 "Crypto Error Input Not Found" = "Please choose a file or folder.";
 
@@ -203,7 +198,7 @@
 
 "Crypto No Fingerprint Password" = "No fingerprint password is registered. Register one from the manager.";
 
-"Crypto Manage Fingerprint Password" = "Manage Fingerprint Password...";
+"Crypto Manage Fingerprint Password" = "Manage Fingerprint Password…";
 
 "Crypto Register Update" = "Register / Update";
 
@@ -222,8 +217,7 @@
 "TOTP Default Field Label" = "One-Time Password (TOTP)";
 "TOTP Registered At Format" = "Registered %@";
 
-"Crypto Encrypted With Command" = "Encrypted. It can also be decrypted without Thoth using the openssl command below:";
-"Crypto Copy Command" = "Copy Command";
+"Crypto Copy Command" = "Copy";
 
 "Crypto QR Caption" = "Scan with your smartphone to carry this password.";
 "Crypto Read QR Camera" = "Read QR Code";
@@ -390,3 +384,14 @@
 "Snippet Folder Shortcut" = "Shortcut for this folder";
 "Snippet Folder Shortcut Note" = "Opens only this folder's snippets, from any app";
 "Snippet Shortcut Hint" = "Select the folder \"%@\" to set its shortcut";
+"Crypto Output Name Placeholder" = "Filled in when you choose a file";
+"Crypto Drop Title" = "Drop a file or folder here";
+"Crypto Drop Note Empty" = "You can choose one at a time";
+"Crypto Drop Note" = "You can also drop a file here";
+"Crypto Drop Note Folder" = "The contents are packed into one file";
+"Crypto Drop Note Encrypted" = "This file is encrypted, so “Decrypt” was selected";
+"Crypto Drop Multiple" = "Choose one item at a time.";
+"Crypto Done Title" = "Encrypted";
+"Crypto Reveal In Finder" = "Show in Finder";
+"Crypto Recovery Title" = "Command to decrypt without Thoth";
+"Crypto Choose Next" = "Choose Another File…";

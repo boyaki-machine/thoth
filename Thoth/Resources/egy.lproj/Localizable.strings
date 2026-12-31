@@ -86,7 +86,6 @@
 
 "Secure Info Remove Field" = "𓎛𓆓 𓎼𓂋𓎛";
 
-
 "Secure Info External Change" = "𓎛𓈖𓂝 𓅓 𓉐 𓎡𓏏";
 
 "Secure Info Reload" = "𓂋𓈖 𓅓𓎗";
@@ -167,15 +166,11 @@
 
 "Encrypt Decrypt" = "𓇋𓏠𓈖 / 𓃹𓈖";
 
-"Crypto Target" = "𓐍𓏏𓏛:";
+"Crypto Choose" = "𓋴𓏏𓊪…";
 
-"Crypto Target Placeholder" = "𓋴𓏏𓊪 𓏛 𓂋𓊪𓅱 𓉐";
+"Crypto Output Name" = "𓂋𓈖";
 
-"Crypto Choose" = "𓋴𓏏𓊪...";
-
-"Crypto Output Name" = "𓂋𓈖 𓈖 𓂻𓉐:";
-
-"Crypto Key" = "𓊪𓋴𓅱𓂋𓂧𓊃:";
+"Crypto Key" = "𓊪𓋴𓅱𓂋𓂧𓊃";
 
 "Crypto Key Placeholder" = "𓊪𓋴𓅱𓂋𓂧𓊃 𓈖 𓇋𓏠𓈖";
 
@@ -183,13 +178,13 @@
 
 "Crypto Decrypt" = "𓃹𓈖";
 
-"Crypto Encrypting" = "𓇋𓏠𓈖...";
+"Crypto Encrypting" = "𓇋𓏠𓈖…";
 
-"Crypto Decrypting" = "𓃹𓈖...";
+"Crypto Decrypting" = "𓃹𓈖…";
 
 "Crypto Error Empty Password" = "𓅪 𓂜 𓊪𓋴𓅱𓂋𓂧𓊃.";
 
-"Crypto Error Empty Output Name" = "𓅪 𓂜 𓂋𓈖.";
+"Crypto Error Empty Output Name" = "𓅪 𓂜 𓂋𓈖 (𓂜 /).";
 
 "Crypto Error Input Not Found" = "𓅪 𓋴𓏏𓊪 𓏛 𓂋𓊪𓅱 𓉐.";
 
@@ -207,7 +202,7 @@
 
 "Crypto No Fingerprint Password" = "𓂜 𓂭𓊃 𓊪𓋴𓅱𓂋𓂧𓊃. 𓏞 𓅓 𓋴𓐍𓂋.";
 
-"Crypto Manage Fingerprint Password" = "𓋴𓐍𓂋 𓂭𓊃 𓊪𓋴𓅱𓂋𓂧𓊃...";
+"Crypto Manage Fingerprint Password" = "𓋴𓐍𓂋 𓂭𓊃 𓊪𓋴𓅱𓂋𓂧𓊃…";
 
 "Crypto Register Update" = "𓏞 / 𓆣";
 
@@ -226,8 +221,7 @@
 "TOTP Default Field Label" = "𓇳𓊃 (TOTP)";
 "TOTP Registered At Format" = "𓏞 %@";
 
-"Crypto Encrypted With Command" = "𓇋𓏠𓈖 𓄤. 𓃹𓈖 𓅓 openssl 𓂜 𓍹𓆓𓎛𓅱𓏏𓇋𓍺:";
-"Crypto Copy Command" = "𓎡𓊪𓏭𓏞 𓌃";
+"Crypto Copy Command" = "𓎡𓊪𓏭𓏞";
 
 "Crypto QR Caption" = "𓁹 𓊖 QR 𓅓 𓏇𓏲𓏛 𓂋 𓋴𓐍𓂋 𓊪𓋴𓅱𓂋𓂧𓊃";
 "Crypto Read QR Camera" = "𓁹 QR";
@@ -382,3 +376,14 @@
 "Snippet Off" = "𓂜";
 "Snippet Name Placeholder" = "𓂋𓈖";
 "Snippet Folder Shortcut" = "𓂧 𓉐";
+"Crypto Output Name Placeholder" = "𓂋𓈖 𓇋𓅱 𓅓 𓋴𓏏𓊪";
+"Crypto Drop Title" = "𓏛 𓂋𓊪𓅱 𓉐 𓂋 𓊪𓈖";
+"Crypto Drop Note Empty" = "𓋴𓏏𓊪 𓏤";
+"Crypto Drop Note" = "𓏛 𓂋 𓊪𓈖";
+"Crypto Drop Note Folder" = "𓉐 → 𓏛 𓏤";
+"Crypto Drop Note Encrypted" = "𓏛 𓇋𓏠𓈖 → 𓃹𓈖";
+"Crypto Drop Multiple" = "𓅪. 𓋴𓏏𓊪 𓏤.";
+"Crypto Done Title" = "𓇋𓏠𓈖 𓄤";
+"Crypto Reveal In Finder" = "𓁹 𓅓 Finder";
+"Crypto Recovery Title" = "𓃹𓈖 𓂜 𓍹𓆓𓎛𓅱𓏏𓇋𓍺";
+"Crypto Choose Next" = "𓋴𓏏𓊪 𓎡𓏏 𓏛…";
