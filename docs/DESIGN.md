@@ -21,7 +21,7 @@ Export in the Secure Info window (☰ menu) writes the **user-configured sensiti
 | `version` | Int | Schema version (currently `2`) |
 | `items` | `SecureMenuItem[]` | Array of secure items |
 | `cryptoPassword` | String? (optional) | The fixed file-encryption password (fingerprint password). Omitted if unregistered |
-| `attachmentPassword` | String? (optional) | The password shared by all attachments. Omitted if unused |
+| `attachmentPassword` | String? (optional) | The password shared by all attachments. Used only in the keychain; not written on Export (the `password` of each attachment is exported) |
 
 ### `SecureMenuItem`
 
@@ -43,7 +43,7 @@ Export in the Secure Info window (☰ menu) writes the **user-configured sensiti
 | `kind` | String | `"plain"` or `"totp"` (only these two values are ever written — see forward compatibility below) |
 | `contentKind` | String (optional) | Extended kind `"url"` / `"note"` / `"secretNote"` / `"attachment"`. Added in v1.2.0. Omitted for the base kinds |
 | `isHiddenInPicker` | Bool (optional) | Whether the field is hidden from the picker panel. Written only when `true` |
-| `history` | `FieldHistoryEntry[]` | Value change history (recorded for `plain` / `url` only; `totp` and `note` keep none) |
+| `history` | `FieldHistoryEntry[]` | Value change history (recorded for `plain` / `url` only; the other kinds keep none) |
 | `createdAt` | Date | Creation timestamp |
 
 #### Field Kinds
@@ -136,6 +136,8 @@ tail -c +46 file.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 \
 ```
 
 The iteration count follows the OWASP recommendation (600,000 for PBKDF2-HMAC-SHA256). Decryption uses the value in the header, so changing the default keeps past files readable, and older versions can open new files (accepted range: 10,000 to 10,000,000). When decrypting with openssl, pass the same count as the header to `-iter`.
+
+Decrypted output is readable only by the user (file 0600, folder 0700). If the encrypted file carries the quarantine attribute (a downloaded file), the attribute is copied to the output so that Gatekeeper still checks an app that arrived encrypted. Work folders left behind by a crash may hold a plaintext tar, so they are removed at the next launch.
 
 ### 2-2. Formats Supported for Decryption Only
 
@@ -264,7 +266,7 @@ The information this app stores in the Keychain is consolidated into **two entri
 
 | Classification | Keychain entry | Content (JSON schema) | Export | Cross-device |
 |---|---|---|---|---|
-| **User-configured** | service: `io.github.boyaki-machine.Thoth.SecureMenu`<br>account: `user-data` | `SecureUserData`<br>`{version, items, cryptoPassword}`<br>(encrypted when [Secure Enclave protection](#2-5-secure-enclave-protection-securevault) is on) | Included | Possible |
+| **User-configured** | service: `io.github.boyaki-machine.Thoth.SecureMenu`<br>account: `user-data` | `SecureUserData`<br>`{version, items, cryptoPassword, attachmentPassword}`<br>(encrypted when [Secure Enclave protection](#2-5-secure-enclave-protection-securevault) is on) | Included | Possible |
 | **App-generated** | service: `io.github.boyaki-machine.Thoth.Database`<br>account: `app-keys` | `AppGeneratedKeys`<br>`{version, realmEncryptionKey, clipDataEncryptionKey}`<br>(realmEncryptionKey was for Realm up to v1.6.2; unused now, but kept when the entry is rewritten) | Excluded | Not possible (device-specific) |
 
 In addition, a self-signed certificate for code-signature stabilization (`kSecClassIdentity`, CN: `Thoth Local Signing`) is stored in the Keychain (see "Code Signing" in [DEVELOPMENT.md](DEVELOPMENT.md)).
@@ -311,8 +313,11 @@ Menus (NSMenu) keep a fixed instance and rebuild only their content just before 
 - Regular secure-menu items and password-generation results are written with `org.nspasteboard.ConcealedType` / `TransientType` markers, and `ClipService` excludes copies carrying these markers from history. This keeps both the app's own concealed copies and copies from other password managers that support the same convention out of history.
 - TOTP does not go through the clipboard; it is pasted by direct keystroke injection via `CGEvent` (leaving no trace in the OS copy history or the app's history). Only when it cannot be sent because permission is missing is the code put on the clipboard, with the concealed marker, so that the user can paste it, and cleared after 30 seconds.
 - Right before sending ⌘V or keystrokes, Thoth checks that it may control the target app (`PasteService.ensurePastePermission`). Sending to an app that is not allowed fails without an error, and treating it as sent would clear a secure value so that it could not even be pasted by hand. The guide is a panel that does not bring Thoth to the front (`PermissionGuidePanel`), not a modal alert, because a modal alert would hold up the 30-second clearing while it is open.
-- A paste from the secure menu saves the clipboard's previous content (every item and type) in a `PasteboardSnapshot`, and about 2 seconds after sending ⌘V (`PasteService.concealedPasteRestoreDelay`) puts that content back. The secret therefore does not linger on the clipboard where ⌘V could paste it again, and whatever the user had copied before is not lost. `ClipService.incrementChangeCount()` is called just before restoring so the restored content is not recorded as a new copy.
-- When Thoth cannot paste automatically (the “Input "⌘ + V" after menu item selection” preference is off, or permission to control the target app is missing), and for "Copy" in the confirmation window and the password generator, the user pastes by hand, so the clipboard is cleared after 30 seconds.
+- A paste from the secure menu saves the clipboard's previous content (every item and type, except items carrying a concealed or transient marker) in a `PasteboardSnapshot`, and about 2 seconds after sending ⌘V (`PasteService.concealedPasteRestoreDelay`) puts that content back. The secret therefore does not linger on the clipboard where ⌘V could paste it again, and whatever the user had copied before is not lost. `ClipService.ignoreNextChange()` is called just before restoring; it notes the next `changeCount` so that only that change is left out of the history.
+- If a secret is still on the clipboard when Thoth quits, it is replaced by the previous content or cleared right away (`PasteService.clearConcealedBeforeTermination`), because the pending restore and the 30-second clearing do not run after quitting.
+- Copying a selection from a masked field (⌘C or the context menu) also adds the concealed marker and clears the clipboard after 30 seconds (`ConcealingTextField` / `ConcealingTextView`).
+- When recording a copy, the content is dropped if `changeCount` changed between checking the markers and finishing the read, because what was read may be something else, such as a password.
+- When Thoth cannot paste automatically (the “Paste right after choosing” preference is off, or permission to control the target app is missing), and for "Copy" in the confirmation window and the password generator, the user pastes by hand, so the clipboard is cleared after 30 seconds.
 - In every case the `changeCount` is checked so that content the user copied in the meantime is not cleared.
 - The picker panels (history and secure items) are shown and take key input without bringing Thoth to the front (`.nonactivatingPanel`; see `PickerPanelSupport.styleMask`). While you are in the password field of a login screen, that app keeps Secure Input on, and macOS refuses to bring another app to the front (`NSApp.activate`). A panel that relied on activation would not appear there. While a panel is taking key input, `NSApp.isActive` is true even though Thoth is not the frontmost app, so whether the user is working in Thoth is decided from the frontmost app (`CallerAppActivator.isThothFrontmost`).
 - A value chosen from a panel (history or secure items) is sent only after the target app has been brought back to the front (`CallerAppActivator`). The target is the frontmost app at the moment the hotkey was pressed, unaffected by an authentication dialog in between. Because `activate` is asynchronous, Thoth waits at least 0.2 seconds after requesting it, then sends ⌘V or the keystrokes once that app is both frontmost and the owner of keyboard focus (the Accessibility focused application), waiting up to 1 second. Sent any earlier, Thoth itself would receive them, and it would beep or nothing would happen. `NSWorkspace.frontmostApplication` and `NSRunningApplication.isActive` already point to the target a few milliseconds after the request, so they cannot be used on their own.
@@ -323,7 +328,7 @@ As noted above, to cope with the macOS behavior of binding keychain ACLs to code
 
 ### 5-6. Secure Info Window
 
-A two-pane window for browsing and editing secure information (main menu → **Secure Info**, or **Secure Info (&s)** at the bottom of the picker panel). The design decisions are as follows.
+A two-pane window for browsing and editing secure information (main menu → **Secure Info**, or **Open Secure Info...** at the bottom of the picker panel). The design decisions are as follows.
 
 **Retiring the Manage Secure Items window (v1.3.0)**
 
@@ -341,13 +346,13 @@ What was carried over, and what was not:
 | The "fields" count column in the list | Not ported | The selected item's detail is always in the right pane instead |
 | Cancel (discard) in the edit sheet | Not ported | The Secure Info window is built on autosave + ⌘Z; adding "discard" would give it two competing save models |
 
-The picker panel's trailing row now points at the Secure Info window, and its key is aligned with the main menu: `p` → `s` (`p` is left unassigned). **The row's label and its key handling live in different files**, so changing only one produces a row that reads `(&s)` but does not respond to `s`. `CPYSecurePickerPanelSpec` pins both together.
+The picker panel's trailing row now points at the Secure Info window, and its key is aligned with the main menu: `p` → `s` (`p` is left unassigned). The key cap shown on the row and the key handling both use the same constant, `CPYSecurePickerPanel.secureInfoShortcutKey`, so the row can never show `S` without responding to `s`. `CPYSecurePickerPanelSpec` checks this as well.
 
 The picker panel is only reachable after authentication, so opening the Secure Info window from it falls inside `SecureMenuService.authenticationGracePeriod` (30 s) and does not prompt for Touch ID again.
 
 **Division of labor with the picker panel (⌘⇧.)**
 
-The picker panel is a 260px-wide, 22px-per-row UI built for "pick fast and paste", with no room for long text. Memo (`note`) fields are excluded from it and belong to the Secure Info window (**only from the display — they are still searched**; see "Search rules" below). URLs are worth pasting, so they do appear in the panel, prefixed with `🔗`.
+The picker panel is a 300pt-wide, 25pt-per-row UI built for "pick fast and paste", with no room for long text. Memo (`note`) fields are excluded from it and belong to the Secure Info window (**only from the display — they are still searched**; see "Search rules" below). URLs are worth pasting, so they do appear in the panel, prefixed with `🔗`.
 
 Which fields go into the sub-panel is decided in exactly one place: `CPYSecurePickerPanel.subPanelFields(for:)`. The `fieldIndex` recorded on selection is an index into that array, and it is also used to restore "continue-paste mode". If either the display side or the open/close check used `item.fields` directly, re-opening the panel would paste a different field.
 
@@ -359,9 +364,9 @@ Up to v1.3.0 each screen had its own implementation and the rules had drifted ap
 
 | Item | Treatment |
 |---|---|
-| Title, every field label | Matched |
-| Values of text and URL fields that are not masked (**Always Hide the Value** is off) | Matched — lets you find "which account was it" from a login ID or a URL's domain |
-| Memo bodies | Matched — finding an account by contract number is a real use case |
+| Title, every field label (the file name for attachments) | Matched |
+| Values of text, URL and secret memo fields that are not masked (**Always Hide the Value** is off) | Matched — lets you find "which account was it" from a login ID or a URL's domain |
+| Memo bodies and attachment memos | Matched — finding an account by contract number is a real use case |
 | **Masked field values** | **Not matched** |
 | **TOTP secrets** | **Not matched** |
 | Multiple words (split on whitespace/newlines) | AND; words may match across title, labels and values ("github password") |
@@ -381,6 +386,8 @@ The per-kind rule lives in `SecureMenuItem.Field.Kind.valueSearchability`, and `
 **Commit timing**
 
 There is deliberately no per-keystroke debounce. `SecureMenuService.save(_:)` appends one history entry each time a value changes (capped at 10), so debounced saves would fill the history with partial keystrokes and push out the real previous value. Commits happen only at: end of editing, just before switching the selected item, window deactivation, app termination, ⌘S, and 20 seconds after the last input (a safety net).
+
+If the edits cannot be saved when the window is closed or the app quits, Thoth asks instead of silently dropping them, and closes only when "Discard and Close" is chosen (+Closing.swift). While an attachment is being saved, the window cannot be closed and the app cannot quit.
 
 **Masked values cannot be edited**
 
@@ -416,7 +423,7 @@ Added in v1.2.1. Undo is split into two layers:
 
 The app-level unit is **one write to the Keychain**. That reuses the existing commit design (no per-keystroke debounce; commits happen only at editing boundaries) as the undo granularity. While typing, `keyAction(...)` returns `nil` for ⌘Z so the event falls through to the standard keystroke undo.
 
-Snapshots are pushed only on the five paths that write to the Keychain. Every edit (title, label, value, mask flag, adding / removing / reordering fields) goes through `save(_:)`, so one push there covers them all; the rest are adding, deleting and reordering items, and import.
+Snapshots are pushed only on the six paths that write to the Keychain. Every edit (title, label, value, mask flag, adding / removing / reordering fields) goes through `save(_:)`, so one push there covers them all; the rest are adding, deleting and reordering items, import, and attaching or replacing files.
 
 **Restoring uses `reorderItems(_:)`, not `save(_:)`.** `save(_:)` appends one history entry each time a value changes (capped at 10), so undoing through it would consume the history and push out the real previous value. `reorderItems(_:)` writes the given array verbatim and leaves history untouched.
 
@@ -432,7 +439,7 @@ Snapshots are pushed only on the five paths that write to the Keychain. Every ed
 
 v1.2.0 showed a confirmation dialog for field deletion, but because it appeared every time it was dismissed by reflex — and once dismissed there was no way back. The direct cause of misclicks was copy ⧉ sitting 2pt away from delete 🗑.
 
-v1.2.1 drops the dialog, moves 🗑 **outside the button stack** with a 10pt gap, and shows it only while the pointer is over the row (or while that row is being edited). Keeping it in the stack and toggling `isHidden` would collapse its width and shift the other buttons sideways, making them impossible to aim at — hence the structural separation. A right-click menu on the row provides a discoverable second path to delete.
+v1.2.1 dropped the dialog and made deletion reversible with undo (⌘Z). Delete now lives in the row's **⋯** menu (the same menu opens on right-click), so aiming at copy ⧉ can no longer delete a field by mistake.
 
 **Item deletion keeps its confirmation**, because it is broader in effect and, once done, the selection clears and nothing on screen shows what was removed.
 
@@ -454,11 +461,12 @@ The logic lives in `SecureItemsTransfer` (UI-independent) and is reached from th
 
 **Plaintext is never written to a file.** The JSON is encrypted in memory, without a temporary file (`CryptoService.sealData`). Before writing, it is decrypted with the same password to confirm that it comes back intact, because a backup that cannot be opened goes unnoticed until it is needed.
 
-That check lives **inside `SecureItemsTransfer.exportData(using:)`**. The caller-side gates (the enabled state of the button, `allowsTransfer`) only consult a cached copy of the last read result, so they miss the case where the Keychain becomes unreadable while the save panel is open. The read has to be re-verified immediately before writing.
+The check that the Keychain was readable lives **inside `SecureItemsTransfer.exportData(using:)`**. The caller-side gates (the enabled state of the button, `allowsTransfer`) only consult a cached copy of the last read result, so they miss the case where the Keychain becomes unreadable while the save panel is open. The read has to be re-verified immediately before writing. Items and the fingerprint password come from a single read: with two reads, a failure of only the second would produce a backup that lacks the fingerprint password yet is reported as a success.
 
 Import is the least reversible operation here, so undo remains available afterwards (`reloadItems(clearsUndoHistory: false)`).
 
 **Undo restores items only — not the fingerprint password.** Replacing it happens only after a confirmation that spells out "files encrypted with the current password will no longer open", so a partial undo is accepted here deliberately.
+
 **Importing from 1Password (1PUX)**
 
 A `.1pux` file is an **unencrypted ZIP** holding JSON (`export.data`) and attachments (`files/`) ([official description](https://support.1password.com/1pux-format/)). `OnePasswordImporter` (UI-independent) interprets it, and `OnePasswordImportFlow` runs the steps.
@@ -506,7 +514,7 @@ The same value history the retired edit sheet showed (`Field.history`, capped at
 
 History inherits the row's discipline verbatim: masked by default / 👁 reveals and `revealTimeout` seconds re-masks / immediate re-mask on window deactivation / concealed copy with auto-clear. The timeout comes from `SecureFieldRowView.revealTimeout` so that "how long plaintext may stay on screen" is decided in one place. If `startRefreshTimerIfNeeded()` did not count revealed *history* values, opening only a history entry would leave the auto re-mask unarmed.
 
-🕘 appears only on rows that **have at least one history entry**, and only while hovered or being edited. Because it sits in the middle of the button stack, it is toggled with `alphaValue` rather than `isHidden` — the width stays reserved so copy ⧉ does not slide sideways the moment it appears. Kinds that keep no history (TOTP, memo) never show it: a TOTP secret is deliberately never recorded, so even legacy data carrying one is not displayed.
+Value history is opened from the row's **⋯** menu, and the entry appears only on rows that **have at least one history entry**. Kinds that keep no history (TOTP, memo, secret memo, attachment) never show it: a TOTP secret is deliberately never recorded, so even legacy data carrying one is not displayed.
 
 **History is read-only here.** There is no delete and no "restore this value". Use 2 above means this screen must not offer a way to lose history. To go back to an old value the user edits the current one, which pushes the current value into history automatically. Viewing is non-destructive, so it works in read-only mode too.
 
@@ -528,13 +536,13 @@ The generator is not opened often, so the copy-and-paste round trip is an accept
 |---|---|
 | Export | History **is included** (past passwords are in the JSON too; the file is encrypted) |
 | Import | History **is read back** |
-| Re-import over an existing item | The current history is **replaced by the file's** (plus one entry if the value differs) |
+| Re-import over an existing item | The current history and the file's are **combined** (plus one entry if the value differs) |
 
-The third follows from `mergeFieldHistories` taking the incoming `field.history` as its base — intentional, so that deleting an entry from the popup survives a save. On the import path it shows up as "restoring an old backup rewinds the history".
+The third is done by `SecureItemsTransfer.restoring(_:over:)`. `mergeFieldHistories` takes the incoming `field.history` as its base so that deleting an entry from the popup survives a save; on its own, that would rewind the history when an old backup is imported. For the same reason, **fields that are not in the file are kept**: losing a TOTP registered after the export would mean registering it again with each service.
 
 **Why undo is at the top of the window**
 
-Since the delete button only appears on hover, the fact that deletions *are* reversible has to be visible somewhere. The button's tooltip is built from `undoAction` (e.g. "Undo Delete Item") so it also says what will come back.
+Since fields are deleted from the **⋯** menu without a confirmation, the fact that deletions *are* reversible has to be visible somewhere. The button's tooltip is built from `undoAction` (e.g. "Undo Delete Item") so it also says what will come back.
 
 **Keeping row values current**
 
@@ -566,7 +574,7 @@ Japanese cannot be typed in a limited field, so fields that may hold Japanese ar
 
 **Windows that can show a password in plaintext**
 
-The password generator, the fingerprint password manager and the TOTP import sheet also use `NSWindow.sharingType = .none`, like the Secure Info window. Revealed text and QR codes are watched by `AutoHideTimer` and removed after 30 seconds (`SecureFieldRowView.revealTimeout`) or when Thoth becomes inactive. A QR code is the password itself, so its image is created only when "Give to Another Mac..." is pressed and discarded when hidden.
+The picker panel and its sub-panel, the password generator, the fingerprint password manager, the TOTP import sheet and the QR scanner also use `NSWindow.sharingType = .none`, like the Secure Info window. The picker panel, the history panel and the fingerprint password manager close on screen lock and sleep (`ScreenLockObserver`). Revealed text and QR codes are watched by `AutoHideTimer` and removed after 30 seconds (`SecureFieldRowView.revealTimeout`) or when Thoth becomes inactive. A QR code is the password itself, so its image is created only when "Give to Another Mac..." is pressed and discarded when hidden.
 
 The generated password cannot be selected: copying a selection with ⌘C or the context menu would not carry the concealed marker and would end up in history.
 

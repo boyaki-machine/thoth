@@ -248,7 +248,7 @@ extension SecureMenuItem.Field.Kind {
         }
     }
 
-    /// セキュア選択パネル（幅 260px・1 行 22px）に表示するか。
+    /// セキュア選択パネル（幅 300pt・1 行 25pt）に表示するか。
     /// メモは長文でこのパネルに収まらないため、確認ウィンドウ専用にする
     var isVisibleInPicker: Bool {
         switch self {

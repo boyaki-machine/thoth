@@ -25,7 +25,7 @@ macOS 15.0 を最低要件としているのは、Apple のセキュリティ更
 |---|---|
 | macOS | 27 系（Apple Silicon） |
 | Xcode | 27 系（27.0 で確認） |
-| Swift | 5.3（プロジェクト設定の Swift バージョン） |
+| Swift | 5.0（プロジェクト設定の Swift バージョン） |
 | SwiftLint / SwiftGen / BartyCrouch | 0.65.1 / 6.6.3 / 4.15.0（`scripts/tool.sh` が取得。別途のインストールは不要） |
 
 ### 主要ライブラリ（Swift Package Manager）
@@ -98,6 +98,7 @@ GitHub Actions のアクションは `.github/dependabot.yml` により Dependab
 │   │       │                        セキュアピッカー等）
 │   │       └── SecureInfo/          セキュア情報確認ウィンドウ（2 ペイン）
 │   ├── Resources/                   *.lproj（ローカライズ）、画像アセット
+│   ├── Xibs/                        MainMenu.xib
 │   ├── Generated/                   SwiftGen 生成ファイル（L10n / Asset）
 │   └── Supporting Files/            Info.plist など
 ├── ThothTests/                      ユニットテスト（Quick + Nimble）
@@ -107,6 +108,7 @@ GitHub Actions のアクションは `.github/dependabot.yml` により Dependab
 │                                    （ライセンス一覧の生成）、make_dmg.sh（配布用 DMG の作成）、
 │                                    make-dmg-background.swift（DMG のウィンドウ背景の描画）
 ├── NOTICE                           サードパーティライセンス一覧（Acknowledgements.md と同じ内容）
+├── swiftgen.yml                     SwiftGen の設定
 ├── .swiftlint.yml                   コード規約設定
 ├── README_JP.md                     利用者向け説明
 └── docs/
@@ -191,7 +193,7 @@ SKIP_SWIFTLINT=1 xcodebuild -project Thoth.xcodeproj -scheme Thoth \
 | スニペットの編集 | `SnippetEditorSpec`（キー割り当て・入力の保存先・フォルダとスニペットの切り替え） |
 | キーの案内 | `ShortcutHintSpec`（⌘ を押している間だけ出す札の位置と出し方） |
 | 履歴からの除外 | `ClipboardConcealSpec`（秘匿マーカー）、`ExcludeAppServiceSpec`（除外アプリ判定・永続化） |
-| セキュア情報ウィンドウ | `SecureInfoEditorSpec`（一覧の絞り込み・編集状態）、`SecureInfoViewSpec`（行の表示・編集可否）、`SecureInfoCommitFlowSpec`（実 Keychain を通した保存フロー）、`SecureInfoKeyActionSpec`（キー割り当て）、`SecureInfoUndoSpec` / `SecureInfoUndoFlowSpec`（取り消し）、`SecureFieldRowInteractionSpec`（削除ボタンの分離・右クリックメニュー）、`SecureInfoDragReorderSpec`（ドラッグ&ドロップ並べ替え）、`SecureInfoActionMenuSpec`（上部の操作）、`SecureAttachmentSpec` / `SecureAttachmentStoreSpec` / `SecureAttachmentFlowSpec`（添付ファイル: 保存形式・本体の置き場所・画面の流れと設定）、`SecureInfoHistorySpec`（変更履歴の参照）、`SecureFieldRowLifecycleSpec`（捨てた行の書き戻し防止） |
+| セキュア情報ウィンドウ | `SecureInfoEditorSpec`（一覧の絞り込み・編集状態）、`SecureInfoViewSpec`（行の表示・編集可否）、`SecureInfoCommitFlowSpec`（実 Keychain を通した保存フロー）、`SecureInfoKeyActionSpec`（キー割り当て）、`SecureInfoUndoSpec` / `SecureInfoUndoFlowSpec`（取り消し）、`SecureFieldRowInteractionSpec`（行の配置・並べ替えの掴み手・⋯ / 右クリックのメニュー）、`SecureInfoDragReorderSpec`（ドラッグ&ドロップ並べ替え）、`SecureInfoActionMenuSpec`（上部の操作）、`SecureAttachmentSpec` / `SecureAttachmentStoreSpec` / `SecureAttachmentFlowSpec`（添付ファイル: 保存形式・本体の置き場所・画面の流れと設定）、`SecureInfoHistorySpec`（変更履歴の参照）、`SecureFieldRowLifecycleSpec`（捨てた行の書き戻し防止） |
 | TOTP | `TOTPServiceSpec`、`TOTPRegistrationFlowSpec`、`PasteServiceTOTPSpec` |
 | 暗号化 | `CryptoServiceSpec`、`CryptoServiceDataSpec`（ファイルを介さない暗号化・反復回数の互換）、`ClipDataStoreSpec`、`CryptoPasswordQRCodecSpec`（指紋パスワードの QR 共有）、`CryptoWindowSpec`（暗号化画面の入力の規則・キー・完了の表示）、`PasswordTransferSpec`（パスワード生成・指紋パスワード管理の伏せ字と、QR コードの自動消去） |
 | 依存ライブラリ | `AcknowledgementsSpec`（同梱するライセンス一覧が `Package.resolved` と食い違っていないこと・`NOTICE` と同じであること・Clipy / ClipMenu の表示を含むこと）、`LetsMoveBundleSpec`（LetsMove が翻訳をモジュール用のバンドルから読むこと） |
@@ -208,7 +210,7 @@ SKIP_SWIFTLINT=1 xcodebuild -project Thoth.xcodeproj -scheme Thoth \
 
 - **既定はオフ。オフの間は何も書かない**（ファイルにも macOS の統合ログにも）。オフに戻すと保存済みのファイルを消す（起動時にオフなら前回の残りも消す）
 - 書けるのは `DebugEvent` に挙げた出来事と、真偽値・数値・時刻だけ。**文字列を受け取るケースを作らない**ことで、コピーした内容・セキュアアイテムの値や項目名・使ったアプリの名前やバンドル ID が型の上で入り込めないようにしている（`DebugLogSpec` が、どのケースも文字列を持たないことを確かめる）
-- 何を保存し何を保存しないかは、チェックボックスの下にその場で書いてある
+- 何を保存し何を保存しないかは、スイッチの項目の説明にその場で書いてある
 - ファイルは本人だけが読める権限（フォルダ 0700・ファイル 0600）で、512KB を超えたら 1 世代だけ残して新しく始める
 
 ### 失敗したテストの読み方
@@ -397,7 +399,7 @@ make dmg                # 配布用: Developer ID 署名 + 公証 + Gatekeeper �
 
 **出力先:** `build/Thoth-<version>.dmg`（バージョンは `Info.plist` の `CFBundleShortVersionString` から自動取得。`build/` は `.gitignore` 済みのためコミットされない）
 
-**リリース日について:** バージョンタブに表示されるリリース日は、`main` に付けた
+**リリース日について:** 環境設定「Thoth について」に表示されるリリース日は、`main` に付けた
 バージョンタグ `v.<version>`（例: `v.1.5.1`）の付与日（注釈タグの tagger 日付）から自動的に決まる。
 `make_dmg.sh` がその日付を取得し、ビルド設定 `THOTH_RELEASE_DATE` として
 `Info.plist` の `ThothReleaseDate` に注入する（手動更新は不要）。そのため、
@@ -406,7 +408,7 @@ make dmg                # 配布用: Developer ID 署名 + 公証 + Gatekeeper �
 
 **実行条件:**
 
-- macOS + Xcode 本体（`xcodebuild`。4-0 の準備を済ませておく）。`hdiutil`・`osascript` は macOS 標準のため追加インストール不要
+- macOS + Xcode 本体（配布用は 27.3 以降。`xcodebuild`。4-0 の準備を済ませておく）。`hdiutil`・`osascript` は macOS 標準のため追加インストール不要
 - 初回はネットワーク接続（開発ツールを `.tools/` へ、Swift Package を `build/SourcePackages` へ取得する）
 - Apple Silicon (arm64) 専用ビルド
 - 署名は、`--developer-id` を付けなければ ad-hoc（公証なし）
