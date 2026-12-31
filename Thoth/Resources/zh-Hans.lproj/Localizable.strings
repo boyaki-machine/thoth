@@ -378,3 +378,15 @@
 "Pref Links" = "链接";
 "Pref Original Repository" = "原版 Clipy 仓库";
 "Pref Exclude Remove" = "移除";
+"Snippet Editor Title" = "片段";
+"Snippet Add" = "添加片段";
+"Snippet Add Folder" = "添加文件夹";
+"Snippet Import" = "导入...";
+"Snippet Export" = "导出...";
+"Snippet More" = "导入 / 导出";
+"Snippet Show In Menu" = "在菜单中显示";
+"Snippet Off" = "关";
+"Snippet Name Placeholder" = "名称";
+"Snippet Folder Shortcut" = "此文件夹的快捷键";
+"Snippet Folder Shortcut Note" = "在任何 App 中都可直接打开此文件夹的片段";
+"Snippet Shortcut Hint" = "选择文件夹“%@”可设置其快捷键";

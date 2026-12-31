@@ -378,3 +378,15 @@
 "Pref Links" = "リンク";
 "Pref Original Repository" = "オリジナル Clipy のリポジトリ";
 "Pref Exclude Remove" = "一覧から外す";
+"Snippet Editor Title" = "スニペット";
+"Snippet Add" = "スニペットを追加";
+"Snippet Add Folder" = "フォルダを追加";
+"Snippet Import" = "読み込む...";
+"Snippet Export" = "書き出す...";
+"Snippet More" = "読み込み・書き出し";
+"Snippet Show In Menu" = "メニューに表示";
+"Snippet Off" = "オフ";
+"Snippet Name Placeholder" = "名前";
+"Snippet Folder Shortcut" = "このフォルダのショートカット";
+"Snippet Folder Shortcut Note" = "どのアプリからでも、このフォルダのスニペットだけを直接開けます";
+"Snippet Shortcut Hint" = "フォルダ「%@」のショートカットは、フォルダを選ぶと設定できます";

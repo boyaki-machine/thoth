@@ -378,3 +378,15 @@
 "Pref Links" = "Link";
 "Pref Original Repository" = "Repository originale di Clipy";
 "Pref Exclude Remove" = "Rimuovi";
+"Snippet Editor Title" = "Snippet";
+"Snippet Add" = "Aggiungi snippet";
+"Snippet Add Folder" = "Nuova cartella";
+"Snippet Import" = "Importa...";
+"Snippet Export" = "Esporta...";
+"Snippet More" = "Importa / Esporta";
+"Snippet Show In Menu" = "Mostra nel menu";
+"Snippet Off" = "No";
+"Snippet Name Placeholder" = "Nome";
+"Snippet Folder Shortcut" = "Scorciatoia per questa cartella";
+"Snippet Folder Shortcut Note" = "Apre solo gli snippet di questa cartella, da qualsiasi app";
+"Snippet Shortcut Hint" = "Seleziona la cartella \"%@\" per impostarne la scorciatoia";

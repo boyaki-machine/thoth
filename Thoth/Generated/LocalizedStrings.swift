@@ -516,6 +516,32 @@ internal enum L10n {
   internal static let showSnippetMenu = L10n.tr("Localizable", "Show Snippet Menu", fallback: "Snippet Menu")
   /// Snippet
   internal static let snippet = L10n.tr("Localizable", "Snippet", fallback: "Snippet")
+  /// Add Snippet
+  internal static let snippetAdd = L10n.tr("Localizable", "Snippet Add", fallback: "Add Snippet")
+  /// Add Folder
+  internal static let snippetAddFolder = L10n.tr("Localizable", "Snippet Add Folder", fallback: "Add Folder")
+  /// Snippets
+  internal static let snippetEditorTitle = L10n.tr("Localizable", "Snippet Editor Title", fallback: "Snippets")
+  /// Export...
+  internal static let snippetExport = L10n.tr("Localizable", "Snippet Export", fallback: "Export...")
+  /// Shortcut for this folder
+  internal static let snippetFolderShortcut = L10n.tr("Localizable", "Snippet Folder Shortcut", fallback: "Shortcut for this folder")
+  /// Opens only this folder's snippets, from any app
+  internal static let snippetFolderShortcutNote = L10n.tr("Localizable", "Snippet Folder Shortcut Note", fallback: "Opens only this folder's snippets, from any app")
+  /// Import...
+  internal static let snippetImport = L10n.tr("Localizable", "Snippet Import", fallback: "Import...")
+  /// Import / Export
+  internal static let snippetMore = L10n.tr("Localizable", "Snippet More", fallback: "Import / Export")
+  /// Name
+  internal static let snippetNamePlaceholder = L10n.tr("Localizable", "Snippet Name Placeholder", fallback: "Name")
+  /// Off
+  internal static let snippetOff = L10n.tr("Localizable", "Snippet Off", fallback: "Off")
+  /// Select the folder "%@" to set its shortcut
+  internal static func snippetShortcutHint(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "Snippet Shortcut Hint", String(describing: p1), fallback: "Select the folder \"%@\" to set its shortcut")
+  }
+  /// Show in menu
+  internal static let snippetShowInMenu = L10n.tr("Localizable", "Snippet Show In Menu", fallback: "Show in menu")
   /// Snippets are unavailable
   internal static let snippetsUnavailable = L10n.tr("Localizable", "Snippets Unavailable", fallback: "Snippets are unavailable")
   /// Thoth could not read its encryption key, so snippets cannot be shown or edited during this session. Nothing has been deleted. Unlock your login keychain (or allow access when asked) and start Thoth again.

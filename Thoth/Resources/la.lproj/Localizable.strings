@@ -368,3 +368,15 @@
 "Pref Links" = "Nexus";
 "Pref Original Repository" = "Repositorium Clipy originalis";
 "Pref Exclude Remove" = "Removere";
+"Snippet Editor Title" = "Fragmenta";
+"Snippet Add" = "Fragmentum addere";
+"Snippet Add Folder" = "Fasciculum addere";
+"Snippet Import" = "Importare...";
+"Snippet Export" = "Exportare...";
+"Snippet More" = "Importare / Exportare";
+"Snippet Show In Menu" = "In indice monstrare";
+"Snippet Off" = "Non";
+"Snippet Name Placeholder" = "Nomen";
+"Snippet Folder Shortcut" = "Compendium huius fasciculi";
+"Snippet Folder Shortcut Note" = "Ex omni applicatione huius fasciculi fragmenta aperit";
+"Snippet Shortcut Hint" = "Fasciculum \"%@\" elige ut compendium statuas";

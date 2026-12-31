@@ -378,3 +378,15 @@
 "Pref Links" = "Links";
 "Pref Original Repository" = "Original Clipy repository";
 "Pref Exclude Remove" = "Remove";
+"Snippet Editor Title" = "Snippets";
+"Snippet Add" = "Add Snippet";
+"Snippet Add Folder" = "Add Folder";
+"Snippet Import" = "Import...";
+"Snippet Export" = "Export...";
+"Snippet More" = "Import / Export";
+"Snippet Show In Menu" = "Show in menu";
+"Snippet Off" = "Off";
+"Snippet Name Placeholder" = "Name";
+"Snippet Folder Shortcut" = "Shortcut for this folder";
+"Snippet Folder Shortcut Note" = "Opens only this folder's snippets, from any app";
+"Snippet Shortcut Hint" = "Select the folder \"%@\" to set its shortcut";
