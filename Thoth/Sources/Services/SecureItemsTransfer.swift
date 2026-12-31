@@ -14,11 +14,23 @@ import Foundation
 /// セキュアアイテムに加えて指紋パスワードも含まれる。アプリが自動生成する
 /// 環境固有の情報（DB 暗号鍵等）は対象外。
 ///
-/// **書き出されるファイルは平文。** 呼び出し側は必ず警告を出してから使うこと。
+/// **書き出すファイルは、必ずパスワードで暗号化する。** 形式は「ファイルの暗号化」と同じで、
+/// Thoth が無くても `openssl` だけで JSON に戻せる（`CryptoService` を参照）。
+/// 取り込みは、v1.6.6 以前に書き出した平文の JSON も読める。
 enum SecureItemsTransfer {
 
     /// 保存ダイアログに出す既定のファイル名
-    static let defaultFileName = "thoth-secure-items.json"
+    static let defaultFileName = "thoth-secure-items.json.enc"
+
+    /// 書き出しのパスワードに求める最短の文字数。
+    /// ファイルを盗まれると総当たりを止める手段が無いので、短いものは受け付けない
+    static let minimumPasswordLength = 12
+
+    /// 書き出しのパスワードを使えない理由
+    enum PasswordProblem: Equatable {
+        case tooShort
+        case mismatch
+    }
 
     enum TransferError: LocalizedError {
         /// キーチェーンを読み出せなかった（0 件として書き出してはいけない状態）
@@ -42,10 +54,38 @@ enum SecureItemsTransfer {
         return try encode(items: items, cryptoPassword: service.loadCryptoPassword())
     }
 
+    /// 書き出しのパスワードを確かめる（純粋関数）。使えるなら nil
+    static func passwordProblem(_ password: String, confirmation: String) -> PasswordProblem? {
+        guard password.count >= minimumPasswordLength else { return .tooShort }
+        return password == confirmation ? nil : .mismatch
+    }
+
+    /// 書き出す内容を暗号化し、**同じパスワードで元に戻せることを確かめてから**返す。
+    /// 開けないバックアップは、必要になったときに初めて気づくことになるため。
+    /// 鍵の導出に時間がかかるので、メインスレッドから直接呼ばないこと
+    static func seal(_ data: Data, password: String) throws -> Data {
+        let service = CryptoService()
+        let sealed = try service.sealData(data, password: password)
+        guard try service.openData(sealed, password: password) == data else {
+            throw CryptoService.CryptoError.encryptFailed
+        }
+        return sealed
+    }
+
+    /// 取り込むファイルを開くのにパスワードが要るか（平文の JSON なら false）
+    static func requiresPassword(_ data: Data) -> Bool {
+        return CryptoService.isContainer(data)
+    }
+
+    /// 暗号化して書き出したファイルを復号する。メインスレッドから直接呼ばないこと
+    static func open(_ data: Data, password: String) throws -> Data {
+        return try CryptoService().openData(data, password: password)
+    }
+
     /// 書き出したファイルを本人だけが読み書きできる権限（0600）で保存する。
     ///
-    /// 中身は平文のパスワード・TOTP secret なので、既定の 0644 で作ると共有フォルダや
-    /// 外部ディスクに置いたときに他のユーザーから読める。権限を付けた空のファイルに書いてから
+    /// 中身は暗号化されているが、パスワードの総当たりを試す材料になるので、既定の 0644 で作らない。
+    /// 共有フォルダや外部ディスクに置いたときに他のユーザーから読めるため。権限を付けた空のファイルに書いてから
     /// 差し替えるので、内容が 0644 のまま見える瞬間も作らない。既にあるファイルを上書きする
     /// ときも、元のファイルの権限は引き継がない
     static func writeOwnerOnly(_ data: Data, to url: URL) throws {

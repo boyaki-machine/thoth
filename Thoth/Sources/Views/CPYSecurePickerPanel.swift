@@ -83,6 +83,8 @@ final class CPYSecurePickerPanel: NSPanel {
     var rows: [Row] = []
     var currentPage = 0
     let context: SecureSelectionContext
+    /// 暗号文のまま受け取った値を、使うときに 1 つずつ開く
+    let valueOpener: SecureValueOpener
     var isBeingShown = false
     /// 表示してからキー入力が届いたか（デバッグ情報に 1 回だけ残す。どのキーかは残さない）
     private var hasReceivedKey = false
@@ -107,9 +109,11 @@ final class CPYSecurePickerPanel: NSPanel {
 
     // MARK: - Init
 
-    init(items: [SecureMenuItem], context: SecureSelectionContext) {
+    init(items: [SecureMenuItem], context: SecureSelectionContext,
+         valueOpener: SecureValueOpener = SecureValueOpener(session: nil)) {
         self.allItems = items
         self.context  = context
+        self.valueOpener = valueOpener
         super.init(contentRect: .zero, styleMask: PickerPanelSupport.styleMask,
                    backing: .buffered, defer: false)
         isOpaque                    = false
@@ -388,7 +392,8 @@ extension CPYSecurePickerPanel {
         let field = fields[fieldIndex]
         let selectedRow = tableView.selectedRow
         guard selectedRow >= 0, selectedRow < rows.count, case .parent(let item) = rows[selectedRow] else { return }
-        let selection = SecureFieldSelection(parentItemID: item.itemID, fieldValue: field.value,
+        guard let value = valueOpener.value(of: field) else { NSSound.beep(); return }
+        let selection = SecureFieldSelection(parentItemID: item.itemID, fieldValue: value,
                                              fieldIndex: fieldIndex, kind: field.kind)
         // 閉じる前に呼ぶ。先に閉じると「選択なしで閉じた」扱いになり（willClose の監視）、
         // 設定ウィンドウを開いていると貼り付け先ではなくそちらへフォーカスが戻る

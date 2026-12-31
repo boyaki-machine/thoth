@@ -43,13 +43,13 @@ class CPYPreferencesWindowControllerSpec: QuickSpec {
                 expect(action(49, " ")) == nil
             }
 
-            it("⌘1〜⌘7 → 左の一覧の並び順で切り替わる") {
-                expect((1...7).map { action(0, "\($0)", .command) }) == PreferencePane.allCases.map { .select($0) }
+            it("⌘1〜⌘8 → 左の一覧の並び順で切り替わる") {
+                expect((1...8).map { action(0, "\($0)", .command) }) == PreferencePane.allCases.map { .select($0) }
             }
 
             it("範囲外の数字・⌘ なし・ほかの修飾キー付き → 何もしない") {
                 expect(action(0, "0", .command)) == nil
-                expect(action(0, "8", .command)) == nil
+                expect(action(0, "9", .command)) == nil
                 expect(action(0, "1")) == nil
                 expect(action(0, "1", [.command, .shift])) == nil
             }
@@ -73,7 +73,7 @@ class CPYPreferencesWindowControllerSpec: QuickSpec {
                 let window = NSWindow(contentViewController: controller)
                 window.isReleasedWhenClosed = false
                 window.layoutIfNeeded()
-                expect(controller.shortcutHints.map { $0.key }) == ["⌘1", "⌘2", "⌘3", "⌘4", "⌘5", "⌘6", "⌘7"]
+                expect(controller.shortcutHints.map { $0.key }) == ["⌘1", "⌘2", "⌘3", "⌘4", "⌘5", "⌘6", "⌘7", "⌘8"]
                 window.close()
             }
         }

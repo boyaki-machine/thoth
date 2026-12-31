@@ -124,7 +124,21 @@
 
 "Export Secure Items" = "Exportieren...";
 
-"Secure Items Export Warning" = "Die exportierte Datei enthält alle Werte im Klartext. Bitte gehen Sie sorgsam damit um.";
+"Secure Items Export Warning" = "Die Datei wird mit dem hier festgelegten Passwort verschlüsselt. Ohne das Passwort kann niemand sie öffnen. Bewahren Sie es auch außerhalb von Thoth auf, zum Beispiel in einem Passwortmanager.";
+
+"Secure Items Password" = "Passwort";
+
+"Secure Items Password Confirm" = "Passwort (wiederholen)";
+
+"Secure Items Password Too Short Format" = "Mindestens %d Zeichen verwenden.";
+
+"Secure Items Password Mismatch" = "Die Passwörter stimmen nicht überein.";
+
+"Secure Items Import Password" = "Diese Datei ist verschlüsselt. Geben Sie das beim Export festgelegte Passwort ein.";
+
+"Secure Items Import Password Failed" = "Die Datei konnte nicht geöffnet werden. Prüfen Sie das Passwort und versuchen Sie es erneut.";
+
+"Exported Secure Items" = "Die verschlüsselte Datei wurde gesichert. Zum Öffnen wird das Passwort benötigt.";
 
 "Secure Items Import Overwrites Crypto Password" = "Diese Datei enthält ein anderes Fingerabdruck-Passwort als das auf diesem Mac registrierte. Beim Import wird es ersetzt, und zuvor damit verschlüsselte Dateien lassen sich mit dem gespeicherten Passwort nicht mehr öffnen. Fortfahren?";
 
@@ -298,6 +312,7 @@
 "Pref Menu" = "Menü";
 "Pref Shortcuts" = "Kurzbefehle";
 "Pref Exclude" = "Ausnahmen";
+"Pref Secure Info" = "Sichere Infos";
 "Pref Beta" = "Beta";
 "Pref About" = "Über Thoth";
 "Pref Behavior" = "Verhalten";
@@ -406,3 +421,33 @@
 "Fingerprint Title" = "Fingerabdruck-Passwort verwalten";
 "Fingerprint Generate" = "Passwort erzeugen…";
 "Camera QR Description" = "Halten Sie das mit dem Smartphone aufgenommene Foto des QR-Codes vor die Kamera dieses Mac.";
+
+/* Secure Enclave での保護（SecureVault） */
+"Vault Title" = "Mit Secure Enclave schützen";
+"Vault Introduction" = "Ihre sicheren Informationen werden mit einem Schlüssel in der Secure Enclave dieses Mac verschlüsselt. Selbst mit der gestohlenen Schlüsselbunddatei und Ihrem Anmeldepasswort lassen sie sich auf keinem anderen Gerät öffnen.\n\n• Wenn der Schlüssel dieses Mac unbrauchbar wird (Defekt, neuer Mac, Neuinstallation von macOS), benötigen Sie den gleich angezeigten Wiederherstellungsschlüssel. Ohne ihn und ohne exportierte Datei kann niemand die Informationen öffnen.\n• Solange der Schutz aktiv ist, können frühere Thoth-Versionen die Informationen nicht öffnen. Nach dem Ausschalten ist das wieder möglich.\n\nWir empfehlen, vorher eine Sicherung zu exportieren.";
+"Vault Continue" = "Fortfahren";
+"Vault Export First" = "Zuerst exportieren...";
+"Vault Recovery Key" = "Wiederherstellungsschlüssel";
+"Vault Recovery Key Show" = "Sichern Sie diesen Wiederherstellungsschlüssel außerhalb von Thoth, zum Beispiel in einem Passwortmanager. Thoth speichert ihn nicht und kann ihn nicht erneut anzeigen.\n\nBewahren Sie das Passwort oder Einmalpasswort für diesen Ort nicht ausschließlich in Thoth auf. Lässt sich Thoth nicht öffnen, kämen Sie sonst auch nicht an den Wiederherstellungsschlüssel.";
+"Vault Recovery Key Confirm" = "Holen Sie den Wiederherstellungsschlüssel vom Speicherort und geben Sie ihn hier ein. Der Schutz wird erst aktiviert, wenn er nachweislich richtig gesichert wurde.";
+"Vault Recovery Key Check" = "Geben Sie Ihren gesicherten Wiederherstellungsschlüssel ein, um zu prüfen, ob er noch funktioniert. Ihre sicheren Informationen bleiben unverändert.";
+"Vault Recovery Key Recover" = "Der Schlüssel dieses Mac kann Ihre sicheren Informationen nicht öffnen. Geben Sie den Wiederherstellungsschlüssel ein, um sie zu öffnen und einen neuen Schlüssel für diesen Mac zu erstellen. Ihre Daten wurden nicht gelöscht.";
+"Vault Recovery Key Mistyped" = "Tippfehler. Bitte prüfen Sie die Zeichen.";
+"Vault Recovery Key Mismatch" = "Dieser Wiederherstellungsschlüssel passt nicht. Prüfen Sie, ob Sie einen anderen gesichert haben.";
+"Vault Recovery Key Matched" = "Dieser Wiederherstellungsschlüssel funktioniert.";
+"Vault Check Action" = "Prüfen...";
+"Vault Renew Action" = "Erneuern...";
+"Vault Turn Off Action" = "Ausschalten...";
+"Vault Turn Off Warning" = "Ihre sicheren Informationen werden wieder im ursprünglichen, auch für frühere Versionen lesbaren Format gespeichert. Sie sind dann nur noch durch den Anmelde-Schlüsselbund geschützt, und der aktuelle Wiederherstellungsschlüssel wird ungültig.";
+"Vault Turned On" = "Ihre sicheren Informationen sind jetzt mit dem Secure-Enclave-Schlüssel geschützt. Ein älterer Wiederherstellungsschlüssel ist ungültig und kann entsorgt werden.";
+"Vault Leftovers" = "Der Schutz ist aktiv, aber eine ältere Kopie im ursprünglichen Format konnte nicht aus dem Schlüsselbund entfernt werden. Suchen Sie in der Schlüsselbundverwaltung nach „com.clipy-app.Clipy.SecureMenu“ und löschen Sie den Eintrag.";
+"Vault Turned Off" = "Das ursprüngliche Format wurde wiederhergestellt.";
+"Vault Recovered" = "Ihre sicheren Informationen sind geöffnet. Für diesen Mac wurde ein neuer Schlüssel erstellt, der Wiederherstellungsschlüssel wird künftig nicht mehr benötigt. Bewahren Sie ihn auf, er bleibt gültig.";
+"Vault Recovered Unprotected" = "Ihre sicheren Informationen sind geöffnet. Da auf diesem Mac keine Secure Enclave verfügbar ist, wurde der Schutz ausgeschaltet und das ursprüngliche Format wiederhergestellt.";
+"Vault Failed" = "Die Änderung konnte nicht vorgenommen werden. Ihre sicheren Informationen sind unverändert.";
+"Vault Rollback Failed" = "Die Änderung ist unterwegs fehlgeschlagen, und die Wiederherstellung des vorherigen Zustands ließ sich nicht bestätigen. Öffnen Sie jetzt das Fenster mit den sicheren Informationen und prüfen Sie den Inhalt. Ist er vorhanden, exportieren Sie ihn sofort. Bewahren Sie auch den gerade gesicherten Wiederherstellungsschlüssel auf.";
+"Vault Authentication Reason" = "den Secure-Enclave-Schutz zu ändern";
+"Vault Section" = "Schutz";
+"Vault Note" = "Verschlüsselt Ihre sicheren Informationen und das Fingerabdruck-Passwort mit einem Schlüssel, der nur auf diesem Mac funktioniert. Bedienung und Anzahl der Authentifizierungen bleiben gleich.";
+"Vault Unavailable" = "Nicht verfügbar, da dieser Mac keine Secure Enclave hat.";
+"Vault Recovery Key Note" = "Öffnet Ihre sicheren Informationen, wenn der Schlüssel unbrauchbar wird, etwa nach einem Defekt oder auf einem neuen Mac.";

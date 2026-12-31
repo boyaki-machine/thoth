@@ -45,7 +45,7 @@ extension CPYSecurePickerPanel {
         if let existing = subPanel {
             sub = existing
         } else {
-            sub = CPYSecureSubPanel()
+            sub = CPYSecureSubPanel(valueOpener: valueOpener)
             sub.onFieldClicked = { [weak self] fieldIndex in
                 self?.confirmField(at: fieldIndex)
             }

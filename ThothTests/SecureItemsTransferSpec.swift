@@ -14,7 +14,8 @@ import Security
 // swiftlint:disable:next type_body_length
 class SecureItemsTransferSpec: QuickSpec {
 
-    private typealias Transfer = SecureItemsTransfer
+    /// `SecureItemsTransferSpec+Encryption.swift` からも使うため private にしない
+    typealias Transfer = SecureItemsTransfer
 
     private static let testKeychainService = "io.github.boyaki-machine.ThothTests.SecureItemsTransfer"
 
@@ -25,6 +26,8 @@ class SecureItemsTransferSpec: QuickSpec {
         cryptoPasswordSpecs()
         exportGuardSpecs()
         applySpecs()
+        encryptionSpecs()
+        passwordPromptSpecs()
     }
 
     // MARK: - Export guard

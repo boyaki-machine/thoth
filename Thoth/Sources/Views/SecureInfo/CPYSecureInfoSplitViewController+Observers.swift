@@ -62,6 +62,19 @@ extension CPYSecureInfoSplitViewController {
         distributedObservers = []
     }
 
+    /// 自分の変更として実行する。実行中に届いた変更通知は無視し、
+    /// 終了時に反映済みの通し番号を更新する。
+    /// 取り消し・入出力の拡張（+Undo.swift / +Transfer.swift）からも使うため internal
+    @discardableResult
+    func performLocalChange<T>(_ body: () -> T) -> T {
+        isApplyingLocalChange = true
+        defer {
+            isApplyingLocalChange = false
+            appliedChangeToken = AppEnvironment.current.secureMenuService.itemsChangeToken
+        }
+        return body()
+    }
+
     /// 他の画面での変更を取り込む。
     ///
     /// 未保存の編集がある場合は勝手に読み直さず、案内バーを出して選択を委ねる。
@@ -72,6 +85,8 @@ extension CPYSecureInfoSplitViewController {
         // 保存の途中で同期的に届く通知もここで弾く
         guard !isApplyingLocalChange else { return }
         guard service.itemsChangeToken != appliedChangeToken else { return }
+        // 環境設定で保護を切り替えると鍵も変わる。編集中で読み直さないときも、保存に使う鍵は持ち替える
+        vaultSession = service.holdVaultSession()
         guard !editor.isDirty else {
             // 読み直さない経路なので、ここで取り消しの世代を捨てておく。
             // 残したままにすると控えてある状態が他の画面の変更を含まず、

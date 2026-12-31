@@ -124,7 +124,21 @@
 
 "Export Secure Items" = "导出...";
 
-"Secure Items Export Warning" = "导出的文件将以明文形式包含所有值，请妥善保管。";
+"Secure Items Export Warning" = "文件将使用在此设置的密码加密。没有密码，任何人都无法打开。请将密码也保存在 Thoth 以外的地方，例如密码管理器。";
+
+"Secure Items Password" = "密码";
+
+"Secure Items Password Confirm" = "密码（确认）";
+
+"Secure Items Password Too Short Format" = "请至少使用 %d 个字符。";
+
+"Secure Items Password Mismatch" = "两次输入的密码不一致。";
+
+"Secure Items Import Password" = "此文件已加密。请输入导出时设置的密码。";
+
+"Secure Items Import Password Failed" = "无法打开文件。请检查密码后重试。";
+
+"Exported Secure Items" = "已保存加密文件。打开时需要该密码。";
 
 "Secure Items Import Overwrites Crypto Password" = "此文件包含与本机已注册的指纹密码不同的密码。导入将替换它，之前用当前密码加密的文件将无法再用已保存的密码打开。是否继续？";
 
@@ -298,6 +312,7 @@
 "Pref Menu" = "菜单";
 "Pref Shortcuts" = "快捷键";
 "Pref Exclude" = "排除的 App";
+"Pref Secure Info" = "安全信息";
 "Pref Beta" = "Beta 功能";
 "Pref About" = "关于 Thoth";
 "Pref Behavior" = "行为";
@@ -406,3 +421,33 @@
 "Fingerprint Title" = "管理指纹密码";
 "Fingerprint Generate" = "生成密码…";
 "Camera QR Description" = "请将用智能手机拍摄的二维码照片对准这台 Mac 的摄像头。";
+
+/* Secure Enclave での保護（SecureVault） */
+"Vault Title" = "使用安全隔区保护";
+"Vault Introduction" = "安全信息将使用保存在此 Mac 安全隔区中的密钥加密。即使钥匙串文件被盗、登录密码泄露，也无法在其他设备上打开。\n\n・当此 Mac 的密钥无法使用时（故障、更换 Mac、重新安装 macOS 等），需要接下来显示的恢复密钥。如果既没有恢复密钥，也没有导出的文件，任何人都无法打开。\n・开启期间，旧版本的 Thoth 无法打开。关闭后会恢复为原来的格式。\n\n建议先导出备份。";
+"Vault Continue" = "继续";
+"Vault Export First" = "先导出...";
+"Vault Recovery Key" = "恢复密钥";
+"Vault Recovery Key Show" = "请将此恢复密钥保存在 Thoth 以外的地方，例如密码管理器。Thoth 不会保存恢复密钥，之后无法再次显示。\n\n请不要把进入该保存位置所需的密码或一次性密码只放在 Thoth 中。否则一旦无法打开 Thoth，也就无法取出恢复密钥。";
+"Vault Recovery Key Confirm" = "请从保存位置取出恢复密钥并在此输入。确认已正确保存后才会开启保护。";
+"Vault Recovery Key Check" = "输入保存的恢复密钥，即可确认它是否仍然有效。安全信息不会改变。";
+"Vault Recovery Key Recover" = "此 Mac 的密钥无法打开安全信息。输入恢复密钥即可打开，并为此 Mac 重新创建密钥。数据没有被删除。";
+"Vault Recovery Key Mistyped" = "输入有误，请检查字符。";
+"Vault Recovery Key Mismatch" = "此恢复密钥不匹配。请确认是否保存了其他恢复密钥。";
+"Vault Recovery Key Matched" = "此恢复密钥有效。";
+"Vault Check Action" = "检查...";
+"Vault Renew Action" = "重新生成...";
+"Vault Turn Off Action" = "关闭...";
+"Vault Turn Off Warning" = "安全信息将恢复为旧版本也能读取的原始格式。之后仅由登录钥匙串保护，当前的恢复密钥也将失效。";
+"Vault Turned On" = "安全信息现已由安全隔区中的密钥保护。如果有以前的恢复密钥，它已失效，请丢弃。";
+"Vault Leftovers" = "保护已开启，但未能从钥匙串中删除旧格式的副本。请在“钥匙串访问”中查找“com.clipy-app.Clipy.SecureMenu”并删除。";
+"Vault Turned Off" = "已恢复为原来的格式。";
+"Vault Recovered" = "安全信息已打开。已为此 Mac 重新创建密钥，下次无需恢复密钥。恢复密钥仍然有效，请继续保管。";
+"Vault Recovered Unprotected" = "安全信息已打开。由于此 Mac 无法使用安全隔区，保护已关闭并恢复为原来的格式。";
+"Vault Failed" = "无法完成更改。安全信息保持不变。";
+"Vault Rollback Failed" = "更改中途失败，且无法确认是否已恢复到之前的状态。请立即打开安全信息窗口确认内容。如果内容仍在，请马上导出。也请不要丢弃刚才保存的恢复密钥。";
+"Vault Authentication Reason" = "更改安全隔区保护";
+"Vault Section" = "保护";
+"Vault Note" = "使用仅在此 Mac 上有效的密钥加密安全信息和指纹密码。使用方式和认证次数不变。";
+"Vault Unavailable" = "此 Mac 没有安全隔区，无法使用。";
+"Vault Recovery Key Note" = "当密钥因故障或更换 Mac 等原因无法使用时，用它来打开安全信息。";

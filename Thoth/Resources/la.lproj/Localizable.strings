@@ -120,7 +120,21 @@
 
 "Export Secure Items" = "Exportare...";
 
-"Secure Items Export Warning" = "Plica exportata omnes valores aperte continebit. Caute tracta.";
+"Secure Items Export Warning" = "Plica signo arcano hic statuto occultatur. Sine eo nemo eam aperire potest. Signum etiam extra Thoth serva.";
+
+"Secure Items Password" = "Signum arcanum";
+
+"Secure Items Password Confirm" = "Signum arcanum (iterum)";
+
+"Secure Items Password Too Short Format" = "Utere saltem %d litteris.";
+
+"Secure Items Password Mismatch" = "Signa arcana non congruunt.";
+
+"Secure Items Import Password" = "Haec plica occultata est. Scribe signum arcanum in exportando statutum.";
+
+"Secure Items Import Password Failed" = "Plica aperiri non potuit. Signum arcanum proba et iterum tempta.";
+
+"Exported Secure Items" = "Plica occultata servata est. Ad eam aperiendam signo arcano opus erit.";
 
 "Secure Items Import Overwrites Crypto Password" = "Hic fasciculus tesseram digiti aliam continet. Si importas, substituetur, et fasciculi tessera praesenti cifrati aperiri non poterunt. Pergisne?";
 
@@ -288,6 +302,7 @@
 "Pref Menu" = "Index";
 "Pref Shortcuts" = "Compendia";
 "Pref Exclude" = "Exclusae";
+"Pref Secure Info" = "Notitia secura";
 "Pref Beta" = "Beta";
 "Pref About" = "De Thoth";
 "Pref Behavior" = "Mores";

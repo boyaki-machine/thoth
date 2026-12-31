@@ -125,7 +125,8 @@ Business logic is concentrated in the services layer. Stateful services are obta
 | `ScreenshotWatcher` | The "Save screenshots in history" beta feature. Watches the screenshot folder with FSEvents and identifies screenshots by the `kMDItemIsScreenCapture` extended attribute (no Spotlight) |
 | `SecureMenuService` | Keychain management of secure items and the fingerprint password, plus biometric auth |
 | `SecureItemSearch` | Filtering of secure items (search rules shared by the Secure Info window and the picker panel) |
-| `SecureItemsTransfer` | JSON import / export of secure items |
+| `SecureVault` / `SecureEnclaveKeyProvider` / `RecoveryKey` | Storage format, Mac key and recovery key of the Secure Enclave protection (switching lives in `SecureMenuService+Vault.swift`) |
+| `SecureItemsTransfer` | Import / export of secure items (JSON encrypted with a password) |
 | `ClipFullTextIndexer` | Full-text index and search filter for the clip history |
 | `CryptoPasswordQRCodec` | QR encoding / decoding of the fingerprint password |
 | `CryptoService` | File/folder encryption and decryption (in-process implementation) |
@@ -179,7 +180,7 @@ Success is indicated by `** TEST SUCCEEDED **` at the end (or **Product → Test
 | Encryption (storage layer) | `FieldCipherSpec` (key derivation, ciphertext format, tamper and mix-up detection; pinned against values computed independently of the Swift implementation) |
 | Startup decisions | `LibraryMigrationSpec` (store creation and verification, startup decisions, deleting the old Realm files once migrated and keeping them otherwise), `LibraryUnavailableSpec` (behavior when the encryption key is unavailable) |
 | Thumbnails | `ClipThumbnailSpec` (actual downscaling, round-trip through the storage layer, regeneration after migration) |
-| Secure items | `SecureMenuServiceSpec`, `SecureItemsTransferSpec` (import / export), `SecureItemSearchSpec` (shared filtering rules; both screens agree) |
+| Secure items | `SecureMenuServiceSpec`, `SecureItemsTransferSpec` (import / export), `SecureItemSearchSpec` (shared filtering rules; both screens agree), `SecureVaultSpec` / `SecureVaultServiceSpec` / `RecoveryKeyPromptSpec` (Secure Enclave protection: format, switching, recovery, sheets) |
 | Secure picker panel | `CPYSecurePickerPanelSpec` (filtering, row composition, sub-panel, paging, the `s` shortcut) |
 | History panel | `CPYHistoryPickerPanelSpec` (row structure / settings / sub-panel key handling), `ClipFullTextIndexerSpec` (full-text index and search filter) |
 | Preferences window | `PreferencesLayoutSpec` (layout of every section in every language: nothing sticks out, nothing overlaps, text fits), `CPYPreferencesWindowControllerSpec` (key mapping, reading and writing settings) |
@@ -188,7 +189,7 @@ Success is indicated by `** TEST SUCCEEDED **` at the end (or **Product → Test
 | History exclusion | `ClipboardConcealSpec` (concealed markers), `ExcludeAppServiceSpec` (excluded-app detection / persistence) |
 | Secure Info window | `SecureInfoEditorSpec` (list filtering / editing state), `SecureInfoViewSpec` (row rendering / editability), `SecureInfoCommitFlowSpec` (save flow through the real Keychain), `SecureInfoKeyActionSpec` (key mapping), `SecureInfoUndoSpec` / `SecureInfoUndoFlowSpec` (undo), `SecureFieldRowInteractionSpec` (delete-button separation / context menu), `SecureInfoDragReorderSpec` (drag-and-drop reordering), `SecureInfoActionMenuSpec` (⋯ menu), `SecureInfoHistorySpec` (value history), `SecureFieldRowLifecycleSpec` (stale-row write-back guard) |
 | TOTP | `TOTPServiceSpec`, `TOTPRegistrationFlowSpec`, `PasteServiceTOTPSpec` |
-| Encryption | `CryptoServiceSpec`, `ClipDataStoreSpec`, `CryptoPasswordQRCodecSpec` (fingerprint-password QR sharing), `CryptoWindowSpec` (input rules, keys and completion of the encryption window), `PasswordTransferSpec` (masking in the password generator / fingerprint password manager, and automatic removal of the QR code) |
+| Encryption | `CryptoServiceSpec`, `CryptoServiceDataSpec` (in-memory encryption, iteration-count compatibility), `ClipDataStoreSpec`, `CryptoPasswordQRCodecSpec` (fingerprint-password QR sharing), `CryptoWindowSpec` (input rules, keys and completion of the encryption window), `PasswordTransferSpec` (masking in the password generator / fingerprint password manager, and automatic removal of the QR code) |
 | Dependencies | `AcknowledgementsSpec` (the bundled license list matches `Package.resolved`, is identical to `NOTICE`, and includes the notices of Clipy / ClipMenu), `LetsMoveBundleSpec` (LetsMove reads its translations from the module bundle) |
 | Picker presentation / storage | `PickerPanelPresentationSpec` (the panels can be shown and take key input without bringing Thoth to the front), `StorageSeparationSpec` (the Debug build never touches the data of the Release build, and the Release storage names do not change) |
 | Others | `DebugLogSpec` (debug information is recorded only when turned on, only as string-free events; permissions; deletion), `HotKeyServiceSpec`, `PasswordGenerateServiceSpec`, `LoginItemServiceSpec` (login item sync decision) |

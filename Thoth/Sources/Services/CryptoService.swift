@@ -43,8 +43,9 @@ import CommonCrypto
 ///
 /// ### openssl コマンドでの復号手順（アプリ未インストール端末での復旧）
 /// ```sh
-/// # 先頭 45 バイトのヘッダーを取り除けば openssl enc がそのまま読める
-/// tail -c +46 file.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+/// # 先頭 45 バイトのヘッダーを取り除けば openssl enc がそのまま読める。
+/// # 反復回数はヘッダーのオフセット 9〜12 にある（v1.6.6 以前に作ったファイルは 200000）
+/// tail -c +46 file.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 \
 ///   -pass pass:PASSWORD -out restored
 /// # フォルダ由来（9 バイト目のフラグが 1）の場合は tar -xf restored で展開
 /// ```
@@ -63,8 +64,10 @@ final class CryptoService {
 
     // MARK: - Constants
 
-    /// 現行形式の PBKDF2 ストレッチング回数（openssl の -iter に渡す値と同一）
-    static let iterationCount = 200_000
+    /// 新しく暗号化するときの PBKDF2 ストレッチング回数（openssl の -iter に渡す値と同一）。
+    /// OWASP の推奨値（PBKDF2-HMAC-SHA256 で 60 万回）に合わせている。v1.6.6 までは 20 万回だった。
+    /// 復号はヘッダーに書かれた回数を使うので、この値を変えても過去のファイルは開け、旧版でも開ける
+    static let iterationCount = 600_000
     /// 暗号化ファイルの拡張子
     static let encryptedExtension = "enc"
     /// 本体（openssl 互換部分）が始まるオフセット。
@@ -163,6 +166,31 @@ final class CryptoService {
         }
     }
 
+    // MARK: - In-Memory Data
+    //
+    // ファイルを介さずにデータを暗号化・復号する。平文を一度もディスクに書きたくない処理
+    // （セキュア情報の Export / Import）で使う。形式はファイルの暗号化と同じ
+
+    /// 現行形式・旧 GCM 形式の暗号化ファイルか（先頭のマジックで判定する）
+    static func isContainer(_ data: Data) -> Bool {
+        return data.starts(with: magic)
+    }
+
+    /// データを暗号化する。鍵の導出に時間がかかるので、メインスレッドから直接呼ばないこと
+    func sealData(_ plainData: Data, password: String) throws -> Data {
+        guard !password.isEmpty else { throw CryptoError.emptyPassword }
+        return try seal(plainData, password: password, isFolder: false)
+    }
+
+    /// `sealData` で暗号化したデータを復号する。フォルダ由来（中身が tar）のものは受け付けない
+    func openData(_ container: Data, password: String) throws -> Data {
+        guard !password.isEmpty else { throw CryptoError.emptyPassword }
+        guard Self.isContainer(container) else { throw CryptoError.decryptFailed }
+        let (plainData, isFolder) = try openContainer(container, password: password)
+        guard !isFolder else { throw CryptoError.decryptFailed }
+        return plainData
+    }
+
     // MARK: - Encrypt Implementation
 
     private func performEncrypt(inputURL: URL, outputURL: URL, password: String) throws -> URL {
@@ -227,17 +255,7 @@ final class CryptoService {
         guard !fileManager.fileExists(atPath: outputURL.path) else { throw CryptoError.outputExists }
 
         let container = try Data(contentsOf: inputURL)
-        let (plainData, isFolder): (Data, Bool)
-        if container.starts(with: Self.magic) {
-            guard container.count > Self.headerLength else { throw CryptoError.decryptFailed }
-            switch container[7] {
-            case 2:  (plainData, isFolder) = try openSealed(container, password: password)
-            case 1:  (plainData, isFolder) = try openSealedV1(container, password: password)
-            default: throw CryptoError.decryptFailed
-            }
-        } else {
-            (plainData, isFolder) = try openLegacy(container, password: password)
-        }
+        let (plainData, isFolder) = try openContainer(container, password: password)
 
         if isFolder {
             // tar を出力先（親ディレクトリ）に展開する
@@ -251,6 +269,17 @@ final class CryptoService {
             try plainData.write(to: outputURL, options: .atomic)
         }
         return outputURL
+    }
+
+    /// 形式を判別して開封する
+    private func openContainer(_ container: Data, password: String) throws -> (Data, Bool) {
+        guard Self.isContainer(container) else { return try openLegacy(container, password: password) }
+        guard container.count > Self.headerLength else { throw CryptoError.decryptFailed }
+        switch container[container.startIndex + 7] {
+        case 2:  return try openSealed(container, password: password)
+        case 1:  return try openSealedV1(container, password: password)
+        default: throw CryptoError.decryptFailed
+        }
     }
 
     /// 現行形式（バージョン 2）を開封する。HMAC 検証（改竄・誤パスワード検知）込み

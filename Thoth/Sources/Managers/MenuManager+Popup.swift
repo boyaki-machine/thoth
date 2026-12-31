@@ -254,9 +254,18 @@ extension MenuManager {
             }
             // 認証の間に他のメニューが開かれて閉じられたときは、パネルを重ねて出さない
             guard self.isSecureMenuActive else { return }
-            let items   = AppEnvironment.current.secureMenuService.loadAllItems()
+            // マスクした値などは暗号文のまま受け取り、貼り付けるものだけを開く
+            let service = AppEnvironment.current.secureMenuService
+            let items   = service.loadItems(opensValues: false)
+            if service.needsRecoveryKey {
+                // この Mac の鍵では開けない。回復キーを入力できる画面へ案内する
+                self.isSecureMenuActive = false
+                (NSApp.delegate as? AppDelegate)?.showSecureInfoWindow()
+                return
+            }
             let context = AppEnvironment.current.secureSelectionContext
-            let panel   = CPYSecurePickerPanel(items: items, context: context)
+            let panel   = CPYSecurePickerPanel(items: items, context: context,
+                                               valueOpener: SecureValueOpener(session: service.holdVaultSession()))
 
             panel.onSelect = { [weak self, weak panel] selection in
                 // ペースト先アプリはパネルが覚えているので、閉じる前に取得しておく

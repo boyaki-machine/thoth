@@ -59,18 +59,13 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
     /// 保存完了の記録も済んでいないため、通し番号だけでは自分の変更を見分けられない
     var isApplyingLocalChange = false
 
-    /// 自分の変更として実行する。実行中に届いた変更通知は無視し、
-    /// 終了時に反映済みの通し番号を更新する。
-    /// 取り消し・入出力の拡張（+Undo.swift / +Transfer.swift）からも使うため internal
-    @discardableResult
-    func performLocalChange<T>(_ body: () -> T) -> T {
-        isApplyingLocalChange = true
-        defer {
-            isApplyingLocalChange = false
-            appliedChangeToken = AppEnvironment.current.secureMenuService.itemsChangeToken
-        }
-        return body()
-    }
+    /// 開いた鍵。ウィンドウを開いている間だけ持ち、認証の猶予（30 秒）が過ぎても保存できるようにする。
+    /// Secure Enclave での保護がオフなら nil
+    var vaultSession: SecureVaultSession?
+    /// この Mac の鍵で開けないときの回復。開けたら変更通知が届き、そこで読み直す
+    private lazy var vaultFlow = SecureVaultFlow(window: { [weak self] in self?.view.window }, onChange: {})
+    /// 書き出しの段取り。打ちかけの内容も書き出しに含める
+    private(set) lazy var exportFlow = makeExportFlow()
 
     /// 最後の入力から保険として保存するまでの秒数
     private static let fallbackCommitInterval: TimeInterval = 20
@@ -166,8 +161,7 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
         }
         listViewController.onUndoRequested = { [weak self] in self?.performUndo() }
         listViewController.onRedoRequested = { [weak self] in self?.performRedo() }
-        listViewController.onImportRequested = { [weak self] in self?.presentImport() }
-        listViewController.onExportRequested = { [weak self] in self?.presentExport() }
+        connectTransferActions()
     }
 
     // MARK: - Fields
@@ -319,6 +313,7 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
         if clearsUndoHistory { clearUndoHistory() }
         detailViewController.hideExternalChangeBanner()
         editor.setItems(service.loadAllItems())
+        vaultSession = service.holdVaultSession()
         // 読み出せていない状態では編集させない。編集できても保存が拒否されるだけで、
         // 入力した内容が失われるだけになる
         editor.isReadOnly = service.isKeychainAccessDenied
@@ -326,7 +321,10 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
         listViewController.reload()
         // 警告はシートとして出す。ウィンドウがまだ無い状態で NSAlert に nil を渡すと
         // runModal() になり、画面に出ないまま操作をブロックしてしまう
-        if service.isKeychainAccessDenied, let window = view.window {
+        if service.needsRecoveryKey {
+            // 開き直されるたびに、入力のシートを重ねない
+            if view.window?.attachedSheet == nil { vaultFlow.recover() }
+        } else if service.isKeychainAccessDenied, let window = view.window {
             NSAlert.showNotice(message: L10n.secureItems,
                                informative: L10n.secureItemsKeychainAccessDenied,
                                for: window)
@@ -429,6 +427,7 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
         // 取り消しの世代も削除・編集前の平文を抱えているので同時に捨てる
         editor.clearSensitiveData()
         clearUndoHistory()
+        vaultSession = nil
         // OS 側の認証状態も持ち越さない。常駐したまま残り続けると、
         // 次に開くときの認証ゲートを迂回できる余地が生まれる
         AppEnvironment.current.secureMenuService.invalidateAuthentication()

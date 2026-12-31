@@ -110,7 +110,7 @@ Paste passwords, TOTP, and other sensitive values directly into any app **withou
 
 | Feature | Detail |
 |---|---|
-| **Keychain storage** | All values are stored with `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` — never synced to iCloud |
+| **Keychain storage** | All values are stored encrypted in the macOS login keychain and never synced to iCloud. The login keychain is protected by your login password, so choose one that is hard to guess Turning on [Secure Enclave protection](#secure-enclave-protection-optional) adds encryption with a key that works only on this Mac |
 | **Biometric lock** | Touch ID (or login password) is required before the menu appears. Within 30 seconds of a successful authentication, re-authentication is skipped so you can pick ID / password / TOTP in a row |
 | **Two-level menu** | Select a parent item (e.g. "GitHub"), then a specific field (e.g. "Password") |
 | **Direct paste** | The selected value is pasted straight into the app you were using when you pressed the hotkey. It stays out of Thoth's copy history, and once the paste is done the clipboard goes back to what it held before. TOTP is typed as keystrokes directly, leaving no trace in any history |
@@ -183,6 +183,25 @@ The **⋯** on each row holds reordering, value history, deletion, and **Always 
   - Screen lock and sleep close the window automatically, and its in-memory contents are discarded on close
   - Copying a value also uses the history-excluding marker and clears the clipboard after a short delay
 
+#### Secure Enclave protection (optional)
+
+This setting encrypts your secure info and fingerprint password with a key held in the Secure Enclave of this Mac (off by default). Turn it on with **Protect with Secure Enclave** under Preferences → **Secure Info**. The number of authentications and the way you use Thoth stay the same.
+
+| What might happen | Off | On |
+|---|---|---|
+| Someone steals the keychain file or a backup and also learns your login password | Can be opened | Cannot be opened on another device |
+| Malware reads the keychain contents while you use the Mac | Plaintext may be read | Only ciphertext is read; using the key requires Touch ID or the login password |
+| Someone steals the Mac itself and knows your login password | Can be opened | Can be opened |
+| Malware reads the memory of Thoth right after you authenticate | May be read | May be read |
+
+- Save the **recovery key** shown when you turn it on in a password manager (such as Passwords on iPhone or Google Password Manager on Android). You need it when the key becomes unusable because of a hardware failure, a new Mac, or reinstalling macOS.
+- **Without the recovery key or an [exported file](#4-settings), nobody can open your secure info.** The recovery key alone is not enough either: the encrypted secure info left in the keychain of the Mac is also needed. Export a backup as well, in case you lose the whole Mac.
+- Do not keep the password or one-time password for the place where you saved the recovery key only in Thoth.
+- On the same screen you can check that the recovery key still works, or renew it.
+- While it is on, Thoth v1.6.6 and earlier cannot open your secure info (nothing is deleted). Turn it off before going back to an earlier version.
+- Backups made before you turned it on (such as Time Machine) still contain your secure info in the previous format.
+- When turned on under macOS 26 or later, a method that is hard to break even with a quantum computer (ML-KEM) is used as well.
+
 ### 2-3. Password Generation
 
 Generates a random password with configurable rules. Randomness comes from the OS CSPRNG (`SecRandomCopyBytes`).
@@ -243,13 +262,19 @@ This feature hands the fingerprint password (the fixed password recalled via Tou
 An encrypted file is a 45-byte custom header followed by a standard `openssl enc` body. **Strip the 45-byte header first** before passing it to openssl (passing it directly causes a `bad magic number` error).
 
 ```sh
-# Decrypt a file (default iteration count is 200000)
-tail -c +46 secret.txt.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+# Decrypt a file (use -iter 200000 for files encrypted with v1.6.6 or earlier)
+tail -c +46 secret.txt.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 \
   -pass pass:YOUR_PASSWORD -out secret.txt
 
 # For a folder, the output is a tar archive
-tail -c +46 myfolder.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+tail -c +46 myfolder.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 \
   -pass pass:YOUR_PASSWORD -out myfolder.tar && tar -xf myfolder.tar
+```
+
+The iteration count for `-iter` is stored in the file. If you do not know which version encrypted it, check with:
+
+```sh
+printf '%d\n' 0x$(xxd -s 9 -l 4 -p secret.txt.enc)
 ```
 
 #### Decrypting an openssl-encrypted file in this app
@@ -374,14 +399,19 @@ The Preferences window (menu bar icon → "Preferences") lets you adjust:
 | **Menu** | Number of items listed, characters shown, numbers and icons, images / colors / tool tips, clearing history |
 | **Shortcuts** | Hotkeys that open each menu (main / history / snippet / secure menu), and a list of the keys used inside each window |
 | **Excluded Apps** | Apps whose copies are not kept in history |
+| **Secure Info** | Turning [Secure Enclave protection](#secure-enclave-protection-optional) on or off, checking and renewing the recovery key |
 | **Beta** | Actions while holding a key, saving screenshots to history, display language, debug information |
 | **About Thoth** | Version, tribute to the original Clipy with a link to its repository, third-party licenses |
 
-Pick a section in the list on the left, or press `⌘1`–`⌘7`.
+Pick a section in the list on the left, or press `⌘1`–`⌘8`.
 
 - **Excluded apps**: register apps whose content you don't want in history (e.g. password managers). Also, copies carrying a concealed marker such as `org.nspasteboard.ConcealedType` (e.g. copies from other password managers) are automatically kept out of history regardless of the exclude list.
 - **Save debug information (beta)**: turn this on only when helping to investigate a problem (off by default). While it is on, the steps of pasting and of showing the menus (such as "hotkey received", "authentication succeeded" or "the target app came to the front") are saved with timestamps to `~/Library/Logs/Thoth/debug.log`. **Copied content, secure item values or names, and the names of the apps you use are never saved.** "Show" lets you check the contents at any time, and turning it off deletes the file. Nothing is recorded while it is off.
-- **Secure item Export / Import**: from the **⋯** menu in the Secure Info window, you can export/import secure items and the fingerprint password as a JSON file. This is useful for using the same information across multiple machines (**the exported file is plaintext — handle with care**). The exported file schema is described in [docs/DESIGN.md](docs/DESIGN.md).
+- **Secure item Export / Import**: from the **⋯** menu in the Secure Info window, you can export/import secure items and the fingerprint password as a file. This is useful for backups and for using the same information across multiple machines.
+  - The exported file (`.json.enc`) is encrypted with a password you set at that moment (12 characters or more). **If you forget the password, nobody can open the file.** Keep it outside Thoth as well, for example in a password manager.
+  - The format is the same as for file encryption, so you can turn it back into JSON with the [openssl command](#decrypting-with-openssl-recovery-without-thoth) even without Thoth. The JSON schema is described in [docs/DESIGN.md](docs/DESIGN.md).
+  - Plaintext JSON files exported by v1.6.6 or earlier can still be imported. Delete plaintext files you no longer need.
+  - To import into Thoth v1.6.6 or earlier, decrypt the file in the Encrypt / Decrypt window first.
 
 ---
 

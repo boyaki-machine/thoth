@@ -10,9 +10,9 @@ For a user-facing overview see [../README.md](../README.md); for environment and
 
 ## 1. Export / Import File Schema
 
-The JSON produced by Export in the Secure Info window (⋯ menu) is the **user-configured sensitive information** (`SecureUserData`). Import reads this file. Information the app generates automatically (encryption keys, etc.) is not included in the Export (see [4. Classification of Information](#4-classification-of-information-user-configured--app-generated)).
+Export in the Secure Info window (⋯ menu) writes the **user-configured sensitive information** (`SecureUserData`) as JSON. Import reads this file. Information the app generates automatically (encryption keys, etc.) is not included in the Export (see [4. Classification of Information](#4-classification-of-information-user-configured--app-generated)).
 
-> **Note:** The Export file is plaintext JSON. Handle it with care.
+**The JSON is never written as is; the file is encrypted with the container in [2-1](#2-1-file-encryption-container-current-version-2)** (extension `.json.enc`, flag "file"). The user sets the password on each export (12 characters or more). Because v1.6.6 and earlier exported plaintext JSON, Import checks the leading magic and accepts plaintext JSON as well.
 
 ### `SecureUserData` (Export/Import root)
 
@@ -93,7 +93,7 @@ If the Keychain read succeeds but the contents cannot be decoded (corruption, fo
 | 0 | 7 | Magic `"CLPYENC"` (ASCII) |
 | 7 | 1 | Version `0x02` |
 | 8 | 1 | Flags (bit0: folder-derived → untar after decryption) |
-| 9 | 4 | PBKDF2 iteration count (UInt32 big-endian, default 200000) |
+| 9 | 4 | PBKDF2 iteration count (UInt32 big-endian, default 600000; 200000 in v1.6.6 and earlier) |
 | 13 | 32 | HMAC-SHA256 tag (authenticates the first 13 bytes + the entire body) |
 | 45 | variable | Body = fully `openssl enc`-compatible:<br>`"Salted__"(8B) + salt(8B) + AES-256-CBC ciphertext (PKCS7 padding)` |
 
@@ -111,10 +111,12 @@ The first 48 bytes (encryption key + IV) match the key derivation of `openssl en
 
 ```sh
 # Strip the 45-byte header before passing to openssl enc
-tail -c +46 file.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+tail -c +46 file.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 \
   -pass pass:PASSWORD -out restored
 # If folder-derived (bit0 of the flag at offset 8 is 1), untar with tar -xf restored
 ```
+
+The iteration count follows the OWASP recommendation (600,000 for PBKDF2-HMAC-SHA256). Decryption uses the value in the header, so changing the default keeps past files readable, and older versions can open new files (accepted range: 10,000 to 10,000,000). When decrypting with openssl, pass the same count as the header to `-iter`.
 
 ### 2-2. Formats Supported for Decryption Only
 
@@ -175,6 +177,46 @@ Conforms to RFC 6238.
 
 Base32 decoding does not perform RFC 4648 strict trailing-bit validation, so it accepts random secrets issued by real services (whose trailing bits may be non-zero) — matching the lenient behavior of major authenticator apps.
 
+### 2-5. Secure Enclave protection (SecureVault)
+
+When turned on in the settings (off by default), the contents of the `user-data` entry are replaced with the format below. While it is off, the format is unchanged (plain JSON).
+
+**What it protects against:** The file-based login keychain can be opened on any machine with the file and the login password. The in-app Touch ID check does not apply to reads that bypass the app. When protection is on, only ciphertext can be read, and the Secure Enclave demands user presence whenever the key is used.
+
+**Storage format:** `THVAULT` + a version byte (0x01), followed by this JSON.
+
+| Key | Contents |
+|---|---|
+| `vaultID` | A UUID that changes each time protection is turned on. Used as the salt for key derivation and as authenticated data |
+| `hasCryptoPassword` | Whether a fingerprint password is registered. Needed before authentication, so it is not encrypted (altering it makes the body unopenable) |
+| `macKey` | The data key wrapped with the key of this Mac: the Secure Enclave P-256 key blob and ephemeral public key, plus the ML-KEM-1024 key blob and ciphertext when created on macOS 26 or later |
+| `recovery` | The data key wrapped with the recovery key |
+| `body` | `SecureUserData` encrypted with the data key |
+
+- All encryption is AES-256-GCM and key derivation is HKDF-SHA256. The key that wraps for this Mac is derived from the results of **both** P-256 key agreement and ML-KEM, so breaking one of them is not enough.
+- The Secure Enclave keys carry `.privateKeyUsage` and `.userPresence`. `.biometryCurrentSet` is not used, because re-enrolling a fingerprint would make the data unopenable.
+- The recovery key is 160 random bits, written as 32 characters of Crockford Base32 plus 4 check characters derived with SHA-256. It is long enough that no PBKDF2-style stretching is needed. Thoth does not store it.
+
+**Why a single entry:** If the body and the keys lived in separate entries, an interrupted update could leave a mismatched pair that cannot be opened.
+
+**Why it is not JSON:** Earlier versions fill in missing keys when decoding. Given JSON, they would interpret it as zero items and erase the contents on the next save. If it cannot be parsed as JSON, they treat it as `errSecDecode` and refuse to write (see [Protection when data cannot be read](#protection-when-data-cannot-be-read)).
+
+**Double encryption of values:** Masked values, TOTP secrets, their histories and the fingerprint password are each encrypted once more inside `body`. The picker panel receives them as ciphertext and opens only what is pasted (and the TOTP being displayed), which reduces how much plaintext is held in memory. The set matches the fields whose values are not searchable (`isValueSearchable`); encrypting searchable values would mean opening them on every search. The Secure Info window needs plaintext for editing and for history comparison, so it opens everything while it is shown.
+
+**Lifetime of the opened key (`SecureVaultSession`):** The service holds it only during the authentication grace period (30 seconds). The Secure Info window, the fingerprint password manager and the picker panel each hold it while they are open, so the number of authentications does not increase. The service keeps only a weak reference, so the key leaves memory once the windows let go of it.
+
+**Safeguards when switching and saving:**
+
+- Before turning protection on, the user takes the recovery key from where it was saved and enters it. The new format is written to a separate entry (`user-data-staged`), read back, and confirmed to open with **both** the key of this Mac and the recovery key and to match the original before it replaces the live entry.
+- Each save is opened and compared before writing and read back afterwards. On a mismatch the previous contents are restored.
+- When protection is on and the key cannot be opened, writes are refused. The entry is never overwritten with plaintext JSON.
+- Turning protection on deletes leftover plaintext entries in older formats, including those from the Clipy era.
+- When the key of this Mac cannot open the data (`needsRecoveryKey`), the app asks for the recovery key and creates a new key. This is distinguished from an authentication failure (`LAErrorDomain`).
+- Renewing the recovery key also replaces the data key. The previous recovery key cannot open data saved after the renewal.
+- If replacing the entry fails and the previous contents cannot be restored either, the verified `user-data-staged` entry is kept, because it may be the only copy left that the recovery key can open.
+
+**The settings screen (Preferences → Secure Info):** Preferences opens without authentication, so whether protection is on is shown from the entry's label (`kSecAttrLabel`) alone, without reading the contents (`isVaultMarked`). The label is for display only; reading and writing rely on the actual format (`isVaultEnabled`). Switching, renewing the recovery key and exporting from this screen all require authentication first. The steps live in `SecureVaultFlow` and `SecureExportFlow`, shared with the Secure Info window.
+
 ---
 
 ## 3. Interoperability Conventions for Other Platforms
@@ -186,7 +228,7 @@ If you later implement an app on another OS (e.g. Windows) that interoperates wi
 | Target | Format | Notes |
 |---|---|---|
 | **Encrypted files** (`.enc`) | The container format in 2-1 | Built only from standard primitives (PBKDF2-HMAC-SHA256 + AES-256-CBC + HMAC-SHA256). Re-implementable with any language's standard library. Encrypt on Mac → decrypt elsewhere is possible |
-| **Secure info Export/Import** | The `SecureUserData` JSON in 1 | Plain JSON. The `version` field accommodates future format changes. Shareable across machines via a file |
+| **Secure info Export/Import** | The `SecureUserData` JSON in 1, encrypted with the container in 2-1 | Plain JSON once decrypted. The `version` field accommodates future format changes. Shareable across machines via a file |
 | **TOTP** | RFC 6238 + otpauth URI | Fully standard-compliant |
 
 ### Implementation Guidance
@@ -203,7 +245,7 @@ The information this app stores in the Keychain is consolidated into **two entri
 
 | Classification | Keychain entry | Content (JSON schema) | Export | Cross-device |
 |---|---|---|---|---|
-| **User-configured** | service: `io.github.boyaki-machine.Thoth.SecureMenu`<br>account: `user-data` | `SecureUserData`<br>`{version, items, cryptoPassword}` | Included | Possible |
+| **User-configured** | service: `io.github.boyaki-machine.Thoth.SecureMenu`<br>account: `user-data` | `SecureUserData`<br>`{version, items, cryptoPassword}`<br>(encrypted when [Secure Enclave protection](#2-5-secure-enclave-protection-securevault) is on) | Included | Possible |
 | **App-generated** | service: `io.github.boyaki-machine.Thoth.Database`<br>account: `app-keys` | `AppGeneratedKeys`<br>`{version, realmEncryptionKey, clipDataEncryptionKey}`<br>(realmEncryptionKey was for Realm up to v1.6.2; unused now, but kept when the entry is rewritten) | Excluded | Not possible (device-specific) |
 
 In addition, a self-signed certificate for code-signature stabilization (`kSecClassIdentity`, CN: `Thoth Local Signing`) is stored in the Keychain (see "Code Signing" in [DEVELOPMENT.md](DEVELOPMENT.md)).
@@ -391,6 +433,8 @@ The logic lives in `SecureItemsTransfer` (UI-independent) and is reached from th
 
 **Neither runs when the Keychain cannot be read (`isKeychainAccessDenied`).** Import would merely be rejected by `saveAllItems`, but export would write a JSON file with zero items — inviting the user to overwrite an existing backup with an empty one.
 
+**Plaintext is never written to a file.** The JSON is encrypted in memory, without a temporary file (`CryptoService.sealData`). Before writing, it is decrypted with the same password to confirm that it comes back intact, because a backup that cannot be opened goes unnoticed until it is needed.
+
 That check lives **inside `SecureItemsTransfer.exportData(using:)`**. The caller-side gates (the ⋯ menu's enabled state, `allowsTransfer`) only consult a cached copy of the last read result, so they miss the case where the Keychain becomes unreadable while the save panel is open. The read has to be re-verified immediately before writing.
 
 Import is the least reversible operation here, so undo remains available afterwards (`reloadItems(clearsUndoHistory: false)`).
@@ -428,7 +472,7 @@ The generator is not opened often, so the copy-and-paste round trip is an accept
 
 | Path | Behavior |
 |---|---|
-| Export | History **is included** (past passwords land in the JSON in cleartext) |
+| Export | History **is included** (past passwords are in the JSON too; the file is encrypted) |
 | Import | History **is read back** |
 | Re-import over an existing item | The current history is **replaced by the file's** (plus one entry if the value differs) |
 

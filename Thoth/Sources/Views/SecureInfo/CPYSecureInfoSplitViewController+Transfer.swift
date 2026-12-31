@@ -18,45 +18,28 @@ import UniformTypeIdentifiers
 // 作ってしまい、ユーザーが既存のバックアップを空で上書きする事故につながる。
 extension CPYSecureInfoSplitViewController {
 
+    /// ⋯ メニューの入出力を、それぞれの処理につなぐ
+    func connectTransferActions() {
+        listViewController.onImportRequested = { [weak self] in self?.presentImport() }
+        listViewController.onExportRequested = { [weak self] in self?.presentExport() }
+    }
+
     /// 入出力を受け付けられる状態か
     var allowsTransfer: Bool { !editor.isReadOnly }
 
     // MARK: - Export
 
-    /// 書き出し。平文で出力される旨を警告してから保存先を選ばせる
+    /// 書き出し。このウィンドウは認証を通して開いているので、改めて本人確認はしない
     func presentExport() {
-        guard allowsTransfer, let window = view.window else { NSSound.beep(); return }
-        NSAlert.showConfirmation(message: L10n.exportSecureItems,
-                                 informative: L10n.secureItemsExportWarning,
-                                 confirmTitle: L10n.exportSecureItems, cancelTitle: L10n.cancel,
-                                 for: window) { [weak self] in
-            self?.showExportPanel()
-        }
+        guard allowsTransfer, view.window != nil else { NSSound.beep(); return }
+        exportFlow.present()
     }
 
-    private func showExportPanel() {
-        guard let window = view.window else { return }
-        let panel = NSSavePanel()
-        panel.allowedContentTypes = [.json]
-        panel.nameFieldStringValue = SecureItemsTransfer.defaultFileName
-        panel.beginSheetModal(for: window) { [weak self] response in
-            guard response == .OK, let url = panel.url else { return }
-            self?.exportItems(to: url)
-        }
-    }
-
-    private func exportItems(to url: URL) {
-        // 打ちかけの内容も書き出しに含める
-        view.window?.makeFirstResponder(nil)
-        guard commitIfNeeded() else { return }
-        // 入口の allowsTransfer が見ているのは直近の読み込み結果を写した控え。
-        // パネルを開いている間に読めなくなった場合に備え、exportData 側で確かめ直す
-        do {
-            let data = try SecureItemsTransfer.exportData(using: AppEnvironment.current.secureMenuService)
-            try SecureItemsTransfer.writeOwnerOnly(data, to: url)
-        } catch {
-            showTransferError(error)
-        }
+    func makeExportFlow() -> SecureExportFlow {
+        return SecureExportFlow(window: { [weak self] in self?.view.window }, authenticates: false, prepare: { [weak self] in
+            self?.view.window?.makeFirstResponder(nil)
+            return self?.commitIfNeeded() ?? false
+        })
     }
 
     // MARK: - Import
@@ -69,17 +52,54 @@ extension CPYSecureInfoSplitViewController {
         guard commitIfNeeded() else { return }
 
         let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.json]
+        // 平文の JSON は、v1.6.6 以前に書き出したファイルを取り込むために受け付ける
+        panel.allowedContentTypes = [SecureExportFlow.contentType, .json]
         panel.allowsMultipleSelection = false
         panel.beginSheetModal(for: window) { [weak self] response in
             guard response == .OK, let url = panel.url else { return }
-            self?.importItems(from: url)
+            self?.openImportFile(at: url)
         }
     }
 
-    private func importItems(from url: URL) {
+    private func openImportFile(at url: URL) {
         do {
-            let parsed = try SecureItemsTransfer.parseImport(try Data(contentsOf: url))
+            let data = try Data(contentsOf: url)
+            if SecureItemsTransfer.requiresPassword(data) {
+                askImportPassword(for: data, failedBefore: false)
+            } else {
+                importItems(from: data)
+            }
+        } catch {
+            showTransferError(error)
+        }
+    }
+
+    /// 暗号化されたファイルのパスワードを尋ねて開く。間違えたら、ファイルを選び直さずに入力し直せる
+    private func askImportPassword(for data: Data, failedBefore: Bool) {
+        guard let window = openWindow else { return }
+        let prompt = SecureTransferPasswordPrompt(purpose: .import(failedBefore: failedBefore))
+        prompt.present(for: window) { [weak self] password in
+            SecureExportFlow.runInBackground({ try SecureItemsTransfer.open(data, password: password) }, completion: { result in
+                switch result {
+                case .success(let plain): self?.importDecryptedItems(from: plain)
+                case .failure:            self?.askImportPassword(for: data, failedBefore: true)
+                }
+            })
+        }
+    }
+
+    /// 復号を裏で行う間はシートが閉じていて、ウィンドウを操作できる。
+    /// その間に閉じられていたら取り込まず、打ちかけの内容があれば先に確定させる
+    private func importDecryptedItems(from data: Data) {
+        guard let window = openWindow, allowsTransfer else { return }
+        window.makeFirstResponder(nil)
+        guard commitIfNeeded() else { return }
+        importItems(from: data)
+    }
+
+    private func importItems(from data: Data) {
+        do {
+            let parsed = try SecureItemsTransfer.parseImport(data)
             let service = AppEnvironment.current.secureMenuService
             // 指紋パスワードの上書きは、以前そのパスワードで暗号化したファイルを
             // 開けなくすることがあるため、登録済みで内容が異なる場合だけ確認する
@@ -117,9 +137,17 @@ extension CPYSecureInfoSplitViewController {
                            style: .informational, for: view.window)
     }
 
+    // MARK: - Helpers
+
+    /// 閉じられていないウィンドウ。閉じた後にシートを出すと、認証なしで画面が戻るおそれがある
+    private var openWindow: NSWindow? {
+        guard let window = view.window, window.isVisible || window.isMiniaturized else { return nil }
+        return window
+    }
+
     private func showTransferError(_ error: Error) {
         NSAlert.showNotice(message: L10n.secureInfo,
                            informative: error.localizedDescription,
-                           for: view.window)
+                           for: openWindow)
     }
 }

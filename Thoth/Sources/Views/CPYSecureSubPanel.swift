@@ -110,6 +110,7 @@ final class CPYSecureSubPanel: NSPanel {
     // MARK: - TOTP
 
     private let totpService = TOTPService()
+    private let valueOpener: SecureValueOpener
     /// TOTP フィールドの表示（コード・残り秒数）を毎秒更新するタイマー。TOTP を含む間だけ動作する。
     private var totpTimer: Timer?
 
@@ -132,7 +133,8 @@ final class CPYSecureSubPanel: NSPanel {
 
     // MARK: - Init
 
-    init() {
+    init(valueOpener: SecureValueOpener = SecureValueOpener(session: nil)) {
+        self.valueOpener = valueOpener
         super.init(contentRect: NSRect(x: 0, y: 0, width: Layout.width, height: Layout.rowH + Layout.vPad * 2),
                    styleMask: PickerPanelSupport.styleMask, backing: .buffered, defer: false)
         isOpaque           = false
@@ -274,7 +276,7 @@ final class CPYSecureSubPanel: NSPanel {
 
     /// TOTP フィールドの表示文字列（`123 456 ・ 残り 18 秒`）を生成する。
     fileprivate func totpDisplayString(for field: SecureMenuItem.Field) -> String {
-        guard let params = TOTPService.parse(field.value),
+        guard let secret = valueOpener.value(of: field), let params = TOTPService.parse(secret),
               let code = totpService.code(for: params) else {
             return "------"
         }

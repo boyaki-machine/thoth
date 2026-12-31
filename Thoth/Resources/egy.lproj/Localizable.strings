@@ -128,7 +128,21 @@
 
 "Export Secure Items" = "𓂻𓉐...";
 
-"Secure Items Export Warning" = "𓅪 𓏛 𓂻𓉐 𓃹𓈖 𓎟 — 𓊃𓄿𓅱!";
+"Secure Items Export Warning" = "𓏛 𓇋𓏠𓈖 𓊪𓋴𓅱𓂋𓂧𓊃. 𓂜 𓊪𓋴𓅱𓂋𓂧𓊃 — 𓂜 𓃹𓈖 𓏛. 𓊃𓄿𓅱!";
+
+"Secure Items Password" = "𓊪𓋴𓅱𓂋𓂧𓊃";
+
+"Secure Items Password Confirm" = "𓊪𓋴𓅱𓂋𓂧𓊃 (𓏻)";
+
+"Secure Items Password Too Short Format" = "𓊪𓋴𓅱𓂋𓂧𓊃 ≥ %d.";
+
+"Secure Items Password Mismatch" = "𓅪 𓊪𓋴𓅱𓂋𓂧𓊃 ≠ 𓊪𓋴𓅱𓂋𓂧𓊃.";
+
+"Secure Items Import Password" = "𓇋𓏠𓈖 𓏛. 𓊪𓋴𓅱𓂋𓂧𓊃 ?";
+
+"Secure Items Import Password Failed" = "𓅪 𓂜 𓃹𓈖 𓏛. 𓁹 𓊪𓋴𓅱𓂋𓂧𓊃.";
+
+"Exported Secure Items" = "𓂻𓉐 𓇋𓏠𓈖 𓏛. 𓄤";
 
 "Secure Items Import Overwrites Crypto Password" = "𓊃𓏛 𓎡𓏏 𓅓 𓆑𓂋 ?";
 
@@ -296,6 +310,7 @@
 "Pref Menu" = "𓏞𓏥";
 "Pref Shortcuts" = "𓂻𓏤";
 "Pref Exclude" = "𓂜 𓏛𓏥";
+"Pref Secure Info" = "𓊃 𓂋𓐍𓏛";
 "Pref Beta" = "𓃀𓏏";
 "Pref About" = "𓁟";
 "Pref Behavior" = "𓁹";
