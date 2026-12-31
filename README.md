@@ -127,7 +127,9 @@ An item can hold several fields, each of one of these kinds.
 | **Password** | Values that should be masked | Shown as `••••••••`, can be pasted |
 | **URL** | The login address | Shown with `🔗`, can be pasted. Can be opened in a browser from the Secure Info window |
 | **Memo** | Multi-line notes such as a contract number, support contact, or what the credential is for | **Not shown** (too long for the panel — Secure Info window only), but its body is still searchable |
+| **Secret Memo** | Multi-line values that should be masked, such as an SSH private key or recovery codes | Shown as `••••••••`, can be pasted |
 | **TOTP** | One-time password | Current code and remaining seconds are shown; typed on selection |
+For information you only look up and never paste, turn on **Hide from Secure Menu** in the row's **⋯** menu. The field stays in the Secure Info window and can still be found by searching.
 
 **Step 1 — Register your credentials**
 
@@ -136,7 +138,7 @@ Choose **Secure Info** from the main menu (**⌘⇧V**, also launchable with the
 Pick an item in the left pane and edit its contents in the right pane.
 
 1. Click **+** at the bottom left to add an item, then enter its **title** (e.g. "GitHub", "AWS Console")
-2. Use **Add Field** at the bottom right to choose a kind (Text / Password / URL / Memo)
+2. Use **Add Field** at the bottom right to choose a kind (Text / Password / URL / Memo / Secret Memo)
 3. Fill in the **label** (e.g. "Password") and the **value**
 4. To add TOTP, use **Add TOTP...** at the bottom of the **Add Field** menu to import an otpauth URI / QR code
 5. Use **Password Generator...** (**⌘G**) to create a password, then **Copy** it and paste it into the value field (reveal a masked field with 👁 first)
@@ -412,6 +414,11 @@ Pick a section in the list on the left, or press `⌘1`–`⌘8`.
   - The format is the same as for file encryption, so you can turn it back into JSON with the [openssl command](#decrypting-with-openssl-recovery-without-thoth) even without Thoth. The JSON schema is described in [docs/DESIGN.md](docs/DESIGN.md).
   - Plaintext JSON files exported by v1.6.6 or earlier can still be imported. Delete plaintext files you no longer need.
   - To import into Thoth v1.6.6 or earlier, decrypt the file in the Encrypt / Decrypt window first.
+- **Importing from 1Password**: the same **Import...** also reads a 1Password export file (`.1pux`). In 1Password, choose **File → Export** and pick the 1PUX format (CSV is not supported).
+  - Items of every category are imported. Information you do not paste, such as tags, dates and leftover web form fields, is imported as hidden from the secure menu.
+  - Attachments are encrypted with a password you set at that moment and saved to a folder you choose. Turn them back into the original files in the Encrypt / Decrypt window or with `openssl`.
+  - When you import the same file again, you can add only the new items or also update the ones already imported.
+  - **A `.1pux` file is not encrypted.** Delete it after checking the imported items.
 
 ---
 

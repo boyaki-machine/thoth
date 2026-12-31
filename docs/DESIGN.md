@@ -40,7 +40,8 @@ Export in the Secure Info window (⋯ menu) writes the **user-configured sensiti
 | `value` | String | The value. For TOTP, an otpauth URI / Base32 secret |
 | `isPassword` | Bool | Whether to mask the value |
 | `kind` | String | `"plain"` or `"totp"` (only these two values are ever written — see forward compatibility below) |
-| `contentKind` | String (optional) | Extended kind `"url"` / `"note"`. Added in v1.2.0. Omitted for the base kinds |
+| `contentKind` | String (optional) | Extended kind `"url"` / `"note"` / `"secretNote"`. Added in v1.2.0. Omitted for the base kinds |
+| `isHiddenInPicker` | Bool (optional) | Whether the field is hidden from the picker panel. Written only when `true` |
 | `history` | `FieldHistoryEntry[]` | Value change history (recorded for `plain` / `url` only; `totp` and `note` keep none) |
 | `createdAt` | Date | Creation timestamp |
 
@@ -52,6 +53,7 @@ Export in the Secure Info window (⋯ menu) writes the **user-configured sensiti
 | `totp` | `kind: "totp"` | `value` holds an otpauth URI / Base32 secret; a one-time code is generated on selection |
 | `url` | `kind: "plain"` + `contentKind: "url"` | Login URL. Can be opened in a browser |
 | `note` | `kind: "plain"` + `contentKind: "note"` | Multi-line memo such as a contract number or contact details |
+| `secretNote` | `kind: "plain"` + `contentKind: "secretNote"` | Multi-line value to be masked, such as an SSH private key |
 
 ### `FieldHistoryEntry`
 
@@ -73,6 +75,7 @@ Writing an extended kind (`url` / `note`) directly into the `kind` key would mak
 - Older versions ignore `contentKind` as an unknown key and read the field as `kind: "plain"`.
 - **No value is lost.** TOTP secrets keep `kind: "totp"` as well.
 - However, re-saving in an older version drops `contentKind`, demoting URL / note fields to plain text (values survive). Editing a note in an older version's single-line field also flattens its newlines.
+- `isHiddenInPicker` is ignored in the same way: the field appears in the picker panel, but its value is unchanged. `secretNote` is read as masked plain text.
 
 ### Protection When Data Cannot Be Read
 
@@ -440,6 +443,28 @@ That check lives **inside `SecureItemsTransfer.exportData(using:)`**. The caller
 Import is the least reversible operation here, so undo remains available afterwards (`reloadItems(clearsUndoHistory: false)`).
 
 **Undo restores items only — not the fingerprint password.** Replacing it happens only after a confirmation that spells out "files encrypted with the current password will no longer open", so a partial undo is accepted here deliberately.
+**Importing from 1Password (1PUX)**
+
+A `.1pux` file is an **unencrypted ZIP** holding JSON (`export.data`) and attachments (`files/`) ([official description](https://support.1password.com/1pux-format/)). `OnePasswordImporter` (UI-independent) interprets it, and `OnePasswordImportFlow` runs the steps.
+
+- **Extracted files never touch the disk.** `unzip` would write plaintext to a temporary folder, so `ZipArchiveReader` extracts only the entries it needs, in memory. It verifies the checksum of each entry and refuses entries that claim an impossible compression ratio.
+- **Nothing unreadable is dropped silently.** Values of unknown types are kept as JSON in a masked field. The result reports how many items were malformed and how many attachments were missing from the file.
+- **IDs are computed from the original location (account, vault, item).** Importing again recognizes the same item instead of duplicating it. Even when updating, fields added in Thoth and picker visibility settings are kept.
+- **Attachments are saved before the items.** If that fails, the created folder is removed and the import stops, so items never end up without their files. Attachments are not kept inside Thoth because secure items live in a single Keychain entry, which cannot hold large files.
+
+| 1Password value | Kind in Thoth | Picker panel |
+|---|---|---|
+| Username, string, phone, email, month/year | `plain` (`note` if it contains line breaks) | Shown |
+| Password, concealed value, card number | masked `plain` (`secretNote` if it contains line breaks) | Shown |
+| One-time password | `totp`; masked `plain` if no code can be generated (HOTP, for example) | Shown |
+| URL | `url` | Shown |
+| SSH key | `secretNote` for the private key, `plain` for the public key | Shown (not the fingerprint and key type) |
+| Notes, address | `note` | Hidden (by kind) |
+| Date, menu, gender, card type, linked item | `plain` | Hidden |
+| Leftover web form fields, tags, category, vault (when there are several), archived state, attachment names | `plain` | Hidden |
+| Password history | Value history; entries beyond the limit of 10 go to a `secretNote` | Hidden |
+
+Icon images, password strength, item modification dates and account information are not imported. The item's creation date becomes `createdAt` of its fields. Favorites only affect the order (they come first).
 
 **Value history (v1.2.2)**
 

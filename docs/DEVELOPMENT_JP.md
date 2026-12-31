@@ -127,6 +127,8 @@ GitHub Actions のアクションは `.github/dependabot.yml` により Dependab
 | `SecureItemSearch` | セキュアアイテムの絞り込み（確認ウィンドウと選択パネルで共通の検索条件） |
 | `SecureVault` / `SecureEnclaveKeyProvider` / `RecoveryKey` | Secure Enclave での保護の保存形式・Mac の鍵・回復キー（切り替えは `SecureMenuService+Vault.swift`） |
 | `SecureItemsTransfer` | セキュアアイテムのインポート／エクスポート（パスワードで暗号化した JSON） |
+| `OnePasswordImporter` / `OnePasswordItemBuilder` / `OnePasswordAttachmentStore` | 1Password の書き出しファイル（1PUX）の読み替えと、添付ファイルの暗号化保存 |
+| `ZipArchiveReader` | ZIP の読み取り（ディスクに展開しない） |
 | `ClipFullTextIndexer` | 履歴の全文検索インデックスと検索フィルタ |
 | `CryptoPasswordQRCodec` | 指紋パスワードの QR エンコード／デコード |
 | `CryptoService` | ファイル・フォルダの暗号化 / 復号（インプロセス実装） |
@@ -180,7 +182,7 @@ SKIP_SWIFTLINT=1 xcodebuild -project Thoth.xcodeproj -scheme Thoth \
 | 暗号化（保存層） | `FieldCipherSpec`（鍵の導出・暗号文の形式・改ざんと取り違えの検出。固定値は Swift の実装とは独立に計算） |
 | 起動時の判断 | `LibraryMigrationSpec`（ストアの作成と照合・起動時の判断・移行済みなら旧 Realm のファイルを消し、未移行なら残すこと）、`LibraryUnavailableSpec`（暗号鍵が使えないときの扱い） |
 | サムネイル | `ClipThumbnailSpec`（実際に縮小されること・保存層との出し入れ・移行後の作り直し） |
-| セキュアアイテム | `SecureMenuServiceSpec`、`SecureItemsTransferSpec`（インポート／エクスポート）、`SecureItemSearchSpec`（絞り込みの共通条件・確認ウィンドウと選択パネルの一致）、`SecureVaultSpec` / `SecureVaultServiceSpec` / `RecoveryKeyPromptSpec`（Secure Enclave での保護: 形式・切り替え・復旧・シート） |
+| セキュアアイテム | `SecureMenuServiceSpec`、`SecureItemsTransferSpec`（インポート／エクスポート）、`OnePasswordImporterSpec` / `OnePasswordImportFlowSpec` / `ZipArchiveReaderSpec`（1Password からの取り込み）、`SecureItemSearchSpec`（絞り込みの共通条件・確認ウィンドウと選択パネルの一致）、`SecureVaultSpec` / `SecureVaultServiceSpec` / `RecoveryKeyPromptSpec`（Secure Enclave での保護: 形式・切り替え・復旧・シート） |
 | セキュアアイテム選択パネル | `CPYSecurePickerPanelSpec`（絞り込み・行構成・サブパネル・ページング・`s` キーの導線） |
 | 履歴パネル | `CPYHistoryPickerPanelSpec`（行構造・設定連動・サブパネルのキー操作）、`ClipFullTextIndexerSpec`（全文検索インデックスと検索フィルタ） |
 | 環境設定ウィンドウ | `PreferencesLayoutSpec`（全項目・全言語の配置: 部品がはみ出さない・重ならない・文字が収まる）、`CPYPreferencesWindowControllerSpec`（キー割り当て・設定の読み書き） |
