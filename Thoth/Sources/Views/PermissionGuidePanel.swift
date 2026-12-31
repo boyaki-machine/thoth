@@ -14,7 +14,7 @@ import Cocoa
 /// - Thoth を前面にしない（`.nonactivatingPanel`）。貼り付けられなかったとき、
 ///   利用者はそのまま元のアプリで ⌘V を押せる
 /// - モーダルにしない。表示中もクリップボードの監視と、秘匿値の時間切れの消去を止めない
-/// - 許可されたら表示を切り替える（許可の変化は通知されないため、表示中だけ 1 秒ごとに調べる）
+/// - 許可されたら表示を切り替え、少し後に自分で閉じる（許可の変化は通知されないため、表示中だけ 1 秒ごとに調べる）
 final class PermissionGuidePanel: NSPanel {
 
     private static var current: PermissionGuidePanel?
@@ -23,7 +23,9 @@ final class PermissionGuidePanel: NSPanel {
 
     private let guide: PermissionGuide
     private let service: AccessibilityService
+    private let autoCloseDelay: TimeInterval
     private var statusTimer: Timer?
+    private var isClosingScheduled = false
     private(set) var status: PermissionGuideStatus = .waiting
 
     let statusLabel = NSTextField(wrappingLabelWithString: "")
@@ -39,8 +41,10 @@ final class PermissionGuidePanel: NSPanel {
         panel.startWatching()
     }
 
-    init(guide: PermissionGuide, service: AccessibilityService) {
+    /// - Parameter autoCloseDelay: 許可された後、閉じるまでの時間（読み終えられる長さ）
+    init(guide: PermissionGuide, service: AccessibilityService, autoCloseDelay: TimeInterval = 6) {
         self.guide = guide
+        self.autoCloseDelay = autoCloseDelay
         self.service = service
         super.init(contentRect: NSRect(x: 0, y: 0, width: Self.contentWidth, height: 400),
                    styleMask: [.titled, .closable, .nonactivatingPanel], backing: .buffered, defer: true)
@@ -78,6 +82,9 @@ final class PermissionGuidePanel: NSPanel {
         statusLabel.stringValue = status.message
         statusLabel.textColor = status == .waiting ? .secondaryLabelColor : .systemGreen
         closeButton.title = status == .waiting ? L10n.permissionGuideLater : L10n.close
+        guard status != .waiting, !isClosingScheduled else { return }
+        isClosingScheduled = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + autoCloseDelay) { [weak self] in self?.close() }
     }
 
     // MARK: - Layout
@@ -92,14 +99,13 @@ final class PermissionGuidePanel: NSPanel {
         let small = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
         var rows: [NSView] = [label(content.title, font: .boldSystemFont(ofSize: 15)), label(content.message)]
         rows += content.steps.enumerated().map { index, step in
-            stepRow(number: content.steps.count > 1 ? "\(index + 1)." : "▶", text: step)
+            stepRow(number: "\(index + 1).", text: step)
         }
         rows += content.notes.map { label($0, font: small, color: .secondaryLabelColor) }
         statusLabel.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
         statusLabel.isSelectable = false
-        rows.append(statusLabel)
-        let buttons = buttonRow(allowTitle: content.allowButtonTitle)
-        rows.append(buttons)
+        if content.needsSetup { rows.append(statusLabel) }
+        rows.append(buttonRow(needsSetup: content.needsSetup))
 
         let stack = NSStackView(views: rows)
         stack.orientation = .vertical
@@ -142,35 +148,19 @@ final class PermissionGuidePanel: NSPanel {
         return row
     }
 
-    /// 次に押すボタンを右端に置いて目立たせる。アプリ名の長いボタンが入りきらないことがあるので縦に並べる
-    private func buttonRow(allowTitle: String?) -> NSView {
-        let settingsButton = NSButton(title: L10n.permissionGuideOpenSettings, target: self, action: #selector(openSettings))
+    /// 次に押すボタンを右端に置いて目立たせる
+    private func buttonRow(needsSetup: Bool) -> NSView {
         closeButton.target = self
         closeButton.action = #selector(closeGuide)
-        let row = NSStackView(views: [NSView(), closeButton, settingsButton])
-        guard let allowTitle = allowTitle else {
-            settingsButton.keyEquivalent = "\r"
-            return row
-        }
-        let allowButton = NSButton(title: allowTitle, target: self, action: #selector(requestTargetPermission))
-        allowButton.keyEquivalent = "\r"
-        allowButton.lineBreakMode = .byTruncatingMiddle
-        allowButton.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        let column = NSStackView(views: [allowButton, row])
-        column.orientation = .vertical
-        column.alignment = .trailing
-        row.widthAnchor.constraint(equalTo: column.widthAnchor).isActive = true
-        return column
+        guard needsSetup else { return NSStackView(views: [NSView(), closeButton]) }
+        let settingsButton = NSButton(title: L10n.permissionGuideOpenSettings, target: self, action: #selector(openSettings))
+        settingsButton.keyEquivalent = "\r"
+        return NSStackView(views: [NSView(), closeButton, settingsButton])
     }
 
     // MARK: - Actions
     @objc private func openSettings() {
         service.openSettings()
-    }
-
-    @objc private func requestTargetPermission() {
-        guard case .targetNotAllowed(let target) = guide, let bundleIdentifier = target.bundleIdentifier else { return }
-        service.requestPermission(forBundleIdentifier: bundleIdentifier)
     }
 
     @objc private func closeGuide() {

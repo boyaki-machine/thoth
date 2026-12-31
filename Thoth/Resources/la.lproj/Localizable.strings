@@ -270,9 +270,8 @@
 "Permission Guide Unknown App" = "haec applicatio";
 "Permission Guide Target Title" = "Inserere in “%@” nondum permittitur";
 "Permission Guide Target Message" = "%@ tantum in applicationes a te electas inserere potest, et haec inter eas non est.";
-"Permission Guide Allow Target" = "“%@” permitte…";
-"Permission Guide Target Step Allow" = "Preme [“%@” permitte…] infra et, cum macOS rogat, permitte.";
-"Permission Guide Target Note Settings" = "Si macOS non rogat: Optiones Systematis aperi, ⓘ iuxta %1$@ preme, “%2$@” adde, et “Done” preme.";
+"Permission Guide Target Step Add" = "ⓘ iuxta %1$@ preme, “%2$@” permitte, et “Done” preme. (Si in indice non est, adde)";
+"Permission Guide Target Allowed Title" = "Inserere in “%@” nunc permittitur";
 "Permission Guide Target Note All Apps" = "Ne applicationes singulas eligas: in Optionibus Systematis %@ per “−” remove, per “+” iterum adde, et “Override System Protections” preme.";
 "Permission Guide Status Waiting" = "Nondum permissum. Hoc sponte mutatur, cum perfeceris.";
 "Permission Guide Status All Apps" = "✓ Perfectum est. Thoth in omnes applicationes inserere potest.";

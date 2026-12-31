@@ -280,9 +280,8 @@
 "Permission Guide Unknown App" = "此 App";
 "Permission Guide Target Title" = "尚未允许粘贴到“%@”";
 "Permission Guide Target Message" = "%@ 目前只能粘贴到你选取的 App，而此 App 不在其中。";
-"Permission Guide Allow Target" = "允许“%@”…";
-"Permission Guide Target Step Allow" = "点按下方的［允许“%@”…］，并在 macOS 询问时允许。";
-"Permission Guide Target Note Settings" = "如果 macOS 没有询问：打开系统设置，点按 %1$@ 旁的 ⓘ，添加“%2$@”，然后点按“完成”。";
+"Permission Guide Target Step Add" = "点按 %1$@ 旁的 ⓘ，允许“%2$@”，然后点按“完成”。（如果列表中没有，请添加）";
+"Permission Guide Target Allowed Title" = "已允许粘贴到“%@”";
 "Permission Guide Target Note All Apps" = "如不想逐个允许 App：在系统设置中用“−”移除 %@，再用“+”重新添加，然后点按“覆盖系统保护”。";
 "Permission Guide Status Waiting" = "尚未允许。设置完成后，此处会自动更新。";
 "Permission Guide Status All Apps" = "✓ 设置完成。可以粘贴到任何 App。";

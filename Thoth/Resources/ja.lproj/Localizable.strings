@@ -280,9 +280,8 @@
 "Permission Guide Unknown App" = "このアプリ";
 "Permission Guide Target Title" = "“%@” への貼り付けは、まだ許可されていません";
 "Permission Guide Target Message" = "%@ は、選んだアプリにだけ貼り付けられる設定になっています。このアプリは含まれていません。";
-"Permission Guide Allow Target" = "“%@” を許可…";
-"Permission Guide Target Step Allow" = "下の［“%@” を許可…］を押し、macOS の確認で許可する。";
-"Permission Guide Target Note Settings" = "確認が出ない場合: システム設定を開き、%1$@ の右の ⓘ を押して “%2$@” を追加し、［完了］を押します。";
+"Permission Guide Target Step Add" = "%1$@ の右の ⓘ を押し、“%2$@” を許可して、［完了］を押す。（一覧に無ければ追加します）";
+"Permission Guide Target Allowed Title" = "“%@” への貼り付けが許可されました";
 "Permission Guide Target Note All Apps" = "アプリごとに許可するのをやめたい場合: システム設定で %@ を［−］で消し、［+］で追加し直して、［システム保護を上書き］を押します。";
 "Permission Guide Status Waiting" = "まだ許可されていません。設定が終わると、この表示が自動で変わります。";
 "Permission Guide Status All Apps" = "✓ 設定できました。どのアプリにも貼り付けられます。";

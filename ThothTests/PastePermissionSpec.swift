@@ -16,12 +16,12 @@ class PastePermissionSpec: QuickSpec {
     /// 許可の状態を決め打ちにしたサービス
     /// - Parameter allowed: 許可したアプリ。nil なら全体の許可
     private static func perAppService(allowed: [String]?, guides: @escaping (PermissionGuide) -> Void = { _ in }) -> AccessibilityService {
-        let system = PastePermissionSystem(isTrusted: { _ in allowed?.isEmpty != true }, canControl: { scope, _ in
+        let system = PastePermissionSystem(isTrusted: { _ in allowed?.isEmpty != true }, canControl: { scope in
             guard let allowed = allowed else { return true }
             guard case .app(let bundleIdentifier) = scope else { return false }
             return allowed.contains(bundleIdentifier)
         })
-        return AccessibilityService(system: system, presentGuide: guides)
+        return AccessibilityService(system: system, askDetectionTimeout: 0.1, presentGuide: guides)
     }
 
     private static func legacyService(trusted: Bool) -> AccessibilityService {
@@ -31,6 +31,7 @@ class PastePermissionSpec: QuickSpec {
     override class func spec() {
         permissionSpecs()
         guideSpecs()
+        askFirstSpecs()
         localizationSpecs()
         pasteSpecs()
         panelSpecs()
@@ -88,16 +89,15 @@ class PastePermissionSpec: QuickSpec {
                 let blocked = PermissionGuideContent(guide: .pasteBlocked, perApp: true, appName: "Thoth")
                 expect(blocked.message).to(contain(L10n.permissionGuideManualPaste))
             }
-            it("許可していないアプリ → そのアプリ名と、許可を求めるボタンを出す") {
+            it("許可していないアプリ → そのアプリ名と、設定画面で許可する手順を出す") {
                 let content = PermissionGuideContent(guide: .targetNotAllowed(chrome), perApp: true, appName: "Thoth")
                 expect(content.title).to(contain("Chrome"))
-                expect(content.allowButtonTitle).to(contain("Chrome"))
+                expect(content.steps) == [L10n.permissionGuideStepOpen, L10n.permissionGuideTargetStepAdd("Thoth", "Chrome")]
                 expect(content.message).to(contain(L10n.permissionGuideManualPaste))
             }
-            it("相手を特定できない → 許可を求めるボタンは出さず、全体の許可の手順を出す") {
+            it("相手を特定できない → 全体の許可の手順を出す") {
                 let target = PasteTarget(name: nil, bundleIdentifier: nil)
                 let content = PermissionGuideContent(guide: .targetNotAllowed(target), perApp: true, appName: "Thoth")
-                expect(content.allowButtonTitle) == nil
                 expect(content.steps).to(contain(L10n.permissionGuideStepOverride))
             }
             it("許可の変化 → 全体・選んだアプリ・まだ、を区別する") {
@@ -107,6 +107,62 @@ class PastePermissionSpec: QuickSpec {
                 expect(PermissionGuideStatus(guide: .targetNotAllowed(chrome), service: perAppService(allowed: ["a"]))) == .waiting
                 expect(PermissionGuideStatus(guide: .targetNotAllowed(chrome), service: perAppService(allowed: ["test.chrome"]))) == .grantedForChosenApplications
                 expect(PermissionGuideStatus(guide: .initialSetup, service: legacyService(trusted: true))) == .grantedForAllApplications
+            }
+        }
+    }
+
+    // MARK: - 最初に尋ねる
+    /// OS の確認の出方を決め打ちにして、案内がどう出るかを見る
+    private final class AskFirstSystem {
+        var isAsking = false
+        var isAllowed = false
+        var asked = 0
+        var guides = [PermissionGuide]()
+        lazy var service = AccessibilityService(
+            system: PastePermissionSystem(
+                isTrusted: { _ in true },
+                canControl: { [unowned self] in $0 != .allApplications && self.isAllowed },
+                askIfNeeded: { [unowned self] in self.asked += 1 },
+                isAsking: { [unowned self] in self.isAsking }),
+            askDetectionTimeout: 0.3, presentGuide: { [unowned self] in self.guides.append($0) })
+    }
+
+    private static func askFirstSpecs() {
+        describe("macOS の確認（最初に尋ねる）") {
+            var system: AskFirstSystem!
+            var saved: PasteboardSnapshot!
+            beforeEach {
+                system = AskFirstSystem()
+                saved = PasteboardSnapshot(pasteboard: .general)
+            }
+            afterEach { saved.restore(to: .general) }
+
+            /// 確認が出てから、答えて閉じるまで。確認が出ている間に案内が重ならないことも見る
+            func answer(allow: Bool, beforeClosing: () -> Void = {}) {
+                system.service.showGuide(for: .targetNotAllowed, target: chrome)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { system.isAsking = true }
+                expect(system.guides).toAlways(beEmpty(), until: .milliseconds(800))
+                expect(system.asked) == 1
+                beforeClosing()
+                system.isAllowed = allow
+                system.isAsking = false
+            }
+
+            it("確認が出た → 案内を重ねない。許可されたら、貼り付けられることを伝える") {
+                answer(allow: true)
+                expect(system.guides).toEventually(equal([.targetAllowed(chrome)]), timeout: .seconds(2))
+            }
+            it("確認で断られた → 何も出さない") {
+                answer(allow: false)
+                expect(system.guides).toAlways(beEmpty(), until: .seconds(1))
+            }
+            it("答える前にクリップボードが変わった → 貼り付けられるとは言わない") {
+                answer(allow: true, beforeClosing: { NSPasteboard.general.clearContents() })
+                expect(system.guides).toAlways(beEmpty(), until: .seconds(1))
+            }
+            it("確認が出ない（拒否されているアプリ） → 案内を出す") {
+                system.service.showGuide(for: .targetNotAllowed, target: chrome)
+                expect(system.guides).toEventually(equal([.targetNotAllowed(chrome)]), timeout: .seconds(2))
             }
         }
     }
@@ -218,7 +274,8 @@ class PastePermissionSpec: QuickSpec {
             }
             it("どの場面でも、文言とボタンがはみ出さず、画面に収まる高さになる") {
                 let long = PasteTarget(name: String(repeating: "長い名前 ", count: 30), bundleIdentifier: "test.long")
-                let guides: [PermissionGuide] = [.initialSetup, .pasteBlocked, .targetNotAllowed(chrome), .targetNotAllowed(long)]
+                let guides: [PermissionGuide] = [.initialSetup, .pasteBlocked, .targetNotAllowed(chrome), .targetNotAllowed(long),
+                                                 .targetAllowed(long)]
                 for guide in guides {
                     for service in [perAppService(allowed: []), legacyService(trusted: false)] {
                         let panel = PermissionGuidePanel(guide: guide, service: service)
@@ -235,16 +292,20 @@ class PastePermissionSpec: QuickSpec {
                     }
                 }
             }
-            it("表示中に許可された → 表示が変わる") {
+            it("表示中に許可された → 表示が変わり、利用者が閉じなくても閉じる") {
                 var trusted = false
-                let system = PastePermissionSystem(isTrusted: { _ in trusted }, canControl: { _, _ in trusted })
-                let panel = PermissionGuidePanel(guide: .initialSetup, service: AccessibilityService(system: system, presentGuide: { _ in }))
+                let system = PastePermissionSystem(isTrusted: { _ in trusted }, canControl: { _ in trusted })
+                let panel = PermissionGuidePanel(guide: .initialSetup, service: AccessibilityService(system: system, presentGuide: { _ in }),
+                                                 autoCloseDelay: 0.3)
+                panel.orderFrontRegardless()
                 expect(panel.status) == .waiting
                 expect(panel.closeButton.title) == L10n.permissionGuideLater
                 trusted = true
                 panel.refreshStatus()
                 expect(panel.statusLabel.stringValue) == L10n.permissionGuideStatusAllApps
                 expect(panel.closeButton.title) == L10n.close
+                expect(panel.isVisible) == true
+                expect(panel.isVisible).toEventually(beFalse(), timeout: .seconds(2))
             }
         }
     }

@@ -280,9 +280,8 @@
 "Permission Guide Unknown App" = "questa app";
 "Permission Guide Target Title" = "L’inserimento in “%@” non è ancora consentito";
 "Permission Guide Target Message" = "%@ può inserire solo nelle app che hai scelto e questa non è tra quelle.";
-"Permission Guide Allow Target" = "Consenti “%@”…";
-"Permission Guide Target Step Allow" = "Premi [Consenti “%@”…] qui sotto e conferma quando macOS lo chiede.";
-"Permission Guide Target Note Settings" = "Se macOS non chiede nulla: apri Impostazioni di Sistema, premi ⓘ accanto a %1$@, aggiungi “%2$@” e premi “Fine”.";
+"Permission Guide Target Step Add" = "Premi ⓘ accanto a %1$@, consenti “%2$@” e premi “Fine”. (Se l’app non è nell’elenco, aggiungila)";
+"Permission Guide Target Allowed Title" = "L’inserimento in “%@” ora è consentito";
 "Permission Guide Target Note All Apps" = "Per non scegliere le app una per una: in Impostazioni di Sistema rimuovi %@ con “−”, aggiungilo di nuovo con “+” e premi “Ignora protezioni di sistema”.";
 "Permission Guide Status Waiting" = "Non ancora consentito. Questo messaggio cambia automaticamente al termine.";
 "Permission Guide Status All Apps" = "✓ Fatto. Thoth può inserire in qualsiasi app.";

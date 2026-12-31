@@ -280,9 +280,8 @@
 "Permission Guide Unknown App" = "this app";
 "Permission Guide Target Title" = "Pasting into “%@” is not allowed yet";
 "Permission Guide Target Message" = "%@ is set to paste only into the apps you chose, and this app is not one of them.";
-"Permission Guide Allow Target" = "Allow “%@”…";
-"Permission Guide Target Step Allow" = "Press [Allow “%@”…] below, then allow it when macOS asks.";
-"Permission Guide Target Note Settings" = "If macOS does not ask: open System Settings, press ⓘ next to %1$@, add “%2$@”, and press “Done”.";
+"Permission Guide Target Step Add" = "Press ⓘ next to %1$@, allow “%2$@”, and press “Done”. (Add the app if it is not in the list)";
+"Permission Guide Target Allowed Title" = "Pasting into “%@” is now allowed";
 "Permission Guide Target Note All Apps" = "To stop choosing apps one by one: remove %@ with “−” in System Settings, add it again with “+”, and press “Override System Protections”.";
 "Permission Guide Status Waiting" = "Not allowed yet. This changes automatically when you finish.";
 "Permission Guide Status All Apps" = "✓ Done. Thoth can paste into any app.";

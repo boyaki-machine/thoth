@@ -16,6 +16,8 @@ enum PermissionGuide: Equatable {
     case pasteBlocked
     /// 貼り付けようとしたが、このアプリは許可されていない（macOS 27.3 以降）
     case targetNotAllowed(PasteTarget)
+    /// macOS の確認（「最初に尋ねる」）に利用者が答えて、このアプリへの貼り付けが許可された
+    case targetAllowed(PasteTarget)
 }
 
 /// 案内に表示する文言。番号つきの手順は、OS の画面で押すボタンの順に並べる。
@@ -28,8 +30,8 @@ struct PermissionGuideContent: Equatable {
     let steps: [String]
     /// 補足（警告の理由、別の選び方）
     let notes: [String]
-    /// 「“アプリ”を許可…」ボタンの文言。出さないなら nil
-    let allowButtonTitle: String?
+    /// 設定が要るか（許可の状態と、システム設定を開くボタンを出すか）
+    let needsSetup: Bool
 
     /// - Parameters:
     ///   - perApp: アプリ単位で許可を選べる OS か（macOS 27.3 以降）
@@ -49,13 +51,22 @@ struct PermissionGuideContent: Equatable {
             title = L10n.permissionGuideTargetTitle(name)
             message = manualPaste + "\n\n" + L10n.permissionGuideTargetMessage(appName)
             if target.bundleIdentifier != nil {
-                allowButtonTitle = L10n.permissionGuideAllowTarget(name)
-                steps = [L10n.permissionGuideTargetStepAllow(name)]
-                notes = [L10n.permissionGuideTargetNoteSettings(appName, name), L10n.permissionGuideTargetNoteAllApps(appName)]
+                // 許可していないアプリの許可を API（kAXTrustedCheckOptionPrompt）で求めても、
+                // macOS 27.3.1 は確認を出さずに無視する。設定画面での手順を案内する
+                needsSetup = true
+                steps = [L10n.permissionGuideStepOpen, L10n.permissionGuideTargetStepAdd(appName, name)]
+                notes = [L10n.permissionGuideTargetNoteAllApps(appName)]
                 return
             }
+        case .targetAllowed(let target):
+            title = L10n.permissionGuideTargetAllowedTitle(target.name ?? L10n.permissionGuideUnknownApp)
+            message = manualPaste
+            needsSetup = false
+            steps = []
+            notes = []
+            return
         }
-        allowButtonTitle = nil
+        needsSetup = true
         if perApp {
             steps = [L10n.permissionGuideStepOpen, L10n.permissionGuideStepAdd(appName),
                      L10n.permissionGuideStepOverride, L10n.permissionGuideStepConfirm]
@@ -76,9 +87,12 @@ enum PermissionGuideStatus: Equatable {
     init(guide: PermissionGuide, service: AccessibilityService) {
         if service.isTrustedForAllApplications {
             self = .grantedForAllApplications
-        } else if case .targetNotAllowed(let target) = guide {
+            return
+        }
+        switch guide {
+        case .targetNotAllowed(let target), .targetAllowed(let target):
             self = service.pastePermission(for: target) == .granted ? .grantedForChosenApplications : .waiting
-        } else {
+        case .initialSetup, .pasteBlocked:
             self = service.isTrusted ? .grantedForChosenApplications : .waiting
         }
     }

@@ -180,10 +180,6 @@ internal enum L10n {
   internal static let passwordLetters = L10n.tr("Localizable", "Password Letters", fallback: "Letters (a-z)")
   /// Symbols
   internal static let passwordSymbols = L10n.tr("Localizable", "Password Symbols", fallback: "Symbols")
-  /// Allow “%@”…
-  internal static func permissionGuideAllowTarget(_ p1: Any) -> String {
-    return L10n.tr("Localizable", "Permission Guide Allow Target", String(describing: p1), fallback: "Allow “%@”…")
-  }
   /// Later
   internal static let permissionGuideLater = L10n.tr("Localizable", "Permission Guide Later", fallback: "Later")
   /// The value you chose is on the clipboard. You can paste it now by pressing ⌘V yourself (secure items are cleared after about 30 seconds).
@@ -220,6 +216,10 @@ internal enum L10n {
   internal static func permissionGuideStepTurnOnLegacy(_ p1: Any) -> String {
     return L10n.tr("Localizable", "Permission Guide Step Turn On Legacy", String(describing: p1), fallback: "Turn on %@ in the list. Enter your password if asked.")
   }
+  /// Pasting into “%@” is now allowed
+  internal static func permissionGuideTargetAllowedTitle(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "Permission Guide Target Allowed Title", String(describing: p1), fallback: "Pasting into “%@” is now allowed")
+  }
   /// %@ is set to paste only into the apps you chose, and this app is not one of them.
   internal static func permissionGuideTargetMessage(_ p1: Any) -> String {
     return L10n.tr("Localizable", "Permission Guide Target Message", String(describing: p1), fallback: "%@ is set to paste only into the apps you chose, and this app is not one of them.")
@@ -228,13 +228,9 @@ internal enum L10n {
   internal static func permissionGuideTargetNoteAllApps(_ p1: Any) -> String {
     return L10n.tr("Localizable", "Permission Guide Target Note All Apps", String(describing: p1), fallback: "To stop choosing apps one by one: remove %@ with “−” in System Settings, add it again with “+”, and press “Override System Protections”.")
   }
-  /// If macOS does not ask: open System Settings, press ⓘ next to %1$@, add “%2$@”, and press “Done”.
-  internal static func permissionGuideTargetNoteSettings(_ p1: Any, _ p2: Any) -> String {
-    return L10n.tr("Localizable", "Permission Guide Target Note Settings", String(describing: p1), String(describing: p2), fallback: "If macOS does not ask: open System Settings, press ⓘ next to %1$@, add “%2$@”, and press “Done”.")
-  }
-  /// Press [Allow “%@”…] below, then allow it when macOS asks.
-  internal static func permissionGuideTargetStepAllow(_ p1: Any) -> String {
-    return L10n.tr("Localizable", "Permission Guide Target Step Allow", String(describing: p1), fallback: "Press [Allow “%@”…] below, then allow it when macOS asks.")
+  /// Press ⓘ next to %1$@, allow “%2$@”, and press “Done”. (Add the app if it is not in the list)
+  internal static func permissionGuideTargetStepAdd(_ p1: Any, _ p2: Any) -> String {
+    return L10n.tr("Localizable", "Permission Guide Target Step Add", String(describing: p1), String(describing: p2), fallback: "Press ⓘ next to %1$@, allow “%2$@”, and press “Done”. (Add the app if it is not in the list)")
   }
   /// Pasting into “%@” is not allowed yet
   internal static func permissionGuideTargetTitle(_ p1: Any) -> String {
