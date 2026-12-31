@@ -12,7 +12,8 @@
 
 import Cocoa
 
-final class CPYBetaPreferenceViewController: NSViewController {
+/// 環境設定「ベータ機能」
+final class CPYBetaPreferenceViewController: PreferencePaneViewController {
 
     // MARK: - Joke Language
 
@@ -40,94 +41,60 @@ final class CPYBetaPreferenceViewController: NSViewController {
         }
     }
 
-    private let languagePopUp = NSPopUpButton()
-
     /// テストから部品を探すための識別子
     enum ViewID {
-        static let debugLogCheckbox = NSUserInterfaceItemIdentifier("beta.debugLogCheckbox")
-        static let debugLogNote = NSUserInterfaceItemIdentifier("beta.debugLogNote")
+        static let debugLogSwitch = NSUserInterfaceItemIdentifier("beta.debugLogSwitch")
         static let debugLogShowButton = NSUserInterfaceItemIdentifier("beta.debugLogShowButton")
     }
 
-    /// 最下段の「デバッグ情報を保存する」のために、タブを下へ広げる高さ
-    static let debugLogSectionHeight: CGFloat = 88
-    /// 説明文の枠（どの言語でも 4 行まで収まる大きさ。DebugLogSpec が確かめる）
-    static let debugLogNoteSize = NSSize(width: 347, height: 58)
+    // MARK: - Layout
 
-    // MARK: - View Lifecycle
-
-    override func viewDidLoad() {
-        super.viewDidLoad()
-        makeRoomForDebugLogSection()
-        setupLanguageSwitcher()
-        setupDebugLogSection()
+    override func buildContent() {
+        addNote(L10n.prefBetaNote)
+        addSection(L10n.prefModifierActions, rows: [
+            makeModifierRow(L10n.prefPastePlain, key: Constants.Beta.pastePlainText,
+                            modifierKey: Constants.Beta.pastePlainTextModifier),
+            makeModifierRow(L10n.prefDeleteHistory, key: Constants.Beta.deleteHistory,
+                            modifierKey: Constants.Beta.deleteHistoryModifier),
+            makeModifierRow(L10n.prefPasteAndDelete, key: Constants.Beta.pasteAndDeleteHistory,
+                            modifierKey: Constants.Beta.pasteAndDeleteHistoryModifier)
+        ])
+        addSection(L10n.prefScreenshot, rows: [
+            PreferenceRowView(title: L10n.prefSaveScreenshots, controls: [makeSwitch(Constants.Beta.observerScreenshot)])
+        ])
+        // これらの言語は macOS のシステム言語リストから選べないため、
+        // アプリドメインの AppleLanguages を直接上書きして切り替える
+        let languages = JokeLanguage.allCases.map { PreferencePopUp.Item(title: $0.title, value: $0.rawValue) }
+        addSection(L10n.prefLanguage, rows: [
+            PreferenceRowView(title: L10n.prefDisplayLanguage, note: L10n.betaLanguageRestartMessage, controls: [
+                makePopUp(items: languages,
+                          read: { [weak self] in self?.currentJokeLanguage().rawValue ?? 0 },
+                          write: { [weak self] in self?.changeLanguage(to: JokeLanguage(rawValue: $0) ?? .systemDefault) })
+            ])
+        ])
+        // 利用者が知らないうちに行動を記録しないよう、既定はオフで、何を保存して何を保存しないかを
+        // その場に書く。「表示」で保存中の中身をいつでも確かめられる
+        let showButton = NSButton(title: L10n.betaDebugLogShow, target: self, action: #selector(showDebugLog))
+        showButton.identifier = ViewID.debugLogShowButton
+        let debugSwitch = makeSwitch(Constants.Beta.saveDebugLog)
+        debugSwitch.identifier = ViewID.debugLogSwitch
+        addSection(L10n.prefInvestigation, rows: [
+            PreferenceRowView(title: L10n.betaDebugLog, note: L10n.betaDebugLogNote, controls: [showButton, debugSwitch])
+        ])
     }
 
-    // MARK: - Language Switcher
-
-    /// ジョーク言語（ラテン語・ヒエログリフ）切替 UI をタブ下部に追加する。
-    /// これらの言語は macOS のシステム言語リストから選べないため、
-    /// アプリドメインの AppleLanguages を直接上書きして切り替える
-    private func setupLanguageSwitcher() {
-        let label = NSTextField(labelWithString: L10n.betaLanguage)
-        label.frame = NSRect(x: 59, y: 30 + Self.debugLogSectionHeight, width: 160, height: 17)
-        label.autoresizingMask = [.maxXMargin, .minYMargin]
-        view.addSubview(label)
-
-        languagePopUp.frame = NSRect(x: 226, y: 25 + Self.debugLogSectionHeight, width: 198, height: 26)
-        languagePopUp.autoresizingMask = [.maxXMargin, .minYMargin]
-        JokeLanguage.allCases.forEach { languagePopUp.addItem(withTitle: $0.title) }
-        languagePopUp.target = self
-        languagePopUp.action = #selector(languageChanged(_:))
-        languagePopUp.selectItem(at: currentJokeLanguage().rawValue)
-        view.addSubview(languagePopUp)
+    private func makeModifierRow(_ title: String, key: String, modifierKey: String) -> NSView {
+        // 値は PasteService が見る番号（0: Command, 1: Shift, 2: Control, 3: Option）
+        let modifiers = ["⌘ Command", "⇧ Shift", "⌃ Control", "⌥ Option"].enumerated().map {
+            PreferencePopUp.Item(title: $0.element, value: $0.offset)
+        }
+        return PreferenceRowView(title: title, controls: [
+            makePopUp(modifierKey, items: modifiers, enabledWhen: { [weak self] in self?.defaults.bool(forKey: key) ?? false }),
+            makeSwitch(key)
+        ])
     }
 
     // MARK: - Debug Log
-
-    /// タブを下へ広げ、Xib で組んだ部品を同じだけ上へずらして最下段の場所を作る。
-    ///
-    /// Xib の部品は上端からの距離を保つ設定（flexibleMinY）なので、自動配置を効かせたまま広げると
-    /// それだけで上へ動き、手でずらすと二重にずれてツールバーに重なる（v1.6.1 の動作確認で発生）。
-    /// 自動配置を止めてから広げ、ずらす量を 1 回だけにする
-    private func makeRoomForDebugLogSection() {
-        let extra = Self.debugLogSectionHeight
-        let autoresizes = view.autoresizesSubviews
-        view.autoresizesSubviews = false
-        view.setFrameSize(NSSize(width: view.frame.width, height: view.frame.height + extra))
-        view.subviews.forEach { $0.frame.origin.y += extra }
-        view.autoresizesSubviews = autoresizes
-    }
-
-    /// 「デバッグ情報を保存する」。利用者が知らないうちに行動を記録しないよう、既定はオフで、
-    /// 何を保存して何を保存しないかをその場に書く。「表示」で保存中の中身をいつでも確かめられる
-    private func setupDebugLogSection() {
-        let checkbox = NSButton(checkboxWithTitle: L10n.betaDebugLog, target: nil, action: nil)
-        checkbox.identifier = ViewID.debugLogCheckbox
-        checkbox.frame = NSRect(x: 59, y: 66, width: 290, height: 18)
-        checkbox.autoresizingMask = [.maxXMargin, .minYMargin]
-        checkbox.bind(.value, to: NSUserDefaultsController.shared,
-                      withKeyPath: "values.\(Constants.Beta.saveDebugLog)", options: nil)
-        view.addSubview(checkbox)
-
-        let showButton = NSButton(title: L10n.betaDebugLogShow, target: self, action: #selector(showDebugLog))
-        showButton.identifier = ViewID.debugLogShowButton
-        showButton.bezelStyle = .rounded
-        showButton.controlSize = .small
-        showButton.font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
-        showButton.sizeToFit()
-        showButton.frame.origin = NSPoint(x: 424 - showButton.frame.width, y: 63)
-        showButton.autoresizingMask = [.maxXMargin, .minYMargin]
-        view.addSubview(showButton)
-
-        let note = NSTextField(wrappingLabelWithString: L10n.betaDebugLogNote)
-        note.identifier = ViewID.debugLogNote
-        note.font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
-        note.textColor = .secondaryLabelColor
-        note.frame = NSRect(origin: NSPoint(x: 77, y: 4), size: Self.debugLogNoteSize)
-        note.autoresizingMask = [.maxXMargin, .minYMargin]
-        view.addSubview(note)
-    }
 
     /// 保存中のデバッグ情報を Finder で示す（まだ無ければフォルダを開く）
     @objc private func showDebugLog() {
@@ -141,6 +108,8 @@ final class CPYBetaPreferenceViewController: NSViewController {
             if let window = view.window { alert.beginSheetModal(for: window) }
         }
     }
+
+    // MARK: - Language Switcher
 
     /// 現在アプリドメインに設定されているジョーク言語を返す。
     /// UserDefaults.standard.array(forKey:) はグローバルドメイン（システム言語）も
@@ -156,8 +125,7 @@ final class CPYBetaPreferenceViewController: NSViewController {
         }
     }
 
-    @objc private func languageChanged(_ sender: NSPopUpButton) {
-        let selected = JokeLanguage(rawValue: sender.indexOfSelectedItem) ?? .systemDefault
+    private func changeLanguage(to selected: JokeLanguage) {
         let defaults = UserDefaults.standard
         if let code = selected.code {
             // ジョーク言語に無いキーや OS 標準ダイアログのために、

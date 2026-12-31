@@ -9,14 +9,24 @@ import Cocoa
 
 /// ⌘ を押している間だけボタンへ重ねる、ショートカットの札 1 枚分。
 struct ShortcutHint {
+    /// 札を重ねる場所
+    enum Placement {
+        /// 相手の下端の中央（ボタン）
+        case bottom
+        /// 相手の内側の右端（縦に並ぶ行。下端に出すと、次の行にかぶる）
+        case trailing
+    }
+
     /// 札を重ねる相手。画面に見えていない相手の札は出さない
     let view: NSView
     /// 札に書くキー（`⌘N` など）
     let key: String
+    let placement: Placement
 
-    init(_ view: NSView, _ key: String) {
+    init(_ view: NSView, _ key: String, placement: Placement = .bottom) {
         self.view = view
         self.key = key
+        self.placement = placement
     }
 
     /// ツールチップの文言。押し続けなくても、カーソルを乗せればキーが分かるようにする
@@ -34,6 +44,8 @@ enum ShortcutHintLayout {
     static let overlap: CGFloat = 4
     /// ウィンドウの端との最小の余白
     static let edgeInset: CGFloat = 2
+    /// 行の右端に出すときの、行の端との余白
+    static let trailingInset: CGFloat = 6
 
     /// ショートカットを使おうとしているか。
     /// ⇧⌘ の組み合わせもあるため、⇧ は一緒に押されていてよい
@@ -42,12 +54,19 @@ enum ShortcutHintLayout {
         return flags.isDisjoint(with: [.control, .option])
     }
 
-    /// 札の位置（左下原点のウィンドウ座標）。
-    /// 相手の下端の中央に置き、はみ出すときはウィンドウの内側へ寄せる
-    static func badgeFrame(for target: CGRect, badgeSize: CGSize, in bounds: CGRect) -> CGRect {
+    /// 札の位置（左下原点のウィンドウ座標）。はみ出すときはウィンドウの内側へ寄せる
+    static func badgeFrame(for target: CGRect, badgeSize: CGSize, in bounds: CGRect,
+                           placement: ShortcutHint.Placement = .bottom) -> CGRect {
         let area = bounds.insetBy(dx: edgeInset, dy: edgeInset)
-        let left = min(max(target.midX - badgeSize.width / 2, area.minX), area.maxX - badgeSize.width)
-        let bottom = min(max(target.minY + overlap - badgeSize.height, area.minY), area.maxY - badgeSize.height)
+        let origin: CGPoint
+        switch placement {
+        case .bottom:
+            origin = CGPoint(x: target.midX - badgeSize.width / 2, y: target.minY + overlap - badgeSize.height)
+        case .trailing:
+            origin = CGPoint(x: target.maxX - badgeSize.width - trailingInset, y: target.midY - badgeSize.height / 2)
+        }
+        let left = min(max(origin.x, area.minX), area.maxX - badgeSize.width)
+        let bottom = min(max(origin.y, area.minY), area.maxY - badgeSize.height)
         return CGRect(origin: CGPoint(x: left, y: bottom), size: badgeSize)
     }
 }
@@ -222,7 +241,7 @@ final class ShortcutHintController {
             guard !hint.view.isHiddenOrHasHiddenAncestor, !hint.view.visibleRect.isEmpty else { return nil }
             let badge = ShortcutBadgeView(key: hint.key)
             badge.frame = ShortcutHintLayout.badgeFrame(for: hint.view.convert(hint.view.bounds, to: nil),
-                                                        badgeSize: badge.frame.size, in: bounds)
+                                                        badgeSize: badge.frame.size, in: bounds, placement: hint.placement)
             return badge
         }
     }

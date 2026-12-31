@@ -54,6 +54,14 @@ class ShortcutHintSpec: QuickSpec {
                 expect(frame.maxY) < target.midY
             }
 
+            it("縦に並ぶ行 → 行の内側の右端に出し、次の行にかぶらない") {
+                let row = CGRect(x: 10, y: 100, width: 160, height: 30)
+                let frame = ShortcutHintLayout.badgeFrame(for: row, badgeSize: badge, in: bounds, placement: .trailing)
+                expect(row.contains(frame)) == true
+                expect(frame.midY) == row.midY
+                expect(frame.minX) > row.midX
+            }
+
             it("ウィンドウの隅でもはみ出さない") {
                 let corners = [CGRect(x: 0, y: 0, width: 20, height: 20), CGRect(x: 380, y: 0, width: 20, height: 20),
                                CGRect(x: 0, y: 280, width: 20, height: 20), CGRect(x: 380, y: 280, width: 20, height: 20)]

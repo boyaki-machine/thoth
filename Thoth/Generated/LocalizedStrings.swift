@@ -30,8 +30,6 @@ internal enum L10n {
   internal static let betaDebugLogNote = L10n.tr("Localizable", "Beta Debug Log Note", fallback: "Records only the steps of pasting and showing menus, with times, to ~/Library/Logs/Thoth/debug.log. Copied content, secure items and app names are never saved. Turning this off deletes the file.")
   /// Show
   internal static let betaDebugLogShow = L10n.tr("Localizable", "Beta Debug Log Show", fallback: "Show")
-  /// Language:
-  internal static let betaLanguage = L10n.tr("Localizable", "Beta Language", fallback: "Language:")
   /// 𓂀 Hieroglyphs
   internal static let betaLanguageHieroglyphs = L10n.tr("Localizable", "Beta Language Hieroglyphs", fallback: "𓂀 Hieroglyphs")
   /// Lingua Latina (Latin)
@@ -264,8 +262,158 @@ internal enum L10n {
   internal static let permissionGuideWhyQuestion = L10n.tr("Localizable", "Permission Guide Why Question", fallback: "Why do I have to press “OK” for everything?")
   /// Please fill in the contents of the snippet
   internal static let pleaseFillInTheContentsOfTheSnippet = L10n.tr("Localizable", "Please fill in the contents of the snippet", fallback: "Please fill in the contents of the snippet")
-  /// Version
-  internal static let preferenceVersionTab = L10n.tr("Localizable", "Preference Version Tab", fallback: "Version")
+  /// About Thoth
+  internal static let prefAbout = L10n.tr("Localizable", "Pref About", fallback: "About Thoth")
+  /// Appearance
+  internal static let prefAppearance = L10n.tr("Localizable", "Pref Appearance", fallback: "Appearance")
+  /// Behavior
+  internal static let prefBehavior = L10n.tr("Localizable", "Pref Behavior", fallback: "Behavior")
+  /// Beta
+  internal static let prefBeta = L10n.tr("Localizable", "Pref Beta", fallback: "Beta")
+  /// These settings may not carry over when Thoth is updated.
+  internal static let prefBetaNote = L10n.tr("Localizable", "Pref Beta Note", fallback: "These settings may not carry over when Thoth is updated.")
+  /// Clearing history
+  internal static let prefClearSection = L10n.tr("Localizable", "Pref Clear Section", fallback: "Clearing history")
+  /// Confirm before clearing
+  internal static let prefConfirmClear = L10n.tr("Localizable", "Pref Confirm Clear", fallback: "Confirm before clearing")
+  /// Delete from history
+  internal static let prefDeleteHistory = L10n.tr("Localizable", "Pref Delete History", fallback: "Delete from history")
+  /// Display language
+  internal static let prefDisplayLanguage = L10n.tr("Localizable", "Pref Display Language", fallback: "Display language")
+  /// When the same content is copied again
+  internal static let prefDuplicate = L10n.tr("Localizable", "Pref Duplicate", fallback: "When the same content is copied again")
+  /// Do not record
+  internal static let prefDuplicateIgnore = L10n.tr("Localizable", "Pref Duplicate Ignore", fallback: "Do not record")
+  /// Keep both
+  internal static let prefDuplicateKeepBoth = L10n.tr("Localizable", "Pref Duplicate Keep Both", fallback: "Keep both")
+  /// Move to top
+  internal static let prefDuplicateMoveToTop = L10n.tr("Localizable", "Pref Duplicate Move To Top", fallback: "Move to top")
+  /// Excluded Apps
+  internal static let prefExclude = L10n.tr("Localizable", "Pref Exclude", fallback: "Excluded Apps")
+  /// Content copied in these apps is not kept in history.
+  internal static let prefExcludeNote = L10n.tr("Localizable", "Pref Exclude Note", fallback: "Content copied in these apps is not kept in history.")
+  /// Remove
+  internal static let prefExcludeRemove = L10n.tr("Localizable", "Pref Exclude Remove", fallback: "Remove")
+  /// General
+  internal static let prefGeneral = L10n.tr("Localizable", "Pref General", fallback: "General")
+  /// Keys that work in any app
+  internal static let prefGlobalKeys = L10n.tr("Localizable", "Pref Global Keys", fallback: "Keys that work in any app")
+  /// Items per group
+  internal static let prefGroupItems = L10n.tr("Localizable", "Pref Group Items", fallback: "Items per group")
+  /// Sort by
+  internal static let prefHistoryOrder = L10n.tr("Localizable", "Pref History Order", fallback: "Sort by")
+  /// Number of items to keep
+  internal static let prefHistorySize = L10n.tr("Localizable", "Pref History Size", fallback: "Number of items to keep")
+  /// Filled
+  internal static let prefIconFilled = L10n.tr("Localizable", "Pref Icon Filled", fallback: "Filled")
+  /// None
+  internal static let prefIconNone = L10n.tr("Localizable", "Pref Icon None", fallback: "None")
+  /// Outline
+  internal static let prefIconOutline = L10n.tr("Localizable", "Pref Icon Outline", fallback: "Outline")
+  /// Items shown without grouping
+  internal static let prefInlineItems = L10n.tr("Localizable", "Pref Inline Items", fallback: "Items shown without grouping")
+  /// For investigation
+  internal static let prefInvestigation = L10n.tr("Localizable", "Pref Investigation", fallback: "For investigation")
+  /// Main menu
+  internal static let prefKeyMain = L10n.tr("Localizable", "Pref Key Main", fallback: "Main menu")
+  /// Secure menu
+  internal static let prefKeySecure = L10n.tr("Localizable", "Pref Key Secure", fallback: "Secure menu")
+  /// ⌘F Choose file   ⌘E Encrypt   ⌘D Decrypt   ⌘T Touch ID
+  internal static let prefKeysCrypto = L10n.tr("Localizable", "Pref Keys Crypto", fallback: "⌘F Choose file   ⌘E Encrypt   ⌘D Decrypt   ⌘T Touch ID")
+  /// Hold ⌘ in a window to see its keys on the buttons. Keys for snippet folders are set in the snippet editor.
+  internal static let prefKeysHint = L10n.tr("Localizable", "Pref Keys Hint", fallback: "Hold ⌘ in a window to see its keys on the buttons. Keys for snippet folders are set in the snippet editor.")
+  /// ↑↓ Move   → Open   ⏎ Paste   / Search
+  internal static let prefKeysMenu = L10n.tr("Localizable", "Pref Keys Menu", fallback: "↑↓ Move   → Open   ⏎ Paste   / Search")
+  /// ⏎ Regenerate   ⌘C Copy   ⌘K Give to another Mac
+  internal static let prefKeysPassword = L10n.tr("Localizable", "Pref Keys Password", fallback: "⏎ Regenerate   ⌘C Copy   ⌘K Give to another Mac")
+  /// ⌘1–9 Copy   ⌘Y Show   ⌘N Add   ⇧⌘N Add field   ⌘F Search
+  internal static let prefKeysSecure = L10n.tr("Localizable", "Pref Keys Secure", fallback: "⌘1–9 Copy   ⌘Y Show   ⌘N Add   ⇧⌘N Add field   ⌘F Search")
+  /// ⌘N Add   ⇧⌘N Add folder   ⌘⌫ Delete
+  internal static let prefKeysSnippet = L10n.tr("Localizable", "Pref Keys Snippet", fallback: "⌘N Add   ⇧⌘N Add folder   ⌘⌫ Delete")
+  /// Language
+  internal static let prefLanguage = L10n.tr("Localizable", "Pref Language", fallback: "Language")
+  /// Launch at login
+  internal static let prefLaunchAtLogin = L10n.tr("Localizable", "Pref Launch At Login", fallback: "Launch at login")
+  /// Links
+  internal static let prefLinks = L10n.tr("Localizable", "Pref Links", fallback: "Links")
+  /// List
+  internal static let prefList = L10n.tr("Localizable", "Pref List", fallback: "List")
+  /// Show numbers
+  internal static let prefMarkNumbers = L10n.tr("Localizable", "Pref Mark Numbers", fallback: "Show numbers")
+  /// Menu
+  internal static let prefMenu = L10n.tr("Localizable", "Pref Menu", fallback: "Menu")
+  /// Change what happens by holding a key while choosing
+  internal static let prefModifierActions = L10n.tr("Localizable", "Pref Modifier Actions", fallback: "Change what happens by holding a key while choosing")
+  /// Numbers and icons
+  internal static let prefNumbersAndIcons = L10n.tr("Localizable", "Pref Numbers And Icons", fallback: "Numbers and icons")
+  /// Choose with number keys
+  internal static let prefNumericKeys = L10n.tr("Localizable", "Pref Numeric Keys", fallback: "Choose with number keys")
+  /// Copied order
+  internal static let prefOrderCreated = L10n.tr("Localizable", "Pref Order Created", fallback: "Copied order")
+  /// Last used
+  internal static let prefOrderLastUsed = L10n.tr("Localizable", "Pref Order Last Used", fallback: "Last used")
+  /// Original Clipy repository
+  internal static let prefOriginalRepository = L10n.tr("Localizable", "Pref Original Repository", fallback: "Original Clipy repository")
+  /// Paste right after choosing
+  internal static let prefPasteAfterSelection = L10n.tr("Localizable", "Pref Paste After Selection", fallback: "Paste right after choosing")
+  /// When off, the item is only placed on the clipboard
+  internal static let prefPasteAfterSelectionNote = L10n.tr("Localizable", "Pref Paste After Selection Note", fallback: "When off, the item is only placed on the clipboard")
+  /// Paste, then delete from history
+  internal static let prefPasteAndDelete = L10n.tr("Localizable", "Pref Paste And Delete", fallback: "Paste, then delete from history")
+  /// Paste without formatting
+  internal static let prefPastePlain = L10n.tr("Localizable", "Pref Paste Plain", fallback: "Paste without formatting")
+  /// Preview
+  internal static let prefPreview = L10n.tr("Localizable", "Pref Preview", fallback: "Preview")
+  /// Gratitude to Clipy
+  internal static let prefRespect = L10n.tr("Localizable", "Pref Respect", fallback: "Gratitude to Clipy")
+  /// Save screenshots to history
+  internal static let prefSaveScreenshots = L10n.tr("Localizable", "Pref Save Screenshots", fallback: "Save screenshots to history")
+  /// Screenshots
+  internal static let prefScreenshot = L10n.tr("Localizable", "Pref Screenshot", fallback: "Screenshots")
+  /// Shortcuts
+  internal static let prefShortcuts = L10n.tr("Localizable", "Pref Shortcuts", fallback: "Shortcuts")
+  /// Show "Clear History" in the menu
+  internal static let prefShowClearItem = L10n.tr("Localizable", "Pref Show Clear Item", fallback: "Show \"Clear History\" in the menu")
+  /// Show color for color codes
+  internal static let prefShowColor = L10n.tr("Localizable", "Pref Show Color", fallback: "Show color for color codes")
+  /// Show icons
+  internal static let prefShowIcons = L10n.tr("Localizable", "Pref Show Icons", fallback: "Show icons")
+  /// Show images
+  internal static let prefShowImage = L10n.tr("Localizable", "Pref Show Image", fallback: "Show images")
+  /// Show tool tips
+  internal static let prefShowToolTip = L10n.tr("Localizable", "Pref Show Tool Tip", fallback: "Show tool tips")
+  /// Start numbers at 0
+  internal static let prefStartWithZero = L10n.tr("Localizable", "Pref Start With Zero", fallback: "Start numbers at 0")
+  /// Menu bar icon
+  internal static let prefStatusIcon = L10n.tr("Localizable", "Pref Status Icon", fallback: "Menu bar icon")
+  /// Storage
+  internal static let prefStorage = L10n.tr("Localizable", "Pref Storage", fallback: "Storage")
+  /// Types to keep
+  internal static let prefStoreTypes = L10n.tr("Localizable", "Pref Store Types", fallback: "Types to keep")
+  /// Characters shown per item
+  internal static let prefTitleLength = L10n.tr("Localizable", "Pref Title Length", fallback: "Characters shown per item")
+  /// File names
+  internal static let prefTypeFilenames = L10n.tr("Localizable", "Pref Type Filenames", fallback: "File names")
+  /// Images
+  internal static let prefTypeImage = L10n.tr("Localizable", "Pref Type Image", fallback: "Images")
+  /// Rich Text (RTF)
+  internal static let prefTypeRTF = L10n.tr("Localizable", "Pref Type RTF", fallback: "Rich Text (RTF)")
+  /// Rich Text with attachments (RTFD)
+  internal static let prefTypeRTFD = L10n.tr("Localizable", "Pref Type RTFD", fallback: "Rich Text with attachments (RTFD)")
+  /// Text
+  internal static let prefTypeText = L10n.tr("Localizable", "Pref Type Text", fallback: "Text")
+  /// chars
+  internal static let prefUnitChars = L10n.tr("Localizable", "Pref Unit Chars", fallback: "chars")
+  /// items
+  internal static let prefUnitItems = L10n.tr("Localizable", "Pref Unit Items", fallback: "items")
+  /// Version %@
+  internal static func prefVersionFormat(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "Pref Version Format", String(describing: p1), fallback: "Version %@")
+  }
+  /// Keys inside each window (cannot be changed)
+  internal static let prefWindowKeys = L10n.tr("Localizable", "Pref Window Keys", fallback: "Keys inside each window (cannot be changed)")
+  /// Preferences
+  internal static let prefWindowTitle = L10n.tr("Localizable", "Pref Window Title", fallback: "Preferences")
   /// Preferences...
   internal static let preferences = L10n.tr("Localizable", "Preferences", fallback: "Preferences...")
   /// Quit Thoth
@@ -412,12 +560,8 @@ internal enum L10n {
   internal static func totpRemainingFormat(_ p1: Int) -> String {
     return L10n.tr("Localizable", "TOTP Remaining Format", p1, fallback: "%d s left")
   }
-  /// Link to the original Clipy repository
-  internal static let updatesOriginalRepositoryLink = L10n.tr("Localizable", "Updates Original Repository Link", fallback: "Link to the original Clipy repository")
   /// This application is a fork of Clipy, the open-source clipboard extension for macOS. Deep respect and gratitude go to the developers of the original Clipy, and to naotaka, the author of its predecessor ClipMenu. This project stands on their great work.
   internal static let updatesRespectMessage = L10n.tr("Localizable", "Updates Respect Message", fallback: "This application is a fork of Clipy, the open-source clipboard extension for macOS. Deep respect and gratitude go to the developers of the original Clipy, and to naotaka, the author of its predecessor ClipMenu. This project stands on their great work.")
-  /// Third-Party Licenses
-  internal static let updatesThirdPartyLicensesButton = L10n.tr("Localizable", "Updates Third Party Licenses Button", fallback: "Third-Party Licenses")
   /// Value history
   internal static let valueHistory = L10n.tr("Localizable", "Value History", fallback: "Value history")
   /// Release date: %@
