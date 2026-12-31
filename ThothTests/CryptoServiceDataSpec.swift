@@ -3,11 +3,31 @@ import Quick
 import Nimble
 @testable import Thoth
 
-// MARK: - In-Memory Data
+// MARK: - In-Memory Data & Iteration Count
 
-/// ファイルを介さない暗号化（セキュア情報の Export / Import が使う）
+/// ファイルを介さない暗号化（セキュア情報の Export / Import が使う）と、反復回数の互換
 class CryptoServiceDataSpec: QuickSpec {
     override class func spec() {
+
+        describe("V2 iteration count") {
+
+            // 反復回数を 20 万回にしていた v1.6.6 以前のファイル。Swift の実装とは独立に、
+            // Python の hashlib / hmac と openssl で作った固定値。
+            // パスワード "v2-pass"、平文 "v2 cbc secret 日本語"
+            let v2Fixture = "Q0xQWUVOQwIAAAMNQAZ26IC/4hOmmPzBbV7k0GDaH1ZSj82GTGimMI4q3qvfU2FsdGVkX18BAgMEBQYHCFsarE1GIrKaAivuWmTTHB5esy7r9Lsvbr4+eQmTTN8D"
+
+            it("Decrypts a fixed v2 fixture written with 200,000 iterations") {
+                guard let container = Data(base64Encoded: v2Fixture) else { return fail("broken fixture") }
+                let plain = try? CryptoService().openData(container, password: "v2-pass")
+                expect(plain) == Data("v2 cbc secret 日本語".utf8)
+            }
+
+            // 回数はヘッダーから読まれる。書く値と使う値がずれると、openssl の手順でも開けなくなる
+            it("Writes 600,000 iterations into the header") {
+                let container = try? CryptoService().sealData(Data("x".utf8), password: "pw")
+                expect(container?.subdata(in: 9..<13)) == Data([0x00, 0x09, 0x27, 0xC0])
+            }
+        }
 
         describe("In-memory data") {
 

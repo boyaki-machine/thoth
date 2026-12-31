@@ -43,8 +43,9 @@ import CommonCrypto
 ///
 /// ### openssl コマンドでの復号手順（アプリ未インストール端末での復旧）
 /// ```sh
-/// # 先頭 45 バイトのヘッダーを取り除けば openssl enc がそのまま読める
-/// tail -c +46 file.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+/// # 先頭 45 バイトのヘッダーを取り除けば openssl enc がそのまま読める。
+/// # 反復回数はヘッダーのオフセット 9〜12 にある（v1.6.6 以前に作ったファイルは 200000）
+/// tail -c +46 file.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 \
 ///   -pass pass:PASSWORD -out restored
 /// # フォルダ由来（9 バイト目のフラグが 1）の場合は tar -xf restored で展開
 /// ```
@@ -63,8 +64,10 @@ final class CryptoService {
 
     // MARK: - Constants
 
-    /// 現行形式の PBKDF2 ストレッチング回数（openssl の -iter に渡す値と同一）
-    static let iterationCount = 200_000
+    /// 新しく暗号化するときの PBKDF2 ストレッチング回数（openssl の -iter に渡す値と同一）。
+    /// OWASP の推奨値（PBKDF2-HMAC-SHA256 で 60 万回）に合わせている。v1.6.6 までは 20 万回だった。
+    /// 復号はヘッダーに書かれた回数を使うので、この値を変えても過去のファイルは開け、旧版でも開ける
+    static let iterationCount = 600_000
     /// 暗号化ファイルの拡張子
     static let encryptedExtension = "enc"
     /// 本体（openssl 互換部分）が始まるオフセット。
