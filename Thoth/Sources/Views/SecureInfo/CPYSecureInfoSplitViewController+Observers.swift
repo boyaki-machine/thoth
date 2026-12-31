@@ -100,15 +100,28 @@ extension CPYSecureInfoSplitViewController {
         reloadItems()
     }
 
-    /// 画面ロック・スリープを機に、編集内容を保存してからウィンドウを閉じる
+    /// 画面ロック・スリープを機に、編集内容を保存してからウィンドウを閉じる。
+    /// 開いているシートはすべて取りやめたものとして扱い、書き出しや削除などの続きへ進ませない
     func closeForSecurity() {
+        guard let window = view.window else { return }
         isClosingForSecurity = true
         defer { isClosingForSecurity = false }
-        view.window?.makeFirstResponder(nil)
-        commitIfNeeded()
         detailViewController.hideAllRevealedValues()
         // シートが出たままだとウィンドウを閉じられない
-        presentedViewControllers?.compactMap { $0 as? SecureInfoSettingsViewController }.forEach { $0.closeForSecurity() }
-        view.window?.performClose(nil)
+        window.cancelSheets()
+        window.makeFirstResponder(nil)
+        restoreTitleIfEmpty()
+        // 前に出した知らせも閉じたので、保存できなければ改めて理由を出す
+        hasShownCommitFailure = false
+        // 保存できなかったときに閉じると編集内容が失われるので、伏せ字にして残す
+        guard commitIfNeeded() else { return }
+        window.close()
+    }
+
+    /// タイトルが空だと保存できず、閉じるとほかの編集まで失われる。保存されているタイトルに戻す
+    private func restoreTitleIfEmpty() {
+        guard case .titleRequired = editor.commitOutcome(), let itemID = editor.draft?.itemID else { return }
+        let saved = editor.items.first { $0.itemID == itemID }?.title.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        editor.updateTitle(saved.isEmpty ? L10n.newSecureItemTitle : saved)
     }
 }
