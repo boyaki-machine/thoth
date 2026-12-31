@@ -59,12 +59,6 @@ final class SecureInfoSettingsViewController: PreferencePaneViewController {
 
     override func cancelOperation(_ sender: Any?) { dismiss(self) }
 
-    /// 画面ロックなどで、開いている確認も含めて閉じる
-    func closeForSecurity() {
-        while let window = view.window, let sheet = window.attachedSheet { window.endSheet(sheet, returnCode: .cancel) }
-        dismiss(self)
-    }
-
     // MARK: - Layout
 
     override func buildContent() {
@@ -177,10 +171,11 @@ final class SecureInfoSettingsViewController: PreferencePaneViewController {
         let items = host.items()
         progress.show(L10n.secureAttachmentsReencrypting, on: window)
         SecureExportFlow.runInBackground({ try store.reencrypt(items, password: password) }, completion: { [weak self] result in
-            self?.progress.hide()
+            let isShown = self?.progress.hide() ?? false
             switch result {
             case .success(let output):
-                guard let self = self else { return store.delete(output.created) }
+                // 画面ロックなどで先に閉じられていたら、切り替えない
+                guard let self = self, isShown else { return store.delete(output.created) }
                 self.finishReencryption(output, password: password, store: store)
             case .failure(let error):
                 self?.showNotice(error.localizedDescription)

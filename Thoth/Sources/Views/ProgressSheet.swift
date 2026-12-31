@@ -28,10 +28,14 @@ final class ProgressSheet {
         window.beginSheet(panel)
     }
 
-    func hide() {
-        guard let panel = panel else { return }
-        panel.sheetParent?.endSheet(panel)
+    /// - Returns: 出したままだったか。画面ロックなどで先に閉じられていたら false（続きの処理を始めない）
+    @discardableResult
+    func hide() -> Bool {
+        guard let panel = panel else { return false }
+        let parent = panel.sheetParent
+        parent?.endSheet(panel)
         panel.orderOut(nil)
         self.panel = nil
+        return parent != nil
     }
 }
