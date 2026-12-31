@@ -14,12 +14,15 @@ import Security
 
 /// アプリ自身の署名をデバイス固有の自己署名証明書で安定化させるサービス。
 ///
+/// Developer ID で署名された配布版（`scripts/make_dmg.sh --developer-id`）では何もしない。
+/// 署名はもともとバージョンをまたいで変わらず、上書きすると Apple の公証も無効になるため。
+///
 /// セキュアアイテムの Keychain ACL は「作成したアプリのコード署名」に紐付くため、
 /// ad-hoc 署名のままではビルド（バージョン）のたびに別アプリと判定され、
 /// 既存アイテムを読み出せなくなる。起動時に以下を行うことで、
 /// 同じデバイス上ではバージョンによらず同一の署名を維持する。
 ///
-/// 1. 既に本サービスの証明書で、Hardened Runtime 付きで署名済みなら何もしない
+/// 1. 既に本サービスの証明書か Developer ID で、Hardened Runtime 付きで署名済みなら何もしない
 /// 2. ログインキーチェーンに証明書（"Thoth Local Signing"）があれば再利用し、
 ///    なければ生成してキーチェーンに保存する（デバイス上で一度だけ生成される）
 /// 3. 自身の .app バンドルを再署名し（Hardened Runtime を付け、エンタイトルメントは引き継ぐ）、
@@ -41,6 +44,26 @@ final class CodeSignService {
     static let resignedArgument = "--thoth-resigned"
     /// 再署名を無効化したい場合の引数（開発・デバッグ用）
     static let skipResignArgument = "--thoth-skip-resign"
+
+    /// Developer ID Application の証明書で署名されていることを表すコード要件。
+    /// 証明書の名前は誰でも名乗れるので、Apple のルートから続く証明書であることと、
+    /// Developer ID の中間証明書・リーフに付く拡張（OID）で確かめる
+    static let developerIDRequirement = "anchor apple generic"
+        + " and certificate 1[field.1.2.840.113635.100.6.2.6]"
+        + " and certificate leaf[field.1.2.840.113635.100.6.1.13]"
+
+    /// 署名の種類
+    enum Signer {
+        /// デバイス固有の自己署名証明書（Thoth Local Signing）
+        case localSigning
+        /// Developer ID Application（配布版）
+        case developerID
+        /// ad-hoc 署名や、それ以外の証明書。バージョンが変わるとキーチェーンを読めなくなり得る
+        case other
+
+        /// バージョンが変わっても同じアプリと判定される署名か
+        var isStable: Bool { return self != .other }
+    }
 
     // MARK: - Public Interface
 
@@ -65,7 +88,7 @@ final class CodeSignService {
         guard !arguments.contains(Self.resignedArgument), !arguments.contains(Self.skipResignArgument) else { return false }
         // 既に安定署名済み（Hardened Runtime 付き）なら何もしない（SecCode API によるインプロセス確認・軽量）
         let signing = currentSigningState()
-        guard Self.needsResign(commonName: signing.commonName, hasHardenedRuntime: signing.hasHardenedRuntime) else {
+        guard Self.needsResign(signer: signing.signer, hasHardenedRuntime: signing.hasHardenedRuntime) else {
             return false
         }
 
@@ -97,12 +120,12 @@ final class CodeSignService {
 
     // MARK: - Signing Information
 
-    /// 現在のバイナリが安定署名（Thoth Local Signing）で署名されているか。
+    /// 現在のバイナリが安定署名（Thoth Local Signing または Developer ID）で署名されているか。
     /// Keychain 項目（セキュアアイテム・DB 暗号鍵）は署名に紐づくため、
     /// ad-hoc 署名のまま Keychain に鍵を作成すると再署名後に読めなくなる。
     /// 鍵を新規作成する側はこのフラグで安定署名を確認すること。
     var isStablySigned: Bool {
-        return currentSigningCommonName() == Self.certificateCommonName
+        return currentSigningState().signer.isStable
     }
 
     /// 再署名が要るか（純粋関数のためユニットテスト可能）。
@@ -112,31 +135,41 @@ final class CodeSignService {
     /// 注入されたコードは Thoth としてキーチェーンのセキュア情報を確認なしで読めてしまう。
     /// 付け直しても指定要件（識別子 + 証明書）は変わらないので、キーチェーンの ACL と
     /// アクセシビリティの許可はそのまま引き継がれる
-    static func needsResign(commonName: String?, hasHardenedRuntime: Bool) -> Bool {
-        return commonName != certificateCommonName || !hasHardenedRuntime
+    static func needsResign(signer: Signer, hasHardenedRuntime: Bool) -> Bool {
+        return !signer.isStable || !hasHardenedRuntime
     }
 
-    /// 現在実行中のバイナリの署名証明書（リーフ）の Common Name を返す。ad-hoc 署名の場合は nil。
-    private func currentSigningCommonName() -> String? {
-        return currentSigningState().commonName
+    /// 署名の種類を決める（純粋関数のためユニットテスト可能）
+    static func signer(commonName: String?, satisfiesDeveloperID: Bool) -> Signer {
+        if satisfiesDeveloperID { return .developerID }
+        return commonName == certificateCommonName ? .localSigning : .other
     }
 
-    /// 現在実行中のバイナリの署名（リーフ証明書の Common Name と Hardened Runtime の有無）
-    private func currentSigningState() -> (commonName: String?, hasHardenedRuntime: Bool) {
+    /// 現在実行中のバイナリの署名（種類と Hardened Runtime の有無）
+    private func currentSigningState() -> (signer: Signer, hasHardenedRuntime: Bool) {
         var codeRef: SecCode?
-        guard SecCodeCopySelf([], &codeRef) == errSecSuccess, let code = codeRef else { return (nil, false) }
+        guard SecCodeCopySelf([], &codeRef) == errSecSuccess, let code = codeRef else { return (.other, false) }
         var staticCodeRef: SecStaticCode?
         guard SecCodeCopyStaticCode(code, [], &staticCodeRef) == errSecSuccess,
-              let staticCode = staticCodeRef else { return (nil, false) }
+              let staticCode = staticCodeRef else { return (.other, false) }
         var infoRef: CFDictionary?
         let flags = SecCSFlags(rawValue: kSecCSSigningInformation)
         guard SecCodeCopySigningInformation(staticCode, flags, &infoRef) == errSecSuccess,
-              let info = infoRef as? [String: Any] else { return (nil, false) }
+              let info = infoRef as? [String: Any] else { return (.other, false) }
         let codeFlags = (info[kSecCodeInfoFlags as String] as? NSNumber)?.uint32Value ?? 0
         let hasHardenedRuntime = (codeFlags & SecCodeSignatureFlags.runtime.rawValue) != 0
-        guard let certificates = info[kSecCodeInfoCertificates as String] as? [SecCertificate],
-              let leafCertificate = certificates.first else { return (nil, hasHardenedRuntime) }
-        return (SecCertificateCopySubjectSummary(leafCertificate) as String?, hasHardenedRuntime)
+        let certificates = info[kSecCodeInfoCertificates as String] as? [SecCertificate]
+        let commonName = certificates?.first.flatMap { SecCertificateCopySubjectSummary($0) as String? }
+        let signer = Self.signer(commonName: commonName, satisfiesDeveloperID: Self.satisfiesDeveloperID(code))
+        return (signer, hasHardenedRuntime)
+    }
+
+    /// 実行中のコードが Developer ID の要件を満たすか
+    static func satisfiesDeveloperID(_ code: SecCode) -> Bool {
+        var requirementRef: SecRequirement?
+        guard SecRequirementCreateWithString(developerIDRequirement as CFString, [], &requirementRef) == errSecSuccess,
+              let requirement = requirementRef else { return false }
+        return SecCodeCheckValidity(code, [], requirement) == errSecSuccess
     }
 
     // MARK: - Signing Identity

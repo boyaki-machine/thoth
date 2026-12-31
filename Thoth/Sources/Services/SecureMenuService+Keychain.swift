@@ -65,9 +65,10 @@ extension SecureMenuService {
     ///
     /// 新規作成時はまず `.userPresence` ACL 付きで data protection keychain への保存を試みる
     /// （プローブ）。成功すれば以降の読み出しに OS レベルの認証が要求される。
-    /// ad-hoc / 自己署名ビルドは application-identifier エンタイトルメントを持たないため
-    /// `errSecMissingEntitlement` で失敗する——その場合は従来のファイルベース Keychain に
-    /// 自動フォールバックする（Developer ID 署名へ移行すれば ACL が自動的に有効になる）
+    /// application-identifier エンタイトルメントを持たないビルドは `errSecMissingEntitlement` で
+    /// 失敗する——その場合は従来のファイルベース Keychain に自動フォールバックする。
+    /// Developer ID 署名の配布版にも、このエンタイトルメントは付けていない（付けると新しいエントリが
+    /// data protection keychain に入り、自己署名の旧版へ戻したときに読めなくなる）
     func writeEntry(account: String, label: String, data: Data) -> Bool {
         // 既存エントリの更新（保存先はエントリ作成時の場所を維持する）
         for dataProtection in [false, true] {
