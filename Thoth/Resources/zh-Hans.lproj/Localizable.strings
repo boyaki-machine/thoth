@@ -127,7 +127,21 @@
 
 "Export Secure Items" = "导出...";
 
-"Secure Items Export Warning" = "导出的文件将以明文形式包含所有值，请妥善保管。";
+"Secure Items Export Warning" = "文件将使用在此设置的密码加密。没有密码，任何人都无法打开。请将密码也保存在 Thoth 以外的地方，例如密码管理器。";
+
+"Secure Items Password" = "密码";
+
+"Secure Items Password Confirm" = "密码（确认）";
+
+"Secure Items Password Too Short Format" = "请至少使用 %d 个字符。";
+
+"Secure Items Password Mismatch" = "两次输入的密码不一致。";
+
+"Secure Items Import Password" = "此文件已加密。请输入导出时设置的密码。";
+
+"Secure Items Import Password Failed" = "无法打开文件。请检查密码后重试。";
+
+"Exported Secure Items" = "已保存加密文件。打开时需要该密码。";
 
 "Secure Items Import Overwrites Crypto Password" = "此文件包含与本机已注册的指纹密码不同的密码。导入将替换它，之前用当前密码加密的文件将无法再用已保存的密码打开。是否继续？";
 

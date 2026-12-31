@@ -127,7 +127,21 @@
 
 "Export Secure Items" = "Esporta...";
 
-"Secure Items Export Warning" = "Il file esportato conterrà tutti i valori in chiaro. Maneggialo con cura.";
+"Secure Items Export Warning" = "Il file viene cifrato con la password impostata qui. Senza la password nessuno può aprirlo. Conservala anche fuori da Thoth, ad esempio in un gestore di password.";
+
+"Secure Items Password" = "Password";
+
+"Secure Items Password Confirm" = "Password (di nuovo)";
+
+"Secure Items Password Too Short Format" = "Usa almeno %d caratteri.";
+
+"Secure Items Password Mismatch" = "Le password non coincidono.";
+
+"Secure Items Import Password" = "Questo file è cifrato. Inserisci la password impostata durante l'esportazione.";
+
+"Secure Items Import Password Failed" = "Impossibile aprire il file. Controlla la password e riprova.";
+
+"Exported Secure Items" = "Il file cifrato è stato salvato. Per aprirlo servirà la password.";
 
 "Secure Items Import Overwrites Crypto Password" = "Questo file contiene una password impronta diversa da quella registrata su questo Mac. Importandola verrà sostituita e i file cifrati con la password attuale non si apriranno più con la password memorizzata. Continuare?";
 

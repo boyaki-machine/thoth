@@ -127,7 +127,21 @@
 
 "Export Secure Items" = "エクスポート...";
 
-"Secure Items Export Warning" = "エクスポートされるファイルにはすべての値が平文で含まれます。取り扱いには十分注意してください。";
+"Secure Items Export Warning" = "ファイルは、ここで決めるパスワードで暗号化されます。パスワードが無いと、誰にも開けません。パスワード管理アプリなど、Thoth 以外の場所にも控えてください。";
+
+"Secure Items Password" = "パスワード";
+
+"Secure Items Password Confirm" = "パスワード（確認）";
+
+"Secure Items Password Too Short Format" = "%d 文字以上にしてください。";
+
+"Secure Items Password Mismatch" = "2 つのパスワードが一致していません。";
+
+"Secure Items Import Password" = "このファイルは暗号化されています。書き出したときに決めたパスワードを入力してください。";
+
+"Secure Items Import Password Failed" = "ファイルを開けませんでした。パスワードを確かめて、もう一度入力してください。";
+
+"Exported Secure Items" = "暗号化したファイルを保存しました。開くときには、決めたパスワードが必要です。";
 
 "Secure Items Import Overwrites Crypto Password" = "このファイルには、この Mac に登録されている指紋パスワードとは異なるパスワードが含まれています。取り込むと置き換えられ、現在のパスワードで暗号化したファイルは保存済みパスワードでは開けなくなります。続行しますか？";
 

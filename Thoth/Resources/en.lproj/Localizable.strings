@@ -127,7 +127,21 @@
 
 "Export Secure Items" = "Export...";
 
-"Secure Items Export Warning" = "The exported file will contain all values in plain text. Handle it with care.";
+"Secure Items Export Warning" = "The file is encrypted with the password you set here. Without the password, nobody can open it. Keep the password outside Thoth as well, for example in a password manager.";
+
+"Secure Items Password" = "Password";
+
+"Secure Items Password Confirm" = "Password (again)";
+
+"Secure Items Password Too Short Format" = "Use at least %d characters.";
+
+"Secure Items Password Mismatch" = "The passwords do not match.";
+
+"Secure Items Import Password" = "This file is encrypted. Enter the password you set when exporting.";
+
+"Secure Items Import Password Failed" = "The file could not be opened. Check the password and try again.";
+
+"Exported Secure Items" = "The encrypted file has been saved. You will need the password to open it.";
 
 "Secure Items Import Overwrites Crypto Password" = "This file contains a fingerprint password that differs from the one registered on this Mac. Importing replaces it, and files previously encrypted with the current password will no longer open with the stored password. Continue?";
 

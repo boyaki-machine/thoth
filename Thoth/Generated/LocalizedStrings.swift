@@ -138,6 +138,8 @@ internal enum L10n {
   internal static let encryptionKeyMissingRestart = L10n.tr("Localizable", "Encryption Key Missing Restart", fallback: "Restart")
   /// Export...
   internal static let exportSecureItems = L10n.tr("Localizable", "Export Secure Items", fallback: "Export...")
+  /// The encrypted file has been saved. You will need the password to open it.
+  internal static let exportedSecureItems = L10n.tr("Localizable", "Exported Secure Items", fallback: "The encrypted file has been saved. You will need the password to open it.")
   /// Generate New Password
   internal static let generateNewPassword = L10n.tr("Localizable", "Generate New Password", fallback: "Generate New Password")
   /// Generate
@@ -328,12 +330,26 @@ internal enum L10n {
   internal static let secureItemTitlePlaceholder = L10n.tr("Localizable", "Secure Item Title Placeholder", fallback: "Title (e.g. Gmail)")
   /// Secure Items
   internal static let secureItems = L10n.tr("Localizable", "Secure Items", fallback: "Secure Items")
-  /// The exported file will contain all values in plain text. Handle it with care.
-  internal static let secureItemsExportWarning = L10n.tr("Localizable", "Secure Items Export Warning", fallback: "The exported file will contain all values in plain text. Handle it with care.")
+  /// The file is encrypted with the password you set here. Without the password, nobody can open it. Keep the password outside Thoth as well, for example in a password manager.
+  internal static let secureItemsExportWarning = L10n.tr("Localizable", "Secure Items Export Warning", fallback: "The file is encrypted with the password you set here. Without the password, nobody can open it. Keep the password outside Thoth as well, for example in a password manager.")
   /// This file contains a fingerprint password that differs from the one registered on this Mac. Importing replaces it, and files previously encrypted with the current password will no longer open with the stored password. Continue?
   internal static let secureItemsImportOverwritesCryptoPassword = L10n.tr("Localizable", "Secure Items Import Overwrites Crypto Password", fallback: "This file contains a fingerprint password that differs from the one registered on this Mac. Importing replaces it, and files previously encrypted with the current password will no longer open with the stored password. Continue?")
+  /// This file is encrypted. Enter the password you set when exporting.
+  internal static let secureItemsImportPassword = L10n.tr("Localizable", "Secure Items Import Password", fallback: "This file is encrypted. Enter the password you set when exporting.")
+  /// The file could not be opened. Check the password and try again.
+  internal static let secureItemsImportPasswordFailed = L10n.tr("Localizable", "Secure Items Import Password Failed", fallback: "The file could not be opened. Check the password and try again.")
   /// Failed to read secure items from Keychain. This can happen when the app binary has changed (e.g. after an update or rebuild). If macOS shows a keychain permission dialog, choose "Always Allow". Saving is disabled to protect the existing data.
   internal static let secureItemsKeychainAccessDenied = L10n.tr("Localizable", "Secure Items Keychain Access Denied", fallback: "Failed to read secure items from Keychain. This can happen when the app binary has changed (e.g. after an update or rebuild). If macOS shows a keychain permission dialog, choose \"Always Allow\". Saving is disabled to protect the existing data.")
+  /// Password
+  internal static let secureItemsPassword = L10n.tr("Localizable", "Secure Items Password", fallback: "Password")
+  /// Password (again)
+  internal static let secureItemsPasswordConfirm = L10n.tr("Localizable", "Secure Items Password Confirm", fallback: "Password (again)")
+  /// The passwords do not match.
+  internal static let secureItemsPasswordMismatch = L10n.tr("Localizable", "Secure Items Password Mismatch", fallback: "The passwords do not match.")
+  /// Use at least %d characters.
+  internal static func secureItemsPasswordTooShortFormat(_ p1: Int) -> String {
+    return L10n.tr("Localizable", "Secure Items Password Too Short Format", p1, fallback: "Use at least %d characters.")
+  }
   /// Access Secure Menu
   internal static let secureMenuAuthenticationReason = L10n.tr("Localizable", "Secure Menu Authentication Reason", fallback: "Access Secure Menu")
   /// No matching items
