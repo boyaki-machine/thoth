@@ -19,8 +19,6 @@ final class OnePasswordImportFlow {
     /// アイテムを保存する。保存して読み直せたら true
     private let apply: ([SecureMenuItem]) -> Bool
 
-    private let progress = ProgressSheet()
-
     init(window: @escaping () -> NSWindow?, apply: @escaping ([SecureMenuItem]) -> Bool) {
         self.window = window
         self.apply = apply
@@ -54,13 +52,15 @@ final class OnePasswordImportFlow {
 
     func present(_ data: Data) {
         guard let window = window() else { return }
+        let progress = ProgressSheet()
         progress.show(L10n.onePasswordReading, on: window)
         SecureExportFlow.runInBackground({
             guard let archive = try? ZipArchiveReader(data: data) else { throw OnePasswordImporter.ImportError.invalidFile }
             let result = try OnePasswordImporter.parse(archive)
             return Plan(archive: archive, result: result, items: result.items)
         }, completion: { [weak self] outcome in
-            self?.progress.hide()
+            // 画面ロックなどで先に閉じられていたら、取り込みを始めない
+            guard progress.hide() else { return }
             switch outcome {
             case .success(let plan): self?.confirmExistingItems(plan)
             case .failure(let error): self?.showError(error)
@@ -109,11 +109,16 @@ final class OnePasswordImportFlow {
         guard let password = AppEnvironment.current.secureMenuService.ensureAttachmentPassword() else {
             return showNotice(L10n.secureInfoSaveFailed, style: .warning)
         }
+        let progress = ProgressSheet()
         progress.show(L10n.onePasswordSavingAttachments, on: window)
         SecureExportFlow.runInBackground({
             try Self.save(attachments, from: plan.archive, to: store, password: password)
         }, completion: { [weak self] outcome in
-            self?.progress.hide()
+            guard progress.hide() else {
+                // 取りやめたので、どのアイテムにも付かないファイルを残さない
+                if case .success(let saved) = outcome { store.delete(Set(saved.map(\.file.fileID))) }
+                return
+            }
             switch outcome {
             case .success(let saved): self?.finish(plan, saved: saved, on: store)
             case .failure(let error): self?.showError(error)

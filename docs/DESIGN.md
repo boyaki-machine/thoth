@@ -393,7 +393,7 @@ Editing a value while it is masked would save the visible `•••••••
 | Authentication gate | `secureMenuService.authenticate()` before display (sharing the 30-second grace period) |
 | Auto re-mask | A value revealed with 👁 returns to mask after 30 seconds, and immediately on window deactivation |
 | Screen-capture exclusion | `NSWindow.sharingType = .none` |
-| Screen lock / sleep | `com.apple.screenIsLocked` (distributed notification) and `NSWorkspace.willSleepNotification` commit and then close the window |
+| Screen lock / sleep | `com.apple.screenIsLocked` (distributed notification) and `NSWorkspace.willSleepNotification` commit and then close the window. Open sheets are closed from the top as "cancelled", so export, import, delete, and the like do not continue. An empty title is put back to the saved one so the other edits can be saved. Only when saving fails does the window stay open, with values masked, so the edits are not lost |
 | Memory | Plaintext held in memory is discarded on close and re-read on the next open |
 | Opening URLs | Only `http` / `https` with a host. Prevents `file://` or custom schemes from imported data launching unintended apps |
 

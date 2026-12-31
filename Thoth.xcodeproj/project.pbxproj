@@ -21,6 +21,7 @@
 		6FCC01A1B2C3D4E5F6070807 /* ClipDataStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FCC01A1B2C3D4E5F6070808 /* ClipDataStore.swift */; };
 		6FCC01A1B2C3D4E5F6070809 /* ClipDataStoreSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FCC01A1B2C3D4E5F607080A /* ClipDataStoreSpec.swift */; };
 		6FCC01A1B2C3D4E5F607080B /* NSAlert+Thoth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FCC01A1B2C3D4E5F607080C /* NSAlert+Thoth.swift */; };
+		AA12C1A300000000ABCDEF01 /* NSWindow+Sheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA12C1A200000000ABCDEF01 /* NSWindow+Sheets.swift */; };
 		7D77EBDB30A3E0F6D1D09963 /* CPYThirdPartyLicensesWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 026AB29B431D59F603D1F87A /* CPYThirdPartyLicensesWindowController.swift */; };
 		AA00002100000000ABCDEF01 /* SecureMenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00001100000000ABCDEF01 /* SecureMenuItem.swift */; };
 		AA0910F000000000ABCDEF01 /* SecureAttachment.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0910EF00000000ABCDEF01 /* SecureAttachment.swift */; };
@@ -117,6 +118,7 @@
 		AA0810EE00000000ABCDEF01 /* SecureVaultSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0810ED00000000ABCDEF01 /* SecureVaultSpec.swift */; };
 		AA0000FF10000000ABCDEF01 /* SecureInfoActionMenuSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000FF00000000ABCDEF01 /* SecureInfoActionMenuSpec.swift */; };
 		AA0921F000000000ABCDEF01 /* SecureAttachmentFlowSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0921EF00000000ABCDEF01 /* SecureAttachmentFlowSpec.swift */; };
+		AA12C1A500000000ABCDEF01 /* SecureInfoLockCloseSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA12C1A400000000ABCDEF01 /* SecureInfoLockCloseSpec.swift */; };
 		AA0920F000000000ABCDEF01 /* SecureAttachmentStoreSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0920EF00000000ABCDEF01 /* SecureAttachmentStoreSpec.swift */; };
 		AA0919F000000000ABCDEF01 /* SecureAttachmentSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0919EF00000000ABCDEF01 /* SecureAttachmentSpec.swift */; };
 		AA0000FF30000000ABCDEF01 /* SecureInfoHistorySpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000FF20000000ABCDEF01 /* SecureInfoHistorySpec.swift */; };
@@ -303,6 +305,7 @@
 		6FCC01A1B2C3D4E5F6070808 /* ClipDataStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipDataStore.swift; sourceTree = "<group>"; };
 		6FCC01A1B2C3D4E5F607080A /* ClipDataStoreSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ClipDataStoreSpec.swift; path = ThothTests/ClipDataStoreSpec.swift; sourceTree = "<group>"; };
 		6FCC01A1B2C3D4E5F607080C /* NSAlert+Thoth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSAlert+Thoth.swift"; sourceTree = "<group>"; };
+		AA12C1A200000000ABCDEF01 /* NSWindow+Sheets.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "NSWindow+Sheets.swift"; sourceTree = "<group>"; };
 		8460049F1FD5511A00BA733E /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
 		AA00001100000000ABCDEF01 /* SecureMenuItem.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureMenuItem.swift; sourceTree = "<group>"; };
 		AA0910EF00000000ABCDEF01 /* SecureAttachment.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureAttachment.swift; sourceTree = "<group>"; };
@@ -399,6 +402,7 @@
 		AA0810ED00000000ABCDEF01 /* SecureVaultSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureVaultSpec.swift; sourceTree = "<group>"; };
 		AA0000FF00000000ABCDEF01 /* SecureInfoActionMenuSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoActionMenuSpec.swift; sourceTree = "<group>"; };
 		AA0921EF00000000ABCDEF01 /* SecureAttachmentFlowSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureAttachmentFlowSpec.swift; sourceTree = "<group>"; };
+		AA12C1A400000000ABCDEF01 /* SecureInfoLockCloseSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoLockCloseSpec.swift; sourceTree = "<group>"; };
 		AA0920EF00000000ABCDEF01 /* SecureAttachmentStoreSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureAttachmentStoreSpec.swift; sourceTree = "<group>"; };
 		AA0919EF00000000ABCDEF01 /* SecureAttachmentSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureAttachmentSpec.swift; sourceTree = "<group>"; };
 		AA0000FF20000000ABCDEF01 /* SecureInfoHistorySpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoHistorySpec.swift; sourceTree = "<group>"; };
@@ -739,6 +743,7 @@
 				FA1DB4A91DDCB452007F95C8 /* NSBundle+Version.swift */,
 				FA1DB4AC1DDCB452007F95C8 /* NSImage+Resize.swift */,
 				6FCC01A1B2C3D4E5F607080C /* NSAlert+Thoth.swift */,
+				AA12C1A200000000ABCDEF01 /* NSWindow+Sheets.swift */,
 				FA1DB4AD1DDCB452007F95C8 /* NSLock+Thoth.swift */,
 				FA1DB4AE1DDCB452007F95C8 /* NSMenuItem+Initialize.swift */,
 				FA1DB4AF1DDCB452007F95C8 /* NSUserDefaults+ArchiveData.swift */,
@@ -1013,6 +1018,7 @@
 				AA00051900000000ABCDEF01 /* DataCleanServiceSpec.swift */,
 				AA0000FF00000000ABCDEF01 /* SecureInfoActionMenuSpec.swift */,
 				AA0921EF00000000ABCDEF01 /* SecureAttachmentFlowSpec.swift */,
+				AA12C1A400000000ABCDEF01 /* SecureInfoLockCloseSpec.swift */,
 				AA0920EF00000000ABCDEF01 /* SecureAttachmentStoreSpec.swift */,
 				AA0919EF00000000ABCDEF01 /* SecureAttachmentSpec.swift */,
 				AA0000FF20000000ABCDEF01 /* SecureInfoHistorySpec.swift */,
@@ -1287,6 +1293,7 @@
 				FA1DB4D41DDCB479007F95C8 /* CPYClipData.swift in Sources */,
 				FA1DB4B71DDCB452007F95C8 /* NSImage+Resize.swift in Sources */,
 				6FCC01A1B2C3D4E5F607080B /* NSAlert+Thoth.swift in Sources */,
+				AA12C1A300000000ABCDEF01 /* NSWindow+Sheets.swift in Sources */,
 				FA1DB4D51DDCB479007F95C8 /* CPYDraggedData.swift in Sources */,
 				FA1DB5151DDCB4C0007F95C8 /* CPYExcludeAppPreferenceViewController.swift in Sources */,
 				AA0816EE00000000ABCDEF01 /* CPYSecureInfoPreferenceViewController.swift in Sources */,
@@ -1454,6 +1461,7 @@
 				AA00051A00000000ABCDEF01 /* DataCleanServiceSpec.swift in Sources */,
 				AA0000FF10000000ABCDEF01 /* SecureInfoActionMenuSpec.swift in Sources */,
 				AA0921F000000000ABCDEF01 /* SecureAttachmentFlowSpec.swift in Sources */,
+				AA12C1A500000000ABCDEF01 /* SecureInfoLockCloseSpec.swift in Sources */,
 				AA0920F000000000ABCDEF01 /* SecureAttachmentStoreSpec.swift in Sources */,
 				AA0919F000000000ABCDEF01 /* SecureAttachmentSpec.swift in Sources */,
 				AA0000FF30000000ABCDEF01 /* SecureInfoHistorySpec.swift in Sources */,
