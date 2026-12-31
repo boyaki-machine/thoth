@@ -46,16 +46,18 @@ final class PreferenceSwitch: NSSwitch, PreferenceControl {
 
 // MARK: - Number
 
-/// 件数や文字数の入力欄。入力を終えたときに保存し、数字でなければ元の値へ戻す
+/// 件数や文字数の入力欄。入力を終えたときに保存し、数字でないか下限より小さければ元の値へ戻す
 final class PreferenceNumberField: NSTextField, PreferenceControl, NSTextFieldDelegate {
 
     static let maximum = 99_999
 
+    private let minimum: Int
     private let read: () -> Int
     private let write: (Int) -> Void
     private let enabledWhen: () -> Bool
 
-    init(read: @escaping () -> Int, write: @escaping (Int) -> Void, enabledWhen: @escaping () -> Bool) {
+    init(minimum: Int = 0, read: @escaping () -> Int, write: @escaping (Int) -> Void, enabledWhen: @escaping () -> Bool) {
+        self.minimum = minimum
         self.read = read
         self.write = write
         self.enabledWhen = enabledWhen
@@ -69,9 +71,9 @@ final class PreferenceNumberField: NSTextField, PreferenceControl, NSTextFieldDe
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     /// 入力された文字を値にする。全角の数字も受け付ける
-    static func value(from text: String) -> Int? {
+    static func value(from text: String, minimum: Int = 0) -> Int? {
         let halfWidth = text.applyingTransform(.fullwidthToHalfwidth, reverse: false) ?? text
-        guard let number = Int(halfWidth.trimmingCharacters(in: .whitespaces)), number >= 0 else { return nil }
+        guard let number = Int(halfWidth.trimmingCharacters(in: .whitespaces)), number >= minimum else { return nil }
         return min(number, maximum)
     }
 
@@ -83,7 +85,7 @@ final class PreferenceNumberField: NSTextField, PreferenceControl, NSTextFieldDe
     }
 
     func controlTextDidEndEditing(_ obj: Notification) {
-        if let number = Self.value(from: stringValue), number != read() { write(number) }
+        if let number = Self.value(from: stringValue, minimum: minimum), number != read() { write(number) }
         stringValue = String(read())
     }
 }

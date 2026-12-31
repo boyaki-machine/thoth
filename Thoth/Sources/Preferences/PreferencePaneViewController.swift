@@ -107,8 +107,10 @@ class PreferencePaneViewController: NSViewController {
         }, enabledWhen: enabledWhen))
     }
 
-    func makeNumberField(_ key: String, enabledWhen: @escaping () -> Bool = { true }) -> PreferenceNumberField {
-        return register(PreferenceNumberField(read: { [weak self] in self?.defaults.integer(forKey: key) ?? 0 },
+    func makeNumberField(_ key: String, minimum: Int = 0,
+                         enabledWhen: @escaping () -> Bool = { true }) -> PreferenceNumberField {
+        return register(PreferenceNumberField(minimum: minimum,
+                                              read: { [weak self] in self?.defaults.integer(forKey: key) ?? 0 },
                                               write: { [weak self] in self?.defaults.set($0, forKey: key) },
                                               enabledWhen: enabledWhen))
     }

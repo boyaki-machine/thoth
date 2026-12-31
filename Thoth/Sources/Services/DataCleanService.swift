@@ -69,6 +69,8 @@ final class DataCleanService {
     ///
     /// 上限件目の履歴と同じ時刻のものは残すため、同じ秒に複数コピーした場合は
     /// 上限をわずかに超えて残ることがある（従来と同じ挙動）。
+    /// 上限が 0 以下なら何も消さない。環境設定では 1 以上しか選べないが、以前に 0 を保存した人の履歴を、
+    /// 更新しただけで消さないため。
     /// - Parameter updateTimesNewestFirst: 全履歴の updateTime（新しい順）
     /// - Returns: 削除不要なら nil
     static func overflowCutoff(updateTimesNewestFirst: [Int], maxHistorySize: Int) -> Int? {

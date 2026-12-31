@@ -425,7 +425,7 @@ The Preferences window (menu bar icon → "Preferences") lets you adjust:
 | Section | Main settings |
 |---|---|
 | **General** | Launch at login, paste right after choosing, menu bar icon |
-| **History** | Number of items to keep and their order, what to do when the same content is copied again, types to keep (text / RTF / PDF / images / file names / URL, etc.) |
+| **History** | Number of items to keep (1 or more) and their order, what to do when the same content is copied again, types to keep (text / RTF / PDF / images / file names / URL, etc.) |
 | **Menu** | Number of items listed, characters shown, numbers and icons, images / colors / tool tips, clearing history |
 | **Shortcuts** | Hotkeys that open each menu (main / history / snippet / secure menu), a hotkey that clears the history, and a list of the keys used inside each window |
 | **Excluded Apps** | Apps whose copies are not kept in history |

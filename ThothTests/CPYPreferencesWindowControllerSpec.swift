@@ -100,6 +100,32 @@ class CPYPreferencesWindowControllerSpec: QuickSpec {
                 expect(PreferenceNumberField.value(from: "100000")) == 99_999
             }
 
+            it("保存する件数に 0 を入れる → 保存せず、元の件数へ戻す（0 は上限なしの扱いになるため）") {
+                let suiteName = "PreferencesHistorySizeSpec"
+                guard let defaults = UserDefaults(suiteName: suiteName) else { fail("defaults"); return }
+                AppEnvironment.push(environment: Environment(defaults: defaults))
+                defer {
+                    AppEnvironment.popLast()
+                    defaults.removePersistentDomain(forName: suiteName)
+                }
+                let key = Constants.UserDefaults.maxHistorySize
+                defaults.set(40, forKey: key)
+                let pane = CPYHistoryPreferenceViewController()
+                func numberFields(in view: NSView) -> [PreferenceNumberField] {
+                    return view.subviews.flatMap { ($0 as? PreferenceNumberField).map { [$0] } ?? numberFields(in: $0) }
+                }
+                let field = numberFields(in: pane.view).first
+                func enter(_ text: String) {
+                    field?.stringValue = text
+                    field?.controlTextDidEndEditing(Notification(name: NSControl.textDidEndEditingNotification))
+                }
+                enter("0")
+                expect(field?.stringValue) == "40"
+                expect(defaults.integer(forKey: key)) == 40
+                enter("1")
+                expect(defaults.integer(forKey: key)) == 1
+            }
+
             it("数字でない入力を終える → 保存せず、元の値へ戻す") {
                 var stored = 30
                 let field = PreferenceNumberField(read: { stored }, write: { stored = $0 }, enabledWhen: { true })

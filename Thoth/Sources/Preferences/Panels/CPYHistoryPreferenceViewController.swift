@@ -56,8 +56,9 @@ final class CPYHistoryPreferenceViewController: PreferencePaneViewController {
                       PreferencePopUp.Item(title: L10n.prefOrderCreated, value: 0)]
         let policies = DuplicateCopyPolicy.allCases.map { PreferencePopUp.Item(title: $0.title, value: $0.rawValue) }
         addSection(L10n.prefStorage, rows: [
+            // 0 は受け付けない。掃除が「上限なし」とみなすので、残さないつもりの人の履歴が増え続ける
             PreferenceRowView(title: L10n.prefHistorySize,
-                              controls: [makeNumberField(Constants.UserDefaults.maxHistorySize), makeUnit(L10n.prefUnitItems)]),
+                              controls: [makeNumberField(Constants.UserDefaults.maxHistorySize, minimum: 1), makeUnit(L10n.prefUnitItems)]),
             PreferenceRowView(title: L10n.prefHistoryOrder, controls: [
                 makePopUp(items: orders,
                           read: { [weak self] in self?.defaults.bool(forKey: Constants.UserDefaults.reorderClipsAfterPasting) == true ? 1 : 0 },
