@@ -41,7 +41,7 @@
 "Section Settings" = "𓊃𓏏𓏏𓈖𓊃";
 "Preference Version Tab" = "𓏛𓂋𓋴𓏭";
 "Version Release Date" = "𓇳 𓈖 𓂋𓏤: %@";
-"Show Snippet Menu" = "𓁹 𓏞𓏛 𓊃𓈖𓊪𓏏";
+"Show Snippet Menu" = "𓏞𓏛 𓊃𓈖𓊪𓏏";
 
 "Snippet" = "𓋴𓈖𓊪𓏏𓏛";
 
@@ -140,7 +140,7 @@
 
 "Tools" = "𓌪𓏥";
 
-"Generate New Password" = "𓁹 𓊪𓋴𓅱𓂋𓂧𓊃 𓈖𓅱𓇳";
+"Generate New Password" = "𓁹 𓊪𓋴𓅱𓂋𓂧𓊃";
 
 "Password Generator" = "𓁹 𓊪𓋴𓅱𓂋𓂧𓊃";
 
@@ -166,7 +166,7 @@
 
 "Close" = "𓎡𓃭𓊃";
 
-"Encrypt Decrypt" = "𓇋𓏠𓈖 / 𓃹𓈖 𓏛";
+"Encrypt Decrypt" = "𓇋𓏠𓈖 / 𓃹𓈖";
 
 "Crypto Target" = "𓐍𓏏𓏛:";
 
@@ -299,3 +299,9 @@
 "Secure Info Value Placeholder" = "𓏞 𓏛";
 "Secure Info Copied" = "𓏛𓏥 𓄤";
 "TOTP Remaining Format" = "%d 𓇳";
+"Key Guide Move" = "𓂻";
+"Key Guide Open" = "𓃹𓈖";
+"Key Guide Paste" = "𓋴𓅱𓏏";
+"Key Guide Close" = "𓎡𓃭𓊃";
+"Open Secure Info" = "𓃹𓈖 𓊃 𓂋𓐍𓏛...";
+"TOTP Code And Remaining Format" = "%@ · %d 𓇳";

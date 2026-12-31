@@ -22,7 +22,7 @@ final class CPYSecurePickerPanel: NSPanel {
     // MARK: - Row Data Model
 
     /// 末尾の「セキュア情報確認」行を呼び出す単キー。
-    /// **表示ラベルとキー処理の唯一の定義元**（`PanelAction.shortcutKey` と同じ考え方）
+    /// **行の右端の札とキー処理の唯一の定義元**（`PanelAction.shortcutKey` と同じ考え方）
     static let secureInfoShortcutKey = "s"
 
     enum Row {
@@ -54,16 +54,15 @@ final class CPYSecurePickerPanel: NSPanel {
     // MARK: - Layout
 
     enum Layout {
-        static let width: CGFloat        = 260
+        static let width: CGFloat        = 300
         static let maxTableH: CGFloat    = 420
-        static let searchH: CGFloat      = 22
-        static let rowH: CGFloat         = 22
-        static let sepRowH: CGFloat      = 8
+        static let searchH: CGFloat      = 26
+        static let rowH: CGFloat         = 25
+        static let sepRowH: CGFloat      = 9
         static let pageControlH: CGFloat = 28
         static let vPad: CGFloat         = 8
         static let hPad: CGFloat         = 8
         static let corner: CGFloat       = 8
-        static let fontSize: CGFloat     = NSFont.systemFontSize - 1
         static let pageSize: Int         = 10
     }
 
@@ -74,6 +73,8 @@ final class CPYSecurePickerPanel: NSPanel {
     let divider     = NSBox()
     let scrollView  = NSScrollView()
     let tableView   = NSTableView()
+    let searchKeyCap = PickerKeyCapView()
+    let keyGuide    = PickerKeyGuideView()
 
     // MARK: - Data
 
@@ -90,7 +91,9 @@ final class CPYSecurePickerPanel: NSPanel {
     var isInSubPanelMode = false
     /// サブパネルが左側に配置されているか（右側にスペースが無い場合のフォールバック）。
     /// ← → / h l の操作方向の入れ替えに使う
-    var subPanelOnLeft = false
+    var subPanelOnLeft = false {
+        didSet { keyGuide.opensLeft = subPanelOnLeft }
+    }
     /// パネル外クリックで閉じるためのイベントモニタ
     private let outsideClickMonitor = PanelOutsideClickMonitor()
     /// 登録中のモニタ数（テストでのライフサイクル検証用）
@@ -128,6 +131,12 @@ final class CPYSecurePickerPanel: NSPanel {
 
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
+
+    override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
+        let accepted = super.makeFirstResponder(responder)
+        PickerPanelSupport.updateSearchKeyCap(searchKeyCap, for: searchField)
+        return accepted
+    }
 
     // MARK: - Keyboard
 
@@ -236,73 +245,6 @@ extension CPYSecurePickerPanel {
     }
 }
 
-// MARK: - Build Views
-
-extension CPYSecurePickerPanel {
-    func buildViews() {
-        effectView.material             = .menu
-        effectView.blendingMode         = .behindWindow
-        effectView.state                = .active
-        effectView.wantsLayer           = true
-        effectView.layer?.cornerRadius  = Layout.corner
-        effectView.layer?.masksToBounds = true
-        contentView = effectView
-
-        searchField.placeholderString            = L10n.secureMenuSearchPlaceholder
-        searchField.sendsSearchStringImmediately = true
-        searchField.focusRingType                = .none
-        searchField.delegate                     = self
-        searchField.translatesAutoresizingMaskIntoConstraints = false
-        effectView.addSubview(searchField)
-
-        divider.boxType = .separator
-        divider.translatesAutoresizingMaskIntoConstraints = false
-        effectView.addSubview(divider)
-
-        let col = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("col"))
-        col.isEditable = false
-        tableView.addTableColumn(col)
-        tableView.headerView              = nil
-        tableView.intercellSpacing        = .zero
-        tableView.backgroundColor         = .clear
-        tableView.focusRingType           = .none
-        tableView.selectionHighlightStyle = .regular
-        tableView.style = .plain
-        tableView.usesAutomaticRowHeights = false
-        tableView.delegate                = self
-        tableView.dataSource              = self
-        tableView.target                  = self
-        tableView.action                  = #selector(rowClicked)
-
-        scrollView.hasVerticalScroller = true
-        scrollView.autohidesScrollers  = true
-        scrollView.drawsBackground     = false
-        scrollView.documentView        = tableView
-        scrollView.translatesAutoresizingMaskIntoConstraints = false
-        effectView.addSubview(scrollView)
-
-        // マウスホバーで行をハイライトするためのトラッキング（NSMenu と同じ操作感）。
-        // .inVisibleRect によりサイズ変更へ自動追従する
-        tableView.addTrackingArea(NSTrackingArea(rect: .zero,
-                                                 options: [.mouseMoved, .activeAlways, .inVisibleRect],
-                                                 owner: self, userInfo: nil))
-
-        NSLayoutConstraint.activate([
-            searchField.topAnchor.constraint(equalTo: effectView.topAnchor, constant: Layout.vPad),
-            searchField.leadingAnchor.constraint(equalTo: effectView.leadingAnchor, constant: Layout.hPad),
-            searchField.trailingAnchor.constraint(equalTo: effectView.trailingAnchor, constant: -Layout.hPad),
-            searchField.heightAnchor.constraint(equalToConstant: Layout.searchH),
-            divider.topAnchor.constraint(equalTo: searchField.bottomAnchor, constant: Layout.vPad - 2),
-            divider.leadingAnchor.constraint(equalTo: effectView.leadingAnchor),
-            divider.trailingAnchor.constraint(equalTo: effectView.trailingAnchor),
-            scrollView.topAnchor.constraint(equalTo: divider.bottomAnchor, constant: 2),
-            scrollView.leadingAnchor.constraint(equalTo: effectView.leadingAnchor),
-            scrollView.trailingAnchor.constraint(equalTo: effectView.trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: effectView.bottomAnchor, constant: -4)
-        ])
-    }
-}
-
 // MARK: - Data / Rows
 
 extension CPYSecurePickerPanel {
@@ -357,7 +299,7 @@ extension CPYSecurePickerPanel {
             }
         }
         let scrollH = min(tableH, Layout.maxTableH)
-        let totalH  = Layout.vPad + Layout.searchH + (Layout.vPad - 2) + 1 + 2 + scrollH + 4
+        let totalH  = Layout.vPad + Layout.searchH + (Layout.vPad - 2) + 1 + 2 + scrollH + 4 + PickerKeyGuideView.height
         setContentSize(NSSize(width: Layout.width, height: totalH))
     }
 }

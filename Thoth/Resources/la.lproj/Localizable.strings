@@ -33,7 +33,7 @@
 "Section Settings" = "Optiones";
 "Preference Version Tab" = "Versio";
 "Version Release Date" = "Dies emissionis: %@";
-"Show Snippet Menu" = "Indicem snippet monstrare";
+"Show Snippet Menu" = "Index snippet";
 
 "Snippet" = "Fragmentum";
 
@@ -132,7 +132,7 @@
 
 "Tools" = "Instrumenta";
 
-"Generate New Password" = "Novum signum arcanum generare";
+"Generate New Password" = "Signum arcanum generare";
 
 "Password Generator" = "Generator signorum arcanorum";
 
@@ -158,7 +158,7 @@
 
 "Close" = "Claudere";
 
-"Encrypt Decrypt" = "Plicam occultare / revelare";
+"Encrypt Decrypt" = "Occultare / Revelare";
 
 "Crypto Target" = "Obiectum:";
 
@@ -291,3 +291,9 @@
 "Secure Info Value Placeholder" = "Valorem inscribe";
 "Secure Info Copied" = "Exscriptum";
 "TOTP Remaining Format" = "%d s restant";
+"Key Guide Move" = "Movere";
+"Key Guide Open" = "Aperire";
+"Key Guide Paste" = "Glutinare";
+"Key Guide Close" = "Claudere";
+"Open Secure Info" = "Notitiam securam aperire...";
+"TOTP Code And Remaining Format" = "%@ · %d s restant";

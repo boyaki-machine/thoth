@@ -28,7 +28,7 @@
 
 "Preferences" = "環境設定...";
 
-"Quit Thoth" = "Thothを終了";
+"Quit Thoth" = "Thoth を終了";
 
 "History" = "履歴";
 "History Search" = "検索...";
@@ -37,7 +37,7 @@
 "Section Settings" = "設定";
 "Preference Version Tab" = "バージョン";
 "Version Release Date" = "リリース日: %@";
-"Show Snippet Menu" = "スニペットメニュー表示";
+"Show Snippet Menu" = "スニペットメニュー";
 
 "Snippet" = "スニペット";
 
@@ -136,7 +136,7 @@
 
 "Tools" = "ツール";
 
-"Generate New Password" = "新規パスワード生成";
+"Generate New Password" = "パスワード生成";
 
 "Password Generator" = "パスワード生成";
 
@@ -162,7 +162,7 @@
 
 "Close" = "閉じる";
 
-"Encrypt Decrypt" = "ファイルの暗号化・復号化";
+"Encrypt Decrypt" = "暗号化・復号";
 
 "Crypto Target" = "対象:";
 
@@ -301,3 +301,9 @@
 "Secure Info Value Placeholder" = "値を入力";
 "Secure Info Copied" = "コピーしました";
 "TOTP Remaining Format" = "残り %d 秒";
+"Key Guide Move" = "移動";
+"Key Guide Open" = "開く";
+"Key Guide Paste" = "貼り付け";
+"Key Guide Close" = "閉じる";
+"Open Secure Info" = "セキュア情報を開く...";
+"TOTP Code And Remaining Format" = "%@ ・ 残り %d 秒";

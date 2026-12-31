@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		AA00090500000000ABCDEF01 /* ReliabilityFixesSpec+Panels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00090600000000ABCDEF01 /* ReliabilityFixesSpec+Panels.swift */; };
 		AA00090100000000ABCDEF01 /* PickerPanelSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00090200000000ABCDEF01 /* PickerPanelSupport.swift */; };
+		AA00A00B00000000ABCDEF01 /* PickerPanelParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A00A00000000ABCDEF01 /* PickerPanelParts.swift */; };
 		AA00090300000000ABCDEF01 /* ReliabilityFixesSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00090400000000ABCDEF01 /* ReliabilityFixesSpec.swift */; };
 		35D78C27C842051B3BDE3E38 /* Acknowledgements.md in Resources */ = {isa = PBXBuildFile; fileRef = 03308123532CF61D6AECF462 /* Acknowledgements.md */; };
 		6F92D636300240E900478ACF /* CPYTOTPImportViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F92D635300240E900478ACF /* CPYTOTPImportViewController.swift */; };
@@ -26,6 +27,7 @@
 		AA00002200000000ABCDEF01 /* SecureMenuService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00001200000000ABCDEF01 /* SecureMenuService.swift */; };
 		AA00750200000000ABCDEF01 /* SecureMenuService+Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00750100000000ABCDEF01 /* SecureMenuService+Keychain.swift */; };
 		AA00002400000000ABCDEF01 /* CPYSecurePickerPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00001400000000ABCDEF01 /* CPYSecurePickerPanel.swift */; };
+		AA00A00D00000000ABCDEF01 /* CPYSecurePickerPanel+Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00A00C00000000ABCDEF01 /* CPYSecurePickerPanel+Layout.swift */; };
 		AA00004100000000ABCDEF01 /* MenuManager+MenuBuilding.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00003100000000ABCDEF01 /* MenuManager+MenuBuilding.swift */; };
 		AA00004200000000ABCDEF01 /* MenuManager+Popup.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00003200000000ABCDEF01 /* MenuManager+Popup.swift */; };
 		AA07040200000000ABCDEF07 /* MenuKeyTap.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA07040100000000ABCDEF07 /* MenuKeyTap.swift */; };
@@ -249,6 +251,7 @@
 /* Begin PBXFileReference section */
 		AA00090600000000ABCDEF01 /* ReliabilityFixesSpec+Panels.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "ReliabilityFixesSpec+Panels.swift"; sourceTree = "<group>"; };
 		AA00090200000000ABCDEF01 /* PickerPanelSupport.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PickerPanelSupport.swift; sourceTree = "<group>"; };
+		AA00A00A00000000ABCDEF01 /* PickerPanelParts.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PickerPanelParts.swift; sourceTree = "<group>"; };
 		AA00090400000000ABCDEF01 /* ReliabilityFixesSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ReliabilityFixesSpec.swift; sourceTree = "<group>"; };
 		026AB29B431D59F603D1F87A /* CPYThirdPartyLicensesWindowController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYThirdPartyLicensesWindowController.swift; sourceTree = "<group>"; };
 		03308123532CF61D6AECF462 /* Acknowledgements.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = Acknowledgements.md; sourceTree = "<group>"; };
@@ -301,6 +304,7 @@
 		AA00001200000000ABCDEF01 /* SecureMenuService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureMenuService.swift; sourceTree = "<group>"; };
 		AA00750100000000ABCDEF01 /* SecureMenuService+Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SecureMenuService+Keychain.swift"; sourceTree = "<group>"; };
 		AA00001400000000ABCDEF01 /* CPYSecurePickerPanel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYSecurePickerPanel.swift; sourceTree = "<group>"; };
+		AA00A00C00000000ABCDEF01 /* CPYSecurePickerPanel+Layout.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CPYSecurePickerPanel+Layout.swift"; sourceTree = "<group>"; };
 		AA00003100000000ABCDEF01 /* MenuManager+MenuBuilding.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "MenuManager+MenuBuilding.swift"; sourceTree = "<group>"; };
 		AA00003200000000ABCDEF01 /* MenuManager+Popup.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "MenuManager+Popup.swift"; sourceTree = "<group>"; };
 		AA07040100000000ABCDEF07 /* MenuKeyTap.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MenuKeyTap.swift; sourceTree = "<group>"; };
@@ -743,10 +747,12 @@
 				FA1DB4E31DDCB49C007F95C8 /* TextViews */,
 				AA0000D000000000ABCDEF01 /* SecureInfo */,
 				AA00001400000000ABCDEF01 /* CPYSecurePickerPanel.swift */,
+				AA00A00C00000000ABCDEF01 /* CPYSecurePickerPanel+Layout.swift */,
 				AA00003500000000ABCDEF01 /* CPYSecurePickerPanel+Keyboard.swift */,
 				AA00003600000000ABCDEF01 /* CPYSecurePickerPanel+TableView.swift */,
 				AA00003700000000ABCDEF01 /* CPYSecureSubPanel.swift */,
 				AA00090200000000ABCDEF01 /* PickerPanelSupport.swift */,
+				AA00A00A00000000ABCDEF01 /* PickerPanelParts.swift */,
 				AA00003C00000000ABCDEF01 /* CPYPasswordGeneratorWindowController.swift */,
 				026AB29B431D59F603D1F87A /* CPYThirdPartyLicensesWindowController.swift */,
 				AA0000A200000000ABCDEF01 /* CPYCryptoWindowController.swift */,
@@ -1241,6 +1247,7 @@
 				AA00004B00000000ABCDEF01 /* PasswordGenerateService.swift in Sources */,
 				AA0000B100000000ABCDEF01 /* CryptoService.swift in Sources */,
 				AA00002400000000ABCDEF01 /* CPYSecurePickerPanel.swift in Sources */,
+				AA00A00D00000000ABCDEF01 /* CPYSecurePickerPanel+Layout.swift in Sources */,
 				AA00004100000000ABCDEF01 /* MenuManager+MenuBuilding.swift in Sources */,
 				AA00004200000000ABCDEF01 /* MenuManager+Popup.swift in Sources */,
 				AA07040200000000ABCDEF07 /* MenuKeyTap.swift in Sources */,
@@ -1248,6 +1255,7 @@
 				AA00004600000000ABCDEF01 /* CPYSecurePickerPanel+TableView.swift in Sources */,
 				AA00004700000000ABCDEF01 /* CPYSecureSubPanel.swift in Sources */,
 				AA00090100000000ABCDEF01 /* PickerPanelSupport.swift in Sources */,
+				AA00A00B00000000ABCDEF01 /* PickerPanelParts.swift in Sources */,
 				AA0000D200000000ABCDEF01 /* SecureInfoEditor.swift in Sources */,
 				AA0000EE00000000ABCDEF01 /* SecureInfoUndoStack.swift in Sources */,
 				AA0000EE40000000ABCDEF01 /* SecureFieldDropView.swift in Sources */,

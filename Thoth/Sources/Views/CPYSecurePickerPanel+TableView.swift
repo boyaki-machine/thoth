@@ -25,10 +25,8 @@ extension CPYSecurePickerPanel: NSTableViewDelegate {
                    row: Int) -> NSView? {
         switch rows[row] {
         case .parent(let item):
-            let cell = (tableView.makeView(withIdentifier: CellID.parent, owner: nil) as? NSTableCellView)
-                       ?? makeTextCell(identifier: CellID.parent)
-            cell.textField?.stringValue = "▸ \(item.title)"
-            cell.textField?.font = .boldSystemFont(ofSize: Layout.fontSize)
+            let cell = rowCell(CellID.parent)
+            cell.configure(title: item.title, accessory: .disclosure)
             return cell
 
         case .separator:
@@ -37,17 +35,17 @@ extension CPYSecurePickerPanel: NSTableViewDelegate {
 
         case .noResults:
             let cell = (tableView.makeView(withIdentifier: CellID.info, owner: nil) as? NSTableCellView)
-                       ?? makeTextCell(identifier: CellID.info, indent: 14)
+                       ?? PickerPanelSupport.makeTextCell(identifier: CellID.info, indent: PickerRowCell.Layout.sidePadding)
             cell.textField?.stringValue = L10n.secureMenuNoResults
-            cell.textField?.font        = .systemFont(ofSize: Layout.fontSize)
             cell.textField?.textColor   = .secondaryLabelColor
             return cell
 
         case .manage:
-            let cell = (tableView.makeView(withIdentifier: CellID.manage, owner: nil) as? NSTableCellView)
-                       ?? makeTextCell(identifier: CellID.manage)
-            cell.textField?.stringValue = "\(L10n.secureInfo) (&\(CPYSecurePickerPanel.secureInfoShortcutKey))"
-            cell.textField?.font        = .systemFont(ofSize: Layout.fontSize)
+            let cell = rowCell(CellID.manage)
+            cell.configure(title: L10n.openSecureInfo,
+                           icon: NSImage(systemSymbolName: CPYHistoryPickerPanel.PanelAction.secureInfo.symbolName,
+                                         accessibilityDescription: nil),
+                           accessory: .key(Self.secureInfoShortcutKey.uppercased()))
             return cell
 
         case .pageControl:
@@ -63,6 +61,15 @@ extension CPYSecurePickerPanel: NSTableViewDelegate {
             view.configure(current: currentPage + 1, total: total)
             return view
         }
+    }
+
+    private func rowCell(_ identifier: NSUserInterfaceItemIdentifier) -> PickerRowCell {
+        return (tableView.makeView(withIdentifier: identifier, owner: nil) as? PickerRowCell)
+            ?? PickerRowCell(identifier: identifier)
+    }
+
+    func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? {
+        return PickerRowView()
     }
 
     func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {

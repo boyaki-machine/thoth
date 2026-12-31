@@ -130,16 +130,16 @@ internal enum L10n {
   internal static let easyToTypePassword = L10n.tr("Localizable", "Easy To Type Password", fallback: "Easy-to-type password")
   /// Edit Snippets...
   internal static let editSnippets = L10n.tr("Localizable", "Edit Snippets", fallback: "Edit Snippets...")
-  /// Encrypt / Decrypt File
-  internal static let encryptDecrypt = L10n.tr("Localizable", "Encrypt Decrypt", fallback: "Encrypt / Decrypt File")
+  /// Encrypt / Decrypt
+  internal static let encryptDecrypt = L10n.tr("Localizable", "Encrypt Decrypt", fallback: "Encrypt / Decrypt")
   /// Copy history cannot be recorded because there is no encryption key. Thoth will restart to generate the encryption key.
   internal static let encryptionKeyMissingMessage = L10n.tr("Localizable", "Encryption Key Missing Message", fallback: "Copy history cannot be recorded because there is no encryption key. Thoth will restart to generate the encryption key.")
   /// Restart
   internal static let encryptionKeyMissingRestart = L10n.tr("Localizable", "Encryption Key Missing Restart", fallback: "Restart")
   /// Export...
   internal static let exportSecureItems = L10n.tr("Localizable", "Export Secure Items", fallback: "Export...")
-  /// Generate New Password
-  internal static let generateNewPassword = L10n.tr("Localizable", "Generate New Password", fallback: "Generate New Password")
+  /// Generate Password
+  internal static let generateNewPassword = L10n.tr("Localizable", "Generate New Password", fallback: "Generate Password")
   /// Generate
   internal static let generatePassword = L10n.tr("Localizable", "Generate Password", fallback: "Generate")
   /// History
@@ -154,6 +154,14 @@ internal enum L10n {
   internal static func importedSecureItemsFormat(_ p1: Int) -> String {
     return L10n.tr("Localizable", "Imported Secure Items Format", p1, fallback: "Imported %d item(s).")
   }
+  /// Close
+  internal static let keyGuideClose = L10n.tr("Localizable", "Key Guide Close", fallback: "Close")
+  /// Move
+  internal static let keyGuideMove = L10n.tr("Localizable", "Key Guide Move", fallback: "Move")
+  /// Open
+  internal static let keyGuideOpen = L10n.tr("Localizable", "Key Guide Open", fallback: "Open")
+  /// Paste
+  internal static let keyGuidePaste = L10n.tr("Localizable", "Key Guide Paste", fallback: "Paste")
   /// Launch on system startup
   internal static let launchOnSystemStartup = L10n.tr("Localizable", "Launch on system startup", fallback: "Launch on system startup")
   /// Launch Thoth on system startup?
@@ -168,6 +176,8 @@ internal enum L10n {
   internal static let libraryUnavailableTitle = L10n.tr("Localizable", "Library Unavailable Title", fallback: "Encryption key unavailable")
   /// New Item
   internal static let newSecureItemTitle = L10n.tr("Localizable", "New Secure Item Title", fallback: "New Item")
+  /// Open Secure Info...
+  internal static let openSecureInfo = L10n.tr("Localizable", "Open Secure Info", fallback: "Open Secure Info...")
   /// Digits (0-9)
   internal static let passwordDigits = L10n.tr("Localizable", "Password Digits", fallback: "Digits (0-9)")
   /// Distinguish upper/lower case
@@ -354,8 +364,8 @@ internal enum L10n {
   internal static let secureMenuNoResults = L10n.tr("Localizable", "Secure Menu No Results", fallback: "No matching items")
   /// Search...
   internal static let secureMenuSearchPlaceholder = L10n.tr("Localizable", "Secure Menu Search Placeholder", fallback: "Search...")
-  /// Show Snippet Menu
-  internal static let showSnippetMenu = L10n.tr("Localizable", "Show Snippet Menu", fallback: "Show Snippet Menu")
+  /// Snippet Menu
+  internal static let showSnippetMenu = L10n.tr("Localizable", "Show Snippet Menu", fallback: "Snippet Menu")
   /// Snippet
   internal static let snippet = L10n.tr("Localizable", "Snippet", fallback: "Snippet")
   /// Snippets are unavailable
@@ -368,6 +378,10 @@ internal enum L10n {
   internal static let thirdPartyLicensesLoadFailed = L10n.tr("Localizable", "Third Party Licenses Load Failed", fallback: "Failed to load the third-party licenses list.")
   /// Tools
   internal static let tools = L10n.tr("Localizable", "Tools", fallback: "Tools")
+  /// %@ · %d s left
+  internal static func totpCodeAndRemainingFormat(_ p1: Any, _ p2: Int) -> String {
+    return L10n.tr("Localizable", "TOTP Code And Remaining Format", String(describing: p1), p2, fallback: "%@ · %d s left")
+  }
   /// One-Time Password (TOTP)
   internal static let totpDefaultFieldLabel = L10n.tr("Localizable", "TOTP Default Field Label", fallback: "One-Time Password (TOTP)")
   /// From Clipboard

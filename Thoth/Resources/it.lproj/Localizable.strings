@@ -37,7 +37,7 @@
 "Section Settings" = "Impostazioni";
 "Preference Version Tab" = "Versione";
 "Version Release Date" = "Data di rilascio: %@";
-"Show Snippet Menu" = "Mostra menu snippet";
+"Show Snippet Menu" = "Menu snippet";
 
 "Snippet" = "Snippet";
 
@@ -136,7 +136,7 @@
 
 "Tools" = "Strumenti";
 
-"Generate New Password" = "Genera nuova password";
+"Generate New Password" = "Genera password";
 
 "Password Generator" = "Generatore di password";
 
@@ -162,7 +162,7 @@
 
 "Close" = "Chiudi";
 
-"Encrypt Decrypt" = "Cifra / Decifra file";
+"Encrypt Decrypt" = "Cifra / Decifra";
 
 "Crypto Target" = "Oggetto:";
 
@@ -301,3 +301,9 @@
 "Secure Info Value Placeholder" = "Inserisci un valore";
 "Secure Info Copied" = "Copiato";
 "TOTP Remaining Format" = "%d s rimanenti";
+"Key Guide Move" = "Sposta";
+"Key Guide Open" = "Apri";
+"Key Guide Paste" = "Incolla";
+"Key Guide Close" = "Chiudi";
+"Open Secure Info" = "Apri informazioni sicure...";
+"TOTP Code And Remaining Format" = "%@ · %d s rimanenti";

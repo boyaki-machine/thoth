@@ -92,7 +92,8 @@ extension CPYHistoryPickerPanel {
                 : nil
             return CPYHistorySubPanel.Entry(clip: clip,
                                             number: number,
-                                            showsNumber: settings.markWithNumber,
+                                            title: settings.rowTitle(clip.title, number: number),
+                                            accessory: settings.rowAccessory(number: number),
                                             toolTip: toolTip,
                                             showsThumbnail: thumbnailVisible,
                                             showsTypeIcon: settings.showIcon)
@@ -114,30 +115,27 @@ extension CPYHistoryPickerPanel: NSTableViewDelegate {
                    viewFor tableColumn: NSTableColumn?,
                    row: Int) -> NSView? {
         switch rows[row] {
-        case .sectionHeader(let title):
-            let cell = (tableView.makeView(withIdentifier: CellID.header, owner: nil) as? NSTableCellView)
-                       ?? makeTextCell(identifier: CellID.header)
+        case let .sectionHeader(title, shortcut):
+            let cell = (tableView.makeView(withIdentifier: CellID.header, owner: nil) as? PickerHeaderCell)
+                       ?? PickerHeaderCell(identifier: CellID.header)
             cell.textField?.stringValue = title
-            cell.textField?.font      = .systemFont(ofSize: NSFont.smallSystemFontSize)
-            cell.textField?.textColor = .secondaryLabelColor
+            cell.shortcutLabel.stringValue = shortcut ?? ""
             return cell
 
         case .clip(let item):
-            let cell = (tableView.makeView(withIdentifier: CellID.clip, owner: nil) as? NSTableCellView)
-                       ?? makeTextCell(identifier: CellID.clip)
+            let cell = rowCell(CellID.clip)
             let number = item.index + settings.numberOffset
-            cell.textField?.stringValue = settings.markWithNumber ? "\(number). \(item.title)" : item.title
-            cell.textField?.font = .systemFont(ofSize: Layout.fontSize)
+            cell.configure(title: settings.rowTitle(item.title, number: number),
+                           icon: settings.showIcon ? CPYHistorySubPanel.typeIcon(for: item) : nil,
+                           accessory: settings.rowAccessory(number: number))
             cell.toolTip = settings.showToolTip && !item.fullTitle.isEmpty
                 ? String(item.fullTitle.prefix(settings.maxToolTipLength))
                 : nil
             return cell
 
         case .group(let group):
-            let cell = (tableView.makeView(withIdentifier: CellID.group, owner: nil) as? NSTableCellView)
-                       ?? makeTextCell(identifier: CellID.group)
-            cell.textField?.stringValue = "▸ \(group.title)"
-            cell.textField?.font = .boldSystemFont(ofSize: Layout.fontSize)
+            let cell = rowCell(CellID.group)
+            cell.configure(title: group.title, icon: icon("folder"), accessory: .disclosure)
             return cell
 
         case .separator:
@@ -145,20 +143,32 @@ extension CPYHistoryPickerPanel: NSTableViewDelegate {
                 ?? PickerPanelSupport.makeSeparatorView(identifier: CellID.sep)
 
         case .action(let action):
-            let cell = (tableView.makeView(withIdentifier: CellID.action, owner: nil) as? NSTableCellView)
-                       ?? makeTextCell(identifier: CellID.action)
-            cell.textField?.stringValue = action.title
-            cell.textField?.font = .systemFont(ofSize: Layout.fontSize)
+            let cell = rowCell(CellID.action)
+            cell.configure(title: action.name, icon: icon(action.symbolName), accessory: action.accessory)
             return cell
 
         case .noResults:
             let cell = (tableView.makeView(withIdentifier: CellID.info, owner: nil) as? NSTableCellView)
-                       ?? makeTextCell(identifier: CellID.info, indent: 14)
+                       ?? PickerPanelSupport.makeTextCell(identifier: CellID.info, indent: PickerRowCell.Layout.sidePadding)
             cell.textField?.stringValue = L10n.secureMenuNoResults
-            cell.textField?.font        = .systemFont(ofSize: Layout.fontSize)
             cell.textField?.textColor   = .secondaryLabelColor
             return cell
         }
+    }
+
+    private func rowCell(_ identifier: NSUserInterfaceItemIdentifier) -> PickerRowCell {
+        return (tableView.makeView(withIdentifier: identifier, owner: nil) as? PickerRowCell)
+            ?? PickerRowCell(identifier: identifier)
+    }
+
+    /// 「種類のアイコンを表示」がオフのときは、行のアイコンもすべて出さない
+    private func icon(_ symbolName: String) -> NSImage? {
+        guard settings.showIcon else { return nil }
+        return NSImage(systemSymbolName: symbolName, accessibilityDescription: nil)
+    }
+
+    func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? {
+        return PickerRowView()
     }
 
     func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
@@ -380,10 +390,5 @@ extension CPYHistoryPickerPanel {
         default:
             break
         }
-    }
-
-    func makeTextCell(identifier: NSUserInterfaceItemIdentifier,
-                      indent: CGFloat = 6) -> NSTableCellView {
-        return PickerPanelSupport.makeTextCell(identifier: identifier, indent: indent)
     }
 }
