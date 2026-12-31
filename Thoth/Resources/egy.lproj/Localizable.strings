@@ -72,6 +72,12 @@
 
 "Secure Info Title Required" = "𓂋𓈖 𓏏𓊪 𓎛𓂋𓅱";
 
+"Secure Info Close Unsaved" = "𓅘 𓋴𓍿 𓊃𓏛. 𓎡𓃭𓊃?";
+
+"Secure Info Discard And Close" = "𓂋𓅱 𓎡𓃭𓊃";
+
+"Secure Items Import Failed" = "𓅘 𓋴𓍿 𓊃𓏛";
+
 "New Secure Item Title" = "𓇋𓏏𓅓 𓎛𓅱𓏏";
 
 "Secure Field Default Label Text" = "𓏛";

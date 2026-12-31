@@ -64,6 +64,12 @@
 
 "Secure Info Title Required" = "Titulum inscribe antequam serves. Mutationes servantur.";
 
+"Secure Info Close Unsaved" = "Mutationes servari non potuerunt. Si nunc claudes, peribunt.";
+
+"Secure Info Discard And Close" = "Abicere et claudere";
+
+"Secure Items Import Failed" = "Res importatae in clavium anulo servari non potuerunt. Iterum tenta.";
+
 "New Secure Item Title" = "Res nova";
 
 "Secure Field Default Label Text" = "Textus";

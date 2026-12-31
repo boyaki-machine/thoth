@@ -68,6 +68,12 @@
 
 "Secure Info Title Required" = "Enter a title before saving. Your edits are kept.";
 
+"Secure Info Close Unsaved" = "Your edits could not be saved. If you close now, they will be lost.";
+
+"Secure Info Discard And Close" = "Discard and Close";
+
+"Secure Items Import Failed" = "The imported data could not be saved to the Keychain. Please try again.";
+
 "New Secure Item Title" = "New Item";
 
 "Secure Field Default Label Text" = "Text";

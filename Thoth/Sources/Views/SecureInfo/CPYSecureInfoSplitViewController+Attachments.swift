@@ -298,20 +298,6 @@ extension CPYSecureInfoSplitViewController {
     }
 }
 
-// MARK: - NSWindowDelegate
-
-extension CPYSecureInfoSplitViewController: NSWindowDelegate {
-
-    /// 添付ファイルを保存している間に閉じると、残りが黙って取りやめになるので止める
-    func windowShouldClose(_ sender: NSWindow) -> Bool {
-        guard isSavingAttachments, !isClosingForSecurity else { return true }
-        if sender.isVisible {
-            NSAlert.showNotice(message: L10n.secureAttachments, informative: L10n.secureAttachmentsBusyClosing, for: sender)
-        }
-        return false
-    }
-}
-
 // MARK: - Drag out
 
 /// ドラッグで取り出すときの受け渡し。落とした先が決まってから復号して書く

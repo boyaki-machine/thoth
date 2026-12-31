@@ -26,6 +26,7 @@ class SecureInfoLockCloseSpec: QuickSpec {
         }
         afterEach {
             window.cancelSheets()
+            harness.service.copyMatching = SecItemCopyMatching
             window.close()
             window = nil
             controller = nil
@@ -35,6 +36,7 @@ class SecureInfoLockCloseSpec: QuickSpec {
         sheetSpecs()
         continuationSpecs()
         editSpecs()
+        closingSpecs()
     }
 
     private static func open() {
@@ -179,16 +181,73 @@ class SecureInfoLockCloseSpec: QuickSpec {
             it("保存に失敗したら、編集内容を失わないように、理由を出してウィンドウを残す") {
                 controller.editor.updateField(fieldID: "t", value: "bob")
                 controller.presentPasswordGenerator()
-                // 読めないデータに置き換わると、上書きを防ぐために保存が拒否される
-                let query = [kSecClass: kSecClassGenericPassword, kSecAttrService: "io.github.boyaki-machine.ThothTests.Attachment"] as CFDictionary
-                // 読めないデータは deleteAllItems では消えず、ほかのテストまで失敗させるので、ここで必ず消す
-                defer { SecItemDelete(query) }
-                expect(SecItemUpdate(query, [kSecValueData: Data("broken".utf8)] as CFDictionary)) == errSecSuccess
+                harness.service.copyMatching = { _, _ in errSecInteractionNotAllowed }
                 controller.closeForSecurity()
                 expect(window.isVisible) == true
                 expect(controller.presentedViewControllers ?? []).to(beEmpty())
                 expect(window.attachedSheet) != nil
                 expect(controller.editor.draft?.fields.first?.value) == "bob"
+            }
+        }
+    }
+
+    // MARK: - Closing
+
+    private static func closingSpecs() {
+        describe("保存できない編集を残したまま閉じる・終了する") {
+
+            beforeEach { controller.editor.updateField(fieldID: "t", value: "bob") }
+
+            func rejectSaving() {
+                harness.service.copyMatching = { _, _ in errSecInteractionNotAllowed }
+            }
+
+            it("保存できれば、確かめずに閉じる") {
+                expect(controller.windowShouldClose(window)) == true
+                expect(harness.service.loadAllItems().first?.fields.first?.value) == "bob"
+            }
+
+            it("閉じずに確かめ、破棄を選んだときだけ閉じる") {
+                rejectSaving()
+                window.performClose(nil)
+                expect(window.isVisible) == true
+                expect(controller.editor.draft?.fields.first?.value) == "bob"
+                guard let sheet = window.attachedSheet else { return fail("no alert") }
+                window.endSheet(sheet, returnCode: .alertFirstButtonReturn)
+                expect(window.attachedSheet).toEventually(beNil())
+                expect(window.isVisible) == true
+
+                window.performClose(nil)
+                guard let second = window.attachedSheet else { return fail("no alert") }
+                window.endSheet(second, returnCode: .alertSecondButtonReturn)
+                expect(window.isVisible).toEventually(beFalse())
+            }
+
+            it("終了の前にも確かめ、取りやめると編集が残る") {
+                rejectSaving()
+                expect(controller.shouldTerminate { _ in .alertFirstButtonReturn }) == false
+                expect(controller.editor.draft?.fields.first?.value) == "bob"
+                expect(controller.shouldTerminate { _ in .alertSecondButtonReturn }) == true
+                expect(controller.editor.draft) == nil
+            }
+
+            it("添付ファイルを保存している間は終了しない") {
+                controller.pendingAttachments = [.init(id: UUID(), itemID: "s1", name: "a")]
+                expect(controller.shouldTerminate { _ in .alertSecondButtonReturn }) == false
+            }
+
+            it("アイテムの削除に失敗したら、打ちかけの編集を残す") {
+                guard let item = controller.editor.selectedItem else { return fail("no selection") }
+                rejectSaving()
+                controller.deleteItem(item)
+                expect(controller.editor.draft?.fields.first?.value) == "bob"
+                window.cancelSheets()
+                harness.service.copyMatching = SecItemCopyMatching
+                _ = harness.service.loadAllItems()
+                controller.deleteItem(item)
+                expect(titles).to(beEmpty())
+                expect(controller.commitIfNeeded()) == true
+                expect(titles).to(beEmpty())
             }
         }
     }

@@ -311,6 +311,20 @@ extension AppDelegate: NSApplicationDelegate {
         }
     }
 
+    /// 開いているセキュア情報ウィンドウに、保存できていないものが残っていれば、黙って捨てずに確かめる
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        for window in sender.windows where window.isVisible || window.isMiniaturized {
+            guard let secureInfo = window.contentViewController as? CPYSecureInfoSplitViewController else { continue }
+            sender.activate(ignoringOtherApps: true)
+            guard secureInfo.shouldTerminate() else { return .terminateCancel }
+        }
+        return .terminateNow
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        AppEnvironment.current.pasteService.clearConcealedBeforeTermination()
+    }
+
     func applicationWillFinishLaunching(_ notification: Notification) {
         // ユニットテスト実行時（テストホスト起動時）はスキップする
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }

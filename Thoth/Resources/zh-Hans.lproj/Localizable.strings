@@ -68,6 +68,12 @@
 
 "Secure Info Title Required" = "保存前请输入标题。您的编辑已保留。";
 
+"Secure Info Close Unsaved" = "您的编辑未能保存。如果现在关闭，这些编辑将会丢失。";
+
+"Secure Info Discard And Close" = "放弃并关闭";
+
+"Secure Items Import Failed" = "无法将导入的数据保存到钥匙串。请重试。";
+
 "New Secure Item Title" = "新建项目";
 
 "Secure Field Default Label Text" = "文本";

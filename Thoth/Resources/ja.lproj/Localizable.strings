@@ -68,6 +68,12 @@
 
 "Secure Info Title Required" = "保存するにはタイトルを入力してください。編集内容は保持されています。";
 
+"Secure Info Close Unsaved" = "編集内容を保存できていません。このまま閉じると失われます。";
+
+"Secure Info Discard And Close" = "破棄して閉じる";
+
+"Secure Items Import Failed" = "取り込んだ内容をキーチェーンに保存できませんでした。もう一度お試しください。";
+
 "New Secure Item Title" = "新規アイテム";
 
 "Secure Field Default Label Text" = "テキスト";
