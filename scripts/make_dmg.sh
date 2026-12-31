@@ -195,6 +195,15 @@ verify_dmg() {
   VERIFY_MOUNT=""
 }
 
+# .DS_Store に記録されたウィンドウの寸法が、すべて「幅 高さ」と一致するか。
+# Finder は寸法を "{{左, 上}, {幅, 高さ}}" の文字列で書く。古い寸法が 1 つでも残っていれば不一致とみなす
+window_size_is_recorded() {
+  local store="$1" expected="{$2, $3}}" bounds
+  bounds="$(LC_ALL=C grep -aoE '\{\{-?[0-9.]+, -?[0-9.]+\}, \{[0-9.]+, [0-9.]+\}\}' "$store" 2>/dev/null || true)"
+  [ -n "$bounds" ] || return 1
+  ! grep -qvF "$expected" <<<"$bounds"
+}
+
 # 時間の掛かるビルドの前に、署名と公証の準備ができているかを確かめる
 if [ "$DEVELOPER_ID" = 1 ]; then
   load_signing_settings
@@ -335,14 +344,16 @@ fi
 TITLE_BAR_HEIGHT=32
 WINDOW_LEFT=200
 WINDOW_TOP=120
-if osascript <<APPLESCRIPT
+WINDOW_OUTER_HEIGHT=$((DMG_WINDOW_HEIGHT + TITLE_BAR_HEIGHT))
+set_window_appearance() {
+  osascript <<APPLESCRIPT
 tell application "Finder"
   tell disk "$VOLUME_NAME"
     open
     set current view of container window to icon view
     set toolbar visible of container window to false
     set statusbar visible of container window to false
-    set the bounds of container window to {$WINDOW_LEFT, $WINDOW_TOP, $((WINDOW_LEFT + DMG_WINDOW_WIDTH)), $((WINDOW_TOP + DMG_WINDOW_HEIGHT + TITLE_BAR_HEIGHT))}
+    set the bounds of container window to {$WINDOW_LEFT, $WINDOW_TOP, $((WINDOW_LEFT + DMG_WINDOW_WIDTH)), $((WINDOW_TOP + WINDOW_OUTER_HEIGHT))}
     set viewOptions to the icon view options of container window
     set arrangement of viewOptions to not arranged
     set icon size of viewOptions to $DMG_ICON_SIZE
@@ -357,21 +368,44 @@ tell application "Finder"
   end tell
 end tell
 APPLESCRIPT
-then
+}
+
+# Finder は、設定した寸法ではなく既定の寸法（920 × 464 の横長）を .DS_Store に残すことがある。
+# ファイルの有無だけでは気づけないので、記録された寸法まで確かめ、違えば設定し直す
+WINDOW_STATE="unrecorded"
+for attempt in 1 2 3; do
+  if ! set_window_appearance; then
+    WINDOW_STATE="failed"
+    break
+  fi
   # Finder が .DS_Store を書き終えるのを待つ（最大 10 秒）
   for _ in $(seq 1 20); do
-    [ -f "$MOUNT_DIR/.DS_Store" ] && break
+    if window_size_is_recorded "$MOUNT_DIR/.DS_Store" "$DMG_WINDOW_WIDTH" "$WINDOW_OUTER_HEIGHT"; then
+      WINDOW_STATE="recorded"
+      break 2
+    fi
     sleep 0.5
   done
-  if [ ! -f "$MOUNT_DIR/.DS_Store" ]; then
-    echo "警告: ウィンドウの設定（.DS_Store）が書き込まれませんでした。見た目の設定なしで続けます。" >&2
-  else
-    assert_no_home_path "$MOUNT_DIR/.DS_Store"
-  fi
-else
-  echo "警告: Finder でウィンドウの見た目を設定できませんでした（Finder の操作が許可されていない等）。" >&2
-  echo "      見た目の設定なしで続けます。システム設定 > プライバシーとセキュリティ > オートメーション で許可できます。" >&2
-fi
+  echo "    ウィンドウの寸法が正しく記録されませんでした（$attempt 回目）" >&2
+  # 古い寸法を残さないよう、消してから設定し直す
+  rm -f "$MOUNT_DIR/.DS_Store"
+done
+
+case "$WINDOW_STATE" in
+  recorded)
+    assert_no_home_path "$MOUNT_DIR/.DS_Store" ;;
+  failed)
+    echo "警告: Finder でウィンドウの見た目を設定できませんでした（Finder の操作が許可されていない等）。" >&2
+    echo "      見た目の設定なしで続けます。システム設定 > プライバシーとセキュリティ > オートメーション で許可できます。" >&2 ;;
+  *)
+    if [ "$DEVELOPER_ID" = 1 ]; then
+      echo "エラー: ウィンドウの寸法を記録できないため、配布用の DMG を作らずに止めます。" >&2
+      echo "        --dmg-only を付けると、ビルドを省いてやり直せます。" >&2
+      hdiutil detach "$MOUNT_DIR" -quiet || hdiutil detach "$MOUNT_DIR" -force -quiet || true
+      exit 1
+    fi
+    echo "警告: ウィンドウの寸法を記録できませんでした。見た目の設定なしで続けます。" >&2 ;;
+esac
 # 隠しファイルを表示する設定の Finder でも背景のフォルダが見えないようにする
 chflags hidden "$MOUNT_DIR/.background"
 # Finder が作る .fseventsd などは DMG に不要
