@@ -53,7 +53,7 @@ extension CPYSecureInfoSplitViewController {
 
         let panel = NSOpenPanel()
         // 平文の JSON は、v1.6.6 以前に書き出したファイルを取り込むために受け付ける
-        panel.allowedContentTypes = [SecureExportFlow.contentType, .json]
+        panel.allowedContentTypes = [SecureExportFlow.contentType, .json, OnePasswordImportFlow.contentType]
         panel.allowsMultipleSelection = false
         panel.beginSheetModal(for: window) { [weak self] response in
             guard response == .OK, let url = panel.url else { return }
@@ -63,8 +63,11 @@ extension CPYSecureInfoSplitViewController {
 
     private func openImportFile(at url: URL) {
         do {
-            let data = try Data(contentsOf: url)
-            if SecureItemsTransfer.requiresPassword(data) {
+            // 1Password のファイルは添付ファイルを含んで大きいことがあるので、必要な部分だけを読む
+            let data = try Data(contentsOf: url, options: .mappedIfSafe)
+            if OnePasswordImporter.isExportFile(data) {
+                onePasswordImportFlow.present(data)
+            } else if SecureItemsTransfer.requiresPassword(data) {
                 askImportPassword(for: data, failedBefore: false)
             } else {
                 importItems(from: data)
@@ -86,6 +89,26 @@ extension CPYSecureInfoSplitViewController {
                 }
             })
         }
+    }
+
+    func makeOnePasswordImportFlow() -> OnePasswordImportFlow {
+        return OnePasswordImportFlow(window: { [weak self] in self?.openWindow }, apply: { [weak self] items in
+            guard let self = self, let window = self.openWindow, self.allowsTransfer else { return false }
+            window.makeFirstResponder(nil)
+            guard self.commitIfNeeded() else { return false }
+            return self.applyOnePasswordImport(items)
+        })
+    }
+
+    /// 1Password から読み替えたアイテムを保存する。**書いた結果を読み直して確かめる**
+    func applyOnePasswordImport(_ items: [SecureMenuItem]) -> Bool {
+        pushUndoSnapshot(action: .importItems)
+        let service = AppEnvironment.current.secureMenuService
+        let saved: Bool = performLocalChange {
+            SecureItemsTransfer.apply(items: items, cryptoPassword: nil, using: service)
+        }
+        reloadItems(clearsUndoHistory: false)
+        return saved && SecureItemsTransfer.contains(items, in: editor.items)
     }
 
     /// 復号を裏で行う間はシートが閉じていて、ウィンドウを操作できる。

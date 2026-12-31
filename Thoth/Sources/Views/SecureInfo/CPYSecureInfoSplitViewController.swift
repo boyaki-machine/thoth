@@ -66,6 +66,8 @@ final class CPYSecureInfoSplitViewController: NSSplitViewController {
     private lazy var vaultFlow = SecureVaultFlow(window: { [weak self] in self?.view.window }, onChange: {})
     /// 書き出しの段取り。打ちかけの内容も書き出しに含める
     private(set) lazy var exportFlow = makeExportFlow()
+    /// 1Password の書き出しファイルを取り込む段取り
+    private(set) lazy var onePasswordImportFlow = makeOnePasswordImportFlow()
 
     /// 最後の入力から保険として保存するまでの秒数
     private static let fallbackCommitInterval: TimeInterval = 20

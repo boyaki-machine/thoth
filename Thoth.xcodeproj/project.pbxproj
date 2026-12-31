@@ -79,11 +79,16 @@
 		AA0806EE00000000ABCDEF01 /* MacKeyProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0806ED00000000ABCDEF01 /* MacKeyProvider.swift */; };
 		AA0805EE00000000ABCDEF01 /* RecoveryKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0805ED00000000ABCDEF01 /* RecoveryKey.swift */; };
 		AA0804EE00000000ABCDEF01 /* SecureVault.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0804ED00000000ABCDEF01 /* SecureVault.swift */; };
+		AA0904EE00000000ABCDEF01 /* OnePasswordAttachmentStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0904ED00000000ABCDEF01 /* OnePasswordAttachmentStore.swift */; };
+		AA0903EE00000000ABCDEF01 /* OnePasswordItemBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0903ED00000000ABCDEF01 /* OnePasswordItemBuilder.swift */; };
+		AA0902EE00000000ABCDEF01 /* OnePasswordImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0902ED00000000ABCDEF01 /* OnePasswordImporter.swift */; };
+		AA0901EE00000000ABCDEF01 /* ZipArchiveReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0901ED00000000ABCDEF01 /* ZipArchiveReader.swift */; };
 		AA0000EE80000000ABCDEF01 /* CPYSecureInfoSplitViewController+Transfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000ED80000000ABCDEF01 /* CPYSecureInfoSplitViewController+Transfer.swift */; };
 		AA0000EE90000000ABCDEF01 /* SecureHistoryEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000ED90000000ABCDEF01 /* SecureHistoryEntryView.swift */; };
 		AA0801EE00000000ABCDEF01 /* SecureTransferPasswordPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0801ED00000000ABCDEF01 /* SecureTransferPasswordPrompt.swift */; };
 		AA0809EE00000000ABCDEF01 /* SecureVaultFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0809ED00000000ABCDEF01 /* SecureVaultFlow.swift */; };
 		AA0815EE00000000ABCDEF01 /* SecureExportFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0815ED00000000ABCDEF01 /* SecureExportFlow.swift */; };
+		AA0905EE00000000ABCDEF01 /* OnePasswordImportFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0905ED00000000ABCDEF01 /* OnePasswordImportFlow.swift */; };
 		AA0808EE00000000ABCDEF01 /* RecoveryKeyPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0808ED00000000ABCDEF01 /* RecoveryKeyPrompt.swift */; };
 		AA0000EEA0000000ABCDEF01 /* SecureFieldRowView+History.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000EDA0000000ABCDEF01 /* SecureFieldRowView+History.swift */; };
 		AA0000F600000000ABCDEF01 /* SecureInfoUndoSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000F500000000ABCDEF01 /* SecureInfoUndoSpec.swift */; };
@@ -92,6 +97,10 @@
 		AA0000FC00000000ABCDEF01 /* SecureInfoDragReorderSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000FB00000000ABCDEF01 /* SecureInfoDragReorderSpec.swift */; };
 		AA0000FE00000000ABCDEF01 /* SecureItemsTransferSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000FD00000000ABCDEF01 /* SecureItemsTransferSpec.swift */; };
 		AA0803EE00000000ABCDEF01 /* SecureItemsTransferSpec+Encryption.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0803ED00000000ABCDEF01 /* SecureItemsTransferSpec+Encryption.swift */; };
+		AA0909EE00000000ABCDEF01 /* OnePasswordImportFlowSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0909ED00000000ABCDEF01 /* OnePasswordImportFlowSpec.swift */; };
+		AA0908EE00000000ABCDEF01 /* OnePasswordImporterSpec+Items.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0908ED00000000ABCDEF01 /* OnePasswordImporterSpec+Items.swift */; };
+		AA0907EE00000000ABCDEF01 /* OnePasswordImporterSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0907ED00000000ABCDEF01 /* OnePasswordImporterSpec.swift */; };
+		AA0906EE00000000ABCDEF01 /* ZipArchiveReaderSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0906ED00000000ABCDEF01 /* ZipArchiveReaderSpec.swift */; };
 		AA0811EE00000000ABCDEF01 /* SecureVaultServiceSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0811ED00000000ABCDEF01 /* SecureVaultServiceSpec.swift */; };
 		AA0814EE00000000ABCDEF01 /* SecureVaultServiceSpec+Panels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0814ED00000000ABCDEF01 /* SecureVaultServiceSpec+Panels.swift */; };
 		AA0813EE00000000ABCDEF01 /* RecoveryKeyPromptSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0813ED00000000ABCDEF01 /* RecoveryKeyPromptSpec.swift */; };
@@ -339,11 +348,16 @@
 		AA0806ED00000000ABCDEF01 /* MacKeyProvider.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MacKeyProvider.swift; sourceTree = "<group>"; };
 		AA0805ED00000000ABCDEF01 /* RecoveryKey.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RecoveryKey.swift; sourceTree = "<group>"; };
 		AA0804ED00000000ABCDEF01 /* SecureVault.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureVault.swift; sourceTree = "<group>"; };
+		AA0904ED00000000ABCDEF01 /* OnePasswordAttachmentStore.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OnePasswordAttachmentStore.swift; sourceTree = "<group>"; };
+		AA0903ED00000000ABCDEF01 /* OnePasswordItemBuilder.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OnePasswordItemBuilder.swift; sourceTree = "<group>"; };
+		AA0902ED00000000ABCDEF01 /* OnePasswordImporter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OnePasswordImporter.swift; sourceTree = "<group>"; };
+		AA0901ED00000000ABCDEF01 /* ZipArchiveReader.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ZipArchiveReader.swift; sourceTree = "<group>"; };
 		AA0000ED80000000ABCDEF01 /* CPYSecureInfoSplitViewController+Transfer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "CPYSecureInfoSplitViewController+Transfer.swift"; sourceTree = "<group>"; };
 		AA0000ED90000000ABCDEF01 /* SecureHistoryEntryView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureHistoryEntryView.swift; sourceTree = "<group>"; };
 		AA0801ED00000000ABCDEF01 /* SecureTransferPasswordPrompt.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureTransferPasswordPrompt.swift; sourceTree = "<group>"; };
 		AA0809ED00000000ABCDEF01 /* SecureVaultFlow.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureVaultFlow.swift; sourceTree = "<group>"; };
 		AA0815ED00000000ABCDEF01 /* SecureExportFlow.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureExportFlow.swift; sourceTree = "<group>"; };
+		AA0905ED00000000ABCDEF01 /* OnePasswordImportFlow.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OnePasswordImportFlow.swift; sourceTree = "<group>"; };
 		AA0808ED00000000ABCDEF01 /* RecoveryKeyPrompt.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RecoveryKeyPrompt.swift; sourceTree = "<group>"; };
 		AA0000EDA0000000ABCDEF01 /* SecureFieldRowView+History.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "SecureFieldRowView+History.swift"; sourceTree = "<group>"; };
 		AA0000F500000000ABCDEF01 /* SecureInfoUndoSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoUndoSpec.swift; sourceTree = "<group>"; };
@@ -352,6 +366,10 @@
 		AA0000FB00000000ABCDEF01 /* SecureInfoDragReorderSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureInfoDragReorderSpec.swift; sourceTree = "<group>"; };
 		AA0000FD00000000ABCDEF01 /* SecureItemsTransferSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureItemsTransferSpec.swift; sourceTree = "<group>"; };
 		AA0803ED00000000ABCDEF01 /* SecureItemsTransferSpec+Encryption.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "SecureItemsTransferSpec+Encryption.swift"; sourceTree = "<group>"; };
+		AA0909ED00000000ABCDEF01 /* OnePasswordImportFlowSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OnePasswordImportFlowSpec.swift; sourceTree = "<group>"; };
+		AA0908ED00000000ABCDEF01 /* OnePasswordImporterSpec+Items.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "OnePasswordImporterSpec+Items.swift"; sourceTree = "<group>"; };
+		AA0907ED00000000ABCDEF01 /* OnePasswordImporterSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OnePasswordImporterSpec.swift; sourceTree = "<group>"; };
+		AA0906ED00000000ABCDEF01 /* ZipArchiveReaderSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ZipArchiveReaderSpec.swift; sourceTree = "<group>"; };
 		AA0811ED00000000ABCDEF01 /* SecureVaultServiceSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SecureVaultServiceSpec.swift; sourceTree = "<group>"; };
 		AA0814ED00000000ABCDEF01 /* SecureVaultServiceSpec+Panels.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "SecureVaultServiceSpec+Panels.swift"; sourceTree = "<group>"; };
 		AA0813ED00000000ABCDEF01 /* RecoveryKeyPromptSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RecoveryKeyPromptSpec.swift; sourceTree = "<group>"; };
@@ -556,6 +574,7 @@
 				AA0801ED00000000ABCDEF01 /* SecureTransferPasswordPrompt.swift */,
 				AA0809ED00000000ABCDEF01 /* SecureVaultFlow.swift */,
 				AA0815ED00000000ABCDEF01 /* SecureExportFlow.swift */,
+				AA0905ED00000000ABCDEF01 /* OnePasswordImportFlow.swift */,
 				AA0808ED00000000ABCDEF01 /* RecoveryKeyPrompt.swift */,
 				AA0000ED60000000ABCDEF01 /* SecureFieldRowView+Layout.swift */,
 				AA0000EDA0000000ABCDEF01 /* SecureFieldRowView+History.swift */,
@@ -613,6 +632,10 @@
 				AA0806ED00000000ABCDEF01 /* MacKeyProvider.swift */,
 				AA0805ED00000000ABCDEF01 /* RecoveryKey.swift */,
 				AA0804ED00000000ABCDEF01 /* SecureVault.swift */,
+				AA0904ED00000000ABCDEF01 /* OnePasswordAttachmentStore.swift */,
+				AA0903ED00000000ABCDEF01 /* OnePasswordItemBuilder.swift */,
+				AA0902ED00000000ABCDEF01 /* OnePasswordImporter.swift */,
+				AA0901ED00000000ABCDEF01 /* ZipArchiveReader.swift */,
 				AA0001A100000000ABCDEF01 /* SecureItemSearch.swift */,
 				AA00003800000000ABCDEF01 /* CodeSignService.swift */,
 				AA00003B00000000ABCDEF01 /* PasswordGenerateService.swift */,
@@ -915,6 +938,10 @@
 				AA0000FB00000000ABCDEF01 /* SecureInfoDragReorderSpec.swift */,
 				AA0000FD00000000ABCDEF01 /* SecureItemsTransferSpec.swift */,
 				AA0803ED00000000ABCDEF01 /* SecureItemsTransferSpec+Encryption.swift */,
+				AA0909ED00000000ABCDEF01 /* OnePasswordImportFlowSpec.swift */,
+				AA0908ED00000000ABCDEF01 /* OnePasswordImporterSpec+Items.swift */,
+				AA0907ED00000000ABCDEF01 /* OnePasswordImporterSpec.swift */,
+				AA0906ED00000000ABCDEF01 /* ZipArchiveReaderSpec.swift */,
 				AA0811ED00000000ABCDEF01 /* SecureVaultServiceSpec.swift */,
 				AA0814ED00000000ABCDEF01 /* SecureVaultServiceSpec+Panels.swift */,
 				AA0813ED00000000ABCDEF01 /* RecoveryKeyPromptSpec.swift */,
@@ -1239,6 +1266,10 @@
 				AA0806EE00000000ABCDEF01 /* MacKeyProvider.swift in Sources */,
 				AA0805EE00000000ABCDEF01 /* RecoveryKey.swift in Sources */,
 				AA0804EE00000000ABCDEF01 /* SecureVault.swift in Sources */,
+				AA0904EE00000000ABCDEF01 /* OnePasswordAttachmentStore.swift in Sources */,
+				AA0903EE00000000ABCDEF01 /* OnePasswordItemBuilder.swift in Sources */,
+				AA0902EE00000000ABCDEF01 /* OnePasswordImporter.swift in Sources */,
+				AA0901EE00000000ABCDEF01 /* ZipArchiveReader.swift in Sources */,
 				AA0001A200000000ABCDEF01 /* SecureItemSearch.swift in Sources */,
 				AA00004800000000ABCDEF01 /* CodeSignService.swift in Sources */,
 				AA00004B00000000ABCDEF01 /* PasswordGenerateService.swift in Sources */,
@@ -1260,6 +1291,7 @@
 				AA0801EE00000000ABCDEF01 /* SecureTransferPasswordPrompt.swift in Sources */,
 				AA0809EE00000000ABCDEF01 /* SecureVaultFlow.swift in Sources */,
 				AA0815EE00000000ABCDEF01 /* SecureExportFlow.swift in Sources */,
+				AA0905EE00000000ABCDEF01 /* OnePasswordImportFlow.swift in Sources */,
 				AA0808EE00000000ABCDEF01 /* RecoveryKeyPrompt.swift in Sources */,
 				AA0000EE60000000ABCDEF01 /* SecureFieldRowView+Layout.swift in Sources */,
 				AA0000EEA0000000ABCDEF01 /* SecureFieldRowView+History.swift in Sources */,
@@ -1334,6 +1366,10 @@
 				AA0000FC00000000ABCDEF01 /* SecureInfoDragReorderSpec.swift in Sources */,
 				AA0000FE00000000ABCDEF01 /* SecureItemsTransferSpec.swift in Sources */,
 				AA0803EE00000000ABCDEF01 /* SecureItemsTransferSpec+Encryption.swift in Sources */,
+				AA0909EE00000000ABCDEF01 /* OnePasswordImportFlowSpec.swift in Sources */,
+				AA0908EE00000000ABCDEF01 /* OnePasswordImporterSpec+Items.swift in Sources */,
+				AA0907EE00000000ABCDEF01 /* OnePasswordImporterSpec.swift in Sources */,
+				AA0906EE00000000ABCDEF01 /* ZipArchiveReaderSpec.swift in Sources */,
 				AA0811EE00000000ABCDEF01 /* SecureVaultServiceSpec.swift in Sources */,
 				AA0814EE00000000ABCDEF01 /* SecureVaultServiceSpec+Panels.swift in Sources */,
 				AA0813EE00000000ABCDEF01 /* RecoveryKeyPromptSpec.swift in Sources */,

@@ -164,4 +164,12 @@ enum SecureItemsTransfer {
         guard !items.isEmpty else { return succeeded }
         return service.save(items) && succeeded
     }
+
+    /// 取り込んだアイテムが、すべて同じ値で保存されているか（純粋関数）
+    static func contains(_ items: [SecureMenuItem], in saved: [SecureMenuItem]) -> Bool {
+        let savedByID = Dictionary(saved.map { ($0.itemID, $0) }, uniquingKeysWith: { first, _ in first })
+        return items.allSatisfy { item in
+            savedByID[item.itemID]?.fields.map(\.value) == item.fields.map(\.value)
+        }
+    }
 }

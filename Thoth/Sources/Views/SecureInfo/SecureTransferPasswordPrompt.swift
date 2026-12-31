@@ -17,6 +17,16 @@ final class SecureTransferPasswordPrompt: NSObject, NSTextFieldDelegate {
         case export
         /// - Parameter failedBefore: 直前の入力で開けなかった場合 true（その旨を表示する）
         case `import`(failedBefore: Bool)
+        /// 1Password の添付ファイルを暗号化して保存する
+        case attachments
+
+        /// 新しく決めるパスワードか（確認のため 2 回入力してもらう）
+        var setsNewPassword: Bool {
+            switch self {
+            case .export, .attachments: return true
+            case .import: return false
+            }
+        }
     }
 
     private static let fieldWidth: CGFloat = 280
@@ -51,7 +61,7 @@ final class SecureTransferPasswordPrompt: NSObject, NSTextFieldDelegate {
 
     /// 入力の問題点の文言（純粋関数）。問題が無ければ nil
     static func problemMessage(for purpose: Purpose, password: String, confirmation: String) -> String? {
-        guard purpose == .export else { return nil }
+        guard purpose.setsNewPassword else { return nil }
         switch SecureItemsTransfer.passwordProblem(password, confirmation: confirmation) {
         case .tooShort: return L10n.secureItemsPasswordTooShortFormat(SecureItemsTransfer.minimumPasswordLength)
         case .mismatch: return L10n.secureItemsPasswordMismatch
@@ -82,14 +92,17 @@ final class SecureTransferPasswordPrompt: NSObject, NSTextFieldDelegate {
         case .import(let failedBefore):
             title = L10n.importSecureItems
             alert.informativeText = failedBefore ? L10n.secureItemsImportPasswordFailed : L10n.secureItemsImportPassword
+        case .attachments:
+            title = L10n.onePasswordImportTitle
+            alert.informativeText = L10n.onePasswordAttachmentsPassword
         }
         alert.messageText = title
-        alert.addButton(withTitle: title)
+        alert.addButton(withTitle: purpose == .attachments ? L10n.onePasswordChooseFolder : title)
         alert.addButton(withTitle: L10n.cancel)
 
         var views: [NSView] = [passwordField]
         configure(passwordField, label: L10n.secureItemsPassword)
-        if purpose == .export {
+        if purpose.setsNewPassword {
             configure(confirmationField, label: L10n.secureItemsPasswordConfirm)
             passwordField.nextKeyView = confirmationField
             problemLabel.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
